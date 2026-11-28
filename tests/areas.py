@@ -40,6 +40,8 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_frontend_conventions",
         "test_suite_infrastructure",
         "test_database_limits",
+        "test_input_limits",
+        "test_static_assets",
     ),
     # Autenticación, sesiones, contraseñas, roles y «Mi cuenta».
     "auth": (
@@ -137,6 +139,8 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_notifications_routes",
         "test_notification_events",
     ),
+    # WorkDesk en un navegador de verdad: JavaScript, política de contenido y caché.
+    "browser": ("test_browser",),
     # Los comandos que cargan datos de demostración.
     "seeds": (
         "test_seed_demo",

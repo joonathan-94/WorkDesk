@@ -7,6 +7,8 @@ from src.workdesk.formatting import (
     format_elapsed,
     format_size,
     local_datetime,
+    percent_shares,
+    percent_step,
 )
 
 
@@ -32,7 +34,7 @@ def test_a_date_without_timezone_is_treated_as_utc(app):
 
     with app.app_context():
         # Sin zona horaria a propósito: es el caso que se prueba.
-        naive = datetime(2026, 1, 15, 12, 0)  # noqa: DTZ001
+        naive = datetime(2026, 1, 15, 12, 0)
 
         assert local_datetime(naive) == "15-01-2026 09:00"
 
@@ -152,3 +154,35 @@ def test_the_duration_filter_is_available_in_templates(app):
 )
 def test_a_size_is_shown_as_a_person_reads_it(size, text):
     assert format_size(size) == text
+
+
+# --- El largo de las barras (sin estilos en línea) ------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("value", "step"),
+    [(None, 0), (0, 0), (-5, 0), (0.2, 1), (1, 1), (42.4, 42), (42.5, 42), (99.6, 100), (150, 100)],
+)
+def test_a_bar_length_is_a_whole_percentage_and_never_hides_something(value, step):
+    """Es el número de su clase de `sizes.css` (`wd-w-42`): de 0 a 100, y una barra con algo
+    nunca queda en 0 (no desaparece)."""
+    assert percent_step(value) == step
+
+
+@pytest.mark.parametrize(
+    ("counts", "shares"),
+    [
+        ([1, 1, 1], [34, 33, 33]),
+        ([2, 1], [67, 33]),
+        ([5], [100]),
+        ([1, 0, 3], [25, 0, 75]),
+        ([0, 0], [0, 0]),
+        ([], []),
+        ([7, 7, 7, 7, 7, 7], [17, 17, 17, 17, 16, 16]),
+    ],
+)
+def test_the_shares_of_a_bar_add_up_to_exactly_one_hundred(counts, shares):
+    """Redondear cada parte por separado puede sumar 99 (tres tercios son 33 + 33 + 33) y dejar
+    un hueco al final de la barra: los puntos que faltan van a las de mayor fracción."""
+    assert percent_shares(counts) == shares
+    assert sum(shares) in (0, 100)

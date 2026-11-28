@@ -179,11 +179,13 @@
 
 {% block scripts %}
     <script
+        type="module"
         src="{{ url_for('static', filename='js/common/char-counter.js') }}"
     ></script>
 
     {% if info.allows_wait_reason %}
         <script
+            type="module"
             src="{{ url_for('static', filename='js/tickets/wait-reason.js') }}"
         ></script>
     {% endif %}

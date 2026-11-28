@@ -667,6 +667,8 @@ def test_a_requester_uploads_and_downloads_a_file(client, app, catalog, team):
     assert "Captura de pantalla.png" in download.headers["Content-Disposition"]
     assert download.headers["X-Content-Type-Options"] == "nosniff"
     assert "no-store" in download.headers["Cache-Control"]
+    # Lo subió una persona: si un navegador lo mostrara, no podría ejecutar nada.
+    assert download.headers["Content-Security-Policy"] == "default-src 'none'; sandbox"
 
 
 def test_the_flash_messages_follow_the_result(client, app, catalog, team):

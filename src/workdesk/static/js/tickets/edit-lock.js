@@ -10,84 +10,81 @@
  *   se esté enviando el formulario, porque guardar ya lo libera;
  * - si el servidor dice que otra persona tiene ahora el bloqueo, avisa y
  *   desactiva el botón de guardar (la versión del ticket seguiría protegiendo
- *   el guardado de todos modos).
+ *   el guardado de todos modos);
+ * - si la sesión terminó (el servidor manda al inicio de sesión), avisa para
+ *   que la persona copie lo que escribió antes de perderlo al guardar.
  */
-(function () {
-    'use strict';
+const form = document.querySelector("[data-edit-lock]");
+const renewUrl = form?.dataset.lockRenewUrl;
+const releaseUrl = form?.dataset.lockReleaseUrl;
+const token = form?.dataset.lockCsrf;
+const heartbeat = Number.parseInt(form?.dataset.lockHeartbeat ?? "", 10);
+const notice = document.querySelector("[data-edit-lock-notice]");
 
-    var form = document.querySelector('[data-edit-lock]');
+const SESSION_ENDED =
+    "Tu sesión terminó. No podrás guardar tus cambios: copia lo que " +
+    "escribiste y vuelve a iniciar sesión.";
 
-    if (!form || !window.fetch) {
-        return;
+let submitting = false;
+let timer = null;
+
+function warn(message) {
+    window.clearInterval(timer);
+
+    if (notice) {
+        notice.textContent = message;
+        notice.classList.remove("d-none");
     }
 
-    var renewUrl = form.getAttribute('data-lock-renew-url');
-    var releaseUrl = form.getAttribute('data-lock-release-url');
-    var token = form.getAttribute('data-lock-csrf');
-    var heartbeat = parseInt(form.getAttribute('data-lock-heartbeat'), 10);
-    var notice = document.querySelector('[data-edit-lock-notice]');
-    var submitting = false;
-    var timer = null;
+    form.querySelectorAll('button[type="submit"]').forEach((button) => {
+        button.disabled = true;
+    });
+}
 
-    if (!renewUrl || !releaseUrl || !token || !(heartbeat > 0)) {
-        return;
-    }
+function lost(message) {
+    warn(
+        `${message || "Otra persona está editando este ticket."} No podrás ` +
+            "guardar tus cambios: copia lo que escribiste y vuelve a abrir la pantalla.",
+    );
+}
 
-    function lost(message) {
-        window.clearInterval(timer);
+async function renew() {
+    let response;
 
-        if (notice) {
-            notice.textContent =
-                (message || 'Otra persona está editando este ticket.') +
-                ' No podrás guardar tus cambios: copia lo que escribiste y ' +
-                'vuelve a abrir la pantalla.';
-            notice.classList.remove('d-none');
-        }
-
-        var buttons = form.querySelectorAll('button[type="submit"]');
-
-        Array.prototype.forEach.call(buttons, function (button) {
-            button.disabled = true;
+    try {
+        response = await fetch(renewUrl, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "X-CSRFToken": token, Accept: "application/json" },
         });
+    } catch {
+        // Sin red: se vuelve a intentar en el siguiente latido. Si la conexión
+        // no vuelve, el bloqueo expira solo.
+        return;
     }
 
-    function renew() {
-        fetch(renewUrl, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-                'X-CSRFToken': token,
-                'Accept': 'application/json'
-            }
-        })
-            .then(function (response) {
-                return response.json().then(
-                    function (data) {
-                        return { status: response.status, data: data };
-                    },
-                    function () {
-                        return { status: response.status, data: null };
-                    }
-                );
-            })
-            .then(function (result) {
-                if (result.status === 409 && result.data) {
-                    lost(result.data.message);
-                }
-            })
-            .catch(function () {
-                // Sin red: se vuelve a intentar en el siguiente latido. Si la
-                // conexión no vuelve, el bloqueo expira solo.
-            });
+    // Sin sesión, el servidor manda al inicio de sesión (y `fetch` sigue la redirección).
+    // Cualquier otro error (la base ocupada, por ejemplo) es pasajero: se reintenta.
+    if (response.redirected || response.status === 401) {
+        warn(SESSION_ENDED);
+        return;
     }
 
+    if (response.status === 409) {
+        const data = await response.json().catch(() => null);
+
+        lost(data?.message);
+    }
+}
+
+if (form && renewUrl && releaseUrl && token && heartbeat > 0) {
     timer = window.setInterval(renew, heartbeat * 1000);
 
-    form.addEventListener('submit', function () {
+    form.addEventListener("submit", () => {
         submitting = true;
     });
 
-    window.addEventListener('pagehide', function () {
+    window.addEventListener("pagehide", () => {
         if (submitting) {
             return;
         }
@@ -95,10 +92,10 @@
         window.clearInterval(timer);
 
         if (navigator.sendBeacon) {
-            var data = new FormData();
+            const data = new FormData();
 
-            data.append('csrf_token', token);
+            data.append("csrf_token", token);
             navigator.sendBeacon(releaseUrl, data);
         }
     });
-})();
+}

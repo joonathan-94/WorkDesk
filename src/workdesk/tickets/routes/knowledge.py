@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 from flask_wtf import FlaskForm
 
 from ...knowledge.queries import MAX_QUERY_LENGTH, search_articles
+from ...query_params import int_arg
 from ...security import can_link_articles, current_actor
 from .. import bp
 from ..knowledge_links import get_link, link_article, list_links, unlink_article
@@ -54,7 +55,7 @@ def knowledge_page(public_id: str):
 @login_required
 def add_ticket_article(public_id: str):
     ticket = _staff_ticket(public_id)
-    article_id = request.form.get("article_id", type=int)
+    article_id = int_arg("article_id", request.form)
 
     if article_id is None or not FlaskForm().validate_on_submit():
         flash("No se pudo vincular el artículo.", "error")

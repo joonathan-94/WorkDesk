@@ -322,19 +322,16 @@
                             <td class="text-end">{{ count_link(row.resolved, list_link(tecnico=who.id, estado=resolved_id), 'resueltos') }}</td>
                             <td class="distribution-cell">
                                 {% if row.active %}
+                                    {% set segments = distribution(row) %}
                                     <div
-                                        class="distribution"
+                                        class="distribution wd-w-{{ (row.active * 100 / max_active)|pct }}"
                                         role="img"
-                                        style="width: {{ (row.active * 100 / max_active)|round|int }}%"
-                                        aria-label="{% for priority in data.priorities|reverse %}{% if row.by_priority.get(priority.id) %}{{ row.by_priority[priority.id] }} {{ priority.nombre }}; {% endif %}{% endfor %}"
+                                        aria-label="{% for priority, count, share in segments %}{{ count }} {{ priority.nombre }}; {% endfor %}"
                                     >
-                                        {% for priority in data.priorities|reverse %}
-                                            {% if row.by_priority.get(priority.id) %}
-                                                <span
-                                                    class="distribution-segment distribution-segment--{{ priority.codigo|lower }}"
-                                                    style="flex: {{ row.by_priority[priority.id] }}"
-                                                ></span>
-                                            {% endif %}
+                                        {% for priority, count, share in segments %}
+                                            <span
+                                                class="distribution-segment distribution-segment--{{ priority.codigo|lower }} wd-w-{{ share }}"
+                                            ></span>
                                         {% endfor %}
                                     </div>
                                 {% else %}

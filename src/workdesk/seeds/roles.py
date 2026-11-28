@@ -1,5 +1,6 @@
 from ..extensions import db
 from ..models import Role
+from .codes import insert_missing_by_code
 
 INITIAL_ROLES = (
     {
@@ -26,18 +27,7 @@ INITIAL_ROLES = (
 
 
 def seed_roles() -> int:
-    created = 0
-
-    for role_data in INITIAL_ROLES:
-        existing_role = db.session.scalar(
-            db.select(Role).where(Role.codigo == role_data["codigo"])
-        )
-
-        if existing_role is not None:
-            continue
-
-        db.session.add(Role(**role_data))
-        created += 1
+    created = insert_missing_by_code(Role, INITIAL_ROLES)
 
     db.session.commit()
 

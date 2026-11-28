@@ -80,8 +80,10 @@ def test_the_policy_only_allows_what_workdesk_serves():
     )
 
     assert directives["default-src"] == "'self'"
-    # Sin JavaScript en línea ni de otros sitios.
+    # Sin JavaScript ni estilos en línea, ni de otros sitios (revisión previa a `v0.9.0`).
     assert directives["script-src"] == "'self'"
+    assert directives["style-src"] == "'self'"
+    assert "unsafe" not in CONTENT_SECURITY_POLICY
     assert directives["frame-ancestors"] == "'none'"
     assert directives["object-src"] == "'none'"
     assert directives["form-action"] == "'self'"

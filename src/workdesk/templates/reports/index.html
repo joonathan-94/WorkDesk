@@ -40,8 +40,7 @@
                     <span class="report-hbar-label">{{ bar.label }}</span>
                     <span class="report-hbar-track">
                         <span
-                            class="report-bar report-bar--{{ bar.tone }}"
-                            style="width: {{ bar.percent }}%"
+                            class="report-bar report-bar--{{ bar.tone }} wd-w-{{ bar.percent|pct }}"
                         ></span>
                     </span>
                     <span class="report-hbar-value">
@@ -223,8 +222,7 @@
                                 </span>
                                 <span class="report-column-track">
                                     <span
-                                        class="report-bar report-bar--{{ bar.tone }}"
-                                        style="height: {{ bar.percent }}%"
+                                        class="report-bar report-bar--{{ bar.tone }} wd-h-{{ bar.percent|pct }}"
                                     ></span>
                                 </span>
                                 <span class="report-column-label">{{ bar.label }}</span>

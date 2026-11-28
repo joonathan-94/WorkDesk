@@ -249,12 +249,14 @@ def test_priorities_list_shows_level_and_color_without_a_create_button(
 ):
     admin_session(client, make_user)
 
-    content = text(client.get("/admin/priorities"))
+    response = client.get("/admin/priorities")
+    content = text(response)
 
     for name in ("Baja", "Media", "Alta", "Crítica"):
         assert name in content
 
-    assert "#EF4444" in content
+    # El color se ve como en el resto de la aplicación: en la insignia de la prioridad.
+    assert "badge-soft-danger" in response.get_data(as_text=True)
     assert "Nueva prioridad" not in content
     assert "/admin/priorities/new" not in content
 
@@ -542,7 +544,7 @@ def test_priority_form_shows_level_and_color_as_read_only(
     assert 'name="nivel"' not in content
     assert 'name="color"' not in content
     assert "Nivel 2" in text(response)
-    assert "#1D4ED8" in content
+    assert "badge-soft-primary" in content
 
 
 def test_edit_priority_changes_name_and_ignores_level_and_color(

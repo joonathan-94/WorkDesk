@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v080-closing
+feature/v090-review
 ```
 
-Entrega 12 de `v0.8.0`: el cierre de la fase, con la auditoría completa del código y una conexión con la base que nunca se queda esperando. **Sin migraciones ni dependencias nuevas.** Ver «Cierre de `v0.8.0`».
+Entrega 1 de `v0.9.0`: la revisión previa de todo lo construido antes de tocar lo visual (ver «Revisión previa a `v0.9.0`»). **Sin migraciones**; una dependencia de desarrollo nueva, Playwright, para probar en un navegador de verdad.
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -139,6 +139,8 @@ Decisiones de las fases que siguen vigentes (cada una con su detalle en las secc
 - **Siempre se bloquea el ticket primero** (cambios de estado, planificador, reasignación): evita bloqueos mutuos.
 - **Ninguna espera con la base es indefinida** (`database.py`): cada consulta, espera de bloqueo y transacción inactiva tiene un tiempo máximo, y una base saturada o caída responde 503 «inténtalo en unos segundos», nunca una página colgada.
 - **Los plazos, límites e interruptores se leen con `value_of`** (`configuration.py`): la variable de entorno es solo el valor inicial y el Administrador lo cambia desde la web. Un test impide leerlos directamente de `app.config`.
+- **Nada de lo que llega del navegador llega crudo a una consulta** (`query_params.py`, `cleaning.py`, `security/request_checks.py`): un número que no cabe es un 404 o se ignora, y una petición con el carácter nulo se rechaza.
+- **Sin JavaScript ni estilos en línea:** cada script es un módulo y la política de contenido no admite `'unsafe-inline'`.
 
 ## Revisión de lo construido (entrega 1 de `v0.6.0`)
 
@@ -616,18 +618,37 @@ La entrega 12 revisó toda la fase y, además, lo construido en las anteriores: 
 
 Lo que la fase deja pendiente, con su destino, está en `docs/12_roadmap.md` (fase 8, «Cierre de la fase»).
 
+## Revisión previa a `v0.9.0` (entrega 1 de `v0.9.0`)
+
+Primera entrega de la fase: auditar todo lo construido antes de tocar lo visual, midiendo antes de cambiar. **Sin migraciones.** Una dependencia de desarrollo nueva, aprobada al planificar la fase: **Playwright** (`requirements-dev.txt`), para probar en un navegador de verdad. Cambian algunos comportamientos ante valores imposibles (un 404 o un 400 donde había un 500), el inicio de sesión del botón «Mostrar contraseña» y la caché de los estáticos; el resto es interno.
+
+- **Lo que llega del navegador ya no llega crudo a una consulta.** Un sondeo con valores extremos encontró errores 500 en unas veinte pantallas, de tres familias:
+  - **Números que no caben en la columna:** un id de más de 19 cifras en una ruta (`/users/99999999999999999999`), en `?page=`, en `?entidad_id=` o en un campo oculto (la versión es un `integer`). El conversor `int` de **todas** las rutas está acotado a `bigint` (`query_params.IdConverter`, registrado en `create_app`): fuera de rango, 404, como un id que no existe. Los ids, las páginas y las fechas de la URL se leen con `int_arg`, `page_arg` (como mucho `MAX_PAGE`, 100 000) y `date_arg` (de 1900 a 9998): había tres copias de la lectura de fechas y cinco de la de páginas. `OptionalIntegerField` exige un número que quepa en un `integer` (con `maximum=None` lo desactiva la configuración, que valida su propio rango y lo explica). `parse_int` (`cleaning.py`) solo acepta dígitos ASCII.
+  - **El carácter nulo**, que PostgreSQL no admite en un texto, en búsquedas, formularios y el propio login. Una petición que lo trae en la ruta, la URL o el formulario se rechaza con 400 antes de que nada la lea (`security/request_checks.py`, registrado después del tope de las subidas). El navegador (`User-Agent`) se guarda sin caracteres de control.
+  - **Fechas en el límite** (`hasta=9999-12-31`, cuyo día siguiente no existe).
+- **Un error real en el JavaScript:** `layout.js` y `reassignment/select-all.js` declaraban los dos `const toggle` en scripts clásicos de la misma página, y el segundo fallaba al cargarse. La casilla «marcar todos» de la reasignación nunca había funcionado. **Todo script propio es ahora un módulo** (`type="module"`, con su propio ámbito); solo el de Bootstrap y `common/sidebar-state.js` son clásicos, a propósito. El login dejó su copia del botón «Mostrar contraseña» (`auth/login.js`, eliminado) y usa `common/password-toggle.js`. La pantalla de edición avisa si la sesión termina con ella abierta (antes, el latido seguía en silencio y lo escrito se perdía al guardar).
+- **La barra lateral contraída** se aplica antes del primer pintado (`common/sidebar-state.js`, en el `<head>`, pone la clase en `<html>`): antes la preferencia se aplicaba al final de la página y la barra podía pintarse ancha y encogerse en cada navegación.
+- **La política de contenido, sin estilos en línea.** Los siete `style=` de las plantillas eran el largo de una barra (reportes, SLA, carga de trabajo) y el color de una prioridad: ahora el largo es una clase de `static/css/sizes.css` (`wd-w-42`, filtro `pct`; la barra de distribución reparte sus anchos con el mayor resto, `percent_shares`) y el color de la prioridad se ve en su insignia. `style-src` ya no admite `'unsafe-inline'`. La descarga de un adjunto lleva además su propia política, `default-src 'none'; sandbox`.
+- **Los estáticos se guardan un año** (`static_assets.py`). Flask los servía con `no-cache` y cada navegación revalidaba unos 16 archivos. `url_for('static', ...)` añade sola la huella del contenido (`?v=`) y solo la URL que coincide con el archivo actual se guarda con `immutable`. Medido en un navegador con unos 20 000 tickets: de 16,5 a 1,5 peticiones por pantalla y la carga hasta `load` de 115 a 72 ms de mediana. El tipo de cada estático se fija al crear la aplicación (en Windows, Python lo lee del registro, donde `.js` puede figurar como `text/plain` y ningún script se ejecutaría).
+- **Una sola cabecera:** el layout principal, el login, el cambio de contraseña obligatorio y las páginas de error heredan de `templates/layouts/base.html`. `create_app` reparte el registro de filtros y procesadores de contexto en `_register_template_helpers` (pasaba de 50 sentencias).
+- **La carga de los catálogos** buscaba cada código por separado y, con el vaciado automático de la sesión, insertaba cada registro por separado: de 62 a 21 consultas y de 27 a 15 ms (`seeds/codes.py`, `insert_missing_by_code`), en `seed-catalogs` y en cientos de tests.
+- **La suite:** el cliente de pruebas (`ClosingClient`) cierra cada respuesta y el cuerpo de cada petición (las descargas y las subidas grandes dejaban archivos abiertos, que en Windows impiden limpiar la carpeta temporal), los avisos de recursos sin cerrar se muestran siempre (`pytest.ini`) y un test de restauración que dejaba una conexión huérfana simula ahora a «otra persona» con su propia aplicación.
+- **Tests en un navegador de verdad** (`tests/test_browser.py`, área `browser`): un servidor real en otro hilo y el Edge del equipo (sin descargar navegadores; sin él, se saltan). Cada pantalla con cada rol, sin errores de JavaScript ni violaciones de la política de contenido; una prueba por cada script propio; la caché de los estáticos medida en el servidor.
+- **Dependencias al día:** psycopg 3.3.9, tzdata 2026.6, pytest 9.2.0 y Ruff 0.17.6 (que quitó dos `noqa` que no hacían nada).
+- **Medido y dejado como está.** A escala (unos 20 000 tickets, 366 pantallas con los cuatro roles): mediana de 10 ms y p95 de 128 ms (12,6 y 175 antes), sin errores y con las mismas consultas en cada pantalla. El riesgo de SLA se calcula dos veces en la carga de trabajo (unirlo ahorraría unos 30 ms de 230), el dashboard ordena los tickets prioritarios arrastrando filas anchas (unos 25 ms), `pg_database_size` tarda más de 100 ms en Windows y `create_app` cuesta unos 35 ms por test (Werkzeug compila las 114 reglas; se conserva una aplicación por test, a propósito). Sin código muerto, sin redirecciones abiertas y sin SQL armado con texto del usuario.
+- **Tests:** 5277 en total; las protecciones nuevas, con 27 mutaciones que se detectan todas.
+
 ## Próximo hito
 
 ```text
 v0.9.0 — Calidad visual, responsive y accesibilidad
 ```
 
-La revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro: los colores escritos a mano pasan a tokens `--wd-*` sin que el tema claro cambie (`docs/12_roadmap.md`, fase 9).
+En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la primera, la revisión previa, está hecha. El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
 
 Pendiente, sin fase asignada:
 
 - las columnas de impacto y urgencia de `tickets`, cuando existan sus catálogos;
-- las pestañas del detalle (Actividad, Archivos, Historial y Relaciones; hoy son tarjetas apiladas), el color y el orden de los estados y los modales (`v0.9.0`);
 
 ---
 
@@ -657,7 +678,7 @@ Pendiente, sin fase asignada:
 - JavaScript
 - Jinja2
 
-Bootstrap 5.3.8 y Bootstrap Icons 1.13.1 están integrados y se sirven **localmente** (sin CDN) desde `static/vendor/`, sin modificar y con su licencia MIT. `static/vendor/README.md` documenta versiones, origen y huellas SHA-256, y `.gitattributes` evita que Git altere sus saltos de línea. Las pantallas con el layout principal (administración, usuarios y dashboard) usan Bootstrap con la paleta del Design System (`static/css/theme.css`). El Login, el cambio de contraseña y las páginas de error mantienen su CSS propio (`auth.css`, `errors.css`) y no cargan Bootstrap.
+Bootstrap 5.3.8 y Bootstrap Icons 1.13.1 están integrados y se sirven **localmente** (sin CDN) desde `static/vendor/`, sin modificar y con su licencia MIT. `static/vendor/README.md` documenta versiones, origen y huellas SHA-256, y `.gitattributes` evita que Git altere sus saltos de línea. Las pantallas con el layout principal (administración, usuarios y dashboard) usan Bootstrap con la paleta del Design System (`static/css/theme.css`). El Login, el cambio de contraseña y las páginas de error mantienen su CSS propio (`auth.css`, `errors.css`) y no cargan Bootstrap. Las cuatro clases de página heredan la cabecera común de `templates/layouts/base.html`, todo el JavaScript propio se carga como módulo y los estáticos llevan en su URL la huella de su contenido (`static_assets.py`).
 
 Convención de rutas: las rutas internas se escriben en inglés (`/login`, `/dashboard`, `/users`, etc.) y la interfaz de usuario permanece en español.
 
@@ -666,7 +687,8 @@ Convención de rutas: las rutas internas se escriben en inglés (`/login`, `/das
 - Git
 - GitHub
 - VS Code
-- pytest
+- pytest (con `pytest-xdist`)
+- Playwright (pruebas en un navegador de verdad, con el Edge del equipo)
 - Ruff
 
 ---
@@ -811,6 +833,7 @@ WorkDesk/
 │       ├── scheduler.py
 │       ├── search.py
 │       ├── settings.py
+│       ├── static_assets.py
 │       ├── status_filter.py
 │       └── worktime.py
 ├── tests/
@@ -819,6 +842,7 @@ WorkDesk/
 │   ├── areas.py               # qué módulo de tests pertenece a qué área (marcadores de pytest)
 │   ├── demo_data.py           # los 108 tickets de demostración compartidos por los tests
 │   ├── seed_helpers.py, sla_helpers.py, ticket_helpers.py   # ayudantes compartidos
+│   ├── test_browser.py        # WorkDesk en un navegador de verdad (Playwright y el Edge del equipo)
 │   └── test_*.py              # un módulo por tema (autenticación, tickets, SLA, notificaciones, seeds...)
 │
 ├── .github/
@@ -2197,7 +2221,7 @@ El dashboard del Solicitante es el definitivo (ver «Dashboard del Solicitante»
 
 `templates/layouts/app.html` es el layout de las pantallas autenticadas (dashboard, administración y usuarios). Las pantallas de acceso y las páginas de error son independientes y no lo usan.
 
-- **Sidebar** de 248 px sobre `#111827` con icono y texto. Se contrae a 72 px (solo iconos, con tooltip) con el botón "Contraer"; la preferencia se guarda en `localStorage` (`static/js/common/layout.js`, mejora progresiva). Por debajo de 992 px se convierte en `offcanvas`.
+- **Sidebar** de 248 px sobre `#111827` con icono y texto. Se contrae a 72 px (solo iconos, con tooltip) con el botón "Contraer"; la preferencia se guarda en `localStorage` (`static/js/common/layout.js`, mejora progresiva) y `common/sidebar-state.js`, en el `<head>`, la aplica antes de pintar. Por debajo de 992 px se convierte en `offcanvas`.
 - **Topbar** de 64 px con avatar de iniciales, nombre, rol y menú de usuario (cambiar contraseña, cerrar sesión mediante POST con CSRF). En móvil: botón de menú, marca y avatar.
 - **Accesibilidad:** enlace "Saltar al contenido", `aria-current="page"` en la opción activa, foco visible y etiquetas ARIA.
 - **Avisos:** las categorías de `flash` (`success`, `error`, `warning`, `info`) se traducen a alertas de Bootstrap cerrables.
@@ -2327,7 +2351,7 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 
 - **Una forma de error** (`responses.py`, `json_error`): `{"ok": false, "error": "<código>", "message": "<texto>"}`, con códigos estables (`session_expired`, `lock_held`, `ticket_closed`) y sin caché. Las respuestas correctas conservan su forma (`{"ok": true}`, `{"ok": true, "released": bool}`, `{"unread": N}` y la de `/health`).
 - **Cabeceras en todas las respuestas** (`security/headers.py`, un único `after_request`; `setdefault`, así que una ruta que fija la suya, como la descarga de un adjunto, manda): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Content-Security-Policy`, `Cross-Origin-Opener-Policy` y `Cross-Origin-Resource-Policy` (`same-origin`), `Permissions-Policy` (sin cámara, micrófono, ubicación, pagos ni USB), `X-Permitted-Cross-Domain-Policies: none` y `Cache-Control: no-store` en todo lo que no sea un archivo estático. `Strict-Transport-Security` solo con `SESSION_COOKIE_SECURE=true`.
-- **La política de contenido** (`default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'`, `img-src 'self' data:`, `frame-ancestors 'none'`...) se apoya en dos hechos medidos: las 24 etiquetas `<script>` de las plantillas llevan `src` (no hay JavaScript en línea ni manejadores `on...=`) y solo quedan 5 atributos `style=` en línea, de datos (el ancho de la barra de SLA y el color de una prioridad), por eso los estilos admiten `'unsafe-inline'` y los scripts no.
+- **La política de contenido** (`default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' data:`, `frame-ancestors 'none'`...) no admite nada en línea: cada script es un archivo propio cargado como módulo y, desde la revisión previa a `v0.9.0`, ninguna plantilla tiene un `style=` (el largo de una barra es una clase de `sizes.css`). La descarga de un adjunto lleva su propia política, `default-src 'none'; sandbox`. `tests/test_frontend_conventions.py` y los tests de navegador lo vigilan.
 
 # 21. Logging
 
@@ -2486,12 +2510,12 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5188 tests (unos 4 min 47 s con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; varía con la carga del equipo)
+5277 tests (unos 4 min 51 s con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
 
-Hay seis redes de seguridad que no dependen de recordar nada al añadir código: `tests/test_route_protection.py` (toda ruta exige sesión y toda ruta POST exige CSRF), `tests/test_route_authorization.py` (propiedad del ticket y rol en cada ruta), `tests/test_pages_smoke.py` (todas las pantallas con los 108 tickets de demostración y un presupuesto de consultas por petición), `tests/test_migrations.py` (las migraciones suben, coinciden con los modelos, bajan y una instalación limpia funciona), `tests/test_docs_coherence.py` (variables de entorno, comandos, migraciones y rutas documentadas) y `tests/test_data_integrity.py` (ninguna clave foránea borra en cascada y toda tabla de eventos es de solo añadir; una tabla nueva queda cubierta sola).
+Hay siete redes de seguridad que no dependen de recordar nada al añadir código (la séptima, `tests/test_browser.py`: cada pantalla con cada rol en un navegador de verdad, sin errores de JavaScript ni violaciones de la política de contenido): `tests/test_route_protection.py` (toda ruta exige sesión y toda ruta POST exige CSRF), `tests/test_route_authorization.py` (propiedad del ticket y rol en cada ruta), `tests/test_pages_smoke.py` (todas las pantallas con los 108 tickets de demostración y un presupuesto de consultas por petición), `tests/test_migrations.py` (las migraciones suben, coinciden con los modelos, bajan y una instalación limpia funciona), `tests/test_docs_coherence.py` (variables de entorno, comandos, migraciones y rutas documentadas) y `tests/test_data_integrity.py` (ninguna clave foránea borra en cascada y toda tabla de eventos es de solo añadir; una tabla nueva queda cubierta sola).
 
 El relato por entrega —cuántos tests aportó cada una, qué cubre cada módulo y las pruebas de mutación que las defendieron— está en `docs/14_historial_de_implementacion.md`.
 

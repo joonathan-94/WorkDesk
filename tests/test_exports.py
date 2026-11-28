@@ -168,7 +168,7 @@ def test_an_xlsx_has_typed_cells_a_bold_header_and_a_frozen_first_row(app):
     assert sheet.freeze_panes == "A2"
     assert sheet["A2"].value == 7
     # Excel no guarda zonas horarias: llega la hora local, sin zona.
-    assert sheet["B2"].value == datetime(2026, 11, 18, 10, 0)  # noqa: DTZ001
+    assert sheet["B2"].value == datetime(2026, 11, 18, 10, 0)
     assert sheet["B2"].number_format == "dd-mm-yyyy hh:mm"
     assert sheet["C2"].value == 2.5
 

@@ -1096,6 +1096,13 @@ Ejemplos:
 
 No se construirá una SPA para el MVP.
 
+## Implementación (revisión previa a `v0.9.0`)
+
+- **Cada script es un módulo** (`<script type="module">`). Dos scripts clásicos de una misma página comparten el ámbito global: `layout.js` y `reassignment/select-all.js` declaraban los dos `const toggle`, y el segundo fallaba al cargarse (la casilla «marcar todos» de la reasignación nunca había funcionado). Un módulo tiene su propio ámbito, es estricto y se ejecuta cuando la página ya está construida. Solo dos scripts son clásicos, a propósito: el de Bootstrap (de terceros, define un global) y `common/sidebar-state.js`, que va en el `<head>` sin `defer` para aplicar la barra lateral contraída antes del primer pintado. `tests/test_frontend_conventions.py` lo vigila.
+- **Sin estilos en línea.** El largo de una barra dibujada en el servidor (reportes, SLA, carga de trabajo) es una clase de `static/css/sizes.css` (`wd-w-42`, `wd-h-42`), que pone el filtro `pct` (`formatting.py`). La barra de distribución por prioridad reparte sus anchos con el método del mayor resto (`percent_shares`), para que sumen exactamente 100.
+- **Una sola cabecera.** El layout principal, el inicio de sesión, el cambio de contraseña obligatorio y las páginas de error heredan de `templates/layouts/base.html` (codificación, `viewport` y favicons).
+- **Tests en un navegador de verdad** (`tests/test_browser.py`, Playwright con el Edge del equipo): cada pantalla con cada rol sin errores de JavaScript ni violaciones de la política de contenido, y una prueba por script propio.
+
 ---
 
 # 31. Bootstrap sin dependencia permanente de Internet
@@ -1741,6 +1748,16 @@ Usuario
 
 El backend siempre tendrá la decisión final.
 
+## 56.1. Lo que llega del navegador (revisión previa a `v0.9.0`)
+
+Todo lo que llega del navegador puede venir manipulado, y ningún valor llega crudo a una consulta. Un sondeo con valores extremos encontró errores 500 en unas veinte pantallas, de tres tipos, que ahora se tratan en un solo lugar cada uno:
+
+- **Números que no caben en la columna.** Un id de más de 19 cifras en una ruta (`/users/99999999999999999999`), en `?page=` o en un campo oculto hacía que PostgreSQL respondiera «bigint fuera de rango». El conversor `int` de todas las rutas está acotado a `bigint` (`query_params.IdConverter`, registrado en `create_app`): fuera de rango la ruta no coincide y la respuesta es 404, como con un id que no existe. Los ids, las páginas y las fechas de la URL se leen con `int_arg`, `page_arg` y `date_arg` (`query_params.py`), y lo que no corresponde se ignora como cualquier filtro inválido. Los números de los formularios caben en un `integer` (`OptionalIntegerField`), porque con ellos se comparan versiones y órdenes. `parse_int` (`cleaning.py`) solo acepta dígitos ASCII: `int()` admite también «1_000» y dígitos de otros alfabetos.
+- **El carácter nulo.** PostgreSQL no admite `\x00` en un texto: una búsqueda, un formulario o un nombre de usuario que lo traían hacían fallar la consulta, también la del inicio de sesión. Nadie lo escribe con el teclado, así que la petición entera se rechaza con 400 antes de que nada la lea (`security/request_checks.py`; se registra después del tope de las subidas, porque leer el formulario lee el cuerpo). El navegador (`User-Agent`), que no escribe la persona, se guarda sin caracteres de control.
+- **Fechas en el límite del calendario.** `hasta=9999-12-31` necesitaba el día siguiente, que Python no puede representar. Una fecha de filtro debe estar entre 1900 y 9998.
+
+`tests/test_input_limits.py` recorre todas las rutas con un número: el id más grande posible encaja (y, sin sesión, pide iniciarla) y uno más es un 404. Una ruta nueva queda cubierta sola.
+
 ---
 
 # 57. Separación de comentarios internos
@@ -1788,6 +1805,8 @@ Se evitarán recursos externos innecesarios, facilitando una política de conten
 ```text
 'self'
 ```
+
+**Implementación (revisión previa a `v0.9.0`).** La política (`security/headers.py`) solo admite lo que sirve WorkDesk, y desde esta entrega ni los scripts ni los estilos admiten `'unsafe-inline'`: ya no queda ningún `style=` en las plantillas. Si alguien lograra inyectar HTML, tampoco podría añadir estilos propios, con los que se puede, por ejemplo, leer datos de la página con selectores. Bootstrap sigue funcionando, porque cambia estilos desde su script (`element.style`) y eso la política no lo prohíbe. La descarga de un adjunto lleva además su propia política, `default-src 'none'; sandbox`: el archivo lo subió una persona y, si un navegador llegara a mostrarlo en lugar de descargarlo, no podría ejecutar nada en el origen de WorkDesk. Los tests de navegador fallan ante cualquier violación (`securitypolicyviolation`), y `tests/test_frontend_conventions.py` ante cualquier estilo en línea.
 
 ---
 
@@ -3309,6 +3328,8 @@ Con unos 3000 tests, preparar y limpiar una base por test llegó a ser el 83 % d
 - **Instantáneas** de los estados caros de construir (los 108 tickets de demostración): se construyen una vez por proceso y cada test restaura una copia exacta en milisegundos.
 - **Paralelo** (`pytest-xdist`): cada proceso trabaja en su propio esquema de PostgreSQL dentro de `workdesk_test`, sin crear bases nuevas ni permisos adicionales.
 - **Áreas por marcador** (`tests/areas.py`) para ejecutar solo lo que corresponde mientras se desarrolla; antes de un commit o un Pull Request se ejecuta siempre la suite completa.
+- **Respuestas cerradas** (revisión previa a `v0.9.0`). El cliente de pruebas (`ClosingClient`, en `conftest.py`) lee cada respuesta entera al recibirla y cierra el cuerpo de la petición. Antes, una descarga dejaba su archivo abierto hasta que lo recogía el recolector de basura, y una subida grande dejaba el suyo; en Windows un archivo abierto no se puede borrar y la limpieza de la carpeta temporal podía fallar al azar. Los avisos de recursos sin cerrar se muestran siempre (`pytest.ini`), para que una fuga nueva no pase inadvertida.
+- **Un navegador de verdad** (revisión previa a `v0.9.0`). `tests/test_browser.py` sirve la aplicación del test con un servidor real, en otro hilo y en un puerto libre, sobre la misma base, y la abre con Playwright y el Edge del equipo (`WORKDESK_TEST_BROWSER` elige otro). Recorre cada pantalla con cada rol y comprueba cada script propio y la caché de los estáticos. Sin Playwright o sin el navegador, esas pruebas se saltan.
 
 ---
 
@@ -3393,6 +3414,17 @@ Podrán aplicarse:
 - precarga selectiva.
 
 Una capa de cache adicional deberá justificarse mediante medición.
+
+## 136.1. La caché de los estáticos (revisión previa a `v0.9.0`)
+
+Flask servía los estáticos con `Cache-Control: no-cache`: el navegador los guardaba, pero en cada navegación volvía a preguntar por cada uno (unos 16 por pantalla, con su respuesta 304 y su paso por la aplicación). `static_assets.py` aplica la **caché con huella**:
+
+- `url_for('static', ...)` añade sola la huella del contenido (`?v=` y 16 cifras del SHA-256), así que ninguna plantilla cambia;
+- la respuesta cuya huella coincide con el archivo actual se guarda un año (`public, max-age=31536000, immutable`); una huella vieja o inventada recibe el archivo de hoy con la caché de siempre, así que nada equivocado queda fijado;
+- las fuentes de Bootstrap Icons ya traen la suya en la URL, y los archivos de `vendor/` nunca se modifican en su lugar;
+- la huella se recalcula si el archivo cambia (no hace falta reiniciar en desarrollo).
+
+Además, el tipo de cada estático se fija al crear la aplicación: en Windows, Python lo lee del registro del sistema, donde algunos programas dejan `.js` como `text/plain`, y un script con ese tipo no se ejecuta. Un test de navegador comprueba que, de vuelta a una pantalla ya vista, el servidor no recibe ninguna petición de un estático.
 
 ---
 

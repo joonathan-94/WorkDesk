@@ -11,6 +11,7 @@ from flask import abort, jsonify, redirect, render_template, request, url_for
 from flask_login import login_required
 
 from ..extensions import db
+from ..query_params import page_arg
 from ..security import current_actor
 from . import bp
 from .service import (
@@ -106,10 +107,8 @@ def _view() -> str:
 
 
 def _page() -> int:
-    try:
-        return max(int(request.values.get("page", 1)), 1)
-    except ValueError:
-        return 1
+    # Los botones de la lista mandan la página en el formulario; la lista, en la URL.
+    return page_arg(source=request.values)
 
 
 def _back_to_list():

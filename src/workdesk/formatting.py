@@ -107,3 +107,43 @@ def local_datetime(value: datetime | None) -> str:
         value = value.replace(tzinfo=UTC)
 
     return value.astimezone(app_zone()).strftime("%d-%m-%Y %H:%M")
+
+
+# --- Barras dibujadas en el servidor -----------------------------------------------------
+#
+# La política de contenido no admite estilos en línea (`style="width: 42%"`), así que el largo
+# de una barra es una clase (`wd-w-42` o `wd-h-42`, en `static/css/sizes.css`): un entero
+# entre 0 y 100.
+
+
+def percent_step(value: float | None) -> int:
+    """Un porcentaje como el entero de su clase de tamaño: entre 0 y 100, y nunca 0 si el
+    valor no es 0 (una barra con algo nunca desaparece)."""
+    number = float(value or 0)
+
+    if number <= 0:
+        return 0
+
+    return min(100, max(1, round(number)))
+
+
+def percent_shares(counts: list[int]) -> list[int]:
+    """El porcentaje entero de cada parte de un total, sumando exactamente 100.
+
+    Redondear cada parte por separado puede sumar 99 o 101 (tres tercios dan 33 + 33 + 33)
+    y dejar un hueco al final de la barra. Con el método del mayor resto, cada parte recibe
+    su parte entera y los puntos que faltan van a las de mayor fracción.
+    """
+    total = sum(counts)
+
+    if total <= 0:
+        return [0] * len(counts)
+
+    exact = [count * 100 / total for count in counts]
+    shares = [int(value) for value in exact]
+    by_remainder = sorted(range(len(counts)), key=lambda i: exact[i] - shares[i], reverse=True)
+
+    for index in by_remainder[: 100 - sum(shares)]:
+        shares[index] += 1
+
+    return shares

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from argon2 import PasswordHasher
+from flask.testing import FlaskClient
 
 from src.workdesk import create_app
 from src.workdesk.extensions import db
@@ -73,6 +74,35 @@ def _app_config(uploads_dir) -> dict:
     }
 
 
+class ClosingClient(FlaskClient):
+    """El cliente de pruebas, con cada respuesta ya leída y cerrada.
+
+    Por defecto, el de Werkzeug deja la respuesta abierta hasta que alguien llama a
+    `close()`: una descarga (`send_file`) dejaba su archivo abierto hasta que lo recogía el
+    recolector de basura (`ResourceWarning: unclosed file`), y en Windows un archivo abierto
+    no se puede borrar, así que la limpieza de la carpeta temporal podía fallar al azar.
+    Leer la respuesta entera al recibirla (`buffered`) la cierra en el acto; el contenido es
+    el mismo. Por lo mismo se cierra el cuerpo de la petición: el de una subida grande viaja
+    en un archivo temporal que Werkzeug no cierra.
+    """
+
+    def open(self, *args, buffered=True, **kwargs):
+        response = super().open(*args, buffered=buffered, **kwargs)
+        body = response.request.environ.get("wsgi.input")
+
+        if body is not None:
+            body.close()
+
+        return response
+
+
+def _build_app(uploads_dir, overrides=None):
+    test_app = create_app(_app_config(uploads_dir) | (overrides or {}))
+    test_app.test_client_class = ClosingClient
+
+    return test_app
+
+
 def pytest_collection_modifyitems(items):
     """Marca cada test con su área y, si no usa la base de datos, como `unit`.
 
@@ -112,7 +142,7 @@ def _schema(tmp_path_factory):
 
 @pytest.fixture()
 def app(tmp_path, _schema):
-    app = create_app(_app_config(tmp_path / "uploads"))
+    app = _build_app(tmp_path / "uploads")
 
     yield app
 
@@ -135,7 +165,7 @@ def make_app(app, tmp_path):
     built = []
 
     def build(**overrides):
-        other = create_app(_app_config(tmp_path / f"uploads-{len(built)}") | overrides)
+        other = _build_app(tmp_path / f"uploads-{len(built)}", overrides)
         built.append(other)
 
         return other

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>{% block title %}{% endblock %} | WorkDesk</title>
+
+    {# Los favicons oficiales (static/img/brand), iguales en todas las pantallas. #}
+    <link
+        rel="icon"
+        type="image/svg+xml"
+        href="{{ url_for('static', filename='img/brand/favicon.svg') }}"
+    >
+
+    <link
+        rel="icon"
+        type="image/png"
+        sizes="32x32"
+        href="{{ url_for('static', filename='img/brand/favicon-32x32.png') }}"
+    >
+
+    <link
+        rel="shortcut icon"
+        href="{{ url_for('static', filename='img/brand/favicon.ico') }}"
+    >
+
+    <link
+        rel="apple-touch-icon"
+        sizes="180x180"
+        href="{{ url_for('static', filename='img/brand/apple-touch-icon.png') }}"
+    >
+
+    {# Las hojas de estilo y, si hace falta, un script que deba ejecutarse antes de pintar. #}
+    {% block head %}{% endblock %}
+</head>
+
+<body{% block body_attributes %}{% endblock %}>
+    {% block body %}{% endblock %}
+</body>
+</html>

@@ -349,6 +349,16 @@ WorkDesk tendrá un tema oscuro después del MVP y el tema claro actual es su re
 
 Detalle en `docs/11_diseno_de_pantallas.md`, sección 41.1.
 
+## Scripts y estilos
+
+La política de contenido (`security/headers.py`) no admite JavaScript ni estilos en línea, y `tests/test_frontend_conventions.py` lo vigila:
+
+- cada script es un archivo propio cargado como módulo (`<script type="module" src="...">`); solo el de Bootstrap y `common/sidebar-state.js` son clásicos, a propósito;
+- nada de `style=` ni `<style>` en las plantillas: el largo de una barra es una clase de `static/css/sizes.css` (filtro `pct`);
+- los estáticos se referencian siempre con `url_for('static', ...)`, que añade la huella de su contenido para la caché (`static_assets.py`).
+
+Lo que hace el JavaScript se prueba en un navegador de verdad (`tests/test_browser.py`, Playwright con el Edge del equipo; sin él, esas pruebas se saltan).
+
 ---
 
 # 12. Git

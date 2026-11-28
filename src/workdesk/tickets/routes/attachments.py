@@ -16,6 +16,7 @@ from flask_wtf import FlaskForm
 
 from ...extensions import db
 from ...security import can_attach_files, can_delete_attachment, current_actor
+from ...security.headers import ATTACHMENT_POLICY
 from .. import bp
 from ..attachments import (
     add_attachments,
@@ -110,6 +111,8 @@ def download_ticket_attachment(public_id: str, attachment_id: int):
     )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Cache-Control"] = "private, no-store"
+    # Más estricta que la general: el contenido lo subió una persona (`security/headers.py`).
+    response.headers["Content-Security-Policy"] = ATTACHMENT_POLICY
 
     return response
 
