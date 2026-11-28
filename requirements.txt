@@ -11,7 +11,7 @@ python-dotenv==1.2.4
 # Base de datos
 Flask-SQLAlchemy==3.1.1
 Flask-Migrate==4.1.0
-psycopg[binary]==3.3.6
+psycopg[binary]==3.3.9
 
 # Autenticación y seguridad
 Flask-Login==0.6.3
@@ -26,4 +26,4 @@ openpyxl==3.1.5
 
 # Zona horaria: zoneinfo (docs/10) necesita esta base de datos en Windows,
 # que no trae la suya.
-tzdata==2026.5
+tzdata==2026.6

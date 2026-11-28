@@ -301,17 +301,19 @@ def test_a_backup_of_another_schema_is_refused(app, at_head):
         _plan(app, backup.path)
 
 
-def test_nobody_else_may_be_connected(app, at_head):
+def test_nobody_else_may_be_connected(app, make_app, at_head):
     backup = _backup(app)
+    plan = _plan(app, backup.path)
+    # Otra persona: otra aplicación, con su propio motor. Con una conexión del motor de esta
+    # aplicación no sería «otra persona», y la restauración, que suelta sus propias
+    # conexiones, la dejaría huérfana (un aviso de conexión sin cerrar).
+    other = make_app()
 
-    with app.app_context():
-        plan = plan_restore(backup.path)
+    with other.app_context(), db.engine.connect() as somebody_else:
+        somebody_else.execute(text("SELECT 1"))
 
-        with db.engine.connect() as somebody_else:
-            somebody_else.execute(text("SELECT 1"))
-
-            with pytest.raises(RestoreRefused, match="conexiones más"):
-                restore_backup(plan, now=LATER)
+        with app.app_context(), pytest.raises(RestoreRefused, match="conexiones más"):
+            restore_backup(plan, now=LATER)
 
     assert _restore_events(app) == []
 

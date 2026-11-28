@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, breadcrumb, active_badge %}
+{% from "_ui_macros.html" import page_header, breadcrumb, active_badge, priority_badge %}
 
 {% block title %}{{ screen.title }}{% endblock %}
 
@@ -26,16 +26,8 @@
         {% elif key == 'nivel' %}
             {{ item.nivel }}
         {% elif key == 'color' %}
-            {% if item.color and item.color|length == 7 and item.color.startswith('#') %}
-                <span
-                    class="color-swatch"
-                    style="background-color: {{ item.color }}"
-                    aria-hidden="true"
-                ></span>
-                <span class="small text-secondary">{{ item.color }}</span>
-            {% else %}
-                —
-            {% endif %}
+            {# El color se ve tal como lo usa la aplicación: en la insignia de la prioridad. #}
+            {{ priority_badge(item) }}
         {% elif key == 'tipo' %}
             {{ item.tipo_nombre or '—' }}
         {% elif key == 'texto_libre' %}

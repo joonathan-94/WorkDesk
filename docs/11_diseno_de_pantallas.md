@@ -3088,9 +3088,11 @@ El tema oscuro se desarrollará después del MVP (`docs/12`, sección 32), pero 
 2. **Un color nuevo es un token nuevo.** Se añade en `static/css/app.css` con su valor del tema claro y un nombre por su función, no por su aspecto (`--wd-warning`, no `--wd-amber`).
 3. **El tema claro actual es la referencia y no cambia:** azul principal `#1D4ED8`, fondo `#F1F5F9`, superficies `#FCFCFD`, texto `#111827` y `#64748B`, bordes `#DDE3EA`, verde `#16A34A`, ámbar `#F59E0B`, rojo `#EF4444`, morado `#7C3AED` y sidebar `#111827`. El tema oscuro se deriva de ella conservando la jerarquía y el significado de cada color (el rojo sigue siendo destructivo, el ámbar advertencia...).
 4. **Marca:** variante principal sobre fondos claros y variante inversa sobre oscuros (las inversas ya existen).
-5. **Colores guardados en la base de datos** (los de estados y prioridades, hoy un hexadecimal por registro): tendrán que adaptarse al tema oscuro. Es una decisión abierta de esa fase (derivar una variante automáticamente o guardar un segundo color).
+5. **Colores guardados en la base de datos** (los de estados y prioridades, hoy un hexadecimal por registro): tendrán que adaptarse al tema oscuro. Decidido al planificar `v0.9.0` (`docs/12`, fase 9): pasan a ser un **tono** de una paleta cerrada (no un hexadecimal), y cada tono es un par de tokens que el tema oscuro redefine.
+6. **Sin estilos en línea.** La política de contenido no admite `style=` (revisión previa a `v0.9.0`): el largo de una barra dibujada en el servidor es una clase de `static/css/sizes.css` (`wd-w-42`, `wd-h-42`) y el color de una prioridad se muestra con su insignia.
+7. **Cada script es un módulo** (`<script type="module">`), salvo el de Bootstrap y `common/sidebar-state.js`, que aplica la barra lateral contraída antes de pintar.
 
-**Estado actual.** Existen 13 variables `--wd-*` en `app.css` (10 de color), pero `theme.css`, `layout.css`, `auth.css` y `errors.css` todavía repiten alrededor de 80 valores hexadecimales. En `v0.9.0` (calidad visual) se convierten en tokens sin cambiar el aspecto del tema claro, y se amplía el catálogo (superficies, bordes, estados, insignias, sidebar y topbar) para que el tema oscuro solo tenga que redefinir valores.
+**Estado actual.** Existen 13 variables `--wd-*` en `app.css` (10 de color), pero `theme.css`, `layout.css`, `auth.css` y `errors.css` todavía escriben 95 colores a mano (unos 60 valores distintos; `tests/test_frontend_conventions.py` lleva la cuenta y solo deja que baje). En `v0.9.0` (calidad visual) se convierten en tokens sin cambiar el aspecto del tema claro, y se amplía el catálogo (superficies, bordes, estados, insignias, sidebar y topbar) para que el tema oscuro solo tenga que redefinir valores.
 
 ---
 

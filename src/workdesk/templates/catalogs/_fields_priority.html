@@ -1,4 +1,5 @@
 {% from "_form_macros.html" import text_field, textarea_field %}
+{% from "_ui_macros.html" import priority_badge %}
 
 {{ text_field(form.nombre, required=True, maxlength=100, autofocus=True) }}
 
@@ -8,16 +9,7 @@
     <span class="form-label d-block">Nivel y color</span>
 
     <p class="mb-1">
-        Nivel {{ item.nivel }}
-        {% if item.color and item.color|length == 7 and item.color.startswith('#') %}
-            ·
-            <span
-                class="color-swatch"
-                style="background-color: {{ item.color }}"
-                aria-hidden="true"
-            ></span>
-            {{ item.color }}
-        {% endif %}
+        Nivel {{ item.nivel }} · {{ priority_badge(item) }}
     </p>
 
     <div class="form-text">

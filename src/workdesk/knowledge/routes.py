@@ -7,6 +7,7 @@ responde 404, igual que uno inexistente.
 from flask import abort, render_template, request
 from flask_login import current_user, login_required
 
+from ..query_params import int_arg, page_arg
 from ..security import (
     can_create_article,
     can_deactivate_article,
@@ -40,13 +41,13 @@ def index():
     query = request.args.get("q", "").strip()[:MAX_QUERY_LENGTH]
     categories = categories_with_articles(current_user)
     names = {category.id: category.nombre for category, _count in categories}
-    category_id = request.args.get("categoria", type=int)
+    category_id = int_arg("categoria")
 
     # Una categoría sin artículos legibles (o inventada) no filtra: se ignora.
     if category_id not in names:
         category_id = None
 
-    page = max(request.args.get("page", 1, type=int), 1)
+    page = page_arg()
     searching = bool(query) or category_id is not None
 
     return render_template(

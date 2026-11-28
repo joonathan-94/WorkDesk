@@ -6,11 +6,16 @@
 -r requirements.txt
 
 # Testing
-pytest==9.1.1
+pytest==9.2.0
 
 # Ejecución de la suite en paralelo (un esquema de PostgreSQL por proceso;
 # ver README, sección «Tests»).
 pytest-xdist==3.8.0
 
+# Pruebas en un navegador de verdad (tests/test_browser.py): JavaScript, política de
+# contenido y caché. Usa el Edge instalado en el equipo (no descarga navegadores); sin él,
+# esas pruebas se saltan.
+playwright==1.65.2
+
 # Calidad y análisis estático de código
-ruff==0.16.7
+ruff==0.17.6

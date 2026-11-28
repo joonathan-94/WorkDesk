@@ -120,7 +120,7 @@ La última versión estable es **`v0.8.0 — Reportes, auditoría y backups`** y
 | `v0.7.0` | Se administra desde la web y guarda lo aprendido: configuración sin tocar el `.env`, avisos configurables, base de conocimiento y advertencia de duplicados | 4681 |
 | `v0.8.0` | Rinde cuentas y se protege: reportes con exportación a CSV y Excel, auditoría consultable con el registro de accesos, respaldos firmados con su restauración, retención y una conexión con la base que nunca se queda esperando | 5188 |
 
-Hoy la suite cuenta con **5188 tests automatizados**. El relato completo de cada versión (qué se decidió, qué errores se encontraron y cómo se corrigieron) está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md). Si vienes de una versión anterior, mira cómo [actualizar una instalación existente](#actualizar-una-instalación-existente) y el [recorrido de prueba](#recorrido-de-prueba).
+Hoy la suite cuenta con **5277 tests automatizados** (la fase `v0.9.0` está en curso: su primera entrega revisó todo lo construido y añadió las pruebas en un navegador de verdad). El relato completo de cada versión (qué se decidió, qué errores se encontraron y cómo se corrigieron) está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md). Si vienes de una versión anterior, mira cómo [actualizar una instalación existente](#actualizar-una-instalación-existente) y el [recorrido de prueba](#recorrido-de-prueba).
 
 ### Próximo hito
 
@@ -170,12 +170,12 @@ WorkDesk es una aplicación 100 % local o de intranet, por decisión del proyect
 - Flask-Migrate `4.1.0`
 - SQLAlchemy
 - PostgreSQL
-- psycopg `3.3.6`
+- psycopg `3.3.9`
 - Flask-Login `0.6.3`
 - argon2-cffi `25.1.0`
 - Flask-WTF `1.3.0`
 - python-dotenv `1.2.4`
-- tzdata `2026.5` (base de zonas horarias para mostrar las fechas en hora local; Windows no trae la suya)
+- tzdata `2026.6` (base de zonas horarias para mostrar las fechas en hora local; Windows no trae la suya)
 - openpyxl `3.1.5` (exportación a Excel)
 
 ### Frontend
@@ -189,14 +189,17 @@ Implementado actualmente con:
 
 Las pantallas administrativas usan Bootstrap 5 y Bootstrap Icons, servidos localmente (sin CDN) desde `src/workdesk/static/vendor/`, con la paleta del Design System de WorkDesk. Las pantallas de acceso (login y cambio de contraseña) usan CSS propio.
 
+Todo el JavaScript es una mejora progresiva cargada como módulo (las pantallas funcionan sin él) y no hay JavaScript ni estilos en línea, así que la política de contenido puede prohibirlos. Los archivos estáticos llevan en su URL la huella de su contenido y el navegador los guarda un año: al pasar de una pantalla a otra no vuelve a pedir ninguno.
+
 ### Desarrollo y calidad
 
 - Git
 - GitHub
 - VS Code
 - Alembic / Flask-Migrate
-- pytest `9.1.1`
-- Ruff `0.16.7`
+- pytest `9.2.0`
+- Ruff `0.17.6`
+- Playwright `1.65.2` (pruebas en un navegador de verdad, con el Edge instalado en el equipo)
 
 ---
 
@@ -738,6 +741,11 @@ Si ya tenías WorkDesk funcionando con una versión anterior (por ejemplo, `v0.3
 Si vienes de una versión anterior a la que incluye el planificador, la migración marca como ya avisado lo que los SLA en marcha habían alcanzado, así que la primera ejecución de `run-scheduler` no te avisa de todo lo atrasado. Lo contrario ocurre con `sla-rebuild` (paso 4): los períodos que crea para tickets antiguos empiezan sin marcas, y el planificador avisará una sola vez de los que ya estén vencidos. Las variables nuevas (`AUTO_CLOSE_HOURS` y `SCHEDULER_INTERVAL_SECONDS`) tienen valor por defecto: no hace falta tocar tu `.env`.
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
+
+Al pasar de `v0.8.0` a la fase en curso, `v0.9.0`, conviene saber que:
+
+- **No hay migraciones.** El paso 1 actualiza `psycopg` y `tzdata` (la base de zonas horarias) e instala **Playwright**, que solo usan las pruebas en el navegador.
+- **El navegador guarda los estilos y los scripts un año.** Cada URL lleva la huella de su archivo, así que al actualizar WorkDesk el navegador pide los nuevos solo: no hace falta vaciar la caché.
 
 Al pasar de `v0.7.0` a `v0.8.0` conviene saber que:
 
@@ -1581,13 +1589,14 @@ La seguridad no es una capa que se añadió al final: cada entrega la revisa, y 
 - Un ticket que no puedes ver responde **404**, igual que uno que no existe: así no se puede descubrir qué números existen.
 - **CSRF** en todo lo que cambia algo.
 - **Cabeceras de seguridad en todas las respuestas** (`security/headers.py`):
-  - una política de contenido (CSP) que solo permite lo que sirve WorkDesk, sin JavaScript en línea;
+  - una política de contenido (CSP) que solo permite lo que sirve WorkDesk, sin JavaScript ni estilos en línea;
   - no se puede incrustar en otra página;
   - aislamiento entre orígenes (`Cross-Origin-Opener-Policy` y `Cross-Origin-Resource-Policy`);
   - sin acceso a cámara, micrófono, ubicación ni pagos (`Permissions-Policy`);
   - `nosniff`, `Referrer-Policy`;
   - nada en caché si tiene datos de la sesión.
-- Los archivos adjuntos se comprueban por su contenido (no por lo que dice el navegador), se guardan con un nombre interno aleatorio y se descargan siempre como archivo.
+- Los archivos adjuntos se comprueban por su contenido (no por lo que dice el navegador), se guardan con un nombre interno aleatorio y se descargan siempre como archivo, con una política de contenido propia que no deja ejecutar nada.
+- **Nada de lo que llega del navegador llega crudo a una consulta:** un número que no cabe en la base (`/users/99999999999999999999`) es un 404, una página o una fecha fuera de rango se ignoran como cualquier filtro inválido, y una petición con el carácter nulo (que PostgreSQL no admite en un texto) se rechaza antes de leerla. Una prueba recorre todas las rutas con un número.
 
 **Al arrancar**
 
@@ -1647,12 +1656,12 @@ WorkDesk utiliza `pytest`.
 La suite dispone actualmente de:
 
 ```text
-4970 tests
+5277 tests
 ```
 
 Los tests cubren, por área (la tabla de más abajo las lista): autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida (con las carreras entre dos personas probadas con dos hilos); SLA, calendario laboral y planificador; notificaciones internas; los comandos que cargan datos de demostración; y la plataforma.
 
-Hay seis redes de seguridad que no dependen de recordar nada al añadir código:
+Hay siete redes de seguridad que no dependen de recordar nada al añadir código:
 
 - **`tests/test_route_protection.py` y `tests/test_route_authorization.py`** recorren el mapa de rutas real: toda ruta exige sesión, toda ruta POST exige token CSRF, el ticket ajeno responde 404 y el rol sin permiso, 403. Una ruta nueva queda cubierta sin tocar el test.
 - **`tests/test_pages_smoke.py`** abre todas las pantallas con los 108 tickets de demostración para cada rol y vigila un **presupuesto de consultas** por petición: si una pantalla empieza a hacer una consulta por fila, falla aunque funcione bien con pocos datos.
@@ -1660,10 +1669,11 @@ Hay seis redes de seguridad que no dependen de recordar nada al añadir código:
 - **`tests/test_docs_coherence.py`** exige que cada variable de entorno, comando propio, migración y ruta figuren en el README, `.env.example` y `PROJECT_CONTEXT.md`.
 - **`tests/test_security_headers.py`** vigila las cabeceras de seguridad de todas las respuestas y la forma común de los errores JSON.
 - **`tests/test_data_integrity.py`** recorre el esquema: ninguna clave foránea borra en cascada y toda tabla de eventos (auditoría, historial y las que vengan) rechaza que se modifiquen o borren sus filas. Una tabla nueva queda cubierta sin tocar el test.
+- **`tests/test_browser.py`** abre WorkDesk en un navegador de verdad (Playwright, con el Edge del equipo): cada pantalla con cada rol, sin errores de JavaScript ni violaciones de la política de contenido, y una prueba por cada script propio. Así se descubrió que la casilla «marcar todos» de la reasignación nunca había funcionado.
 
 El detalle de qué cubre cada módulo y cuántos tests aportó cada entrega está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md).
 
-Para ejecutarlos hacen falta el entorno virtual activo, PostgreSQL en ejecución, la base `workdesk_test` creada y `TEST_DATABASE_URL` definida en `.env` (ver [Configuración de PostgreSQL](#configuración-de-postgresql) y [Variables de entorno](#variables-de-entorno)). No hace falta aplicar migraciones ni cargar datos: la suite crea sus propias tablas. `requirements-dev.txt` trae lo necesario, incluido `pytest-xdist` para ejecutarla en paralelo.
+Para ejecutarlos hacen falta el entorno virtual activo, PostgreSQL en ejecución, la base `workdesk_test` creada y `TEST_DATABASE_URL` definida en `.env` (ver [Configuración de PostgreSQL](#configuración-de-postgresql) y [Variables de entorno](#variables-de-entorno)). No hace falta aplicar migraciones ni cargar datos: la suite crea sus propias tablas. `requirements-dev.txt` trae lo necesario, incluido `pytest-xdist` para ejecutarla en paralelo y Playwright para las pruebas en el navegador. Esas pruebas usan el **Microsoft Edge** que trae Windows, sin descargar navegadores; si no está, se saltan (como las de los respaldos sin `pg_dump`). Para usar otro: `WORKDESK_TEST_BROWSER=chrome`, o `chromium` después de `playwright install chromium`.
 
 ### Ejecutar los tests
 
@@ -1690,10 +1700,12 @@ Cada test lleva el marcador de su **área** (la lista de módulos de cada una es
 | `tickets` | El núcleo de tickets y todo su ciclo de vida |
 | `knowledge` | La base de conocimiento: artículos, permisos y búsqueda |
 | `dashboards` | Los dashboards por rol y la carga de trabajo |
-| `reports` | Los reportes operativos y sus definiciones |
+| `reports` | Los reportes operativos, sus definiciones y la exportación a CSV y Excel |
+| `backups` | Los respaldos, la restauración, el estado del sistema y la retención |
 | `sla` | Tiempo laboral, calendario, políticas y períodos de SLA |
 | `notifications` | Notificaciones internas y los avisos por eventos |
 | `seeds` | Los comandos que cargan datos de demostración |
+| `browser` | WorkDesk en un navegador de verdad: JavaScript, política de contenido y caché |
 | `unit` | Se asigna sola a los tests que no usan la base de datos |
 
 **Qué correr mientras desarrollas.** Las áreas se apoyan unas en otras (los servicios de tickets alimentan al SLA, a los avisos y a los datos de demostración), así que según lo que toques basta con:
@@ -1706,12 +1718,12 @@ Cada test lleva el marcador de su **área** (la lista de módulos de cada una es
 | `auth/`, `security/` o `account/` | `-m "auth or platform"` |
 | `users/`, `groups/` o `catalogs/` | `-m "users or groups or catalogs"` |
 | `seeds/` | `-m seeds` |
-| Una plantilla, CSS o JavaScript | El área de esa pantalla y `-m platform` |
+| Una plantilla, CSS o JavaScript | El área de esa pantalla, `-m platform` y `-m browser` |
 | Modelos o migraciones | La suite completa |
 
 Esto acorta el ciclo de desarrollo, pero **antes de un commit o de un Pull Request se ejecuta siempre la suite completa**.
 
-**Cuánto tarda la suite completa** (medido en el equipo de desarrollo del proyecto, con 6 núcleos físicos): unos **4 min 12 s en paralelo** (`-n 6`) con los 4746 tests de `v0.8.0`; varía con lo que esté haciendo el equipo a la vez. Ha tenido dos optimizaciones medidas. La primera, con unos 3000 tests, la bajó de unos 34 minutos a unos 4 en paralelo. Después creció con las pruebas de pantallas con datos reales, de migraciones y de instalación limpia, hasta 6 min 54 s con 4728 tests. La segunda (`v0.8.0`, entrega 2) la devolvió a 4 min 12 s reutilizando las conexiones entre tests y abaratando Argon2id solo en la suite (ver [Cómo se aísla cada test](#cómo-se-aísla-cada-test)). La prueba más larga es la de instalación limpia (unos 30 s), porque lanza los comandos reales. El número de procesos de `-n` conviene que sea el de núcleos físicos de tu equipo: con más no se gana tiempo (medido al optimizar: 4 procesos: 5 min; 6: 4,3 min; 8: 4,2 min; 12: 4,5 min). Con `pytest-xdist` el reparto por defecto es el mejor (`--dist worksteal` no mejoró nada).
+**Cuánto tarda la suite completa** (medido en el equipo de desarrollo del proyecto, con 6 núcleos físicos): unos **4 min 51 s en paralelo** (`-n 6`) con sus 5277 tests, incluidas las pruebas en el navegador; varía con lo que esté haciendo el equipo a la vez. Con los 4746 tests de `v0.8.0` eran 4 min 12 s. Ha tenido dos optimizaciones medidas. La primera, con unos 3000 tests, la bajó de unos 34 minutos a unos 4 en paralelo. Después creció con las pruebas de pantallas con datos reales, de migraciones y de instalación limpia, hasta 6 min 54 s con 4728 tests. La segunda (`v0.8.0`, entrega 2) la devolvió a 4 min 12 s reutilizando las conexiones entre tests y abaratando Argon2id solo en la suite (ver [Cómo se aísla cada test](#cómo-se-aísla-cada-test)). La prueba más larga es la de instalación limpia (unos 30 s), porque lanza los comandos reales. El número de procesos de `-n` conviene que sea el de núcleos físicos de tu equipo: con más no se gana tiempo (medido al optimizar: 4 procesos: 5 min; 6: 4,3 min; 8: 4,2 min; 12: 4,5 min). Con `pytest-xdist` el reparto por defecto es el mejor (`--dist worksteal` no mejoró nada).
 
 Un módulo de tests nuevo debe añadirse a `tests/areas.py`: si no pertenece a ningún área, la recolección de pytest falla diciéndolo (así ninguno queda fuera de las ejecuciones por área).
 

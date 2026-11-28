@@ -197,13 +197,17 @@ def request_ip() -> str | None:
 
 
 def request_user_agent() -> str | None:
-    """El navegador de la petición actual, recortado al largo de la columna."""
+    """El navegador de la petición actual, recortado al largo de la columna.
+
+    Sin caracteres de control: la cabecera la manda el navegador (o quien fabrique la
+    petición), y un carácter nulo haría que PostgreSQL rechazara el registro, y con él el
+    inicio de sesión que lo guarda.
+    """
     if not has_request_context():
         return None
 
-    user_agent = request.user_agent.string
+    user_agent = "".join(
+        character for character in request.user_agent.string if character.isprintable()
+    ).strip()
 
-    if not user_agent:
-        return None
-
-    return user_agent[:MAX_USER_AGENT_LENGTH]
+    return user_agent[:MAX_USER_AGENT_LENGTH] or None

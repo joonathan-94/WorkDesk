@@ -3,7 +3,6 @@ RN-154).
 """
 
 from dataclasses import dataclass
-from datetime import date
 
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -28,7 +27,7 @@ from ...exports import (
     too_many_rows_message,
 )
 from ...extensions import db
-from ...query_params import choice_arg
+from ...query_params import choice_arg, date_arg, page_arg
 from ...security import STAFF_ROLES, current_actor, has_any_role
 from ...sla import periods as sla_periods
 from ...sla.evaluation import evaluate_tickets_sla
@@ -65,7 +64,7 @@ def list_tickets_page():
     is_staff, filters, tab, sort = listing.is_staff, listing.filters, listing.tab, listing.sort
     options = listing.options
 
-    page = max(request.args.get("page", 1, type=int), 1)
+    page = page_arg()
 
     # El mismo instante decide el filtro, las cuentas y las insignias de esta pantalla.
     now = sla_periods.current_time() if is_staff else None
@@ -250,8 +249,8 @@ def read_listing_filters(
         priority_id=choice_arg("prioridad", priorities),
         category_id=choice_arg("categoria", categories),
         location_id=choice_arg("ubicacion", locations),
-        created_from=_date_arg("desde"),
-        created_to=_date_arg("hasta"),
+        created_from=date_arg("desde"),
+        created_to=date_arg("hasta"),
         # El SLA es solo del personal: para un Solicitante el parámetro no existe.
         sla=(
             parse_filter(request.args.get("sla"))
@@ -264,16 +263,9 @@ def read_listing_filters(
         active_only=request.args.get("activos") == "1",
         # Solo un Solicitante tiene resoluciones que revisar.
         pending_review=not is_staff and request.args.get("revision") == "1",
-        closed_from=_date_arg("cerrado_desde"),
-        resolved_from=_date_arg("resuelto_desde"),
-        resolved_to=_date_arg("resuelto_hasta"),
+        closed_from=date_arg("cerrado_desde"),
+        resolved_from=date_arg("resuelto_desde"),
+        resolved_to=date_arg("resuelto_hasta"),
         # Como el SLA, solo del personal: para un Solicitante el parámetro no existe.
         inactive=is_staff and request.args.get("sin_actividad") == "1",
     )
-
-
-def _date_arg(name: str) -> date | None:
-    try:
-        return date.fromisoformat(request.args.get(name, ""))
-    except ValueError:
-        return None

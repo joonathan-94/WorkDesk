@@ -7,7 +7,6 @@ WorkDesk, y nunca llega crudo a la consulta. Las consultas están en `audit/quer
 
 import ipaddress
 import json
-from datetime import date
 
 from flask import abort, flash, redirect, render_template, request, url_for
 
@@ -40,6 +39,7 @@ from ..models import AuthEventType, TicketEvent
 from ..models.admin_audit_log import AuditResult
 from ..models.auth_event import AUTH_EVENT_LABELS
 from ..models.ticket_history import TICKET_EVENT_LABELS
+from ..query_params import date_arg, int_arg, page_arg
 from ..security import admin_only, can_view_audit, current_actor
 from ..tickets.history import describe_history_changes
 from . import bp
@@ -67,7 +67,7 @@ RESULT_OPTIONS = [
 @admin_only
 def audit():
     view, known_entities, filters = _read_audit()
-    pagination = audit_page(view, filters, page=request.args.get("page", 1, type=int))
+    pagination = audit_page(view, filters, page=page_arg())
     context = page_context(view, pagination.items)
 
     return render_template(
@@ -166,23 +166,16 @@ def _filters(view: AuditView, known_entities: list[str]) -> AuditFilters:
     result = request.args.get("resultado")
 
     return AuditFilters(
-        since=_date_arg("desde"),
-        until=_date_arg("hasta"),
+        since=date_arg("desde"),
+        until=date_arg("hasta"),
         person=request.args.get("persona", "").strip()[:MAX_PERSON_LENGTH],
         kind=kind if kind in kinds else None,
         entity_type=entity if entity in known_entities else None,
-        entity_id=request.args.get("entidad_id", type=int) if view is AuditView.ADMINISTRATIVA else None,
+        entity_id=int_arg("entidad_id") if view is AuditView.ADMINISTRATIVA else None,
         result=result if result in {code for code, _ in RESULT_OPTIONS} else None,
         ip=_ip_arg() if view is AuditView.ACCESOS else None,
         ticket=_ticket_arg() if view is AuditView.TICKETS else None,
     )
-
-
-def _date_arg(name: str) -> date | None:
-    try:
-        return date.fromisoformat(request.args.get(name, ""))
-    except ValueError:
-        return None
 
 
 def _ip_arg() -> str | None:

@@ -52,9 +52,12 @@ def _form_class(group: SettingsGroup):
         if field.is_switch:
             attributes[field.setting.key] = BooleanField(field.label)
         else:
+            # Sin tope propio: el servicio valida el rango de cada parámetro antes de guardar y
+            # lo explica con sus unidades («entre 1 y 8760»).
             attributes[field.setting.key] = OptionalIntegerField(
                 field.label,
                 validators=[InputRequired(message="Ingresa un número entero.")],
+                maximum=None,
             )
 
     return type("SettingsForm", (ReasonForm,), attributes)

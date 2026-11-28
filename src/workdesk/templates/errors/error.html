@@ -1,38 +1,8 @@
-<!doctype html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1"
-    >
+{% extends "layouts/base.html" %}
 
-    <title>{{ status_code }} | WorkDesk</title>
+{% block title %}{{ status_code }}{% endblock %}
 
-    <link
-        rel="icon"
-        type="image/svg+xml"
-        href="{{ url_for('static', filename='img/brand/favicon.svg') }}"
-    >
-
-    <link
-        rel="icon"
-        type="image/png"
-        sizes="32x32"
-        href="{{ url_for('static', filename='img/brand/favicon-32x32.png') }}"
-    >
-
-    <link
-        rel="shortcut icon"
-        href="{{ url_for('static', filename='img/brand/favicon.ico') }}"
-    >
-
-    <link
-        rel="apple-touch-icon"
-        sizes="180x180"
-        href="{{ url_for('static', filename='img/brand/apple-touch-icon.png') }}"
-    >
-
+{% block head %}
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='css/app.css') }}"
@@ -42,9 +12,11 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/errors.css') }}"
     >
-</head>
+{% endblock %}
 
-<body class="error-page">
+{% block body_attributes %} class="error-page"{% endblock %}
+
+{% block body %}
     <main class="error-layout">
         <section class="error-card">
             <div class="error-code">
@@ -67,5 +39,4 @@
             </a>
         </section>
     </main>
-</body>
-</html>
+{% endblock %}

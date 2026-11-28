@@ -9,6 +9,7 @@ que la explica y su valor es el total de ese listado.
 from flask import render_template, request, url_for
 
 from ..catalogs.service import list_priorities, list_states
+from ..formatting import percent_shares
 from ..models.estado import IN_PROGRESS_STATE_CODE, ON_HOLD_STATE_CODE
 from ..models.prioridad import CRITICAL_PRIORITY_CODE
 from ..query_params import choice_arg
@@ -95,6 +96,7 @@ def workload_page():
         data=data,
         rows=rows,
         max_active=max_active,
+        distribution=lambda row: distribution_segments(row.by_priority, data.priorities),
         list_link=list_link,
         critical_id=critical,
         in_progress_id=state_ids.get(IN_PROGRESS_STATE_CODE),
@@ -116,6 +118,15 @@ def workload_page():
         sorts=sorts,
         filtered=any((filters.group_id, filters.priority_id, filters.state_id, technician_id, search)),
     )
+
+
+def distribution_segments(by_priority: dict[int, int], priorities) -> list:
+    """Los segmentos de la barra de un técnico, de la prioridad más alta a la más baja:
+    (prioridad, tickets, ancho en porcentaje). Los anchos suman 100 (`percent_shares`)."""
+    present = [(priority, by_priority[priority.id]) for priority in reversed(priorities) if by_priority.get(priority.id)]
+    shares = percent_shares([count for _, count in present])
+
+    return [(priority, count, share) for (priority, count), share in zip(present, shares, strict=True)]
 
 
 def _filter_and_sort(rows, technician_id, search, sort):

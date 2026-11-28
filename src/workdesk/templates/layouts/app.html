@@ -1,38 +1,6 @@
-<!doctype html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1"
-    >
+{% extends "layouts/base.html" %}
 
-    <title>{% block title %}{% endblock %} | WorkDesk</title>
-
-    <link
-        rel="icon"
-        type="image/svg+xml"
-        href="{{ url_for('static', filename='img/brand/favicon.svg') }}"
-    >
-
-    <link
-        rel="icon"
-        type="image/png"
-        sizes="32x32"
-        href="{{ url_for('static', filename='img/brand/favicon-32x32.png') }}"
-    >
-
-    <link
-        rel="shortcut icon"
-        href="{{ url_for('static', filename='img/brand/favicon.ico') }}"
-    >
-
-    <link
-        rel="apple-touch-icon"
-        sizes="180x180"
-        href="{{ url_for('static', filename='img/brand/apple-touch-icon.png') }}"
-    >
-
+{% block head %}
     {# Bootstrap se sirve localmente: WorkDesk no depende de ninguna CDN. #}
     <link
         rel="stylesheet"
@@ -59,11 +27,22 @@
         href="{{ url_for('static', filename='css/layout.css') }}"
     >
 
+    {# Los largos de las barras que dibuja el servidor, sin estilos en línea. #}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/sizes.css') }}"
+    >
+
     {# Hojas de estilo propias de una pantalla (por ejemplo, la del dashboard). #}
     {% block styles %}{% endblock %}
-</head>
 
-<body>
+    {# La sidebar contraída se aplica antes de pintar (static/js/common/sidebar-state.js). #}
+    <script
+        src="{{ url_for('static', filename='js/common/sidebar-state.js') }}"
+    ></script>
+{% endblock %}
+
+{% block body %}
     <a
         class="visually-hidden-focusable"
         href="#main-content"
@@ -411,13 +390,14 @@
     ></script>
 
     <script
+        type="module"
         src="{{ url_for('static', filename='js/common/layout.js') }}"
     ></script>
 
     <script
+        type="module"
         src="{{ url_for('static', filename='js/common/notifications.js') }}"
     ></script>
 
     {% block scripts %}{% endblock %}
-</body>
-</html>
+{% endblock %}

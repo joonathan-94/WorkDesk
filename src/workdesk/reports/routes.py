@@ -24,7 +24,7 @@ from ..exports import (
     record_export,
 )
 from ..extensions import db
-from ..query_params import choice_arg
+from ..query_params import choice_arg, date_arg
 from ..security import (
     STAFF_ROLES,
     can_view_every_technician_report,
@@ -220,15 +220,8 @@ def _period(today: date):
     choice = request.args.get("periodo", "")
 
     if choice == CUSTOM_PERIOD:
-        return CUSTOM_PERIOD, resolve_period(_date_arg("desde"), _date_arg("hasta"), today)
+        return CUSTOM_PERIOD, resolve_period(date_arg("desde"), date_arg("hasta"), today)
 
     days = int(choice) if choice in {str(days) for days in PERIOD_PRESETS} else DEFAULT_PERIOD_DAYS
 
     return str(days), preset_period(days, today)
-
-
-def _date_arg(name: str) -> date | None:
-    try:
-        return date.fromisoformat(request.args.get(name, ""))
-    except ValueError:
-        return None

@@ -7,7 +7,7 @@ from wtforms.validators import (
     ValidationError,
 )
 
-from ..cleaning import strip_text
+from ..cleaning import INTEGER_MAX, is_integer_text, parse_int, strip_text
 from ..models.ubicacion import LocationType
 
 MAX_NAME_LENGTH = 100
@@ -18,13 +18,27 @@ MAX_ORDER = 9999
 MAX_STATE_NAME_LENGTH = 50
 MAX_STATE_DESCRIPTION_LENGTH = 300
 
+# Sin tope de valor, un número sigue teniendo un largo razonable: desde Python 3.11, `int()`
+# se niega con más de 4300 dígitos.
+_MAX_DIGITS = 100
+
 
 class OptionalIntegerField(IntegerField):
     """Número entero opcional, con el mensaje de error en español.
 
     El `IntegerField` de WTForms informa del error en inglés y trata el
     campo vacío como un error; aquí un campo vacío es simplemente `None`.
+
+    El número debe caber en un `integer` de PostgreSQL: con estos campos se comparan
+    versiones, órdenes y parámetros (`integer`) e ids (`bigint`, que además se validan
+    contra las opciones ofrecidas). Uno mayor haría fallar la consulta con un error 500.
+    Un formulario que valida su propio rango antes de usar el número (la configuración,
+    que explica «entre 1 y 8760») puede quitar el tope con `maximum=None`.
     """
+
+    def __init__(self, *args, maximum: int | None = INTEGER_MAX, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.maximum = maximum
 
     def process_formdata(self, valuelist):
         # Sin el campo en la petición se conserva el valor actual (como en
@@ -32,16 +46,21 @@ class OptionalIntegerField(IntegerField):
         if not valuelist:
             return
 
-        if not valuelist[0].strip():
+        text = valuelist[0].strip()
+
+        if not text:
             self.data = None
             return
 
-        try:
-            self.data = int(valuelist[0])
-        except ValueError as error:
-            self.data = None
+        if self.maximum is None:
+            self.data = int(text) if is_integer_text(text) and len(text) <= _MAX_DIGITS else None
+        else:
+            self.data = parse_int(text, minimum=-self.maximum - 1, maximum=self.maximum)
 
-            raise ValueError("Ingresa un número entero.") from error
+        if self.data is None:
+            raise ValueError(
+                "El número es demasiado grande." if is_integer_text(text) else "Ingresa un número entero."
+            )
 
 
 class _NamedItemForm(FlaskForm):

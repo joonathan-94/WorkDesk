@@ -118,6 +118,36 @@ def test_seed_reports_what_it_created_and_is_idempotent(app):
         assert db.session.scalar(db.select(db.func.count(Estado.id))) == 6
 
 
+def test_seeding_asks_once_per_catalog_and_inserts_in_bulk(app):
+    """Antes se buscaba cada código por separado y cada búsqueda insertaba el registro
+    anterior: 62 consultas para los roles y los catálogos. Lo usan `seed-catalogs` y
+    cientos de tests."""
+    from sqlalchemy import event
+
+    from src.workdesk.seeds import seed_roles
+
+    statements = []
+
+    def count(*_args):
+        statements.append(1)
+
+    with app.app_context():
+        event.listen(db.engine, "before_cursor_execute", count)
+
+        try:
+            seed_roles()
+            seed_catalogs()
+            first = len(statements)
+            seed_roles()
+            seed_catalogs()
+        finally:
+            event.remove(db.engine, "before_cursor_execute", count)
+
+    assert first <= 25
+    # La segunda vez no hay nada que insertar: una consulta por catálogo y poco más.
+    assert len(statements) - first <= 15
+
+
 def test_seed_does_not_overwrite_changes_made_by_an_administrator(app):
     with app.app_context():
         seed_catalogs()

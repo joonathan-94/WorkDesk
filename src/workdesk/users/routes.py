@@ -12,6 +12,7 @@ from flask_login import current_user
 from .. import settings
 from ..configuration import value_of
 from ..extensions import db
+from ..query_params import page_arg
 from ..security import (
     PasswordPolicyError,
     admin_only,
@@ -54,7 +55,7 @@ def list_users_page():
     query_text = request.args.get("q", "").strip()
     role_code = request.args.get("rol", "")
     status = request.args.get("estado", "")
-    page = max(request.args.get("page", 1, type=int), 1)
+    page = page_arg()
 
     roles = list_roles()
 

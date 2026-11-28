@@ -13,17 +13,25 @@ from .configuration import forget_cached_settings
 from .database import configure_database
 from .errors import register_error_handlers
 from .extensions import csrf, db, login_manager, migrate
-from .formatting import format_duration, format_elapsed, format_size, local_datetime
+from .formatting import (
+    format_duration,
+    format_elapsed,
+    format_size,
+    local_datetime,
+    percent_step,
+)
 from .groups import bp as groups_bp
 from .knowledge import bp as knowledge_bp
 from .logging_config import configure_logging
 from .main import bp as main_bp
 from .navigation import layout_context, user_initials
 from .notifications import bp as notifications_bp
+from .query_params import IdConverter
 from .reassignment import bp as reassignment_bp
 from .reports import bp as reports_bp
 from .security import can_manage_users
 from .security.headers import register_security_headers
+from .security.request_checks import register_request_checks
 from .security.startup import (
     session_cookie_name,
     startup_problems,
@@ -33,6 +41,7 @@ from .security.startup import (
 from .settings import validate_settings
 from .sla import bp as sla_bp
 from .sla.periods import sla_enabled
+from .static_assets import register_static_caching
 from .system import bp as system_bp
 from .tickets import bp as tickets_bp
 from .tickets.attachments import upload_request_limit
@@ -45,6 +54,9 @@ def create_app(
     config_overrides: dict[str, object] | None = None,
 ) -> Flask:
     app = Flask(__name__)
+    # Antes de registrar ninguna ruta: el `<int:...>` de todas ellas queda acotado a lo que
+    # cabe en un id de PostgreSQL (`query_params.py`); fuera de rango, 404.
+    app.url_map.converters["int"] = IdConverter
     app.config.from_object(Config)
 
     if config_overrides:
@@ -68,6 +80,9 @@ def create_app(
     # Antes que la protección CSRF: ella lee el formulario, y con él el cuerpo entero, así
     # que el tope de la subida debe estar puesto antes de que llegue.
     _limit_upload_requests(app)
+    # Después del tope (también lee el formulario): una petición con un carácter que
+    # PostgreSQL no admite se rechaza antes de que nada la lea (`security/request_checks.py`).
+    register_request_checks(app)
     csrf.init_app(app)
 
     login_manager.session_protection = "strong"
@@ -79,6 +94,8 @@ def create_app(
     register_commands(app)
     register_error_handlers(app)
     register_security_headers(app)
+    # Los estáticos llevan la huella de su contenido y se guardan un año (`static_assets.py`).
+    register_static_caching(app)
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(account_bp)
@@ -96,12 +113,21 @@ def create_app(
     app.register_blueprint(tickets_bp)
     app.register_blueprint(users_bp)
 
+    _register_template_helpers(app)
+
+    return app
+
+
+def _register_template_helpers(app: Flask) -> None:
+    """Los filtros y los valores que reciben todas las plantillas."""
     app.add_template_filter(local_datetime, "local_datetime")
     # Minutos como «1 h 30 min» (los objetivos de SLA).
     app.add_template_filter(format_duration, "duration")
     # Segundos de reloj como «3 h 42 min» o «2 d 19 h» (los reportes).
     app.add_template_filter(format_elapsed, "elapsed")
     app.add_template_filter(format_size, "filesize")
+    # El largo de una barra como clase de `static/css/sizes.css` (sin estilos en línea).
+    app.add_template_filter(percent_step, "pct")
     # Iniciales de una persona para el avatar de un comentario.
     app.add_template_filter(user_initials, "initials")
 
@@ -112,8 +138,6 @@ def create_app(
     # la configuración (el inicio de sesión o una página de error, no).
     app.context_processor(lambda: {"sla_enabled": sla_enabled})
     app.context_processor(layout_context)
-
-    return app
 
 
 def _validate_required_config(app: Flask) -> None:

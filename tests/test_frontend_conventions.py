@@ -4,8 +4,13 @@
   plantilla ni script escribe un color a mano. Cuatro hojas anteriores a esa regla aún
   tienen colores escritos (pasan a tokens en `v0.9.0`, antes del tema oscuro): su número
   **solo puede bajar**.
-- **Nada de JavaScript en línea** (la política de contenido de `security/headers.py` lo
-  bloquearía en el navegador, no en los tests).
+- **Nada de JavaScript ni de estilos en línea** (la política de contenido de
+  `security/headers.py` los bloquearía en el navegador, no en los tests). El largo de una
+  barra es una clase de `sizes.css` (`wd-w-42`), no un `style="width: 42%"`.
+- **Cada script es un módulo** (`type="module"`): un módulo tiene su propio ámbito, y dos
+  scripts clásicos que declaraban el mismo nombre (`const toggle`) en la misma página hacían
+  que el segundo no se ejecutara. Solo dos son clásicos, a propósito: el de Bootstrap (de
+  terceros) y el que aplica la sidebar contraída antes de pintar.
 - **Nada de Internet:** WorkDesk funciona sin conexión, así que no hay recursos externos.
 - **Todo parcial incluido existe.**
 """
@@ -22,7 +27,7 @@ TOKENS_FILE = "app.css"
 
 # Colores escritos a mano que quedan en hojas anteriores a los tokens. Al pasarlos a
 # tokens hay que bajar la cifra; nunca subirla.
-PENDING_COLORS = {"auth.css": 17, "errors.css": 2, "layout.css": 21, "theme.css": 56}
+PENDING_COLORS = {"auth.css": 17, "errors.css": 2, "layout.css": 20, "theme.css": 56}
 
 _COLOR = re.compile(
     r"(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b"
@@ -31,6 +36,11 @@ _COLOR = re.compile(
 _INLINE_SCRIPT = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>")
 _EVENT_HANDLER = re.compile(r"<[^<>{}]*\son[a-z]+\s*=")
 _EXTERNAL = re.compile(r"(?:src|href|action)=[\"']https?://|url\([\"']?https?://|@import")
+_INLINE_STYLE = re.compile(r"<[^<>{}]*\sstyle\s*=|<style\b")
+_SCRIPT_TAG = re.compile(r"<script\b[^>]*>", re.DOTALL)
+_SCRIPT_STYLE = re.compile(r"setAttribute\(\s*[\"']style|\.style\.cssText|style\s*=\s*[\"']")
+# Los dos scripts clásicos (ver el docstring).
+CLASSIC_SCRIPTS = {"vendor/bootstrap/js/bootstrap.bundle.min.js", "js/common/sidebar-state.js"}
 _INCLUDE = re.compile(r"\{%-?\s*(?:include|extends|from|import)\s+[\"']([^\"']+)[\"']")
 
 
@@ -108,3 +118,56 @@ def test_every_referenced_template_exists():
     )
 
     assert missing == []
+
+
+def test_templates_have_no_inline_styles():
+    assert _matching(_templates(), _INLINE_STYLE) == []
+
+
+def test_scripts_never_write_inline_styles():
+    assert _matching(_own("*.js"), _SCRIPT_STYLE) == []
+
+
+def test_every_script_is_a_module_except_the_two_classic_ones():
+    classic = sorted(
+        f"{path.relative_to(TEMPLATES).as_posix()}: {re.search(r"filename='([^']+)'", tag).group(1)}"
+        for path in _templates()
+        for tag in _SCRIPT_TAG.findall(_read(path))
+        if 'type="module"' not in tag
+    )
+
+    assert classic == [f"layouts/app.html: {name}" for name in sorted(CLASSIC_SCRIPTS)]
+
+
+def test_the_size_classes_cover_every_percentage():
+    sheet = _read(STATIC / "css" / "sizes.css")
+
+    for axis, prop in (("w", "width"), ("h", "height")):
+        for percent in range(101):
+            assert f".wd-{axis}-{percent} {{ {prop}: {percent}%; }}" in sheet, (axis, percent)
+
+
+def test_only_the_base_layout_writes_the_document_skeleton():
+    """La cabecera (los favicons, la codificación, el `viewport`) se escribe una sola vez:
+    el layout principal, el inicio de sesión, el cambio de contraseña obligatorio y las
+    páginas de error heredan de `layouts/base.html`."""
+    skeletons = [
+        path.relative_to(TEMPLATES).as_posix()
+        for path in _templates()
+        if "<!doctype" in _read(path).lower()
+    ]
+
+    assert skeletons == ["layouts/base.html"]
+
+
+def test_the_collapsed_sidebar_is_applied_before_the_page_is_painted():
+    """Si la preferencia se aplicara al final de la página, la barra se pintaría ancha y se
+    encogería con su transición en cada navegación. El script va en el `<head>`, clásico y
+    sin `defer`: se ejecuta antes del primer pintado."""
+    layout = _read(TEMPLATES / "layouts" / "app.html")
+    head = layout[: layout.index("{% block body %}")]
+    (tag,) = [t for t in _SCRIPT_TAG.findall(head) if "sidebar-state.js" in t]
+
+    assert not re.search(r"\b(?:defer|async|type=)", tag)
+    assert "documentElement" in _read(STATIC / "js" / "common" / "sidebar-state.js")
+    assert "document.body.classList" not in _read(STATIC / "js" / "common" / "layout.js")

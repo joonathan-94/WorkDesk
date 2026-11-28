@@ -23,6 +23,7 @@ from ..models import (
     TransicionEstado,
 )
 from ..models.categoria import FALLBACK_CATEGORY_CODE
+from .codes import insert_missing_by_code
 
 # Estructurales protegidos. Colores según docs/11, sección 7.
 INITIAL_STATES = (
@@ -248,24 +249,6 @@ INITIAL_TRANSITIONS = (
 )
 
 
-def _seed_by_code(model, rows) -> int:
-    """Inserta los registros cuyo `codigo` no existe; devuelve cuántos creó."""
-    created = 0
-
-    for row in rows:
-        existing = db.session.scalar(
-            db.select(model).where(model.codigo == row["codigo"])
-        )
-
-        if existing is not None:
-            continue
-
-        db.session.add(model(**row))
-        created += 1
-
-    return created
-
-
 def _seed_transitions() -> int:
     """Inserta las transiciones que faltan; devuelve cuántas creó.
 
@@ -355,14 +338,14 @@ def seed_catalogs() -> dict[str, int]:
     al final: o se cargan todos o ninguno.
     """
     created = {
-        "estados": _seed_by_code(Estado, INITIAL_STATES),
+        "estados": insert_missing_by_code(Estado, INITIAL_STATES),
         "transiciones": _seed_transitions(),
-        "prioridades": _seed_by_code(Prioridad, INITIAL_PRIORITIES),
+        "prioridades": insert_missing_by_code(Prioridad, INITIAL_PRIORITIES),
         "politicas_sla": _seed_sla_policies(),
-        "categorias": _seed_by_code(Categoria, INITIAL_CATEGORIES),
-        "motivos_cierre": _seed_by_code(MotivoCierre, INITIAL_CLOSE_REASONS),
-        "motivos_espera": _seed_by_code(MotivoEspera, INITIAL_WAIT_REASONS),
-        "tipos_relacion": _seed_by_code(TipoRelacionTicket, INITIAL_RELATION_TYPES),
+        "categorias": insert_missing_by_code(Categoria, INITIAL_CATEGORIES),
+        "motivos_cierre": insert_missing_by_code(MotivoCierre, INITIAL_CLOSE_REASONS),
+        "motivos_espera": insert_missing_by_code(MotivoEspera, INITIAL_WAIT_REASONS),
+        "tipos_relacion": insert_missing_by_code(TipoRelacionTicket, INITIAL_RELATION_TYPES),
     }
 
     db.session.commit()

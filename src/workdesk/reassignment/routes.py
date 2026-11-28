@@ -17,10 +17,10 @@ Administrador entran (403 al resto).
 from flask import abort, flash, redirect, render_template, request, url_for
 
 from ..catalogs.service import list_priorities, list_states
-from ..cleaning import MAX_REASON_LENGTH
+from ..cleaning import MAX_REASON_LENGTH, parse_int
 from ..extensions import db
 from ..models import Estado, Ticket, TicketTechnician, User
-from ..query_params import choice_arg
+from ..query_params import choice_arg, int_arg
 from ..security import RoleCode, current_actor, roles_required
 from ..sla.periods import STOPPING_STATES
 from ..tickets.assignment import list_escalation_technicians
@@ -49,7 +49,7 @@ MAX_TICKETS_SHOWN = 500
 @bp.get("")
 @area_only
 def select_page():
-    return _select(request.args.get("origen", type=int))
+    return _select(int_arg("origen"))
 
 
 def _select(origin_id, *, tickets_chosen=None, destinations_chosen=None, reason=""):
@@ -119,7 +119,7 @@ def _select(origin_id, *, tickets_chosen=None, destinations_chosen=None, reason=
 @area_only
 def review():
     actor = current_actor()
-    origin_id = request.form.get("origen", type=int)
+    origin_id = int_arg("origen", request.form)
     ticket_ids = _ints("tickets")
     destination_ids = _ints("destinos")
     reason = " ".join(request.form.get("motivo", "").split())
@@ -199,7 +199,7 @@ def review():
 @bp.post("/confirm")
 @area_only
 def confirm():
-    origin_id = request.form.get("origen", type=int)
+    origin_id = int_arg("origen", request.form)
     reason = request.form.get("motivo", "")
     moves = _moves()
 
@@ -266,16 +266,8 @@ def _still_assigned(origin_id: int, ticket_ids) -> list[int]:
 
 
 def _ints(name: str) -> list[int]:
-    """Los valores enteros de un campo repetido; lo que no es un entero se descarta."""
-    values = []
-
-    for raw in request.form.getlist(name):
-        try:
-            values.append(int(raw))
-        except ValueError:
-            continue
-
-    return values
+    """Los ids de un campo repetido; lo que no es un id se descarta."""
+    return [value for raw in request.form.getlist(name) if (value := parse_int(raw)) is not None]
 
 
 def _moves() -> list[tuple[int, int]]:
@@ -283,12 +275,13 @@ def _moves() -> list[tuple[int, int]]:
     moves = []
 
     for raw in request.form.getlist("movimientos"):
-        try:
-            ticket_id, destination_id = (int(part) for part in raw.split(":"))
-        except ValueError:
+        ticket_id, _, destination_id = raw.partition(":")
+        move = (parse_int(ticket_id), parse_int(destination_id))
+
+        if None in move:
             return []
 
-        moves.append((ticket_id, destination_id))
+        moves.append(move)
 
     return moves
 

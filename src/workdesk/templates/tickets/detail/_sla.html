@@ -39,8 +39,7 @@
                     aria-valuenow="{{ [sla.percent, 100]|min }}"
                 >
                     <div
-                        class="progress-bar bg-{{ bar }}"
-                        style="width: {{ [sla.percent, 100]|min }}%"
+                        class="progress-bar bg-{{ bar }} wd-w-{{ sla.percent|pct }}"
                     ></div>
                 </div>
 

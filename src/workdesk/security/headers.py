@@ -8,10 +8,17 @@ suya (la descarga de un adjunto, por ejemplo), esa manda.
 - `X-Frame-Options` y `frame-ancestors`: WorkDesk no se puede incrustar en otra
   página (evita el *clickjacking*).
 - `Referrer-Policy: same-origin`: no se filtran direcciones internas a otros sitios.
-- `Content-Security-Policy`: solo se ejecuta lo que sirve WorkDesk. Todas las
-  plantillas cargan sus scripts desde archivos propios (no hay JavaScript en línea) y
-  el único `style=` en línea que queda es de datos (el ancho de una barra, el color de
-  una prioridad), por eso los estilos admiten `'unsafe-inline'` y los scripts no.
+- `Content-Security-Policy`: solo se ejecuta y se aplica lo que sirve WorkDesk. Las
+  plantillas cargan sus scripts y sus estilos desde archivos propios: no hay JavaScript ni
+  estilos en línea (el largo de una barra es una clase de `sizes.css`), así que ni los
+  scripts ni los estilos admiten `'unsafe-inline'`. Si alguien lograra inyectar HTML,
+  tampoco podría añadir estilos propios (con los que se puede, por ejemplo, leer datos de
+  la página con selectores). Bootstrap sigue funcionando: cambia estilos desde su script
+  (`element.style`), y eso la política no lo prohíbe. `tests/test_frontend_conventions.py`
+  impide volver a escribir un `style=`.
+- La descarga de un adjunto lleva además su propia política, `sandbox`
+  (`ATTACHMENT_POLICY`): el archivo lo subió una persona y, si un navegador llegara a
+  mostrarlo en lugar de descargarlo, no podría ejecutar nada en el origen de WorkDesk.
 - `Cache-Control: no-store`: las páginas con datos de la sesión no se guardan en
   la caché del navegador (ni se muestran al volver atrás después de cerrar sesión).
   Los archivos estáticos conservan su caché normal.
@@ -32,7 +39,7 @@ from flask import Flask, request
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
     "script-src 'self'; "
-    "style-src 'self' 'unsafe-inline'; "
+    "style-src 'self'; "
     "img-src 'self' data:; "
     "font-src 'self'; "
     "connect-src 'self'; "
@@ -41,6 +48,9 @@ CONTENT_SECURITY_POLICY = (
     "base-uri 'self'; "
     "object-src 'none'"
 )
+
+# Lo que sirve un adjunto: nada se carga ni se ejecuta, y el documento queda aislado.
+ATTACHMENT_POLICY = "default-src 'none'; sandbox"
 
 # Un año, el valor habitual cuando ya se sirve por HTTPS.
 HSTS = "max-age=31536000"

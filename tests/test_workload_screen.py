@@ -191,7 +191,7 @@ def test_the_distribution_bars_have_a_text_equivalent(seeded, client):
     sign_in(client, "camila.rojas")
     html = client.get("/workload").get_data(as_text=True)
 
-    bars = re.findall(r'class="distribution"[^>]*aria-label="([^"]*)"', html)
+    bars = re.findall(r'class="distribution(?: [^"]*)?"[^>]*aria-label="([^"]*)"', html)
 
     assert bars and all(re.search(r"\d+ \w+", label) for label in bars)
 
@@ -250,3 +250,18 @@ def test_an_empty_system_shows_zeros_and_no_error(client, make_user, catalog):
 
     assert page.status_code == 200
     assert "Todavía no hay grupos" in text(page)
+
+
+def test_the_distribution_goes_from_the_highest_priority_and_fills_the_bar():
+    """Cada segmento es una clase de ancho (`wd-w-N`): los de un técnico suman exactamente
+    100 y van de la prioridad más alta a la más baja, sin los que no tienen tickets."""
+    from types import SimpleNamespace
+
+    from src.workdesk.workload.routes import distribution_segments
+
+    low, medium, high, critical = (SimpleNamespace(id=i, nombre=n) for i, n in enumerate(("Baja", "Media", "Alta", "Crítica"), 1))
+    segments = distribution_segments({1: 1, 3: 1, 4: 1}, [low, medium, high, critical])
+
+    assert [(priority.nombre, count) for priority, count, _ in segments] == [("Crítica", 1), ("Alta", 1), ("Baja", 1)]
+    assert sum(share for _, _, share in segments) == 100
+    assert distribution_segments({}, [low, medium]) == []

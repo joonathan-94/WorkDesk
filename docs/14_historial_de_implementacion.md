@@ -134,6 +134,10 @@ La fase `v0.2.0` completó:
 
 ---
 
+## En curso: `v0.9.0`
+
+- la revisión previa (entrega 1): lo que llega del navegador ya no llega crudo a una consulta (unas veinte pantallas respondían 500 con un número enorme, el carácter nulo o una fecha en el límite), todo el JavaScript en módulos (la casilla «marcar todos» de la reasignación nunca había funcionado), la política de contenido sin estilos en línea, la caché con huella de los estáticos, la barra lateral sin animarse al cargar, los catálogos en 21 consultas en lugar de 62 y los tests en un navegador de verdad; la suite pasa de 5188 a 5277 tests.
+
 ## Implementado en `v0.8.0`
 
 - el cierre (entrega 12): ninguna espera con la base es indefinida (tiempos máximos, reserva de conexiones comprobada y 503 cuando la base no atiende), las exportaciones en una sola foto de la base y como mucho dos a la vez, y el SLA en riesgo en una sola pasada; la suite llega a 5188 tests;
@@ -151,7 +155,7 @@ La fase `v0.2.0` completó:
 
 ---
 
-# 2. Hitos de v0.3.0 a v0.8.0
+# 2. Hitos de v0.3.0 a v0.9.0
 
 ## Hito completado: v0.3.0
 
@@ -361,6 +365,28 @@ Entrega por entrega:
 
 - **Entrega 10, cierre de la fase:** se midió a escala (unos 20 000 tickets, 5000 artículos y 24 000 avisos: ninguna pantalla pasa del medio segundo), se recorrieron 162 pantallas con los cuatro roles buscando errores del servidor y de accesibilidad, y se comparó cada requisito con el código. La matriz encontró la ubicación obligatoria (RF-019), que se hizo; el recorrido, dos selectores de Grupos con el mismo `id`; y la revisión, tres formas distintas de escribir un tamaño de archivo (una mostraba «0 MB»), `sla-status` equivocado con el SLA apagado y dos comandos que fallaban en Windows al redirigir su salida. Todo con su prueba, y la documentación cerrada con la matriz de trazabilidad (`docs/12`, fase 7). La suite pasó de 4657 a 4681 tests.
 
+## Hito en curso: v0.9.0
+
+```text
+v0.9.0 — Calidad visual, responsive y accesibilidad
+```
+
+Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomadas por el autor antes de empezar: corregir el contraste aunque cambie un poco el tema claro, probar en el navegador con Playwright, dejar fijo el orden de los estados, distinguir «Nuevo» de «Cerrado» y hacer los modales como mejora progresiva sobre las pantallas de confirmación.
+
+| # | Entrega | Estado | Tests al cerrar |
+| --- | --- | --- | --- |
+| 1 | Revisión previa | En revisión | 5277 |
+
+- **Entrega 1, revisión previa.** Primero se midió.
+  - **Un sondeo de casos límite** (un esquema propio de `workdesk_test` con los 108 tickets de demostración y unas 150 peticiones con valores extremos) encontró errores 500 en unas veinte pantallas. Las causas fueron tres: un número que no cabe en un `bigint` (en la ruta, en la página o en el campo oculto de la versión), el carácter nulo (en la búsqueda, en los formularios y en el inicio de sesión) y una fecha cuyo día siguiente no existe. Cada familia se arregló en un solo lugar (el conversor de las rutas, los ayudantes de `query_params.py`, el campo numérico de los formularios y un rechazo con 400 antes de leer la petición), y un test recorre todas las rutas con un número.
+  - **Un error que ninguna prueba veía:** la casilla «marcar todos» de la reasignación nunca había funcionado, porque dos scripts clásicos declaraban `const toggle` en la misma página. Se confirmó ejecutando los dos en un mismo ámbito con Node, y lo habría detectado un navegador; por eso llegan los tests con Playwright.
+  - **Lo visual con efecto en la seguridad:** los siete estilos en línea se cambiaron por clases y la política de contenido ya no admite `'unsafe-inline'`.
+  - **Tiempo de carga.** Cada navegación revalidaba unos 16 estáticos (`no-cache`). Con la caché con huella, en un navegador y con unos 20 000 tickets, las peticiones por pantalla bajan de 16,5 a 1,5 y la carga hasta `load`, de 115 a 72 ms de mediana. A escala, en el servidor: mediana de 10 ms y p95 de 128 ms, con las mismas consultas que antes en las 366 pantallas medidas.
+  - **Velocidad de la suite.** Medido por módulo: el 40 % del trabajo es la preparación de los fixtures. `create_app` cuesta unos 35 ms por test (casi todo, Werkzeug compilando las 114 reglas de URL) y se conserva una aplicación por test, a propósito. La carga de los catálogos, que usan cientos de tests, sí se aligeró: de 62 a 21 consultas.
+  - **Higiene de la suite:** las descargas y las subidas grandes dejaban archivos abiertos (ocultos, porque Python no muestra esos avisos por defecto) y un test de restauración dejaba una conexión huérfana. Se corrigieron y los avisos se muestran siempre.
+  - **Comprobado y sin cambios:** sin código muerto (un recorrido del árbol sintáctico de las 1902 definiciones), sin redirecciones abiertas, sin SQL armado con texto del usuario, y los avisos de las reglas adicionales de Ruff son firmas impuestas (eventos, descriptores) o estilo.
+  - **Guardianes nuevos**, probados con 27 mutaciones que se detectan todas. Una sobrevivió al principio y enseñó algo: volver a hacer clásico solo `select-all.js` ya no rompe nada, porque `layout.js` es un módulo; la mutación fiel vuelve clásicos a los dos, y entonces falla.
+
 ## Hito completado: v0.8.0
 
 ```text
@@ -539,6 +565,19 @@ La entrega 12 cerró la versión con una revisión de todo el código de la fase
 ---
 
 # 4. Los tests, entrega por entrega
+
+Estado tras la entrega 1 de `v0.9.0` (revisión previa):
+
+```text
+5277 tests passing (4 min 51 s con -n 6)
+```
+
+Los 89 tests nuevos cubren:
+
+- `tests/test_input_limits.py`: `parse_int` (rango, dígitos ASCII, textos larguísimos), los números de los formularios, las listas de ids, la lectura acotada de la URL, **todas las rutas con un número** (el id máximo encaja y uno más es 404), los valores fuera de rango que se ignoran, el carácter nulo (400, también en el login, sin registrar un acceso) y el navegador guardado sin caracteres de control;
+- `tests/test_static_assets.py`: la huella en cada URL, el año de caché solo con la huella que coincide, la fuente de los iconos, la huella que sigue al contenido, nada fuera de `static/` y los tipos de archivo fijados;
+- `tests/test_browser.py` (área nueva `browser`): cada pantalla con cada rol en Edge, sin errores de JavaScript ni violaciones de la política de contenido; «marcar todos», la barra lateral recordada y sin animación al cargar, mostrar la contraseña, el contador, el motivo de espera, el buscador de solicitantes, la contraseña temporal manual, la caché de los estáticos y los dos avisos del bloqueo de edición (liberado por otra persona y sesión terminada);
+- ampliaciones de `test_frontend_conventions` (sin estilos en línea, módulos, `sizes.css` completa, una sola cabecera, la barra lateral en el `<head>`), `test_formatting` (`percent_step` y `percent_shares`), `test_catalogs` (las consultas de la carga), `test_security_headers` y `test_ticket_attachments` (las dos políticas de contenido) y `test_workload_screen` (el orden de la distribución).
 
 Estado al cerrar `v0.1.0`:
 

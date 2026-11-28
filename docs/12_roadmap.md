@@ -1501,7 +1501,48 @@ La UI completa de restauración no es requisito prioritario de esta fase.
 **Semana:** 11  
 **Versión:** `v0.9.0`
 
+**Estado de ejecución:** en curso. Nueve entregas planificadas; la primera, hecha.
+
 Aunque el Design System debe aplicarse durante todo el proyecto, esta fase realizará la revisión global.
+
+### Entregas de `v0.9.0`
+
+1. **Revisión previa** ✓: auditoría de todo lo construido antes de tocar lo visual, midiendo antes de cambiar. Un sondeo con valores extremos encontró errores 500 en unas veinte pantallas (números que no caben en un `bigint`, el carácter nulo, fechas en el límite del calendario): ahora lo que llega del navegador nunca llega crudo a una consulta. La casilla «marcar todos» de la reasignación nunca había funcionado (dos scripts declaraban el mismo nombre): todo el JavaScript pasa a módulos. La política de contenido ya no admite estilos en línea, los estáticos se guardan un año con la huella de su contenido (antes cada navegación revalidaba unos 16 archivos), la barra lateral contraída ya no se anima al cargar cada página y la carga de los catálogos pasó de 62 a 21 consultas. Llegan los **tests en un navegador de verdad** (Playwright, con el Edge del equipo). Sin migraciones.
+2. **Tokens y tema oscuro preparado:** los colores escritos a mano pasan a tokens `--wd-*`, con el catálogo ampliado (superficies, bordes, tonos de insignia, sidebar, topbar, foco y sombras) y Bootstrap mapeado a ellos. El tema claro no cambia (capturas antes y después).
+3. **Color de los estados (RF-118):** el color de estados y prioridades pasa a ser un tono de una paleta cerrada (no un hexadecimal), elegible por el Administrador para cada estado; «Nuevo» se distingue de «Cerrado». Con una migración.
+4. **Accesibilidad:** contraste AA, foco visible, teclado, tablas, errores asociados a cada campo, zonas táctiles y movimiento reducido.
+5. **Responsive y estados vacíos:** cada pantalla a 375, 768 y 1280 px sin desplazamiento horizontal, un componente común de estado vacío y la búsqueda en móvil.
+6. **Respuesta inmediata:** el botón «Guardando…» que impide el doble envío, los avisos de éxito como toast y el selector de archivos con arrastrar y soltar.
+7. **Pestañas del detalle del ticket** (Actividad, Archivos, Historial, Relaciones y Conocimiento), con la pestaña en la dirección de la página y lo recién publicado resaltado.
+8. **Confirmaciones en un modal**, como mejora progresiva sobre las pantallas de confirmación de siempre.
+9. **Cierre de la fase.**
+
+### Decisiones de la fase
+
+Se tomaron al planificarla:
+
+- **Contraste AA aunque cambie un poco el tema claro:** el rojo y el verde de los botones se oscurecen (`#dc2626` y `#15803d`), el foco pasa a azul sólido y el gris secundario se oscurece solo sobre el fondo de la aplicación (`#5b6b80`). Con capturas antes y después.
+- **Tests en el navegador con Playwright,** solo para desarrollo: usa el Edge instalado (no descarga navegadores) y, sin él, esas pruebas se saltan.
+- **El orden de los estados no se configura:** es el del ciclo de vida (Nuevo → Cerrado) y el código lo usa como tal (la pantalla de transiciones, la comprobación del flujo). Se aparta de RF-118, que lo preveía configurable.
+- **«Nuevo» en azul grisáceo,** distinto del gris de «Cerrado», como pide `docs/11` (27.2).
+- **Las confirmaciones, en un modal que carga la misma pantalla de confirmación:** sin JavaScript (o si algo falla) se abre la pantalla de siempre, y el envío es el mismo. Editar el ticket y cambiar la prioridad siguen siendo pantallas, por el bloqueo de edición. No se usa el panel lateral (offcanvas): la asignación tiene tres formularios y «Más filtros» ya funciona plegado.
+- **Sin esqueletos de carga** (`docs/11`, sección 25): las páginas llegan completas del servidor y no hay nada que se cargue después.
+- **Dónde animar:** solo lo que ayuda a entender qué pasó (el botón que guarda, el aviso que llega, la pestaña elegida, lo recién publicado), siempre respetando el movimiento reducido. Nunca las cifras, los gráficos, las insignias de SLA ni los errores.
+
+### Revisión previa (entrega 1)
+
+Se revisó todo lo construido hasta `v0.8.0`, midiendo antes de cambiar:
+
+- **Valores extremos que llegaban a la base.** Un sondeo encontró errores 500 en unas veinte pantallas: un número que no cabe en un `bigint` en una ruta (`/users/99999999999999999999`), en la página (`?page=`) o en un campo oculto (la versión, que es un `integer`); el carácter nulo, que PostgreSQL no admite en un texto, en búsquedas, formularios y el propio inicio de sesión; y una fecha en el límite (`hasta=9999-12-31`, cuyo día siguiente no existe). Ahora las rutas tienen su número acotado (`IdConverter`: fuera de rango, un 404 como un id que no existe), los ids, las páginas y las fechas de la URL se leen con un solo ayudante cada uno (había tres copias de la lectura de fechas y cinco de la de páginas), los números de los formularios caben en un `integer` y una petición con el carácter nulo se rechaza con 400 antes de que nada la lea.
+- **El JavaScript, en módulos.** Dos scripts clásicos que declaraban el mismo nombre en la misma página hacían que el segundo no se ejecutara: «marcar todos» de la reasignación nunca había funcionado. Un módulo tiene su propio ámbito. El inicio de sesión dejó su copia del botón «Mostrar contraseña» y usa el componente común, y la pantalla de edición avisa si la sesión termina con ella abierta.
+- **La política de contenido, sin estilos en línea.** El largo de una barra es una clase (`sizes.css`) y el color de una prioridad se ve en su insignia, así que los estilos ya no admiten `'unsafe-inline'`. La descarga de un adjunto lleva además su propia política, `sandbox`.
+- **La caché con huella.** Los estáticos se servían con `no-cache` y cada navegación revalidaba unos 16 archivos. Ahora la URL lleva la huella del contenido y se guardan un año. El tipo de cada archivo ya no depende del registro de Windows: con `.js` registrado como `text/plain`, ningún script se ejecutaría.
+- **La barra lateral contraída** se aplica antes de pintar (un script mínimo en el `<head>`): antes podía pintarse ancha y encogerse en cada navegación.
+- **La carga de los catálogos** buscaba cada código por separado: de 62 a 21 consultas (y de 27 a 15 ms), en `seed-catalogs` y en cientos de tests.
+- **Las cuatro páginas independientes** (layout principal, inicio de sesión, cambio de contraseña obligatorio y error) comparten una base, `layouts/base.html`.
+- **La suite:** las descargas y las subidas grandes dejaban archivos abiertos, que en Windows impiden limpiar la carpeta temporal, y esos avisos ahora siempre se muestran. Llegan los tests en un navegador de verdad: cada pantalla con cada rol sin errores de JavaScript ni violaciones de la política, y una prueba por script.
+- **Dependencias al día:** psycopg 3.3.9 y tzdata 2026.6 (la base de zonas horarias), además de pytest y Ruff.
+- **Escala:** con unos 20 000 tickets, 366 pantallas medidas con los cuatro roles responden con mediana de 12,6 ms y p95 de 175 ms, sin errores. Medido y dejado como está: el riesgo de SLA se calcula dos veces en la carga de trabajo (unirlo ahorraría unos 30 ms), el dashboard ordena los tickets prioritarios arrastrando filas anchas (unos 25 ms) y el tamaño de la base en «Estado del sistema» tarda unos 110 ms en Windows.
 
 ### Revisar
 
@@ -1529,7 +1570,7 @@ Aunque el Design System debe aplicarse durante todo el proyecto, esta fase reali
 
 El tema oscuro se desarrolla después del MVP (sección 32), pero esta fase deja el terreno listo sin cambiar el aspecto del tema claro:
 
-- inventario de los colores escritos directamente en CSS y plantillas (hoy, alrededor de 80 valores hexadecimales en `theme.css`, `layout.css`, `auth.css` y `errors.css`);
+- inventario de los colores escritos directamente en CSS y plantillas (contados en la revisión previa: 95 en `theme.css`, `layout.css`, `auth.css` y `errors.css`, unos 60 valores distintos);
 - conversión de esos valores a tokens `--wd-*` y mapeo de las variables de Bootstrap a tokens, no a hexadecimales;
 - ampliación del catálogo de tokens: superficies, bordes, estados, insignias de estado y prioridad, sidebar y topbar;
 - decisión sobre los colores que hoy se guardan en la base de datos (estados y prioridades);

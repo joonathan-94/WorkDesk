@@ -11,9 +11,10 @@ from dataclasses import dataclass
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
-from ..cleaning import MAX_REASON_LENGTH
+from ..cleaning import INTEGER_MAX, MAX_REASON_LENGTH, parse_int
 from ..extensions import db
 from ..models import ArticleLinkType
+from ..query_params import page_arg
 from ..security import (
     STAFF_ROLES,
     can_deactivate_article,
@@ -70,7 +71,7 @@ def manage():
 
     view = request.args.get("estado", MANAGE_ALL)
     view = view if view in views else MANAGE_ALL
-    page = max(request.args.get("page", 1, type=int), 1)
+    page = page_arg()
 
     return render_template(
         "knowledge/manage.html",
@@ -405,7 +406,7 @@ def article_action(article_id: int, action: str):
             spec.run(
                 article,
                 current_actor(),
-                request.form.get("version", type=int),
+                parse_int(request.form.get("version"), maximum=INTEGER_MAX),
                 form.motivo.data,
             )
         except ArticleRuleError as error:

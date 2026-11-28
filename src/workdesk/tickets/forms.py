@@ -3,7 +3,7 @@ from wtforms import Field, StringField, TextAreaField
 from wtforms.validators import DataRequired, Length, ValidationError
 
 from ..catalogs.forms import OptionalIntegerField
-from ..cleaning import MAX_REASON_LENGTH, normalize_newlines, strip_text
+from ..cleaning import MAX_REASON_LENGTH, normalize_newlines, parse_int, strip_text
 from ..models import CommentType
 from ..models.comment import MAX_COMMENT_LENGTH
 from ..models.ticket import MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
@@ -35,12 +35,15 @@ class IntegerListField(Field):
     """
 
     def process_formdata(self, valuelist):
-        try:
-            self.data = [int(value) for value in valuelist if value.strip()]
-        except ValueError as error:
+        # Cada valor es un id: un número que no es un id posible invalida la selección
+        # (no se descarta en silencio: la persona no marcó eso).
+        values = [value for value in valuelist if value.strip()]
+        self.data = [parse_int(value) for value in values]
+
+        if None in self.data:
             self.data = []
 
-            raise ValueError("La selección no es válida.") from error
+            raise ValueError("La selección no es válida.")
 
 
 class _TicketFieldsForm(FlaskForm):

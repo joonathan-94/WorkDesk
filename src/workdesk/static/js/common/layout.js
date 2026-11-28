@@ -1,20 +1,16 @@
 // Sidebar colapsable (solo en pantallas grandes; en las demás es offcanvas).
 // Mejora progresiva: sin JavaScript la sidebar queda expandida.
+//
+// La clase `sidebar-collapsed` vive en <html> y la pone sidebar-state.js antes de pintar,
+// para que la barra no se anime al cargar cada página. Aquí solo se responde al botón y se
+// mantienen al día sus textos y sus atributos de accesibilidad.
 const STORAGE_KEY = "workdesk.sidebar.collapsed";
 
+const root = document.documentElement;
 const toggle = document.querySelector("#sidebar-toggle");
 const toggleIcon = document.querySelector("#sidebar-toggle-icon");
 const toggleLabel = document.querySelector("#sidebar-toggle-label");
 const links = document.querySelectorAll(".sidebar-link[data-label]");
-
-function readPreference() {
-    try {
-        return window.localStorage.getItem(STORAGE_KEY) === "1";
-    } catch {
-        // El almacenamiento puede estar bloqueado (modo privado, etc.).
-        return false;
-    }
-}
 
 function savePreference(collapsed) {
     try {
@@ -25,7 +21,7 @@ function savePreference(collapsed) {
 }
 
 function applyState(collapsed) {
-    document.body.classList.toggle("sidebar-collapsed", collapsed);
+    root.classList.toggle("sidebar-collapsed", collapsed);
 
     toggle.setAttribute("aria-expanded", String(!collapsed));
     toggle.setAttribute(
@@ -50,12 +46,11 @@ function applyState(collapsed) {
 }
 
 if (toggle && toggleIcon && toggleLabel) {
-    applyState(readPreference());
+    // El estado ya está en <html>: solo se alinean los textos con él (no cambia nada visible).
+    applyState(root.classList.contains("sidebar-collapsed"));
 
     toggle.addEventListener("click", () => {
-        const collapsed = !document.body.classList.contains(
-            "sidebar-collapsed",
-        );
+        const collapsed = !root.classList.contains("sidebar-collapsed");
 
         applyState(collapsed);
         savePreference(collapsed);
