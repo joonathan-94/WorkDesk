@@ -24,12 +24,22 @@
 
     --wd-text-primary: #111827;
     --wd-text-secondary: #64748b;
+    /* El mismo gris, algo más oscuro, para el texto que va directamente sobre el fondo de
+       la aplicación: #64748b allí no llega al contraste AA (4,34:1). */
+    --wd-text-secondary-on-background: #5b6b80;
+    /* El gris secundario del lugar: el de las superficies, salvo en el área de contenido,
+       donde theme.css lo cambia por el del fondo. Las hojas usan este, no los dos de arriba. */
+    --wd-text-muted: var(--wd-text-secondary);
     /* El texto de ejemplo de un campo vacío. */
     --wd-text-placeholder: #94a3b8;
 
     --wd-border: #dde3ea;
     /* El borde de un control al pasar el ratón. */
     --wd-border-strong: #c3ccd8;
+    /* El borde de un campo de formulario o una casilla: tiene que verse (3:1, WCAG 1.4.11),
+       porque es lo único que dice dónde está el campo. */
+    --wd-border-control: #7c8aa0;
+    --wd-border-control-hover: #64748b;
     /* El borde de una tarjeta enlazada al pasar el ratón (el hub). */
     --wd-border-hover: #b6c2d2;
 
@@ -46,21 +56,24 @@
     --wd-icon-bg: #e8eefc;
     --wd-icon-muted-bg: #e9edf2;
 
-    /* El foco: el anillo de un enlace o botón y el halo de un campo. */
-    --wd-focus-ring: rgb(29 78 216 / 25%);
-    --wd-focus-glow: rgb(29 78 216 / 12%);
+    /* El foco: un anillo azul sólido, que se ve sobre cualquier superficie clara. */
+    --wd-focus-ring: #1d4ed8;
 
     /* --- Colores de estado ---------------------------------------------------------- */
 
     --wd-success: #16a34a;
     --wd-warning: #f59e0b;
     --wd-danger: #ef4444;
-    /* El rojo se reserva para las acciones destructivas. */
-    --wd-danger-hover: #dc2626;
-    --wd-danger-active: #b91c1c;
-    /* El mensaje de error de un campo y su borde. */
+    /* Los botones destructivo y de confirmación: algo más oscuros que su color de estado,
+       para que su texto blanco se lea (AA). El rojo se reserva para lo destructivo. */
+    --wd-danger-strong: #dc2626;
+    --wd-danger-hover: #b91c1c;
+    --wd-danger-active: #991b1b;
+    --wd-success-strong: #15803d;
+    --wd-success-hover: #166534;
+    --wd-success-active: #14532d;
+    /* El mensaje de error de un campo (y el borde rojo de los botones con borde). */
     --wd-danger-text: #b91c1c;
-    --wd-danger-border: #fca5a5;
 
     /* Fondos suaves de las tarjetas de indicadores (docs/11, 17.2): el mismo matiz
        que los colores de estado, con el tono suficiente para un icono. */
@@ -80,18 +93,22 @@
     --wd-tone-gray-bg: #e2e8f0;
     --wd-tone-gray-text: #475569;
     --wd-tone-gray-strong: #64748b;
+    --wd-tone-gray-subtle: #f8fafc;
+    --wd-tone-gray-border: #e2e8f0;
     --wd-tone-slate-bg: #d8e3f2;
     --wd-tone-slate-text: #2f4b72;
     --wd-tone-slate-strong: #55739b;
     --wd-tone-blue-bg: #dbeafe;
     --wd-tone-blue-text: #1e40af;
     --wd-tone-blue-strong: #1d4ed8;
+    --wd-tone-blue-subtle: #eff6ff;
+    --wd-tone-blue-border: #bfdbfe;
     --wd-tone-purple-bg: #ede9fe;
     --wd-tone-purple-text: #5b21b6;
     --wd-tone-purple-strong: #7c3aed;
     --wd-tone-amber-bg: #fef3c7;
     --wd-tone-amber-text: #92400e;
-    --wd-tone-amber-strong: #f59e0b;
+    --wd-tone-amber-strong: #d97706;
     --wd-tone-amber-subtle: #fffbeb;
     --wd-tone-amber-border: #fde68a;
     --wd-tone-orange-bg: #ffedd5;
@@ -119,6 +136,8 @@
     --wd-sidebar-active-accent: #3b82f6;
     --wd-sidebar-focus: #93c5fd;
     --wd-sidebar-separator: rgb(255 255 255 / 10%);
+    /* El texto de un fragmento de código o un comando. */
+    --wd-code-text: #be185d;
     /* El velo que oscurece la página tras la barra lateral del móvil (Bootstrap le da la
        transparencia). */
     --wd-backdrop: #000000;
@@ -139,6 +158,10 @@
 
     /* --- Movimiento ------------------------------------------------------------------ */
 
+    /* Las duraciones de docs/11 (sección 33): el ratón encima y el foco, rápido; un panel
+       que se abre, normal. La barra lateral tiene la suya. */
+    --wd-duration-fast: 150ms;
+    --wd-duration-normal: 200ms;
     /* Contraer y expandir la barra lateral: una curva que arranca decidida y frena suave. */
     --wd-duration-sidebar: 240ms;
     --wd-ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -175,4 +198,18 @@ html {
 
 body {
     margin: 0;
+}
+
+/* Sin animaciones si la persona lo pidió en su sistema («reducir movimiento»): todo cambia
+   en el acto. Bootstrap espera el fin de una transición solo si dura algo, así que sus
+   paneles siguen funcionando. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    ::details-content {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
 }

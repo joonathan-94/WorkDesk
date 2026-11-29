@@ -9,6 +9,31 @@
     min-height: 100vh;
 }
 
+/* «Saltar al contenido»: invisible hasta que el teclado llega a él; entonces, una píldora
+   arriba a la izquierda, sobre todo lo demás. El contenido al que salta no dibuja contorno:
+   es un destino, no un control. */
+.visually-hidden-focusable:focus,
+.visually-hidden-focusable:focus-within {
+    position: fixed !important;
+    top: 8px;
+    left: 8px;
+    z-index: 1090;
+
+    padding: 8px 14px !important;
+
+    border-radius: 8px;
+
+    background: var(--wd-surface);
+    color: var(--wd-primary);
+    box-shadow: var(--wd-shadow);
+
+    font-weight: 600;
+}
+
+.app-content:focus {
+    outline: none;
+}
+
 /* --- Sidebar -------------------------------------------------------- */
 
 /* Cómo se contrae (de 248 a 72 px) sin que nada salte:
@@ -130,8 +155,8 @@
     white-space: nowrap;
 
     transition:
-        background-color 120ms ease,
-        color 120ms ease;
+        background-color var(--wd-duration-fast) ease,
+        color var(--wd-duration-fast) ease;
 }
 
 .sidebar-link:hover {
@@ -253,17 +278,6 @@
     }
 }
 
-/* Sin animaciones si la persona lo pidió en su sistema. */
-@media (prefers-reduced-motion: reduce) {
-    .app-sidebar,
-    .sidebar-link,
-    .sidebar-link__label,
-    .sidebar-brand__wordmark,
-    #sidebar-toggle-icon {
-        transition: none !important;
-    }
-}
-
 /* --- Zona principal y topbar ---------------------------------------- */
 
 .app-main {
@@ -305,7 +319,7 @@
     top: 50%;
     left: 12px;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     transform: translateY(-50%);
 
@@ -348,7 +362,7 @@
 
     border-radius: 8px;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 1.25rem;
     text-decoration: none;
@@ -423,7 +437,7 @@
 
     margin-top: 2px;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 1.125rem;
 }
@@ -508,7 +522,7 @@
 .user-menu__role {
     display: block;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 0.75rem;
     line-height: 1.2;
@@ -558,7 +572,7 @@
 .page-description {
     margin: 0;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 0.875rem;
 }
@@ -568,7 +582,7 @@
 .hub-section-title {
     margin: 0 0 12px;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 0.8125rem;
     font-weight: 600;
@@ -599,7 +613,7 @@ a.hub-card:hover {
 }
 
 a.hub-card:focus-visible {
-    outline: 3px solid var(--wd-focus-ring);
+    outline: 2px solid var(--wd-focus-ring);
     outline-offset: 2px;
 }
 
@@ -612,7 +626,7 @@ a.hub-card:focus-visible {
 
 .hub-card--soon .hub-card__title,
 .hub-card--soon .hub-card__icon {
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 }
 
 .hub-card__icon {
@@ -646,7 +660,7 @@ a.hub-card:focus-visible {
 .hub-card__description {
     margin: 0;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 0.8125rem;
     line-height: 1.4;
@@ -733,7 +747,7 @@ a.hub-card:focus-visible {
 .form-section__description {
     margin: 0;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 0.8125rem;
 }
@@ -792,7 +806,7 @@ a.hub-card:focus-visible {
     border-radius: 50%;
 
     background: var(--wd-background);
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 0.8125rem;
     font-weight: 600;
@@ -812,7 +826,7 @@ a.hub-card:focus-visible {
 
     margin-bottom: 4px;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 0.8125rem;
 }

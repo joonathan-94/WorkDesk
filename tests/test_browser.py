@@ -24,6 +24,7 @@ import logging
 import os
 import threading
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pytest
 from werkzeug.serving import make_server
@@ -31,7 +32,7 @@ from werkzeug.serving import make_server
 from src.workdesk.extensions import db
 from src.workdesk.models import Estado, Ticket, User
 from tests.demo_data import DEMO_PASSWORD
-from tests.test_frontend_conventions import LIGHT_THEME, PENDING_BOOTSTRAP_COLORS
+from tests.test_frontend_conventions import LIGHT_THEME
 from tests.test_pages_smoke import ALLOWED, ROLE_USERS, TICKET_SCREENS
 
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright no está instalado.")
@@ -201,7 +202,7 @@ def test_every_screen_works_in_a_real_browser(seeded, app, live_server, browser,
             paths.append(f"/tickets/{number}")
             paths += [f"/tickets/{number}/{screen}" for screen in screens]
 
-    outside_the_tokens = {}
+    findings = {}
 
     for path in paths:
         response, violations = visit(page, path)
@@ -209,12 +210,12 @@ def test_every_screen_works_in_a_real_browser(seeded, app, live_server, browser,
         assert response.status < 400, f"{path}: {response.status}"
         assert violations == [], f"{path}: la política de contenido bloqueó {violations}"
 
-        if repainted := repaint(page):
-            outside_the_tokens[path] = repainted
+        if found := inspect(page):
+            findings[path] = found
 
     assert problems.errors == []
-    # El ensayo del tema oscuro (ver `repaint`): todo color de cada pantalla sale de un token.
-    assert outside_the_tokens == {}
+    # El ensayo del tema oscuro y la auditoría de accesibilidad (ver `inspect`).
+    assert findings == {}
 
 
 def test_every_static_file_is_fingerprinted_and_not_requested_again(seeded, live_server, browser):
@@ -249,8 +250,10 @@ def test_every_static_file_is_fingerprinted_and_not_requested_again(seeded, live
 # Da a cada token de color otro valor (uno distinto por token) en la propia página, como hará
 # el tema oscuro, y devuelve los elementos visibles que siguen pintados como antes. Se cambia
 # por CSSOM (`style.setProperty`), que la política de contenido permite: no es un estilo en
-# línea escrito en el HTML. Lo que cae dentro de un componente pendiente no cuenta.
-_REPAINT = r"""([names, pending]) => {
+# línea escrito en el HTML. Desde la entrega 4 de `v0.9.0` no hay excepciones: también los
+# componentes de Bootstrap (avisos, pestañas, paginación, casillas, la cruz de cerrar...) los
+# siguen.
+_REPAINT = r"""(names) => {
     const props = ['color', 'background-color', 'border-top-color', 'border-left-color', 'outline-color', 'box-shadow'];
     // Solo lo que se ve: el contenido de un <details> cerrado ni siquiera recalcula su estilo, y
     // lo que es solo para lectores de pantalla (`visually-hidden`) no se pinta.
@@ -270,46 +273,68 @@ _REPAINT = r"""([names, pending]) => {
     document.getAnimations().forEach((animation) => animation.finish());
     const after = read();
     root.removeAttribute('style');
+    // Volver a los valores de siempre dispara otra vez las transiciones: que terminen, para que
+    // lo que se mida después (la auditoría de accesibilidad) vea los colores reales.
+    document.getAnimations().forEach((animation) => animation.finish());
     return elements.flatMap((el, i) => props
         .filter((p, j) => before[i][j] === after[i][j] && !/^none$|^rgba\(0, 0, 0, 0\)/.test(before[i][j]))
-        .filter(() => !pending.some((selector) => el.closest(selector)))
         .map((p) => `${el.tagName.toLowerCase()}#${el.id || el.name || ''}.${[...el.classList].join('.')} ${p}: ${before[i][props.indexOf(p)]}`));
 }"""
 
 
 def repaint(page) -> list[str]:
-    """El ensayo del tema oscuro sobre la página abierta: lo que sigue pintado como antes, sin
-    contar los componentes de Bootstrap que aún usan su propia paleta
-    (`PENDING_BOOTSTRAP_COLORS`, de la entrega 4)."""
-    return page.evaluate(_REPAINT, [list(LIGHT_THEME), list(PENDING_BOOTSTRAP_COLORS)])
+    """El ensayo del tema oscuro sobre la página abierta: lo que sigue pintado como antes."""
+    return page.evaluate(_REPAINT, list(LIGHT_THEME))
+
+
+# La auditoría de accesibilidad (contraste AA, foco visible, tamaño de los controles y campos con
+# nombre): ver el propio archivo.
+_AUDIT = (Path(__file__).with_name("accessibility_audit.js")).read_text(encoding="utf-8")
+
+
+def inspect(page) -> dict[str, list[str]]:
+    """Lo que no cumple en la página abierta: el ensayo del tema oscuro y la auditoría de
+    accesibilidad, solo con lo que encontró algo."""
+    found = {"tema oscuro": repaint(page), **page.evaluate(_AUDIT)}
+
+    return {kind: items for kind, items in found.items() if items}
 
 
 @pytest.mark.parametrize("width", [1280, 390])
-def test_the_screens_outside_the_tour_also_follow_the_tokens(seeded, live_server, browser, width):
+def test_the_screens_outside_the_tour_also_pass_the_checks(seeded, app, live_server, browser, width):
     """Lo que el recorrido de cada rol no visita: el inicio de sesión, la página de error, el
-    contador de filtros del listado (solo aparece con un filtro aplicado) y la barra lateral
-    del móvil."""
+    contador de filtros del listado (solo aparece con un filtro aplicado), la solución que un
+    solicitante confirma (el único botón verde), la barra lateral del móvil y todo, a 390 px."""
     error_page = browser.new_page(base_url=live_server.url, viewport={"width": width, "height": 900})
     error_page.goto("/no-existe")
-    results = {"/no-existe": repaint(error_page)}
+    results = {"/no-existe": inspect(error_page)}
     error_page.close()
 
     page, problems = open_page(browser, live_server)
     page.set_viewport_size({"width": width, "height": 900})
     visit(page, "/login")
-    results["/login"] = repaint(page)
+    results["/login"] = inspect(page)
     sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
     visit(page, "/tickets?vista=todos&prioridad=1")
     page.click("summary")
-    results["/tickets?prioridad=1"] = repaint(page)
+    page.evaluate("document.getAnimations().forEach((animation) => animation.finish())")
+    results["/tickets?prioridad=1"] = inspect(page)
 
     if width < 992:
         page.click("[data-bs-toggle='offcanvas'][data-bs-target='#app-sidebar']")
         expect(page.locator("#app-sidebar")).to_be_visible()
-        results["barra lateral"] = repaint(page)
+        results["barra lateral"] = inspect(page)
 
-    assert results == {path: [] for path in results}
-    assert problems.errors == []
+    requester, problems_of_requester = open_page(browser, live_server)
+    requester.set_viewport_size({"width": width, "height": 900})
+    sign_in(requester, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
+    # Cada solicitante de la demostración tiene una solución por revisar: su dashboard la enlaza.
+    requester.get_by_role("link", name="Revisar resolución").click()
+    expect(requester.locator(".btn-success")).to_be_visible()
+    results["solución por confirmar"] = inspect(requester)
+
+    assert results == {path: {} for path in results}
+    assert problems.errors == problems_of_requester.errors == []
 
 
 # Cada insignia y cada barra con un tono, con el color que pinta el navegador y el de su token.
@@ -460,18 +485,44 @@ def test_with_reduced_motion_the_sidebar_changes_without_animating(seeded, live_
     context.close()
 
 
+def test_the_keyboard_can_skip_straight_to_the_content(seeded, live_server, browser):
+    """La primera tecla Tab llega a «Saltar al contenido», que se ve, y Enter lleva el foco al
+    contenido: quien usa el teclado no recorre todo el menú en cada pantalla."""
+    page, problems = open_page(browser, live_server)
+    page.set_viewport_size({"width": 1280, "height": 800})
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    shell = page.locator(".app-shell")
+    top = shell.bounding_box()["y"]
+    page.keyboard.press("Tab")
+    skip = page.get_by_role("link", name="Saltar al contenido")
+
+    expect(skip).to_be_focused()
+    assert skip.bounding_box()["width"] > 100
+    # Aparece encima de la página, sin empujarla hacia abajo.
+    assert shell.bounding_box()["y"] == top
+
+    page.keyboard.press("Enter")
+
+    expect(page.locator("#main-content")).to_be_focused()
+    assert problems.errors == []
+
+
 def test_the_login_shows_and_hides_the_password(live_server, browser):
     page, problems = open_page(browser, live_server)
     visit(page, "/login")
     page.fill("#password", "secreto")
     page.click("#password-toggle")
 
+    # Un solo patrón: el nombre cambia con el texto visible, sin `aria-pressed` (con los dos,
+    # un lector de pantalla anunciaba «Ocultar contraseña, presionado»).
     assert page.get_attribute("#password", "type") == "text"
-    assert page.get_attribute("#password-toggle", "aria-pressed") == "true"
+    expect(page.get_by_role("button", name="Ocultar contraseña")).to_have_text("Ocultar")
+    assert page.get_attribute("#password-toggle", "aria-pressed") is None
 
     page.click("#password-toggle")
 
     assert page.get_attribute("#password", "type") == "password"
+    expect(page.get_by_role("button", name="Mostrar contraseña")).to_have_text("Mostrar")
     assert problems.errors == []
 
 

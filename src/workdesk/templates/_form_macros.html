@@ -18,6 +18,16 @@
     {% endif %}
 {% endmacro %}
 
+{# `aria-invalid` y `aria-describedby` de un campo: lo describen su ayuda (si la hay) y su
+   error (si lo hay), así un lector de pantalla los lee al entrar en el campo. #}
+{% macro described_by(field, hint=False) -%}
+    {%- set ids = [] -%}
+    {%- if hint %}{% set ids = ids + [field.id ~ '-hint'] %}{% endif -%}
+    {%- if field.errors %}{% set ids = ids + [field.id ~ '-error'] %}{% endif -%}
+    {%- if field.errors %} aria-invalid="true"{% endif -%}
+    {%- if ids %} aria-describedby="{{ ids|join(' ') }}"{% endif -%}
+{%- endmacro %}
+
 {% macro required_mark() %}
     <span
         class="text-danger"
@@ -54,14 +64,11 @@
             {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
             {% if required %}required{% endif %}
             {% if autofocus %}autofocus{% endif %}
-            {% if field.errors %}
-                aria-invalid="true"
-                aria-describedby="{{ field.id }}-error"
-            {% endif %}
+            {{ described_by(field, hint) }}
         >
 
         {% if hint %}
-            <div class="form-text">{{ hint }}</div>
+            <div class="form-text" id="{{ field.id }}-hint">{{ hint }}</div>
         {% endif %}
 
         {{ field_errors(field) }}
@@ -90,14 +97,11 @@
             value="{{ value }}"
             {% if min is not none %}min="{{ min }}"{% endif %}
             {% if max is not none %}max="{{ max }}"{% endif %}
-            {% if field.errors %}
-                aria-invalid="true"
-                aria-describedby="{{ field.id }}-error"
-            {% endif %}
+            {{ described_by(field, hint) }}
         >
 
         {% if hint %}
-            <div class="form-text">{{ hint }}</div>
+            <div class="form-text" id="{{ field.id }}-hint">{{ hint }}</div>
         {% endif %}
 
         {{ field_errors(field) }}
@@ -120,10 +124,7 @@
             id="{{ field.id }}"
             name="{{ field.name }}"
             {% if required %}required{% endif %}
-            {% if field.errors %}
-                aria-invalid="true"
-                aria-describedby="{{ field.id }}-error"
-            {% endif %}
+            {{ described_by(field, False) }}
         >
             {% if placeholder %}
                 <option value="">{{ placeholder }}</option>
@@ -163,15 +164,12 @@
             rows="{{ rows }}"
             {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
             {% if required %}required{% endif %}
-            {% if field.errors %}
-                aria-invalid="true"
-                aria-describedby="{{ field.id }}-error"
-            {% endif %}
+            {{ described_by(field, hint) }}
         >{{ field.data or '' }}</textarea>
 
         {% if hint or (counter and maxlength) %}
             <div class="d-flex justify-content-between gap-3">
-                <div class="form-text mt-1">{{ hint or '' }}</div>
+                <div class="form-text mt-1"{% if hint %} id="{{ field.id }}-hint"{% endif %}>{{ hint or '' }}</div>
 
                 {% if counter and maxlength %}
                     <div
@@ -202,10 +200,7 @@
                 type="checkbox"
                 value="y"
                 {% if field.data %}checked{% endif %}
-                {% if field.errors %}
-                    aria-invalid="true"
-                    aria-describedby="{{ field.id }}-error"
-                {% endif %}
+                {{ described_by(field, hint) }}
             >
 
             <label
@@ -217,7 +212,7 @@
         </div>
 
         {% if hint %}
-            <div class="form-text">{{ hint }}</div>
+            <div class="form-text" id="{{ field.id }}-hint">{{ hint }}</div>
         {% endif %}
 
         {{ field_errors(field) }}
@@ -235,6 +230,7 @@
     <fieldset
         class="mb-3"
         data-checklist
+        {{ described_by(field, hint) }}
     >
         {# Con `hide_legend` solo la leen los lectores de pantalla (cuando un
            encabezado cercano ya dice lo mismo a la vista). #}
@@ -301,7 +297,7 @@
         </div>
 
         {% if hint %}
-            <div class="form-text">{{ hint }}</div>
+            <div class="form-text" id="{{ field.id }}-hint">{{ hint }}</div>
         {% endif %}
 
         {{ field_errors(field) }}
@@ -373,7 +369,6 @@
                 type="button"
                 data-password-toggle
                 aria-controls="{{ form.temporary_password.id }}"
-                aria-pressed="false"
                 aria-label="Mostrar contraseña"
             >
                 Mostrar
@@ -437,10 +432,7 @@
                 autocomplete="{{ autocomplete }}"
                 required
                 {% if autofocus %}autofocus{% endif %}
-                {% if field.errors %}
-                    aria-invalid="true"
-                    aria-describedby="{{ field.id }}-error"
-                {% endif %}
+                {{ described_by(field, hint) }}
             >
 
             <button
@@ -448,7 +440,6 @@
                 type="button"
                 data-password-toggle
                 aria-controls="{{ field.id }}"
-                aria-pressed="false"
                 aria-label="Mostrar contraseña"
             >
                 Mostrar
@@ -456,7 +447,7 @@
         </div>
 
         {% if hint %}
-            <div class="form-text">{{ hint }}</div>
+            <div class="form-text" id="{{ field.id }}-hint">{{ hint }}</div>
         {% endif %}
 
         {{ field_errors(field) }}

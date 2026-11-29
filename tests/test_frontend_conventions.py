@@ -177,9 +177,12 @@ LIGHT_THEME = {
     "--wd-surface": "#fcfcfd",
     "--wd-text-primary": "#111827",
     "--wd-text-secondary": "#64748b",
+    "--wd-text-secondary-on-background": "#5b6b80",
     "--wd-text-placeholder": "#94a3b8",
     "--wd-border": "#dde3ea",
     "--wd-border-strong": "#c3ccd8",
+    "--wd-border-control": "#7c8aa0",
+    "--wd-border-control-hover": "#64748b",
     "--wd-border-hover": "#b6c2d2",
     "--wd-control-bg": "#ffffff",
     "--wd-control-hover-bg": "#f1f5f9",
@@ -188,15 +191,17 @@ LIGHT_THEME = {
     "--wd-row-hover-bg": "#f8fafc",
     "--wd-icon-bg": "#e8eefc",
     "--wd-icon-muted-bg": "#e9edf2",
-    "--wd-focus-ring": "rgb(29 78 216 / 25%)",
-    "--wd-focus-glow": "rgb(29 78 216 / 12%)",
+    "--wd-focus-ring": "#1d4ed8",
     "--wd-success": "#16a34a",
     "--wd-warning": "#f59e0b",
     "--wd-danger": "#ef4444",
-    "--wd-danger-hover": "#dc2626",
-    "--wd-danger-active": "#b91c1c",
+    "--wd-danger-strong": "#dc2626",
+    "--wd-danger-hover": "#b91c1c",
+    "--wd-danger-active": "#991b1b",
+    "--wd-success-strong": "#15803d",
+    "--wd-success-hover": "#166534",
+    "--wd-success-active": "#14532d",
     "--wd-danger-text": "#b91c1c",
-    "--wd-danger-border": "#fca5a5",
     "--wd-success-soft": "#dcfce7",
     "--wd-warning-soft": "#fef3c7",
     "--wd-danger-soft": "#fee2e2",
@@ -205,18 +210,22 @@ LIGHT_THEME = {
     "--wd-tone-gray-bg": "#e2e8f0",
     "--wd-tone-gray-text": "#475569",
     "--wd-tone-gray-strong": "#64748b",
+    "--wd-tone-gray-subtle": "#f8fafc",
+    "--wd-tone-gray-border": "#e2e8f0",
     "--wd-tone-slate-bg": "#d8e3f2",
     "--wd-tone-slate-text": "#2f4b72",
     "--wd-tone-slate-strong": "#55739b",
     "--wd-tone-blue-bg": "#dbeafe",
     "--wd-tone-blue-text": "#1e40af",
     "--wd-tone-blue-strong": "#1d4ed8",
+    "--wd-tone-blue-subtle": "#eff6ff",
+    "--wd-tone-blue-border": "#bfdbfe",
     "--wd-tone-purple-bg": "#ede9fe",
     "--wd-tone-purple-text": "#5b21b6",
     "--wd-tone-purple-strong": "#7c3aed",
     "--wd-tone-amber-bg": "#fef3c7",
     "--wd-tone-amber-text": "#92400e",
-    "--wd-tone-amber-strong": "#f59e0b",
+    "--wd-tone-amber-strong": "#d97706",
     "--wd-tone-amber-subtle": "#fffbeb",
     "--wd-tone-amber-border": "#fde68a",
     "--wd-tone-orange-bg": "#ffedd5",
@@ -240,6 +249,7 @@ LIGHT_THEME = {
     "--wd-sidebar-active-accent": "#3b82f6",
     "--wd-sidebar-focus": "#93c5fd",
     "--wd-sidebar-separator": "rgb(255 255 255 / 10%)",
+    "--wd-code-text": "#be185d",
     "--wd-backdrop": "#000000",
     "--wd-primary-rgb": "29, 78, 216",
     "--wd-primary-hover-rgb": "30, 64, 175",
@@ -252,37 +262,6 @@ LIGHT_THEME = {
     "--wd-shadow-sm": "0 1px 2px rgb(15 23 42 / 4%)",
     "--wd-shadow": "0 1px 2px rgb(15 23 42 / 4%), 0 8px 24px rgb(15 23 42 / 6%)",
 }
-
-
-# Componentes de Bootstrap que aún pintan con su propia paleta, escrita en su hoja: su azul
-# (#0d6efd) no es el de WorkDesk (#1d4ed8), su rojo no es el nuestro y su gris secundario
-# tampoco. Pasarlos a los tokens cambia lo que se ve, así que lo hace la entrega 4 de
-# `v0.9.0` (contraste, con capturas de antes y después; docs/12, fase 9). Cada uno dice qué
-# aparecerá en `theme.css` cuando se resuelva; el ensayo del tema oscuro de
-# `test_browser.py` los deja pasar mientras tanto.
-PENDING_BOOTSTRAP_COLORS = {
-    ".text-secondary": "--bs-secondary-rgb",
-    ".text-warning-emphasis": "--bs-warning-text-emphasis",
-    ".alert": "--bs-alert-",
-    ".btn-close": ".btn-close",
-    ".btn-outline-primary": ".btn-outline-primary",
-    ".btn-outline-danger": ".btn-outline-danger",
-    ".btn-success": ".btn-success",
-    ".nav-pills": "--bs-nav-pills-link-active-bg",
-    ".pagination": "--bs-pagination-active-bg",
-    ".form-check-input": ".form-check-input:checked",
-    ".progress": "--bs-progress-bg",
-    ".table-light": ".table-light",
-    ".text-bg-light": "--bs-light-rgb",
-    "code": "--bs-code-color",
-}
-
-
-def test_the_pending_bootstrap_colors_are_still_pending():
-    theme = _without_comments(_read(STATIC / "css" / "theme.css"))
-    solved = [selector for selector, marker in PENDING_BOOTSTRAP_COLORS.items() if marker in theme]
-
-    assert solved == [], f"ya siguen a los tokens: quítalos de PENDING_BOOTSTRAP_COLORS ({solved})"
 
 
 def test_the_light_theme_is_the_approved_one():

@@ -20,7 +20,7 @@
     box-shadow: var(--wd-shadow);
     color: inherit;
     text-decoration: none;
-    transition: border-color 0.15s ease;
+    transition: border-color var(--wd-duration-fast) ease;
 }
 
 .kpi-card:hover,
@@ -29,11 +29,17 @@
     color: inherit;
 }
 
+/* Sobre un fondo teñido, ni el gris secundario más oscuro llega a AA: el texto secundario
+   toma el color del tono. */
 .kpi-card--warning {
+    --wd-text-muted: var(--wd-tone-amber-text);
+
     background: var(--wd-warning-soft);
 }
 
 .kpi-card--danger {
+    --wd-text-muted: var(--wd-tone-red-text);
+
     background: var(--wd-danger-soft);
 }
 
@@ -90,7 +96,7 @@
 }
 
 .kpi-hint {
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
     font-size: 0.85rem;
 }
 

@@ -1501,7 +1501,7 @@ La UI completa de restauración no es requisito prioritario de esta fase.
 **Semana:** 11  
 **Versión:** `v0.9.0`
 
-**Estado de ejecución:** en curso. Nueve entregas planificadas; las tres primeras, hechas.
+**Estado de ejecución:** en curso. Nueve entregas planificadas; las cuatro primeras, hechas.
 
 Aunque el Design System debe aplicarse durante todo el proyecto, esta fase realizará la revisión global.
 
@@ -1510,7 +1510,7 @@ Aunque el Design System debe aplicarse durante todo el proyecto, esta fase reali
 1. **Revisión previa** ✓: auditoría de todo lo construido antes de tocar lo visual, midiendo antes de cambiar. Un sondeo con valores extremos encontró errores 500 en unas veinte pantallas (números que no caben en un `bigint`, el carácter nulo, fechas en el límite del calendario): ahora lo que llega del navegador nunca llega crudo a una consulta. La casilla «marcar todos» de la reasignación nunca había funcionado (dos scripts declaraban el mismo nombre): todo el JavaScript pasa a módulos. La política de contenido ya no admite estilos en línea, los estáticos se guardan un año con la huella de su contenido (antes cada navegación revalidaba unos 16 archivos), la barra lateral contraída ya no se anima al cargar cada página y la carga de los catálogos pasó de 62 a 21 consultas. Llegan los **tests en un navegador de verdad** (Playwright, con el Edge del equipo). Sin migraciones.
 2. **Tokens y tema oscuro preparado** ✓: los 95 colores escritos a mano pasan a tokens `--wd-*` (de 20 a 75, agrupados por función) y Bootstrap toma sus colores de ellos. El tema claro no cambia: capturas idénticas, ningún color calculado distinto en 13 416 elementos y las 605 declaraciones resuelven al mismo valor. Un ensayo del tema oscuro en el navegador da otro valor a cada token en cada pantalla y comprueba que todo lo sigue, salvo los componentes de Bootstrap con paleta propia, que pasan a la entrega 4. Sin migraciones.
 3. **Color de los estados (RF-118)** ✓: estados y prioridades guardan un tono de una paleta cerrada de ocho, no un hexadecimal, y la insignia, los reportes y la carga de trabajo lo leen de ahí (antes cada uno decidía por el código, y no coincidían). El Administrador elige el tono de cada estado, nunca el de otro ni el rojo; «Nuevo» pasa a azul grisáceo. Con una migración.
-4. **Accesibilidad:** contraste AA, foco visible, teclado, tablas, errores asociados a cada campo, zonas táctiles y movimiento reducido.
+4. **Accesibilidad** ✓: contraste AA en cada pantalla (la primera auditoría encontró 670 textos por debajo, ahora ninguno), campos con borde visible, foco sólido, la ayuda y el error de cada campo asociados a él, «Saltar al contenido», controles de al menos 24 px o bien separados y «reducir movimiento». Los componentes de Bootstrap con paleta propia pasaron a los tokens. Sin migraciones.
 5. **Responsive y estados vacíos:** cada pantalla a 375, 768 y 1280 px sin desplazamiento horizontal, un componente común de estado vacío y la búsqueda en móvil.
 6. **Respuesta inmediata:** el botón «Guardando…» que impide el doble envío, los avisos de éxito como toast y el selector de archivos con arrastrar y soltar.
 7. **Pestañas del detalle del ticket** (Actividad, Archivos, Historial, Relaciones y Conocimiento), con la pestaña en la dirección de la página y lo recién publicado resaltado.
@@ -1564,6 +1564,14 @@ Se revisó todo lo construido hasta `v0.8.0`, midiendo antes de cambiar:
 
 Pedida antes de la entrega 4. El logotipo abierto se veía chico (el isotipo, más chico que contraído, y el texto de unos 9 px), y al contraer o expandir las etiquetas desaparecían de golpe, los iconos saltaban al centro y el logotipo se cambiaba sin transición. Ahora el isotipo es el mismo en los dos estados, el texto del logotipo oficial va a su lado más grande, los iconos no se mueven y los textos se desvanecen a tiempo; con «reducir movimiento», todo es inmediato. De paso, la barra contraída devolvió a cada enlace su nombre para los lectores de pantalla. Sin migraciones.
 
+### Accesibilidad (entrega 4)
+
+- **Primero se midió**, sin dependencias nuevas: una auditoría propia en el navegador de las pruebas. Mide el contraste de cada texto contra su fondo real, el foco de cada control, el tamaño de los controles (WCAG 2.5.8, con sus excepciones) y si cada campo tiene nombre. Pasó por 206 pantallas con los cuatro roles: 670 textos por debajo de AA, por unas pocas causas (el gris de Bootstrap en `text-secondary`, el gris secundario sobre el fondo, el rojo de botón usado como texto, los botones con borde de Bootstrap y las notas de las tarjetas teñidas). Ahora, ninguno; la auditoría quedó como test.
+- **Las decisiones de la fase, aplicadas:** rojo #dc2626 y verde #15803d en los botones, foco azul sólido y #5b6b80 solo sobre el fondo (con un gris contextual, `--wd-text-muted`, que cada superficie fija). Además, los campos con un borde de 3:1, que es lo que más se nota, y el ámbar de las barras a 3:1.
+- **Bootstrap, del todo en los tokens:** los componentes con paleta propia (avisos, pestañas, paginación, casillas, `table-light`, la cruz de cerrar...) toman sus colores de los tokens, y el ensayo del tema oscuro ya no tiene excepciones.
+- **Formularios y teclado:** la ayuda de cada campo asociada a él, un solo patrón en «Mostrar contraseña» y «Saltar al contenido» visible y sin desplazar la página.
+- **Movimiento:** tokens de duración y «reducir movimiento» global; los `<details>` se abren suaves.
+
 ### Revisar
 
 - consistencia con mockups;
@@ -1593,7 +1601,7 @@ El tema oscuro se desarrolla después del MVP (sección 32), pero esta fase deja
 - ✓ inventario de los colores escritos directamente en CSS y plantillas (95 en `theme.css`, `layout.css`, `auth.css` y `errors.css`, unos 60 valores distintos);
 - ✓ conversión de esos valores a tokens `--wd-*` y mapeo de las variables de Bootstrap a tokens, no a hexadecimales;
 - ✓ ampliación del catálogo de tokens: superficies, bordes, estados, tonos de insignia, sidebar, foco y sombras;
-- los componentes de Bootstrap que pintan con su propia paleta (entrega 4);
+- ✓ los componentes de Bootstrap que pintan con su propia paleta (entrega 4);
 - ✓ decisión sobre los colores que se guardan en la base de datos (estados y prioridades): un tono de una paleta cerrada;
 - ✓ comprobación de que el tema claro se ve exactamente igual (capturas antes y después).
 

@@ -52,7 +52,7 @@
 .error-message {
     margin: 0 0 28px;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 15px;
     line-height: 1.6;
@@ -79,8 +79,8 @@
     text-decoration: none;
 
     transition:
-        background-color 120ms ease,
-        border-color 120ms ease;
+        background-color var(--wd-duration-fast) ease,
+        border-color var(--wd-duration-fast) ease;
 }
 
 .error-link:hover {
@@ -89,6 +89,6 @@
 }
 
 .error-link:focus-visible {
-    outline: 3px solid var(--wd-focus-ring);
+    outline: 2px solid var(--wd-focus-ring);
     outline-offset: 2px;
 }

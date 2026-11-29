@@ -16,9 +16,10 @@ document
 
             input.type = isVisible ? "password" : "text";
 
+            // El nombre cambia con el texto visible («Ocultar» y «Ocultar contraseña»): un solo
+            // patrón. Con `aria-pressed` además, un lector de pantalla anunciaba «Ocultar
+            // contraseña, presionado», que no se entiende.
             toggle.textContent = isVisible ? "Mostrar" : "Ocultar";
-
-            toggle.setAttribute("aria-pressed", String(!isVisible));
 
             toggle.setAttribute(
                 "aria-label",

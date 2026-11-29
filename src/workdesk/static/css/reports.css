@@ -36,7 +36,7 @@
 
 .report-hbar-label {
     overflow: hidden;
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
     font-size: 0.875rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -98,7 +98,7 @@
 .report-column-label {
     overflow: hidden;
     max-width: 100%;
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
     font-size: 0.8125rem;
     text-align: center;
     text-overflow: ellipsis;
@@ -119,7 +119,7 @@
 }
 
 .report-axis {
-    fill: var(--wd-text-secondary);
+    fill: var(--wd-text-muted);
     font-size: 12px;
 }
 
