@@ -1501,14 +1501,14 @@ La UI completa de restauración no es requisito prioritario de esta fase.
 **Semana:** 11  
 **Versión:** `v0.9.0`
 
-**Estado de ejecución:** en curso. Nueve entregas planificadas; la primera, hecha.
+**Estado de ejecución:** en curso. Nueve entregas planificadas; las dos primeras, hechas.
 
 Aunque el Design System debe aplicarse durante todo el proyecto, esta fase realizará la revisión global.
 
 ### Entregas de `v0.9.0`
 
 1. **Revisión previa** ✓: auditoría de todo lo construido antes de tocar lo visual, midiendo antes de cambiar. Un sondeo con valores extremos encontró errores 500 en unas veinte pantallas (números que no caben en un `bigint`, el carácter nulo, fechas en el límite del calendario): ahora lo que llega del navegador nunca llega crudo a una consulta. La casilla «marcar todos» de la reasignación nunca había funcionado (dos scripts declaraban el mismo nombre): todo el JavaScript pasa a módulos. La política de contenido ya no admite estilos en línea, los estáticos se guardan un año con la huella de su contenido (antes cada navegación revalidaba unos 16 archivos), la barra lateral contraída ya no se anima al cargar cada página y la carga de los catálogos pasó de 62 a 21 consultas. Llegan los **tests en un navegador de verdad** (Playwright, con el Edge del equipo). Sin migraciones.
-2. **Tokens y tema oscuro preparado:** los colores escritos a mano pasan a tokens `--wd-*`, con el catálogo ampliado (superficies, bordes, tonos de insignia, sidebar, topbar, foco y sombras) y Bootstrap mapeado a ellos. El tema claro no cambia (capturas antes y después).
+2. **Tokens y tema oscuro preparado** ✓: los 95 colores escritos a mano pasan a tokens `--wd-*` (de 20 a 75, agrupados por función) y Bootstrap toma sus colores de ellos. El tema claro no cambia: capturas idénticas, ningún color calculado distinto en 13 416 elementos y las 605 declaraciones resuelven al mismo valor. Un ensayo del tema oscuro en el navegador da otro valor a cada token en cada pantalla y comprueba que todo lo sigue, salvo los componentes de Bootstrap con paleta propia, que pasan a la entrega 4. Sin migraciones.
 3. **Color de los estados (RF-118):** el color de estados y prioridades pasa a ser un tono de una paleta cerrada (no un hexadecimal), elegible por el Administrador para cada estado; «Nuevo» se distingue de «Cerrado». Con una migración.
 4. **Accesibilidad:** contraste AA, foco visible, teclado, tablas, errores asociados a cada campo, zonas táctiles y movimiento reducido.
 5. **Responsive y estados vacíos:** cada pantalla a 375, 768 y 1280 px sin desplazamiento horizontal, un componente común de estado vacío y la búsqueda en móvil.
@@ -1544,6 +1544,13 @@ Se revisó todo lo construido hasta `v0.8.0`, midiendo antes de cambiar:
 - **Dependencias al día:** psycopg 3.3.9 y tzdata 2026.6 (la base de zonas horarias), además de pytest y Ruff.
 - **Escala:** con unos 20 000 tickets, 366 pantallas medidas con los cuatro roles responden con mediana de 12,6 ms y p95 de 175 ms, sin errores. Medido y dejado como está: el riesgo de SLA se calcula dos veces en la carga de trabajo (unirlo ahorraría unos 30 ms), el dashboard ordena los tickets prioritarios arrastrando filas anchas (unos 25 ms) y el tamaño de la base en «Estado del sistema» tarda unos 110 ms en Windows.
 
+### Tokens (entrega 2)
+
+- **Del número al nombre.** Los 95 colores que quedaban en `theme.css`, `layout.css`, `auth.css` y `errors.css` (unos 60 valores distintos) son tokens de `app.css`, con su valor de siempre y un nombre por su función: el fondo de la barra lateral es `--wd-sidebar-bg`, no «gris 900». Los tonos de las insignias y los avisos (`--wd-tone-red-bg`, `--wd-tone-red-text`...) se preparan ya para el color de los estados de la entrega 3. Bootstrap pide algunos colores como tres números para sus transparencias: también son tokens (`--wd-primary-rgb`), con un test que comprueba que coinciden con su color.
+- **La prueba de que nada cambió.** 50 capturas con las hojas de `main` y con las nuevas (48 idénticas byte a byte; las dos de «Estado del sistema» cambian solas de una pasada a otra), los colores calculados de 13 416 elementos (ninguno distinto) y las 605 declaraciones con los tokens sustituidos, que cubren también el ratón encima, el foco y el botón pulsado (todas iguales).
+- **El ensayo del tema oscuro.** Un test de navegador da otro valor a cada token en cada pantalla, con cada rol, y mira qué queda pintado como antes. Encontró dos cosas: el texto blanco de los botones principal y destructivo lo ponía Bootstrap (ahora es `--wd-on-primary`, el mismo blanco) y el velo del menú móvil también (ahora `--wd-backdrop`). Y destapó lo que esta entrega no puede tocar sin cambiar lo que se ve: algunos componentes de Bootstrap llevan su paleta escrita en su propia hoja, y su azul (`#0d6efd`) no es el de WorkDesk (`#1d4ed8`). Los usan las casillas marcadas, los botones con borde azul o rojo, las pestañas, la paginación, los avisos y el gris secundario. Pasan a la entrega 4, la del contraste, que ya cambia colores con capturas de antes y después (`docs/11`, 41.1).
+- **Guardianes nuevos:** ningún color fuera de `app.css` (tampoco los tres números ni los nombres), ningún token usado sin definir ni definido sin usar, cada `-rgb` igual a su color, Bootstrap solo con tokens, los colores del tema claro fijados en el test y la lista de pendientes de Bootstrap, que pide quitar cada uno cuando se resuelva. Las 11 mutaciones se detectan.
+
 ### Revisar
 
 - consistencia con mockups;
@@ -1570,11 +1577,12 @@ Se revisó todo lo construido hasta `v0.8.0`, midiendo antes de cambiar:
 
 El tema oscuro se desarrolla después del MVP (sección 32), pero esta fase deja el terreno listo sin cambiar el aspecto del tema claro:
 
-- inventario de los colores escritos directamente en CSS y plantillas (contados en la revisión previa: 95 en `theme.css`, `layout.css`, `auth.css` y `errors.css`, unos 60 valores distintos);
-- conversión de esos valores a tokens `--wd-*` y mapeo de las variables de Bootstrap a tokens, no a hexadecimales;
-- ampliación del catálogo de tokens: superficies, bordes, estados, insignias de estado y prioridad, sidebar y topbar;
+- ✓ inventario de los colores escritos directamente en CSS y plantillas (95 en `theme.css`, `layout.css`, `auth.css` y `errors.css`, unos 60 valores distintos);
+- ✓ conversión de esos valores a tokens `--wd-*` y mapeo de las variables de Bootstrap a tokens, no a hexadecimales;
+- ✓ ampliación del catálogo de tokens: superficies, bordes, estados, tonos de insignia, sidebar, foco y sombras;
+- los componentes de Bootstrap que pintan con su propia paleta (entrega 4);
 - decisión sobre los colores que hoy se guardan en la base de datos (estados y prioridades);
-- comprobación de que el tema claro se ve exactamente igual (capturas antes y después).
+- ✓ comprobación de que el tema claro se ve exactamente igual (capturas antes y después).
 
 Desde ahora, toda pantalla nueva usa tokens (`docs/11`, sección 41.1).
 

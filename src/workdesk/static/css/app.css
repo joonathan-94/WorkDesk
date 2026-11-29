@@ -1,27 +1,66 @@
+/* Tokens del Design System (docs/11, secciones 9 y 41.1).
+
+   Es el único archivo que escribe colores: las demás hojas, las plantillas y los scripts
+   usan estos tokens (tests/test_frontend_conventions.py lo vigila). Los valores son los del
+   tema claro, el de referencia; el tema oscuro, después del MVP, solo tendrá que dar otros
+   valores a estos mismos nombres. Por eso cada token dice para qué sirve («el fondo de la
+   barra lateral») y no qué color es («gris 900»). */
+
 :root {
+    /* --- Color principal ------------------------------------------------------------ */
+
     --wd-primary: #1d4ed8;
     --wd-primary-hover: #1e40af;
-    /* Texto sobre el color principal (el contador de la campana). */
+    --wd-primary-active: #1e3a8a;
+    /* Texto sobre el color principal (botones, avatar y el contador de la campana). */
     --wd-on-primary: #ffffff;
+    /* Notificación sin leer (docs/11, sección 30): fondo azul muy suave. */
+    --wd-primary-soft: #eff6ff;
+
+    /* --- Superficies y texto -------------------------------------------------------- */
 
     --wd-background: #f1f5f9;
     --wd-surface: #fcfcfd;
 
     --wd-text-primary: #111827;
     --wd-text-secondary: #64748b;
+    /* El texto de ejemplo de un campo vacío. */
+    --wd-text-placeholder: #94a3b8;
 
     --wd-border: #dde3ea;
+    /* El borde de un control al pasar el ratón. */
+    --wd-border-strong: #c3ccd8;
+    /* El borde de una tarjeta enlazada al pasar el ratón (el hub). */
+    --wd-border-hover: #b6c2d2;
+
+    /* --- Controles ------------------------------------------------------------------ */
+
+    /* Campos de formulario y botones secundarios. */
+    --wd-control-bg: #ffffff;
+    --wd-control-hover-bg: #f1f5f9;
+    --wd-control-active-bg: #e2e8f0;
+    --wd-control-focus-bg: #eef2f7;
+    /* La fila de una tabla bajo el ratón. */
+    --wd-row-hover-bg: #f8fafc;
+    /* El círculo de los iconos de las tarjetas del hub. */
+    --wd-icon-bg: #e8eefc;
+    --wd-icon-muted-bg: #e9edf2;
+
+    /* El foco: el anillo de un enlace o botón y el halo de un campo. */
+    --wd-focus-ring: rgb(29 78 216 / 25%);
+    --wd-focus-glow: rgb(29 78 216 / 12%);
+
+    /* --- Colores de estado ---------------------------------------------------------- */
 
     --wd-success: #16a34a;
     --wd-warning: #f59e0b;
     --wd-danger: #ef4444;
-
-    /* Notas internas (docs/11, 21.1): acento y fondo morados muy suaves. */
-    --wd-purple: #7c3aed;
-    --wd-purple-soft: #f5f3ff;
-
-    /* Notificación sin leer (docs/11, sección 30): fondo azul muy suave. */
-    --wd-primary-soft: #eff6ff;
+    /* El rojo se reserva para las acciones destructivas. */
+    --wd-danger-hover: #dc2626;
+    --wd-danger-active: #b91c1c;
+    /* El mensaje de error de un campo y su borde. */
+    --wd-danger-text: #b91c1c;
+    --wd-danger-border: #fca5a5;
 
     /* Fondos suaves de las tarjetas de indicadores (docs/11, 17.2): el mismo matiz
        que los colores de estado, con el tono suficiente para un icono. */
@@ -29,8 +68,69 @@
     --wd-warning-soft: #fef3c7;
     --wd-danger-soft: #fee2e2;
 
+    /* Notas internas (docs/11, 21.1): acento y fondo morados muy suaves. */
+    --wd-purple: #7c3aed;
+    --wd-purple-soft: #f5f3ff;
+
+    /* --- Tonos de las insignias y los avisos ---------------------------------------- */
+
+    /* Cada tono tiene un fondo y un texto (las insignias suaves) y, los que se usan en
+       avisos, un fondo más claro y un borde. */
+    --wd-tone-gray-bg: #e2e8f0;
+    --wd-tone-gray-text: #475569;
+    --wd-tone-blue-bg: #dbeafe;
+    --wd-tone-blue-text: #1e40af;
+    --wd-tone-green-bg: #dcfce7;
+    --wd-tone-green-text: #166534;
+    --wd-tone-green-subtle: #f0fdf4;
+    --wd-tone-green-border: #bbf7d0;
+    --wd-tone-amber-bg: #fef3c7;
+    --wd-tone-amber-text: #92400e;
+    --wd-tone-amber-subtle: #fffbeb;
+    --wd-tone-amber-border: #fde68a;
+    --wd-tone-orange-bg: #ffedd5;
+    --wd-tone-orange-text: #9a3412;
+    --wd-tone-red-bg: #fee2e2;
+    --wd-tone-red-text: #991b1b;
+    --wd-tone-red-subtle: #fef2f2;
+    --wd-tone-red-border: #fecaca;
+    --wd-tone-purple-bg: #ede9fe;
+    --wd-tone-purple-text: #5b21b6;
+
+    /* --- Barra lateral -------------------------------------------------------------- */
+
+    --wd-sidebar-bg: #111827;
+    --wd-sidebar-text: #cbd5e1;
+    /* El texto de la opción activa o bajo el ratón. */
+    --wd-sidebar-text-strong: #ffffff;
+    --wd-sidebar-hover-bg: rgb(255 255 255 / 7%);
+    --wd-sidebar-active-bg: rgb(59 130 246 / 16%);
+    --wd-sidebar-active-accent: #3b82f6;
+    --wd-sidebar-focus: #93c5fd;
+    --wd-sidebar-separator: rgb(255 255 255 / 10%);
+    /* El velo que oscurece la página tras la barra lateral del móvil (Bootstrap le da la
+       transparencia). */
+    --wd-backdrop: #000000;
+
+    /* --- Los mismos colores para Bootstrap ------------------------------------------ */
+
+    /* Bootstrap arma sus transparencias con `rgba(var(--bs-primary-rgb), 0.5)`, así que
+       necesita algunos colores como tres números. Cada uno es el de su token, sin el
+       «-rgb» (un test comprueba que coinciden). */
+    --wd-primary-rgb: 29, 78, 216;
+    --wd-primary-hover-rgb: 30, 64, 175;
+    --wd-background-rgb: 241, 245, 249;
+    --wd-text-primary-rgb: 17, 24, 39;
+    --wd-text-secondary-rgb: 100, 116, 139;
+    --wd-success-rgb: 22, 163, 74;
+    --wd-warning-rgb: 245, 158, 11;
+    --wd-danger-rgb: 239, 68, 68;
+
+    /* --- Forma ---------------------------------------------------------------------- */
+
     --wd-radius: 8px;
 
+    --wd-shadow-sm: 0 1px 2px rgb(15 23 42 / 4%);
     --wd-shadow:
         0 1px 2px rgb(15 23 42 / 4%),
         0 8px 24px rgb(15 23 42 / 6%);
