@@ -491,6 +491,20 @@ Características:
 
 En tablet y mobile la sidebar se reemplaza por `offcanvas`.
 
+**Contraer y expandir (`v0.9.0`).** Nada salta de lugar, y cada pieza tiene su propio comportamiento:
+
+- **Los iconos** están siempre en la misma columna, centrada en los 72 px de la barra contraída, así que no se mueven.
+- **El isotipo** es el mismo en los dos estados: la misma imagen, de 32 px, en el mismo lugar.
+- **El texto «WorkDesk»**, al lado del isotipo, es el del logotipo oficial, recortado por CSS (sin modificar el archivo), y es lo único de la marca que se desvanece.
+- **Las etiquetas** no desaparecen de golpe:
+  - al contraer se desvanecen enseguida (90 ms), antes de que la barra las corte;
+  - al expandir aparecen cuando la barra ya tiene sitio, así nunca se ven cortadas ni en dos líneas.
+- **El ancho** cambia en 240 ms con una curva que arranca decidida y frena suave (`--wd-duration-sidebar` y `--wd-ease-standard`).
+- **El chevrón** del botón gira en lugar de cambiar de icono.
+- **Con «reducir movimiento»** activado en el sistema, el cambio es inmediato.
+
+Las etiquetas ocultas siguen siendo el nombre de cada enlace para un lector de pantalla, y el tooltip lo repite para quien usa el ratón.
+
 ---
 
 ## 8.2. Topbar

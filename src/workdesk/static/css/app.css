@@ -137,6 +137,12 @@
     --wd-warning-rgb: 245, 158, 11;
     --wd-danger-rgb: 239, 68, 68;
 
+    /* --- Movimiento ------------------------------------------------------------------ */
+
+    /* Contraer y expandir la barra lateral: una curva que arranca decidida y frena suave. */
+    --wd-duration-sidebar: 240ms;
+    --wd-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
     /* --- Forma ---------------------------------------------------------------------- */
 
     --wd-radius: 8px;

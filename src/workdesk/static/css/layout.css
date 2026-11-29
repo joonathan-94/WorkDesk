@@ -11,6 +11,14 @@
 
 /* --- Sidebar -------------------------------------------------------- */
 
+/* Cómo se contrae (de 248 a 72 px) sin que nada salte:
+   - los iconos no se mueven: están siempre en la misma columna, centrada en los 72 px de la
+     barra contraída (12 px del panel + 15 px del enlace + 18 px del icono + 15 + 12);
+   - el isotipo tampoco: misma imagen, tamaño y lugar en los dos estados;
+   - los textos no desaparecen de golpe: se desvanecen rápido al contraer y aparecen un poco
+     después al expandir, cuando ya hay sitio, así nunca se ven cortados ni apilados. Siguen
+     ahí para los lectores de pantalla: son el nombre de cada enlace. */
+
 .sidebar-panel {
     --bs-offcanvas-width: 248px;
     --bs-offcanvas-bg: var(--wd-sidebar-bg);
@@ -24,26 +32,68 @@
     padding: 16px 20px;
 }
 
+/* El logotipo completo, solo en la cabecera del menú móvil. */
+.sidebar-brand__logo {
+    display: block;
+
+    height: 38px;
+    width: auto;
+}
+
 .sidebar-brand {
+    --sidebar-mark: 32px;
+
     display: flex;
     align-items: center;
 
     min-height: 64px;
-    padding: 0 20px;
+    padding: 0 0 0 calc((72px - var(--sidebar-mark) * 450 / 434) / 2);
 }
 
-.sidebar-brand__logo {
-    display: block;
+.sidebar-brand__link {
+    display: flex;
+    align-items: center;
+    gap: 2px;
 
-    height: 28px;
-    width: auto;
+    border-radius: 8px;
+
+    text-decoration: none;
+}
+
+.sidebar-brand__link:focus-visible {
+    outline: 2px solid var(--wd-sidebar-focus);
+    outline-offset: 4px;
 }
 
 .sidebar-brand__mark {
-    display: none;
+    display: block;
+    flex: 0 0 auto;
 
-    width: 32px;
-    height: 32px;
+    width: calc(var(--sidebar-mark) * 450 / 434);
+    height: var(--sidebar-mark);
+}
+
+/* «WorkDesk» del logotipo oficial (workdesk-logo-inverse.svg, 1800 x 520): dentro del SVG el
+   isotipo ocupa x 24-474 e y 30-464, y el texto, x 506-1542. Esta ventana muestra solo el
+   texto, a la escala en que el isotipo mide `--sidebar-mark`, sin modificar el archivo. */
+.sidebar-brand__wordmark {
+    display: block;
+    flex: 0 0 auto;
+
+    width: calc(var(--sidebar-mark) * (1542 - 474) / 434);
+    height: var(--sidebar-mark);
+
+    overflow: hidden;
+}
+
+.sidebar-brand__wordmark img {
+    display: block;
+
+    height: calc(var(--sidebar-mark) * 520 / 434);
+    width: auto;
+    max-width: none;
+    margin-top: calc(var(--sidebar-mark) * -30 / 434);
+    margin-left: calc(var(--sidebar-mark) * -474 / 434);
 }
 
 .sidebar-body {
@@ -69,7 +119,7 @@
     align-items: center;
     gap: 12px;
 
-    padding: 10px 12px;
+    padding: 10px 15px;
 
     border-radius: 8px;
 
@@ -77,6 +127,7 @@
 
     font-size: 0.9375rem;
     text-decoration: none;
+    white-space: nowrap;
 
     transition:
         background-color 120ms ease,
@@ -106,8 +157,16 @@
 .sidebar-link__icon {
     flex: 0 0 auto;
 
+    width: 18px;
+
     font-size: 1.125rem;
     line-height: 1;
+    text-align: center;
+}
+
+/* El chevrón de «Contraer» no cambia de icono: gira. */
+#sidebar-toggle-icon {
+    transition: transform var(--wd-duration-sidebar) var(--wd-ease-standard);
 }
 
 .offcanvas-backdrop {
@@ -144,11 +203,12 @@
 
         background: var(--wd-sidebar-bg);
 
+        overflow-x: hidden;
         overflow-y: auto;
 
         transition:
-            width 300ms ease,
-            flex-basis 300ms ease;
+            width var(--wd-duration-sidebar) var(--wd-ease-standard),
+            flex-basis var(--wd-duration-sidebar) var(--wd-ease-standard);
     }
 
     .sidebar-panel {
@@ -161,36 +221,46 @@
         padding-bottom: 16px;
     }
 
-    /* Sidebar colapsada: solo iconos (con la etiqueta como tooltip). */
+    /* Al expandir, el texto aparece cuando la barra ya tiene sitio para él. */
+    .sidebar-link__label,
+    .sidebar-brand__wordmark {
+        transition:
+            opacity 160ms ease calc(var(--wd-duration-sidebar) * 0.45),
+            transform 160ms ease calc(var(--wd-duration-sidebar) * 0.45);
+    }
+
+    /* Sidebar contraída: solo iconos (con la etiqueta como tooltip). */
     .sidebar-collapsed .app-sidebar {
         flex-basis: 72px;
 
         width: 72px;
     }
 
-    .sidebar-collapsed .sidebar-brand {
-        justify-content: center;
+    /* Al contraer, el texto se va enseguida, antes de que la barra lo corte. */
+    .sidebar-collapsed .sidebar-link__label,
+    .sidebar-collapsed .sidebar-brand__wordmark {
+        opacity: 0;
 
-        padding: 0;
+        transform: translateX(-6px);
+
+        transition:
+            opacity 90ms ease,
+            transform 90ms ease;
     }
 
-    .sidebar-collapsed .sidebar-brand__logo {
-        display: none;
+    .sidebar-collapsed #sidebar-toggle-icon {
+        transform: rotate(180deg);
     }
+}
 
-    .sidebar-collapsed .sidebar-brand__mark {
-        display: block;
-    }
-
-    .sidebar-collapsed .sidebar-link {
-        justify-content: center;
-
-        padding-right: 0;
-        padding-left: 0;
-    }
-
-    .sidebar-collapsed .sidebar-link__label {
-        display: none;
+/* Sin animaciones si la persona lo pidió en su sistema. */
+@media (prefers-reduced-motion: reduce) {
+    .app-sidebar,
+    .sidebar-link,
+    .sidebar-link__label,
+    .sidebar-brand__wordmark,
+    #sidebar-toggle-icon {
+        transition: none !important;
     }
 }
 

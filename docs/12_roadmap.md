@@ -1560,6 +1560,10 @@ Se revisó todo lo construido hasta `v0.8.0`, midiendo antes de cambiar:
 - **Lo que cambia a la vista**, medido con las capturas: las 90 insignias de «Nuevo» (azul grisáceo) y las barras de «Nuevo» y «Alta» (naranja, como su insignia). Nada más en los 13 416 elementos comparados.
 - **Un error que las capturas encontraron:** las barras de los reportes salían todas azules porque una hoja cargada después pisaba el color del tono, y los tests solo miraban la clase. Una prueba en el navegador compara ahora el color pintado de cada insignia y barra con el de su token.
 
+### Barra lateral (fuera del plan)
+
+Pedida antes de la entrega 4. El logotipo abierto se veía chico (el isotipo, más chico que contraído, y el texto de unos 9 px), y al contraer o expandir las etiquetas desaparecían de golpe, los iconos saltaban al centro y el logotipo se cambiaba sin transición. Ahora el isotipo es el mismo en los dos estados, el texto del logotipo oficial va a su lado más grande, los iconos no se mueven y los textos se desvanecen a tiempo; con «reducir movimiento», todo es inmediato. De paso, la barra contraída devolvió a cada enlace su nombre para los lectores de pantalla. Sin migraciones.
+
 ### Revisar
 
 - consistencia con mockups;
