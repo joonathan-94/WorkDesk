@@ -44,7 +44,7 @@
 
 .status-details dt {
     font-weight: 500;
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 }
 
 .status-details dd {

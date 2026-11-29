@@ -62,7 +62,7 @@
 .login-description {
     margin: 0;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 14px;
     line-height: 1.5;
@@ -92,7 +92,7 @@
 }
 
 .required-mark {
-    color: var(--wd-danger);
+    color: var(--wd-danger-text);
 }
 
 .form-control {
@@ -101,7 +101,7 @@
 
     padding: 10px 12px;
 
-    border: 1px solid var(--wd-border);
+    border: 1px solid var(--wd-border-control);
     border-radius: 6px;
 
     background: var(--wd-control-bg);
@@ -110,8 +110,8 @@
     font: inherit;
 
     transition:
-        border-color 120ms ease,
-        box-shadow 120ms ease;
+        border-color var(--wd-duration-fast) ease,
+        box-shadow var(--wd-duration-fast) ease;
 }
 
 .form-control::placeholder {
@@ -119,25 +119,26 @@
 }
 
 .form-control:hover {
-    border-color: var(--wd-border-strong);
+    border-color: var(--wd-border-control-hover);
 }
 
+/* El foco: el borde y un anillo de 1 px del mismo azul, 2 px sólidos en total. */
 .form-control:focus {
     outline: none;
 
-    border-color: var(--wd-primary);
+    border-color: var(--wd-focus-ring);
 
-    box-shadow: 0 0 0 3px var(--wd-focus-glow);
+    box-shadow: 0 0 0 1px var(--wd-focus-ring);
 }
 
 .form-control--invalid {
-    border-color: var(--wd-danger-border);
+    border-color: var(--wd-danger-strong);
 }
 
 .form-hint {
     margin: 0;
 
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-size: 13px;
     line-height: 1.4;
@@ -173,7 +174,7 @@
     border-radius: 4px;
 
     background: transparent;
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-family: inherit;
     font-size: 13px;
@@ -181,7 +182,7 @@
 
     cursor: pointer;
 
-    transition: color 120ms ease;
+    transition: color var(--wd-duration-fast) ease;
 }
 
 .password-toggle:hover {
@@ -210,9 +211,9 @@
     cursor: pointer;
 
     transition:
-        background-color 120ms ease,
-        border-color 120ms ease,
-        box-shadow 120ms ease;
+        background-color var(--wd-duration-fast) ease,
+        border-color var(--wd-duration-fast) ease,
+        box-shadow var(--wd-duration-fast) ease;
 }
 
 .login-submit:hover {
@@ -221,7 +222,7 @@
 }
 
 .login-submit:focus-visible {
-    outline: 3px solid var(--wd-focus-ring);
+    outline: 2px solid var(--wd-focus-ring);
     outline-offset: 2px;
 }
 
@@ -272,7 +273,7 @@
     border-radius: 4px;
 
     background: transparent;
-    color: var(--wd-text-secondary);
+    color: var(--wd-text-muted);
 
     font-family: inherit;
     font-size: 14px;
@@ -281,7 +282,7 @@
 
     cursor: pointer;
 
-    transition: color 120ms ease;
+    transition: color var(--wd-duration-fast) ease;
 }
 
 .auth-link-button:hover {

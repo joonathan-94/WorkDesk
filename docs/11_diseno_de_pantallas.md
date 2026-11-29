@@ -1421,6 +1421,24 @@ Objetivo:
 - controles táctiles suficientemente grandes;
 - contenido comprensible sin hover obligatorio.
 
+**Implementación (`v0.9.0`, entrega 4).**
+
+- **Contraste AA en cada pantalla, comprobado.** Una auditoría en el navegador (`tests/accessibility_audit.js`) recorre cada pantalla con cada rol. Busca:
+  - textos por debajo de 4,5:1 (3:1 si son grandes), contra el fondo real;
+  - controles sin foco visible o con un anillo de menos de 3:1;
+  - controles de menos de 24 × 24 px demasiado juntos (WCAG 2.5.8);
+  - campos sin nombre.
+
+  `tests/test_contrast.py` comprueba los pares de tokens que el diseño combina.
+- **Gris secundario contextual** (`--wd-text-muted`): #64748b sobre las superficies, #5b6b80 sobre el fondo de la aplicación y en las listas, y el color del tono en las tarjetas teñidas.
+- **Rojo y verde:**
+  - los botones usan #dc2626 y #15803d, que su texto blanco lee bien;
+  - el texto de error y los botones rojos con borde, #b91c1c.
+- **Campos visibles:** el borde de un campo o una casilla llega a 3:1 (#7c8aa0); al pasar el ratón, #64748b.
+- **Foco:** un anillo azul sólido de 2 px separado del control; en un campo, su borde y 1 px de sombra del mismo azul. En la barra lateral, el suyo (#93c5fd).
+- **Formularios:** la ayuda y el error de cada campo quedan asociados a él (`aria-describedby`, macro `described_by`), con `aria-invalid` cuando hay error.
+- **Teclado:** «Saltar al contenido» aparece como una píldora, sin desplazar la página, y lleva el foco al contenido.
+
 ---
 
 # 33. Animaciones
@@ -1444,6 +1462,8 @@ modal        200–300 ms
 sidebar      300 ms
 offcanvas    300 ms
 ```
+
+**Implementación (`v0.9.0`, entrega 4).** Las duraciones son tokens (`--wd-duration-fast`, 150 ms; `--wd-duration-normal`, 200 ms; la barra lateral, `--wd-duration-sidebar`, 240 ms, y su curva, `--wd-ease-standard`). Con «reducir movimiento» activado en el sistema no hay ninguna transición ni animación: todo cambia en el acto (`app.css`). Un `<details>` se abre y se cierra suave, sin JavaScript (`interpolate-size`); un navegador que no lo sepa hacer lo abre de golpe.
 
 Evitar:
 
@@ -3136,16 +3156,9 @@ El tema oscuro se desarrollará después del MVP (`docs/12`, sección 32), pero 
 - cada token `-rgb` es su color en números, y cada color de Bootstrap que fija `theme.css` sale de un token;
 - los colores del tema claro (`LIGHT_THEME`): cambiar uno es una decisión de diseño que se escribe en el test y en `app.css` a la vez.
 
-**El ensayo del tema oscuro** (`tests/test_browser.py`). En cada pantalla, con cada rol, el test da a cada token otro valor y mira qué queda pintado como antes: nada, salvo los componentes de Bootstrap de la lista siguiente. El tema oscuro será exactamente eso, otros valores para los mismos tokens.
+**El ensayo del tema oscuro** (`tests/test_browser.py`). En cada pantalla, con cada rol, el test da a cada token otro valor y mira qué queda pintado como antes: nada. El tema oscuro será exactamente eso, otros valores para los mismos tokens.
 
-**Pendiente para la entrega 4.** Algunos componentes de Bootstrap pintan con su propia paleta, escrita en su hoja, y no con las variables que `theme.css` traduce. Su azul (`#0d6efd`) no es el de WorkDesk (`#1d4ed8`), su rojo (`#dc3545`) no es el nuestro y su gris secundario (`#6c757d`) tampoco. Pasarlos a los tokens cambia lo que se ve, así que lo hace la entrega 4 (contraste), con sus capturas de antes y después:
-
-- `text-secondary` y `text-warning-emphasis`;
-- los avisos `alert-*` y el botón de cerrar;
-- los botones `btn-outline-primary`, `btn-outline-danger` y `btn-success`;
-- las pestañas `nav-pills`, la paginación, las casillas marcadas, la barra de progreso, `table-light`, `text-bg-light` y el texto de `<code>`.
-
-La lista está en `PENDING_BOOTSTRAP_COLORS`, y un test pide quitar cada componente de ella cuando `theme.css` lo traduzca.
+**Los componentes de Bootstrap también siguen a los tokens** (`v0.9.0`, entrega 4). Bootstrap escribe en su hoja los colores de algunos componentes (su azul es `#0d6efd`, no el `#1d4ed8` de WorkDesk). `theme.css` traduce los de los avisos, los botones con borde, el verde de confirmar, las pestañas, la paginación, las casillas, la barra de progreso, `table-light`, `text-bg-light`, `<code>` y el gris secundario. La cruz de cerrar es una máscara con el color de un token. El ensayo del tema oscuro ya no tiene excepciones.
 
 ---
 

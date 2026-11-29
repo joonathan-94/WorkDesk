@@ -345,7 +345,9 @@ WorkDesk tendrá un tema oscuro después del MVP y el tema claro actual es su re
 - usar siempre los tokens `--wd-*` (o las variables de Bootstrap ya mapeadas a ellos en `theme.css`);
 - no escribir colores hexadecimales, `rgb()` ni nombres de color directamente en CSS ni en plantillas nuevas;
 - si hace falta un color nuevo, añadirlo como token semántico en `static/css/app.css` con su valor del tema claro;
-- no modificar la paleta clara existente sin una decisión explícita.
+- no modificar la paleta clara existente sin una decisión explícita;
+- toda combinación nueva de colores llega al contraste AA (texto 4,5:1; bordes de campos, foco y barras 3:1): `tests/test_contrast.py` y la auditoría de `tests/test_browser.py` lo comprueban;
+- el texto secundario usa `--wd-text-muted`, que cada superficie ajusta para que se lea.
 
 Detalle en `docs/11_diseno_de_pantallas.md`, sección 41.1.
 

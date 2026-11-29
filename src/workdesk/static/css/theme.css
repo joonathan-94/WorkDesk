@@ -20,6 +20,7 @@
     --bs-body-color-rgb: var(--wd-text-primary-rgb);
     --bs-secondary-color: var(--wd-text-secondary);
     --bs-secondary-color-rgb: var(--wd-text-secondary-rgb);
+    --bs-secondary-rgb: var(--wd-text-secondary-rgb);
     --bs-emphasis-color: var(--wd-text-primary);
     --bs-border-color: var(--wd-border);
 
@@ -36,6 +37,69 @@
     --bs-border-radius-lg: 10px;
 
     --bs-focus-ring-color: var(--wd-focus-ring);
+
+    --bs-code-color: var(--wd-code-text);
+    --bs-warning-text-emphasis: var(--wd-tone-amber-text);
+}
+
+/* --- El gris secundario según el lugar ------------------------------ */
+
+/* Sobre el fondo de la aplicación, #64748b no llega al contraste AA, así que el área de
+   contenido usa uno algo más oscuro; las superficies que van encima (tarjetas, menús,
+   avisos) vuelven al de siempre. Todo texto secundario lo lee de `--wd-text-muted`. */
+.card,
+.kpi-card,
+.hub-card,
+.app-topbar,
+.dropdown-menu,
+.modal-content,
+.alert {
+    --wd-text-muted: var(--wd-text-secondary);
+    --bs-secondary-color: var(--wd-text-secondary);
+}
+
+/* Los ítems de una lista llevan el color del fondo de la aplicación (`--bs-body-bg`), también
+   dentro de una tarjeta: su texto secundario es el del fondo. Va después de las tarjetas para
+   ganarles. */
+.app-content,
+.list-group {
+    --wd-text-muted: var(--wd-text-secondary-on-background);
+    --bs-secondary-color: var(--wd-text-secondary-on-background);
+}
+
+.text-secondary {
+    color: var(--wd-text-muted) !important;
+}
+
+/* El texto de un error o de algo destructivo: el rojo de los botones no se lee como texto. */
+.text-danger {
+    color: var(--wd-danger-text) !important;
+}
+
+/* --- El foco ------------------------------------------------------- */
+
+/* Un anillo azul sólido de 2 px, separado del control, en todo lo que se puede enfocar con
+   el teclado (antes, un halo azul al 25 %: 1,5:1 sobre blanco). Los campos tienen el suyo,
+   más abajo; la barra lateral, el suyo (layout.css). */
+a:focus-visible,
+summary:focus-visible,
+.btn:focus-visible,
+.btn-close:focus-visible,
+.nav-link:focus-visible,
+.page-link:focus-visible,
+.dropdown-item:focus-visible,
+.form-check-input:focus-visible,
+.btn-check:focus-visible + .btn {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+
+    box-shadow: none;
+}
+
+.form-check-input:focus,
+.page-link:focus,
+.btn-close:focus {
+    box-shadow: none;
 }
 
 /* --- Botones ------------------------------------------------------- */
@@ -58,7 +122,6 @@
     --bs-btn-active-border-color: var(--wd-primary-active);
     --bs-btn-disabled-bg: var(--wd-primary);
     --bs-btn-disabled-border-color: var(--wd-primary);
-    --bs-btn-focus-shadow-rgb: var(--wd-primary-rgb);
 }
 
 /* El rojo se reserva para las acciones destructivas. */
@@ -67,13 +130,57 @@
     --bs-btn-hover-color: var(--wd-on-primary);
     --bs-btn-active-color: var(--wd-on-primary);
     --bs-btn-disabled-color: var(--wd-on-primary);
-    --bs-btn-bg: var(--wd-danger);
-    --bs-btn-border-color: var(--wd-danger);
+    --bs-btn-bg: var(--wd-danger-strong);
+    --bs-btn-border-color: var(--wd-danger-strong);
     --bs-btn-hover-bg: var(--wd-danger-hover);
     --bs-btn-hover-border-color: var(--wd-danger-hover);
     --bs-btn-active-bg: var(--wd-danger-active);
     --bs-btn-active-border-color: var(--wd-danger-active);
-    --bs-btn-focus-shadow-rgb: var(--wd-danger-rgb);
+    --bs-btn-disabled-bg: var(--wd-danger-strong);
+    --bs-btn-disabled-border-color: var(--wd-danger-strong);
+}
+
+/* Confirmar una solución (el único botón verde). */
+.btn-success {
+    --bs-btn-color: var(--wd-on-primary);
+    --bs-btn-hover-color: var(--wd-on-primary);
+    --bs-btn-active-color: var(--wd-on-primary);
+    --bs-btn-disabled-color: var(--wd-on-primary);
+    --bs-btn-bg: var(--wd-success-strong);
+    --bs-btn-border-color: var(--wd-success-strong);
+    --bs-btn-hover-bg: var(--wd-success-hover);
+    --bs-btn-hover-border-color: var(--wd-success-hover);
+    --bs-btn-active-bg: var(--wd-success-active);
+    --bs-btn-active-border-color: var(--wd-success-active);
+    --bs-btn-disabled-bg: var(--wd-success-strong);
+    --bs-btn-disabled-border-color: var(--wd-success-strong);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--wd-primary);
+    --bs-btn-border-color: var(--wd-primary);
+    --bs-btn-hover-color: var(--wd-on-primary);
+    --bs-btn-hover-bg: var(--wd-primary);
+    --bs-btn-hover-border-color: var(--wd-primary);
+    --bs-btn-active-color: var(--wd-on-primary);
+    --bs-btn-active-bg: var(--wd-primary-active);
+    --bs-btn-active-border-color: var(--wd-primary-active);
+    --bs-btn-disabled-color: var(--wd-primary);
+    --bs-btn-disabled-border-color: var(--wd-primary);
+}
+
+/* Con borde, el rojo es el del texto de error: se lee sobre el fondo y sobre una tarjeta. */
+.btn-outline-danger {
+    --bs-btn-color: var(--wd-danger-text);
+    --bs-btn-border-color: var(--wd-danger-text);
+    --bs-btn-hover-color: var(--wd-on-primary);
+    --bs-btn-hover-bg: var(--wd-danger-strong);
+    --bs-btn-hover-border-color: var(--wd-danger-strong);
+    --bs-btn-active-color: var(--wd-on-primary);
+    --bs-btn-active-bg: var(--wd-danger-hover);
+    --bs-btn-active-border-color: var(--wd-danger-hover);
+    --bs-btn-disabled-color: var(--wd-danger-text);
+    --bs-btn-disabled-border-color: var(--wd-danger-text);
 }
 
 .btn-outline-secondary {
@@ -86,7 +193,6 @@
     --bs-btn-active-color: var(--wd-text-primary);
     --bs-btn-active-bg: var(--wd-control-active-bg);
     --bs-btn-active-border-color: var(--wd-border-strong);
-    --bs-btn-focus-shadow-rgb: var(--wd-text-secondary-rgb);
 }
 
 /* --- Tarjetas y tablas --------------------------------------------- */
@@ -121,16 +227,51 @@
     font-weight: 600;
 }
 
+/* El borde de un campo tiene que verse (3:1, WCAG 1.4.11): es lo único que dice dónde está. */
 .form-control,
 .form-select {
     min-height: 40px;
+
+    border-color: var(--wd-border-control);
 }
 
+.form-control:hover,
+.form-select:hover {
+    border-color: var(--wd-border-control-hover);
+}
+
+/* El foco de un campo: el borde y un anillo de 1 px del mismo azul, 2 px sólidos en total. */
 .form-control:focus,
 .form-select:focus {
+    border-color: var(--wd-focus-ring);
+
+    box-shadow: 0 0 0 1px var(--wd-focus-ring);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: var(--wd-danger-strong);
+}
+
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+    box-shadow: 0 0 0 1px var(--wd-danger-strong);
+}
+
+.invalid-feedback {
+    color: var(--wd-danger-text);
+}
+
+.form-check-input {
+    border-color: var(--wd-border-control);
+
+    color: var(--wd-text-primary);
+}
+
+.form-check-input:checked {
     border-color: var(--wd-primary);
 
-    box-shadow: 0 0 0 3px var(--wd-focus-glow);
+    background-color: var(--wd-primary);
 }
 
 .form-text {
@@ -257,4 +398,121 @@
 
 .wd-fill-red {
     background: var(--wd-tone-red-strong);
+}
+
+/* --- Componentes de Bootstrap con su propia paleta ----------------- */
+
+/* Bootstrap escribe en su hoja los colores de estos componentes (su azul es #0d6efd, no el
+   #1d4ed8 de WorkDesk): aquí cada uno toma los suyos de los tokens. */
+
+.nav-pills {
+    --bs-nav-pills-link-active-color: var(--wd-on-primary);
+    --bs-nav-pills-link-active-bg: var(--wd-primary);
+}
+
+.pagination {
+    --bs-pagination-color: var(--wd-primary);
+    --bs-pagination-bg: var(--wd-control-bg);
+    --bs-pagination-hover-color: var(--wd-primary-hover);
+    --bs-pagination-hover-bg: var(--wd-control-hover-bg);
+    --bs-pagination-focus-color: var(--wd-primary-hover);
+    --bs-pagination-focus-bg: var(--wd-control-hover-bg);
+    --bs-pagination-active-color: var(--wd-on-primary);
+    --bs-pagination-active-bg: var(--wd-primary);
+    --bs-pagination-active-border-color: var(--wd-primary);
+    --bs-pagination-disabled-color: var(--wd-text-secondary);
+    --bs-pagination-disabled-bg: var(--wd-control-hover-bg);
+}
+
+.progress {
+    --bs-progress-bg: var(--wd-tone-gray-bg);
+    --bs-progress-bar-color: var(--wd-on-primary);
+}
+
+.table-light {
+    --bs-table-color: var(--wd-text-primary);
+    --bs-table-bg: var(--wd-tone-gray-subtle);
+    --bs-table-border-color: var(--wd-border);
+}
+
+.text-bg-light {
+    background-color: var(--wd-tone-gray-bg) !important;
+    color: var(--wd-text-primary) !important;
+}
+
+/* Los avisos: el fondo claro, el borde y el texto de su tono. */
+.alert-success {
+    --bs-alert-color: var(--wd-tone-green-text);
+    --bs-alert-bg: var(--wd-tone-green-subtle);
+    --bs-alert-border-color: var(--wd-tone-green-border);
+    --bs-alert-link-color: var(--wd-tone-green-text);
+}
+
+.alert-warning {
+    --bs-alert-color: var(--wd-tone-amber-text);
+    --bs-alert-bg: var(--wd-tone-amber-subtle);
+    --bs-alert-border-color: var(--wd-tone-amber-border);
+    --bs-alert-link-color: var(--wd-tone-amber-text);
+}
+
+.alert-danger {
+    --bs-alert-color: var(--wd-tone-red-text);
+    --bs-alert-bg: var(--wd-tone-red-subtle);
+    --bs-alert-border-color: var(--wd-tone-red-border);
+    --bs-alert-link-color: var(--wd-tone-red-text);
+}
+
+.alert-info {
+    --bs-alert-color: var(--wd-tone-blue-text);
+    --bs-alert-bg: var(--wd-tone-blue-subtle);
+    --bs-alert-border-color: var(--wd-tone-blue-border);
+    --bs-alert-link-color: var(--wd-tone-blue-text);
+}
+
+.alert-secondary {
+    --bs-alert-color: var(--wd-tone-gray-text);
+    --bs-alert-bg: var(--wd-tone-gray-subtle);
+    --bs-alert-border-color: var(--wd-tone-gray-border);
+    --bs-alert-link-color: var(--wd-tone-gray-text);
+}
+
+/* La cruz de cerrar: Bootstrap la dibuja con un SVG negro (y la invierte sobre fondos
+   oscuros con un filtro). Aquí su SVG es solo la forma y el color sale de un token. */
+.btn-close {
+    --bs-btn-close-color: var(--wd-text-primary);
+    --bs-btn-close-filter: none;
+
+    background: var(--wd-text-primary);
+
+    mask: var(--bs-btn-close-bg) center / 1em auto no-repeat;
+}
+
+.btn-close-white {
+    --bs-btn-close-color: var(--wd-sidebar-text-strong);
+
+    background: var(--wd-sidebar-text-strong);
+}
+
+/* --- Lo que se despliega ------------------------------------------- */
+
+/* Un <details> («Más filtros», el detalle de una fila de la auditoría) se abre y se cierra
+   suave, sin JavaScript. Un navegador que no sepa animar hasta `auto` lo abre de golpe,
+   como siempre. */
+@supports (interpolate-size: allow-keywords) {
+    :root {
+        interpolate-size: allow-keywords;
+    }
+
+    details::details-content {
+        block-size: 0;
+        overflow-y: clip;
+
+        transition:
+            block-size var(--wd-duration-normal) var(--wd-ease-standard),
+            content-visibility var(--wd-duration-normal) allow-discrete;
+    }
+
+    details[open]::details-content {
+        block-size: auto;
+    }
 }

@@ -38,6 +38,8 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_migrations",
         "test_docs_coherence",
         "test_frontend_conventions",
+        "test_form_accessibility",
+        "test_contrast",
         "test_suite_infrastructure",
         "test_database_limits",
         "test_input_limits",

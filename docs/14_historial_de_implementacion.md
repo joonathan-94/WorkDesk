@@ -139,6 +139,7 @@ La fase `v0.2.0` completó:
 - la revisión previa (entrega 1): lo que llega del navegador ya no llega crudo a una consulta (unas veinte pantallas respondían 500 con un número enorme, el carácter nulo o una fecha en el límite), todo el JavaScript en módulos (la casilla «marcar todos» de la reasignación nunca había funcionado), la política de contenido sin estilos en línea, la caché con huella de los estáticos, la barra lateral sin animarse al cargar, los catálogos en 21 consultas en lugar de 62 y los tests en un navegador de verdad; la suite pasa de 5188 a 5277 tests.
 - los tokens (entrega 2): los 95 colores escritos a mano son tokens con su mismo valor, el tema claro no cambia (comprobado con capturas, colores calculados y declaraciones resueltas) y un ensayo del tema oscuro en el navegador recorre cada pantalla; la suite pasa a 5284 tests.
 - el color de los estados (entrega 3): estados y prioridades guardan un tono de una paleta cerrada, que el Administrador elige para cada estado y que todo lo que pinta lee de la base; «Nuevo» se distingue de «Cerrado»; con una migración; la suite pasa a 5315 tests.
+- la accesibilidad (entrega 4): contraste AA en cada pantalla, comprobado por una auditoría en el navegador, campos visibles, foco sólido y formularios mejor descritos; la suite pasa a 5359 tests.
 
 ## Implementado en `v0.8.0`
 
@@ -380,7 +381,8 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
 | 1 | Revisión previa | Integrada (PR #78) | 5277 |
 | 2 | Tokens y tema oscuro preparado | Integrada (PR #79) | 5284 |
 | 3 | Color de los estados | Integrada (PR #80) | 5315 |
-| — | Barra lateral (fuera del plan) | En revisión | 5317 |
+| — | Barra lateral (fuera del plan) | Integrada (PR #81) | 5317 |
+| 4 | Accesibilidad | En revisión | 5359 |
 
 - **Entrega 1, revisión previa.** Primero se midió.
   - **Un sondeo de casos límite** (un esquema propio de `workdesk_test` con los 108 tickets de demostración y unas 150 peticiones con valores extremos) encontró errores 500 en unas veinte pantallas. Las causas fueron tres: un número que no cabe en un `bigint` (en la ruta, en la página o en el campo oculto de la versión), el carácter nulo (en la búsqueda, en los formularios y en el inicio de sesión) y una fecha cuyo día siguiente no existe. Cada familia se arregló en un solo lugar (el conversor de las rutas, los ayudantes de `query_params.py`, el campo numérico de los formularios y un rechazo con 400 antes de leer la petición), y un test recorre todas las rutas con un número.
@@ -408,6 +410,17 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
   - **La solución usa solo los archivos oficiales.** El isotipo es el mismo en los dos estados y el texto sale del logotipo oficial, recortado con CSS a su propia escala. Así la marca no cambia y no hizo falta crear una variante nueva.
   - **Dos guardianes de la entrega 2 saltaron con razón.** Una medida local con el prefijo de los tokens (`--wd-brand-mark`) pasó a llamarse `--sidebar-mark`. Y el guardián de colores confundía la curva de la animación con un color de tres números; se afinó sin dejar de detectar los colores de verdad.
   - **Un detalle al probar «reducir movimiento»:** quedaba el fundido de color del botón bajo el ratón. Con esa preferencia también se apaga.
+- **Entrega 4, accesibilidad.** No se añadió axe-core (habría sido una dependencia nueva): la auditoría es un JavaScript propio de unas cien líneas que corre en el navegador de las pruebas.
+  - **La primera pasada** encontró 670 textos por debajo de AA en 206 pantallas, pero casi todos por cinco causas. El foco «cambiaba algo» en casi todos los controles, así que la auditoría se hizo más exigente: el anillo tiene que llegar a 3:1. Así quedó a la vista el halo azul al 25 % (1,5:1).
+  - **Lo que enseñaron los falsos positivos:**
+    - el campo de usuario del login ya tiene el foco al cargar, así que enfocarlo no cambia nada;
+    - el enlace «Saltar al contenido» mide 1 × 1 hasta que recibe el foco;
+    - casi todos los controles chicos estaban bien separados, que es la excepción de espaciado de WCAG 2.5.8.
+
+    La auditoría aplica esas excepciones, y ninguna más.
+  - **El gris secundario no podía ser uno solo:** #64748b cumple sobre una tarjeta y no sobre el fondo. Se hizo contextual: cada superficie fija `--wd-text-muted`. Resultó que las listas pintan el color del fondo también dentro de las tarjetas, así que van con el gris del fondo.
+  - **Un artefacto de la prueba:** el ensayo del tema oscuro, al devolver los tokens a su valor, disparaba otra vez las transiciones de color, y la auditoría leía la barra lateral a mitad de camino (1,13:1). Ahora el ensayo termina las animaciones también al final.
+  - **Una mutación sobrevivió al principio:** sin el estilo de «Saltar al contenido» el enlace se seguía viendo, porque Bootstrap ya lo muestra. Lo que el estilo evita es que empuje la página, y eso es lo que comprueba ahora la prueba. Las 14 mutaciones se detectan.
 
 ## Hito completado: v0.8.0
 
