@@ -1,9 +1,11 @@
 """Reglas del frontend que ninguna otra prueba vigila (AGENTS.md, sección 11; docs/11, 41.1).
 
 - **Colores solo con tokens `--wd-*`.** Se definen en `app.css`; ninguna otra hoja,
-  plantilla ni script escribe un color a mano. Cuatro hojas anteriores a esa regla aún
-  tienen colores escritos (pasan a tokens en `v0.9.0`, antes del tema oscuro): su número
-  **solo puede bajar**.
+  plantilla ni script escribe un color a mano: ni `#hex`, ni `rgb()`, ni los tres números
+  que pide Bootstrap (`29, 78, 216`), ni un nombre de color (`white`). Así el tema oscuro
+  será dar otros valores a los mismos tokens. Todo token que se usa existe (una errata en
+  `var(--wd-...)` no da ningún error: el navegador descarta la declaración en silencio), todo
+  token que existe se usa, y cada token `-rgb` es su color en números.
 - **Nada de JavaScript ni de estilos en línea** (la política de contenido de
   `security/headers.py` los bloquearía en el navegador, no en los tests). El largo de una
   barra es una clase de `sizes.css` (`wd-w-42`), no un `style="width: 42%"`.
@@ -25,14 +27,20 @@ TEMPLATES = PACKAGE / "templates"
 STATIC = PACKAGE / "static"
 TOKENS_FILE = "app.css"
 
-# Colores escritos a mano que quedan en hojas anteriores a los tokens. Al pasarlos a
-# tokens hay que bajar la cifra; nunca subirla.
-PENDING_COLORS = {"auth.css": 17, "errors.css": 2, "layout.css": 20, "theme.css": 56}
-
 _COLOR = re.compile(
     r"(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b"
     r"|\b(?:rgba?|hsla?)\(\s*\d"
 )
+# En una hoja, además: los tres números de un color para Bootstrap y los nombres de color
+# (`var(--wd-purple)` no cuenta: el nombre va pegado a un guion).
+_SHEET_COLOR = re.compile(
+    _COLOR.pattern
+    + r"|(?<![\w.])\d{1,3},\s*\d{1,3},\s*\d{1,3}(?![\w.%])"
+    + r"|(?<![\w-])(?:white|black|red|green|blue|gray|grey|silver|yellow|orange|purple|pink|navy)(?![\w-])",
+    re.IGNORECASE,
+)
+_TOKEN_USE = re.compile(r"var\(\s*(--wd-[\w-]+)")
+_TOKEN_DEFINITION = re.compile(r"^\s*(--wd-[\w-]+)\s*:\s*([^;]+);", re.MULTILINE)
 _INLINE_SCRIPT = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>")
 _EVENT_HANDLER = re.compile(r"<[^<>{}]*\son[a-z]+\s*=")
 _EXTERNAL = re.compile(r"(?:src|href|action)=[\"']https?://|url\([\"']?https?://|@import")
@@ -75,29 +83,202 @@ def test_templates_and_scripts_write_no_colors():
     "sheet", [p for p in _own("*.css") if p.name != TOKENS_FILE], ids=lambda p: p.name
 )
 def test_style_sheets_use_tokens(sheet):
-    found = len(_COLOR.findall(_read(sheet)))
-    allowed = PENDING_COLORS.get(sheet.name, 0)
+    found = _SHEET_COLOR.findall(_without_comments(_read(sheet)))
 
-    assert found <= allowed, (
-        f"{sheet.name} tiene {found} colores escritos a mano (máximo {allowed}): usa un "
-        "token --wd-* y, si falta, defínelo en app.css."
+    assert found == [], (
+        f"{sheet.name} escribe colores a mano ({', '.join(found)}): usa un token --wd-* y, "
+        "si falta, defínelo en app.css."
     )
-    assert found == allowed, (
-        f"{sheet.name} ya solo tiene {found}: baja su cifra en PENDING_COLORS."
-    )
+
+
+def _without_comments(css: str) -> str:
+    return re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+
+
+def _tokens_sheet() -> str:
+    return _without_comments(_read(STATIC / "css" / TOKENS_FILE))
+
+
+def _defined_tokens() -> dict[str, str]:
+    return {name: " ".join(value.split()) for name, value in _TOKEN_DEFINITION.findall(_tokens_sheet())}
 
 
 def test_the_tokens_file_only_writes_colors_in_tokens():
-    sheet = next(p for p in _own("*.css") if p.name == TOKENS_FILE)
-    content = re.sub(r"/\*.*?\*/", "", _read(sheet), flags=re.DOTALL)
     # Cada declaración (puede ocupar varias líneas, como una sombra).
     stray = [
         declaration.strip()
-        for declaration in re.split(r"[;{}]", content)
-        if _COLOR.search(declaration) and not declaration.strip().startswith("--wd-")
+        for declaration in re.split(r"[;{}]", _tokens_sheet())
+        if _SHEET_COLOR.search(declaration) and not declaration.strip().startswith("--wd-")
     ]
 
     assert stray == []
+
+
+def _token_uses() -> dict[str, set[str]]:
+    uses: dict[str, set[str]] = {}
+
+    for path in _own("*.css") + _own("*.js") + _templates():
+        for name in _TOKEN_USE.findall(_read(path)):
+            uses.setdefault(name, set()).add(path.name)
+
+    return uses
+
+
+def test_every_token_that_is_used_exists():
+    defined = _defined_tokens()
+    missing = {name: sorted(files) for name, files in _token_uses().items() if name not in defined}
+
+    assert missing == {}
+
+
+def test_every_token_is_used():
+    assert sorted(set(_defined_tokens()) - set(_token_uses())) == []
+
+
+def test_every_rgb_token_is_its_color_in_numbers():
+    """Bootstrap pide algunos colores como tres números (`--bs-primary-rgb`). Si un día
+    cambia `--wd-primary` y no su `-rgb`, las transparencias de Bootstrap tendrían el color
+    antiguo: los dos deben decir lo mismo."""
+    tokens = _defined_tokens()
+    triplets = {name: value for name, value in tokens.items() if name.endswith("-rgb")}
+
+    assert len(triplets) >= 8
+
+    for name, value in triplets.items():
+        color = tokens[name.removesuffix("-rgb")]
+
+        assert re.fullmatch(r"#[0-9a-f]{6}", color), f"{name}: {color} no es un #rrggbb"
+        expected = ", ".join(str(int(color[i : i + 2], 16)) for i in (1, 3, 5))
+
+        assert value == expected, f"{name} es {value} y {color} es {expected}"
+
+
+def test_bootstrap_takes_its_colors_from_the_tokens():
+    """`theme.css` solo traduce: cada color de Bootstrap que fija sale de un token."""
+    theme = _without_comments(_read(STATIC / "css" / "theme.css"))
+    colors = re.findall(r"(--bs-[\w-]*(?:color|bg|rgb|primary|success|warning|danger)[\w-]*)\s*:\s*([^;]+);", theme)
+
+    assert len(colors) > 40
+
+    for name, value in colors:
+        assert value.strip() == "transparent" or "var(--wd-" in value, f"{name}: {value}"
+
+
+# Los colores del tema claro, el de referencia. Cambiar uno es una decisión de diseño
+# (docs/11, 41.1): se cambia aquí y en app.css a la vez, nunca de paso.
+LIGHT_THEME = {
+    "--wd-primary": "#1d4ed8",
+    "--wd-primary-hover": "#1e40af",
+    "--wd-primary-active": "#1e3a8a",
+    "--wd-on-primary": "#ffffff",
+    "--wd-primary-soft": "#eff6ff",
+    "--wd-background": "#f1f5f9",
+    "--wd-surface": "#fcfcfd",
+    "--wd-text-primary": "#111827",
+    "--wd-text-secondary": "#64748b",
+    "--wd-text-placeholder": "#94a3b8",
+    "--wd-border": "#dde3ea",
+    "--wd-border-strong": "#c3ccd8",
+    "--wd-border-hover": "#b6c2d2",
+    "--wd-control-bg": "#ffffff",
+    "--wd-control-hover-bg": "#f1f5f9",
+    "--wd-control-active-bg": "#e2e8f0",
+    "--wd-control-focus-bg": "#eef2f7",
+    "--wd-row-hover-bg": "#f8fafc",
+    "--wd-icon-bg": "#e8eefc",
+    "--wd-icon-muted-bg": "#e9edf2",
+    "--wd-focus-ring": "rgb(29 78 216 / 25%)",
+    "--wd-focus-glow": "rgb(29 78 216 / 12%)",
+    "--wd-success": "#16a34a",
+    "--wd-warning": "#f59e0b",
+    "--wd-danger": "#ef4444",
+    "--wd-danger-hover": "#dc2626",
+    "--wd-danger-active": "#b91c1c",
+    "--wd-danger-text": "#b91c1c",
+    "--wd-danger-border": "#fca5a5",
+    "--wd-success-soft": "#dcfce7",
+    "--wd-warning-soft": "#fef3c7",
+    "--wd-danger-soft": "#fee2e2",
+    "--wd-purple": "#7c3aed",
+    "--wd-purple-soft": "#f5f3ff",
+    "--wd-tone-gray-bg": "#e2e8f0",
+    "--wd-tone-gray-text": "#475569",
+    "--wd-tone-blue-bg": "#dbeafe",
+    "--wd-tone-blue-text": "#1e40af",
+    "--wd-tone-green-bg": "#dcfce7",
+    "--wd-tone-green-text": "#166534",
+    "--wd-tone-green-subtle": "#f0fdf4",
+    "--wd-tone-green-border": "#bbf7d0",
+    "--wd-tone-amber-bg": "#fef3c7",
+    "--wd-tone-amber-text": "#92400e",
+    "--wd-tone-amber-subtle": "#fffbeb",
+    "--wd-tone-amber-border": "#fde68a",
+    "--wd-tone-orange-bg": "#ffedd5",
+    "--wd-tone-orange-text": "#9a3412",
+    "--wd-tone-red-bg": "#fee2e2",
+    "--wd-tone-red-text": "#991b1b",
+    "--wd-tone-red-subtle": "#fef2f2",
+    "--wd-tone-red-border": "#fecaca",
+    "--wd-tone-purple-bg": "#ede9fe",
+    "--wd-tone-purple-text": "#5b21b6",
+    "--wd-sidebar-bg": "#111827",
+    "--wd-sidebar-text": "#cbd5e1",
+    "--wd-sidebar-text-strong": "#ffffff",
+    "--wd-sidebar-hover-bg": "rgb(255 255 255 / 7%)",
+    "--wd-sidebar-active-bg": "rgb(59 130 246 / 16%)",
+    "--wd-sidebar-active-accent": "#3b82f6",
+    "--wd-sidebar-focus": "#93c5fd",
+    "--wd-sidebar-separator": "rgb(255 255 255 / 10%)",
+    "--wd-backdrop": "#000000",
+    "--wd-primary-rgb": "29, 78, 216",
+    "--wd-primary-hover-rgb": "30, 64, 175",
+    "--wd-background-rgb": "241, 245, 249",
+    "--wd-text-primary-rgb": "17, 24, 39",
+    "--wd-text-secondary-rgb": "100, 116, 139",
+    "--wd-success-rgb": "22, 163, 74",
+    "--wd-warning-rgb": "245, 158, 11",
+    "--wd-danger-rgb": "239, 68, 68",
+    "--wd-shadow-sm": "0 1px 2px rgb(15 23 42 / 4%)",
+    "--wd-shadow": "0 1px 2px rgb(15 23 42 / 4%), 0 8px 24px rgb(15 23 42 / 6%)",
+}
+
+
+# Componentes de Bootstrap que aún pintan con su propia paleta, escrita en su hoja: su azul
+# (#0d6efd) no es el de WorkDesk (#1d4ed8), su rojo no es el nuestro y su gris secundario
+# tampoco. Pasarlos a los tokens cambia lo que se ve, así que lo hace la entrega 4 de
+# `v0.9.0` (contraste, con capturas de antes y después; docs/12, fase 9). Cada uno dice qué
+# aparecerá en `theme.css` cuando se resuelva; el ensayo del tema oscuro de
+# `test_browser.py` los deja pasar mientras tanto.
+PENDING_BOOTSTRAP_COLORS = {
+    ".text-secondary": "--bs-secondary-rgb",
+    ".text-warning-emphasis": "--bs-warning-text-emphasis",
+    ".alert": "--bs-alert-",
+    ".btn-close": ".btn-close",
+    ".btn-outline-primary": ".btn-outline-primary",
+    ".btn-outline-danger": ".btn-outline-danger",
+    ".btn-success": ".btn-success",
+    ".nav-pills": "--bs-nav-pills-link-active-bg",
+    ".pagination": "--bs-pagination-active-bg",
+    ".form-check-input": ".form-check-input:checked",
+    ".progress": "--bs-progress-bg",
+    ".table-light": ".table-light",
+    ".text-bg-light": "--bs-light-rgb",
+    "code": "--bs-code-color",
+}
+
+
+def test_the_pending_bootstrap_colors_are_still_pending():
+    theme = _without_comments(_read(STATIC / "css" / "theme.css"))
+    solved = [selector for selector, marker in PENDING_BOOTSTRAP_COLORS.items() if marker in theme]
+
+    assert solved == [], f"ya siguen a los tokens: quítalos de PENDING_BOOTSTRAP_COLORS ({solved})"
+
+
+def test_the_light_theme_is_the_approved_one():
+    tokens = _defined_tokens()
+    colors = {name: value for name, value in tokens.items() if _SHEET_COLOR.search(value)}
+
+    assert colors == LIGHT_THEME
 
 
 def test_templates_have_no_inline_javascript():

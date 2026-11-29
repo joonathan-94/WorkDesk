@@ -9,6 +9,8 @@ ejecutarse.
 
 - **Cada pantalla, con cada rol**, sin errores de JavaScript, sin violaciones de la política
   de contenido (`securitypolicyviolation`) y sin recursos que fallen.
+- **Cada color sale de un token** (el ensayo del tema oscuro): con otros valores en los
+  tokens, nada visible queda pintado como antes.
 - **Cada script propio hace lo que promete** (una prueba por script).
 - **Los estáticos se guardan:** al pasar a otra pantalla, el servidor no recibe ninguna
   petición de un estático (`static_assets.py`).
@@ -29,6 +31,7 @@ from werkzeug.serving import make_server
 from src.workdesk.extensions import db
 from src.workdesk.models import Estado, Ticket, User
 from tests.demo_data import DEMO_PASSWORD
+from tests.test_frontend_conventions import LIGHT_THEME, PENDING_BOOTSTRAP_COLORS
 from tests.test_pages_smoke import ALLOWED, ROLE_USERS, TICKET_SCREENS
 
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright no está instalado.")
@@ -198,13 +201,20 @@ def test_every_screen_works_in_a_real_browser(seeded, app, live_server, browser,
             paths.append(f"/tickets/{number}")
             paths += [f"/tickets/{number}/{screen}" for screen in screens]
 
+    outside_the_tokens = {}
+
     for path in paths:
         response, violations = visit(page, path)
 
         assert response.status < 400, f"{path}: {response.status}"
         assert violations == [], f"{path}: la política de contenido bloqueó {violations}"
 
+        if repainted := repaint(page):
+            outside_the_tokens[path] = repainted
+
     assert problems.errors == []
+    # El ensayo del tema oscuro (ver `repaint`): todo color de cada pantalla sale de un token.
+    assert outside_the_tokens == {}
 
 
 def test_every_static_file_is_fingerprinted_and_not_requested_again(seeded, live_server, browser):
@@ -231,6 +241,74 @@ def test_every_static_file_is_fingerprinted_and_not_requested_again(seeded, live
     # El favicon lo pide el navegador por su cuenta (tiene su propia caché, aparte de la
     # de las páginas): no depende de WorkDesk.
     assert [path for path in again if "/img/brand/favicon" not in path] == []
+    assert problems.errors == []
+
+
+# --- Los colores salen de los tokens -------------------------------------------------------
+
+# Da a cada token de color otro valor (uno distinto por token) en la propia página, como hará
+# el tema oscuro, y devuelve los elementos visibles que siguen pintados como antes. Se cambia
+# por CSSOM (`style.setProperty`), que la política de contenido permite: no es un estilo en
+# línea escrito en el HTML. Lo que cae dentro de un componente pendiente no cuenta.
+_REPAINT = r"""([names, pending]) => {
+    const props = ['color', 'background-color', 'border-top-color', 'border-left-color', 'outline-color', 'box-shadow'];
+    // Solo lo que se ve: el contenido de un <details> cerrado ni siquiera recalcula su estilo, y
+    // lo que es solo para lectores de pantalla (`visually-hidden`) no se pinta.
+    const elements = [...document.querySelectorAll('body *')]
+        .filter((el) => el.checkVisibility() && !el.closest('.visually-hidden'));
+    const read = () => elements.map((el) => { const style = getComputedStyle(el); return props.map((p) => style.getPropertyValue(p)); });
+    const before = read();
+    const root = document.documentElement;
+    names.forEach((name, index) => {
+        const value = getComputedStyle(root).getPropertyValue(name).trim();
+        const sentinel = `${index + 1} 7 9`;
+        root.style.setProperty(name, /^\d+, \d+, \d+$/.test(value) ? sentinel.replaceAll(' ', ', ')
+            : value.replace(/#[0-9a-f]{3,8}\b|rgb\([^)]*\)/gi, `rgb(${sentinel})`));
+    });
+    // Sin esto, lo que tiene una transición de color (la barra lateral) devolvería todavía
+    // el valor de partida.
+    document.getAnimations().forEach((animation) => animation.finish());
+    const after = read();
+    root.removeAttribute('style');
+    return elements.flatMap((el, i) => props
+        .filter((p, j) => before[i][j] === after[i][j] && !/^none$|^rgba\(0, 0, 0, 0\)/.test(before[i][j]))
+        .filter(() => !pending.some((selector) => el.closest(selector)))
+        .map((p) => `${el.tagName.toLowerCase()}#${el.id || el.name || ''}.${[...el.classList].join('.')} ${p}: ${before[i][props.indexOf(p)]}`));
+}"""
+
+
+def repaint(page) -> list[str]:
+    """El ensayo del tema oscuro sobre la página abierta: lo que sigue pintado como antes, sin
+    contar los componentes de Bootstrap que aún usan su propia paleta
+    (`PENDING_BOOTSTRAP_COLORS`, de la entrega 4)."""
+    return page.evaluate(_REPAINT, [list(LIGHT_THEME), list(PENDING_BOOTSTRAP_COLORS)])
+
+
+@pytest.mark.parametrize("width", [1280, 390])
+def test_the_screens_outside_the_tour_also_follow_the_tokens(seeded, live_server, browser, width):
+    """Lo que el recorrido de cada rol no visita: el inicio de sesión, la página de error, el
+    contador de filtros del listado (solo aparece con un filtro aplicado) y la barra lateral
+    del móvil."""
+    error_page = browser.new_page(base_url=live_server.url, viewport={"width": width, "height": 900})
+    error_page.goto("/no-existe")
+    results = {"/no-existe": repaint(error_page)}
+    error_page.close()
+
+    page, problems = open_page(browser, live_server)
+    page.set_viewport_size({"width": width, "height": 900})
+    visit(page, "/login")
+    results["/login"] = repaint(page)
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    visit(page, "/tickets?vista=todos&prioridad=1")
+    page.click("summary")
+    results["/tickets?prioridad=1"] = repaint(page)
+
+    if width < 992:
+        page.click("[data-bs-toggle='offcanvas'][data-bs-target='#app-sidebar']")
+        expect(page.locator("#app-sidebar")).to_be_visible()
+        results["barra lateral"] = repaint(page)
+
+    assert results == {path: [] for path in results}
     assert problems.errors == []
 
 

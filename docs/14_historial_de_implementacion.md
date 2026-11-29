@@ -137,6 +137,7 @@ La fase `v0.2.0` completó:
 ## En curso: `v0.9.0`
 
 - la revisión previa (entrega 1): lo que llega del navegador ya no llega crudo a una consulta (unas veinte pantallas respondían 500 con un número enorme, el carácter nulo o una fecha en el límite), todo el JavaScript en módulos (la casilla «marcar todos» de la reasignación nunca había funcionado), la política de contenido sin estilos en línea, la caché con huella de los estáticos, la barra lateral sin animarse al cargar, los catálogos en 21 consultas en lugar de 62 y los tests en un navegador de verdad; la suite pasa de 5188 a 5277 tests.
+- los tokens (entrega 2): los 95 colores escritos a mano son tokens con su mismo valor, el tema claro no cambia (comprobado con capturas, colores calculados y declaraciones resueltas) y un ensayo del tema oscuro en el navegador recorre cada pantalla; la suite pasa a 5284 tests.
 
 ## Implementado en `v0.8.0`
 
@@ -375,7 +376,8 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
 
 | # | Entrega | Estado | Tests al cerrar |
 | --- | --- | --- | --- |
-| 1 | Revisión previa | En revisión | 5277 |
+| 1 | Revisión previa | Integrada (PR #78) | 5277 |
+| 2 | Tokens y tema oscuro preparado | En revisión | 5284 |
 
 - **Entrega 1, revisión previa.** Primero se midió.
   - **Un sondeo de casos límite** (un esquema propio de `workdesk_test` con los 108 tickets de demostración y unas 150 peticiones con valores extremos) encontró errores 500 en unas veinte pantallas. Las causas fueron tres: un número que no cabe en un `bigint` (en la ruta, en la página o en el campo oculto de la versión), el carácter nulo (en la búsqueda, en los formularios y en el inicio de sesión) y una fecha cuyo día siguiente no existe. Cada familia se arregló en un solo lugar (el conversor de las rutas, los ayudantes de `query_params.py`, el campo numérico de los formularios y un rechazo con 400 antes de leer la petición), y un test recorre todas las rutas con un número.
@@ -386,6 +388,12 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
   - **Higiene de la suite:** las descargas y las subidas grandes dejaban archivos abiertos (ocultos, porque Python no muestra esos avisos por defecto) y un test de restauración dejaba una conexión huérfana. Se corrigieron y los avisos se muestran siempre.
   - **Comprobado y sin cambios:** sin código muerto (un recorrido del árbol sintáctico de las 1902 definiciones), sin redirecciones abiertas, sin SQL armado con texto del usuario, y los avisos de las reglas adicionales de Ruff son firmas impuestas (eventos, descriptores) o estilo.
   - **Guardianes nuevos**, probados con 27 mutaciones que se detectan todas. Una sobrevivió al principio y enseñó algo: volver a hacer clásico solo `select-all.js` ya no rompe nada, porque `layout.js` es un módulo; la mutación fiel vuelve clásicos a los dos, y entonces falla.
+- **Entrega 2, tokens.** La regla era convertir sin cambiar nada, así que primero se armó la manera de comprobarlo.
+  - **Tres pruebas de que el tema claro sigue igual**, todas sin dependencias nuevas (sin Pillow, los píxeles se comparan en un `canvas` del propio Edge). Con las hojas de `main` y con las nuevas: 50 capturas de 25 pantallas a dos anchos, los colores calculados de cada elemento (13 416) y las declaraciones de las cinco hojas con los tokens sustituidos (605), que cubren lo que una captura no ve: el ratón encima, el foco y el botón pulsado. Antes de convertir se comprobó que las capturas eran reproducibles: dos pasadas seguidas daban las mismas, salvo «Estado del sistema» (mide la base y el disco en vivo). Después de convertir también cambiaban la auditoría y «Mi cuenta», por la hora de los inicios de sesión; los colores calculados, que no dependen del texto, confirmaron que no era la hoja.
+  - **El catálogo.** De 20 a 75 tokens, con un nombre por su función. Hicieron falta algunos que no eran obvios: el blanco de un campo de formulario no es el de una superficie, el borde de un control al pasar el ratón no es el de una tarjeta del hub, y Bootstrap necesita ocho colores también como tres números.
+  - **El ensayo del tema oscuro.** Un test da otro valor a cada token, en la propia página, y mira qué sigue pintado como antes. Las primeras pasadas daban falsos positivos que enseñaron cómo medir: las transiciones de color devuelven el valor de partida (hay que terminarlas), el contenido de un `<details>` cerrado ni recalcula su estilo y un botón solo para lectores de pantalla no se pinta. Lo que quedó fue real: el texto blanco de los botones y el velo del menú móvil los ponía Bootstrap (ahora son tokens con el mismo valor), y varios componentes de Bootstrap llevan su paleta escrita en su propia hoja, con un azul que no es el de WorkDesk. Esos cambian lo que se ve y pasan a la entrega 4.
+  - **Un error propio en el camino:** el script de conversión se llamaba `tokenize.py` y Python lo cargó en lugar de su módulo estándar del mismo nombre. Como cada cambio comprueba antes el texto exacto que sustituye, falló sin escribir nada.
+  - **Guardianes nuevos**, con 11 mutaciones que se detectan todas: un color escrito en una hoja, los tres números de Bootstrap, un nombre de color, un token con errata, uno sin usar, un `-rgb` que no coincide, el tema claro cambiado, una variable de Bootstrap sin token, un pendiente resuelto sin quitarlo de la lista y, en el navegador, el texto de un botón y una opción de la barra lateral pintados con la paleta de Bootstrap.
 
 ## Hito completado: v0.8.0
 

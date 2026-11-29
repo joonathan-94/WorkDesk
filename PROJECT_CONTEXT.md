@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v090-review
+feature/v090-tokens
 ```
 
-Entrega 1 de `v0.9.0`: la revisión previa de todo lo construido antes de tocar lo visual (ver «Revisión previa a `v0.9.0`»). **Sin migraciones**; una dependencia de desarrollo nueva, Playwright, para probar en un navegador de verdad.
+Entrega 2 de `v0.9.0`: los colores escritos a mano pasan a tokens sin cambiar el tema claro (ver «Tokens y tema oscuro preparado»). **Sin migraciones ni dependencias nuevas.** La revisión previa (entrega 1) ya está integrada (PR #78).
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -638,13 +638,24 @@ Primera entrega de la fase: auditar todo lo construido antes de tocar lo visual,
 - **Medido y dejado como está.** A escala (unos 20 000 tickets, 366 pantallas con los cuatro roles): mediana de 10 ms y p95 de 128 ms (12,6 y 175 antes), sin errores y con las mismas consultas en cada pantalla. El riesgo de SLA se calcula dos veces en la carga de trabajo (unirlo ahorraría unos 30 ms de 230), el dashboard ordena los tickets prioritarios arrastrando filas anchas (unos 25 ms), `pg_database_size` tarda más de 100 ms en Windows y `create_app` cuesta unos 35 ms por test (Werkzeug compila las 114 reglas; se conserva una aplicación por test, a propósito). Sin código muerto, sin redirecciones abiertas y sin SQL armado con texto del usuario.
 - **Tests:** 5277 en total; las protecciones nuevas, con 27 mutaciones que se detectan todas.
 
+## Tokens y tema oscuro preparado (entrega 2 de `v0.9.0`)
+
+Los colores pasan a tokens sin cambiar el aspecto del tema claro. **Sin migraciones ni dependencias nuevas.** Detalle en `docs/11` (41.1).
+
+- **Ningún color fuera de `app.css`.** Los 95 colores que `theme.css`, `layout.css`, `auth.css` y `errors.css` escribían a mano son tokens `--wd-*` con su mismo valor: de 20 a 75, agrupados por función (color principal, superficies y texto, controles y foco, colores de estado, tonos de insignia y aviso, barra lateral, los colores en números que pide Bootstrap y la forma). `theme.css` solo traduce cada variable de Bootstrap a su token. Los **tonos** (`--wd-tone-red-bg`, `--wd-tone-red-text`...) son la base del color de los estados de la entrega 3.
+- **El tema claro no cambió**, comprobado de tres maneras con las hojas de `main` y las nuevas: 50 capturas (48 idénticas byte a byte; las dos de «Estado del sistema» cambian solas por sus mediciones en vivo), los colores calculados de 13 416 elementos (ninguno distinto) y las 605 declaraciones con los tokens sustituidos, incluidas las de `:hover`, `:focus-visible` y `:active` (todas iguales).
+- **El ensayo del tema oscuro** (`tests/test_browser.py`). En cada pantalla, con cada rol, el test da otro valor a cada token y comprueba que nada queda pintado como antes. Encontró que el texto blanco de los botones principal y destructivo, y el velo del menú móvil, los ponía Bootstrap: ahora son `--wd-on-primary` y `--wd-backdrop`, con el mismo valor.
+- **Pendiente para la entrega 4:** varios componentes de Bootstrap pintan con su propia paleta, escrita en su hoja (las casillas marcadas, los botones con borde azul o rojo, `btn-success`, las pestañas, la paginación, los avisos, `text-secondary`...). Su azul es `#0d6efd` y no el `#1d4ed8` de WorkDesk, así que pasarlos a los tokens cambia lo que se ve: lo hace la entrega del contraste, con capturas de antes y después. La lista es `PENDING_BOOTSTRAP_COLORS` (`tests/test_frontend_conventions.py`).
+- **Guardianes nuevos** (`tests/test_frontend_conventions.py`): ningún color fuera de `app.css` (tampoco los tres números de Bootstrap ni los nombres de color), todo token usado existe y todo token existente se usa, cada `-rgb` es su color, cada color de Bootstrap sale de un token, los colores del tema claro están fijados (`LIGHT_THEME`: cambiar uno es una decisión explícita) y cada pendiente de Bootstrap se quita de la lista cuando se resuelve. Las 11 mutaciones se detectan.
+- **Tests:** 5284 (7 más). La suite completa tarda unos 5 min 26 s con `-n 6`: el ensayo del tema oscuro en cada pantalla suma unos 35 s.
+
 ## Próximo hito
 
 ```text
 v0.9.0 — Calidad visual, responsive y accesibilidad
 ```
 
-En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la primera, la revisión previa, está hecha. El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
+En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la revisión previa y los tokens están hechos. El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
 
 Pendiente, sin fase asignada:
 
@@ -2243,8 +2254,8 @@ Se define en `src/workdesk/navigation.py` (`MAIN_NAVIGATION` y `ACCOUNT_NAVIGATI
 
 ## Estilos
 
-- `static/css/app.css`: tokens del Design System (`--wd-*`) y base.
-- `static/css/theme.css`: mapea los tokens a las variables de Bootstrap (colores, radio, tipografía, botones, tarjetas, tablas, badges suaves). No se modifican los archivos de `static/vendor/`.
+- `static/css/app.css`: tokens del Design System (`--wd-*`) y base. Es el único archivo que escribe colores.
+- `static/css/theme.css`: mapea los tokens a las variables de Bootstrap (colores, radio, tipografía, botones, tarjetas, tablas, badges suaves), sin ningún color propio. No se modifican los archivos de `static/vendor/`.
 - `static/css/layout.css`: sidebar, topbar y hub.
 - `static/css/auth.css`: login y cambio de contraseña (con sus estilos de formulario propios).
 
@@ -2510,7 +2521,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5277 tests (unos 4 min 51 s con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5284 tests (unos 5 min 26 s con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
@@ -2885,7 +2896,7 @@ Nada de `v0.2.0` a `v0.8.0`. Lo que falta pertenece a las fases posteriores (lo 
 
 - las opciones de navegación y del hub de administración se añaden cuando existan sus pantallas (`navigation.py` y `admin/hub.py`);
 - las políticas de autorización adicionales se incorporan con cada módulo;
-- `v0.9.0`: preparación para el tema oscuro (los colores escritos a mano en `theme.css`, `layout.css`, `auth.css` y `errors.css` pasan a tokens `--wd-*`); desde ya, toda pantalla nueva usa tokens;
+- `v0.9.0`: el resto de la preparación para el tema oscuro (los componentes de Bootstrap con paleta propia, en la entrega 4, y el color de los estados como tono, en la 3); toda pantalla usa tokens y un test lo comprueba;
 - después del MVP: modo oscuro, evaluación de actualizaciones en tiempo real (`docs/12`, sección 32) y las mejoras evaluadas en `docs/13_evolucion_post_mvp.md` (autoservicio y calidad, automatización operativa, flujos ITSM, activos y un módulo secundario de gestión de proyectos y tareas, solo para el personal); ninguna interfiere con el MVP.
 
 El orden propuesto de entregas está en `docs/12_roadmap.md`.

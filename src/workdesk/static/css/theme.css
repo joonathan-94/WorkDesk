@@ -5,28 +5,28 @@
    Bootstrap y de app.css (que define los tokens --wd-*). */
 
 :root {
-    --bs-primary: #1d4ed8;
-    --bs-primary-rgb: 29, 78, 216;
-    --bs-success: #16a34a;
-    --bs-success-rgb: 22, 163, 74;
-    --bs-warning: #f59e0b;
-    --bs-warning-rgb: 245, 158, 11;
-    --bs-danger: #ef4444;
-    --bs-danger-rgb: 239, 68, 68;
+    --bs-primary: var(--wd-primary);
+    --bs-primary-rgb: var(--wd-primary-rgb);
+    --bs-success: var(--wd-success);
+    --bs-success-rgb: var(--wd-success-rgb);
+    --bs-warning: var(--wd-warning);
+    --bs-warning-rgb: var(--wd-warning-rgb);
+    --bs-danger: var(--wd-danger);
+    --bs-danger-rgb: var(--wd-danger-rgb);
 
-    --bs-body-bg: #f1f5f9;
-    --bs-body-bg-rgb: 241, 245, 249;
-    --bs-body-color: #111827;
-    --bs-body-color-rgb: 17, 24, 39;
-    --bs-secondary-color: #64748b;
-    --bs-secondary-color-rgb: 100, 116, 139;
-    --bs-emphasis-color: #111827;
-    --bs-border-color: #dde3ea;
+    --bs-body-bg: var(--wd-background);
+    --bs-body-bg-rgb: var(--wd-background-rgb);
+    --bs-body-color: var(--wd-text-primary);
+    --bs-body-color-rgb: var(--wd-text-primary-rgb);
+    --bs-secondary-color: var(--wd-text-secondary);
+    --bs-secondary-color-rgb: var(--wd-text-secondary-rgb);
+    --bs-emphasis-color: var(--wd-text-primary);
+    --bs-border-color: var(--wd-border);
 
-    --bs-link-color: #1d4ed8;
-    --bs-link-color-rgb: 29, 78, 216;
-    --bs-link-hover-color: #1e40af;
-    --bs-link-hover-color-rgb: 30, 64, 175;
+    --bs-link-color: var(--wd-primary);
+    --bs-link-color-rgb: var(--wd-primary-rgb);
+    --bs-link-hover-color: var(--wd-primary-hover);
+    --bs-link-hover-color-rgb: var(--wd-primary-hover-rgb);
 
     --bs-body-font-family: var(--wd-font);
     --bs-body-font-size: 0.9375rem;
@@ -35,7 +35,7 @@
     --bs-border-radius-sm: 6px;
     --bs-border-radius-lg: 10px;
 
-    --bs-focus-ring-color: rgb(29 78 216 / 25%);
+    --bs-focus-ring-color: var(--wd-focus-ring);
 }
 
 /* --- Botones ------------------------------------------------------- */
@@ -46,56 +46,64 @@
 }
 
 .btn-primary {
-    --bs-btn-bg: #1d4ed8;
-    --bs-btn-border-color: #1d4ed8;
-    --bs-btn-hover-bg: #1e40af;
-    --bs-btn-hover-border-color: #1e40af;
-    --bs-btn-active-bg: #1e3a8a;
-    --bs-btn-active-border-color: #1e3a8a;
-    --bs-btn-disabled-bg: #1d4ed8;
-    --bs-btn-disabled-border-color: #1d4ed8;
-    --bs-btn-focus-shadow-rgb: 29, 78, 216;
+    --bs-btn-color: var(--wd-on-primary);
+    --bs-btn-hover-color: var(--wd-on-primary);
+    --bs-btn-active-color: var(--wd-on-primary);
+    --bs-btn-disabled-color: var(--wd-on-primary);
+    --bs-btn-bg: var(--wd-primary);
+    --bs-btn-border-color: var(--wd-primary);
+    --bs-btn-hover-bg: var(--wd-primary-hover);
+    --bs-btn-hover-border-color: var(--wd-primary-hover);
+    --bs-btn-active-bg: var(--wd-primary-active);
+    --bs-btn-active-border-color: var(--wd-primary-active);
+    --bs-btn-disabled-bg: var(--wd-primary);
+    --bs-btn-disabled-border-color: var(--wd-primary);
+    --bs-btn-focus-shadow-rgb: var(--wd-primary-rgb);
 }
 
 /* El rojo se reserva para las acciones destructivas. */
 .btn-danger {
-    --bs-btn-bg: #ef4444;
-    --bs-btn-border-color: #ef4444;
-    --bs-btn-hover-bg: #dc2626;
-    --bs-btn-hover-border-color: #dc2626;
-    --bs-btn-active-bg: #b91c1c;
-    --bs-btn-active-border-color: #b91c1c;
-    --bs-btn-focus-shadow-rgb: 239, 68, 68;
+    --bs-btn-color: var(--wd-on-primary);
+    --bs-btn-hover-color: var(--wd-on-primary);
+    --bs-btn-active-color: var(--wd-on-primary);
+    --bs-btn-disabled-color: var(--wd-on-primary);
+    --bs-btn-bg: var(--wd-danger);
+    --bs-btn-border-color: var(--wd-danger);
+    --bs-btn-hover-bg: var(--wd-danger-hover);
+    --bs-btn-hover-border-color: var(--wd-danger-hover);
+    --bs-btn-active-bg: var(--wd-danger-active);
+    --bs-btn-active-border-color: var(--wd-danger-active);
+    --bs-btn-focus-shadow-rgb: var(--wd-danger-rgb);
 }
 
 .btn-outline-secondary {
-    --bs-btn-color: #111827;
-    --bs-btn-border-color: #dde3ea;
-    --bs-btn-bg: #ffffff;
-    --bs-btn-hover-color: #111827;
-    --bs-btn-hover-bg: #f1f5f9;
-    --bs-btn-hover-border-color: #c3ccd8;
-    --bs-btn-active-color: #111827;
-    --bs-btn-active-bg: #e2e8f0;
-    --bs-btn-active-border-color: #c3ccd8;
-    --bs-btn-focus-shadow-rgb: 100, 116, 139;
+    --bs-btn-color: var(--wd-text-primary);
+    --bs-btn-border-color: var(--wd-border);
+    --bs-btn-bg: var(--wd-control-bg);
+    --bs-btn-hover-color: var(--wd-text-primary);
+    --bs-btn-hover-bg: var(--wd-control-hover-bg);
+    --bs-btn-hover-border-color: var(--wd-border-strong);
+    --bs-btn-active-color: var(--wd-text-primary);
+    --bs-btn-active-bg: var(--wd-control-active-bg);
+    --bs-btn-active-border-color: var(--wd-border-strong);
+    --bs-btn-focus-shadow-rgb: var(--wd-text-secondary-rgb);
 }
 
 /* --- Tarjetas y tablas --------------------------------------------- */
 
 .card {
-    --bs-card-bg: #fcfcfd;
-    --bs-card-border-color: #dde3ea;
+    --bs-card-bg: var(--wd-surface);
+    --bs-card-border-color: var(--wd-border);
     --bs-card-border-radius: 8px;
     --bs-card-cap-bg: transparent;
 
-    box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+    box-shadow: var(--wd-shadow-sm);
 }
 
 .table {
     --bs-table-bg: transparent;
-    --bs-table-hover-bg: #f8fafc;
-    --bs-table-border-color: #dde3ea;
+    --bs-table-hover-bg: var(--wd-row-hover-bg);
+    --bs-table-border-color: var(--wd-border);
 }
 
 .table > thead > tr > th {
@@ -120,9 +128,9 @@
 
 .form-control:focus,
 .form-select:focus {
-    border-color: #1d4ed8;
+    border-color: var(--wd-primary);
 
-    box-shadow: 0 0 0 3px rgb(29 78 216 / 12%);
+    box-shadow: 0 0 0 3px var(--wd-focus-glow);
 }
 
 .form-text {
@@ -139,36 +147,36 @@
 }
 
 .badge-soft-success {
-    background: #dcfce7;
-    color: #166534;
+    background: var(--wd-tone-green-bg);
+    color: var(--wd-tone-green-text);
 }
 
 .badge-soft-neutral {
-    background: #e2e8f0;
-    color: #475569;
+    background: var(--wd-tone-gray-bg);
+    color: var(--wd-tone-gray-text);
 }
 
 .badge-soft-warning {
-    background: #fef3c7;
-    color: #92400e;
+    background: var(--wd-tone-amber-bg);
+    color: var(--wd-tone-amber-text);
 }
 
 .badge-soft-primary {
-    background: #dbeafe;
-    color: #1e40af;
+    background: var(--wd-tone-blue-bg);
+    color: var(--wd-tone-blue-text);
 }
 
 .badge-soft-danger {
-    background: #fee2e2;
-    color: #991b1b;
+    background: var(--wd-tone-red-bg);
+    color: var(--wd-tone-red-text);
 }
 
 .badge-soft-orange {
-    background: #ffedd5;
-    color: #9a3412;
+    background: var(--wd-tone-orange-bg);
+    color: var(--wd-tone-orange-text);
 }
 
 .badge-soft-purple {
-    background: #ede9fe;
-    color: #5b21b6;
+    background: var(--wd-tone-purple-bg);
+    color: var(--wd-tone-purple-text);
 }

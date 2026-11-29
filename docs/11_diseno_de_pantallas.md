@@ -3084,15 +3084,50 @@ La convención semántica permite sustituir valores en un futuro tema oscuro sin
 
 El tema oscuro se desarrollará después del MVP (`docs/12`, sección 32), pero se prepara desde ahora. Reglas para todo el desarrollo de interfaz:
 
-1. **Pantallas y componentes nuevos usan tokens.** Los colores se expresan con las variables `--wd-*` (o con las variables de Bootstrap que `theme.css` ya mapea a ellas). No se escriben valores hexadecimales, `rgb()` ni nombres de color directamente en CSS ni en plantillas nuevas.
-2. **Un color nuevo es un token nuevo.** Se añade en `static/css/app.css` con su valor del tema claro y un nombre por su función, no por su aspecto (`--wd-warning`, no `--wd-amber`).
+1. **Todo color es un token.** Los colores se expresan con las variables `--wd-*` (o con las variables de Bootstrap que `theme.css` ya mapea a ellas). Fuera de `app.css` no se escribe ningún color: ni hexadecimales, ni `rgb()`, ni los tres números que pide Bootstrap (`29, 78, 216`), ni nombres de color (`white`), en CSS, plantillas o scripts.
+2. **Un color nuevo es un token nuevo.** Se añade en `static/css/app.css` con su valor del tema claro y un nombre por su función, no por su aspecto (`--wd-warning` o `--wd-sidebar-bg`, no `--wd-amber` o `--wd-gray-900`). La excepción son los **tonos** de las insignias y los avisos (`--wd-tone-red-bg`), que sí se nombran por su color: un estado o una prioridad elige un tono, y el tono es lo que el tema oscuro redefine.
 3. **El tema claro actual es la referencia y no cambia:** azul principal `#1D4ED8`, fondo `#F1F5F9`, superficies `#FCFCFD`, texto `#111827` y `#64748B`, bordes `#DDE3EA`, verde `#16A34A`, ámbar `#F59E0B`, rojo `#EF4444`, morado `#7C3AED` y sidebar `#111827`. El tema oscuro se deriva de ella conservando la jerarquía y el significado de cada color (el rojo sigue siendo destructivo, el ámbar advertencia...).
 4. **Marca:** variante principal sobre fondos claros y variante inversa sobre oscuros (las inversas ya existen).
 5. **Colores guardados en la base de datos** (los de estados y prioridades, hoy un hexadecimal por registro): tendrán que adaptarse al tema oscuro. Decidido al planificar `v0.9.0` (`docs/12`, fase 9): pasan a ser un **tono** de una paleta cerrada (no un hexadecimal), y cada tono es un par de tokens que el tema oscuro redefine.
 6. **Sin estilos en línea.** La política de contenido no admite `style=` (revisión previa a `v0.9.0`): el largo de una barra dibujada en el servidor es una clase de `static/css/sizes.css` (`wd-w-42`, `wd-h-42`) y el color de una prioridad se muestra con su insignia.
 7. **Cada script es un módulo** (`<script type="module">`), salvo el de Bootstrap y `common/sidebar-state.js`, que aplica la barra lateral contraída antes de pintar.
 
-**Estado actual.** Existen 13 variables `--wd-*` en `app.css` (10 de color), pero `theme.css`, `layout.css`, `auth.css` y `errors.css` todavía escriben 95 colores a mano (unos 60 valores distintos; `tests/test_frontend_conventions.py` lleva la cuenta y solo deja que baje). En `v0.9.0` (calidad visual) se convierten en tokens sin cambiar el aspecto del tema claro, y se amplía el catálogo (superficies, bordes, estados, insignias, sidebar y topbar) para que el tema oscuro solo tenga que redefinir valores.
+**El catálogo (`v0.9.0`, entrega 2).** `app.css` define 75 tokens; los 95 colores que `theme.css`, `layout.css`, `auth.css` y `errors.css` escribían a mano son ahora tokens, con el mismo valor. Están agrupados por función:
+
+- **color principal:** `--wd-primary`, su `-hover`, su `-active`, `--wd-on-primary` (el texto sobre él) y `--wd-primary-soft`;
+- **superficies y texto:** fondo, superficie, texto principal, secundario y de ejemplo (`--wd-text-placeholder`) y tres bordes (normal, `-strong` al pasar el ratón por un control y `-hover` en las tarjetas del hub);
+- **controles:** el fondo de un campo o botón secundario y sus estados (`--wd-control-*`), la fila bajo el ratón, el círculo de los iconos del hub y el foco (`--wd-focus-ring` para el anillo y `--wd-focus-glow` para el halo de un campo);
+- **colores de estado:** éxito, advertencia y peligro con sus fondos suaves, el rojo de un botón destructivo al pasar el ratón y al pulsarlo, y el texto y el borde de un campo con error;
+- **tonos** (gris, azul, verde, ámbar, naranja, rojo y morado): fondo y texto de una insignia y, los de los avisos, un fondo más claro y un borde;
+- **barra lateral:** fondo, texto, texto destacado, el fondo de la opción bajo el ratón y de la activa, su acento, el foco y el separador; y el velo del móvil (`--wd-backdrop`);
+- **para Bootstrap:** ocho colores también como tres números (`--wd-primary-rgb: 29, 78, 216`), porque Bootstrap arma sus transparencias con `rgba(var(--bs-primary-rgb), 0.5)`;
+- **forma:** radio, la sombra de las tarjetas (`--wd-shadow-sm`) y la de los paneles.
+
+`theme.css` ya no escribe ningún color: traduce cada variable de Bootstrap a su token.
+
+**Cómo se comprobó que el tema claro no cambió.** Con las hojas de `main` y con las nuevas, sobre los mismos datos de demostración:
+
+- 50 capturas de 25 pantallas con tres roles, a 1280 y a 390 px: 48 son idénticas byte a byte, y las dos de «Estado del sistema» difieren solo por las mediciones en vivo (el tiempo de respuesta de la base y el espacio libre);
+- los colores calculados por el navegador de cada elemento de esas pantallas (13 416 elementos, 15 propiedades): ninguno cambia;
+- cada declaración de las cinco hojas con los tokens ya sustituidos (605): todas resuelven al mismo valor, también las de `:hover`, `:focus-visible` y `:active`, que las capturas no ven. Las 9 declaraciones añadidas (el texto blanco de los botones y el velo del móvil) dan el mismo valor que antes ponía Bootstrap.
+
+**Lo que vigilan los tests** (`tests/test_frontend_conventions.py`):
+
+- ningún color fuera de `app.css`, y dentro solo en la definición de un token;
+- todo `var(--wd-...)` que se usa existe (una errata no da ningún error: el navegador descarta la declaración en silencio) y todo token que existe se usa;
+- cada token `-rgb` es su color en números, y cada color de Bootstrap que fija `theme.css` sale de un token;
+- los colores del tema claro (`LIGHT_THEME`): cambiar uno es una decisión de diseño que se escribe en el test y en `app.css` a la vez.
+
+**El ensayo del tema oscuro** (`tests/test_browser.py`). En cada pantalla, con cada rol, el test da a cada token otro valor y mira qué queda pintado como antes: nada, salvo los componentes de Bootstrap de la lista siguiente. El tema oscuro será exactamente eso, otros valores para los mismos tokens.
+
+**Pendiente para la entrega 4.** Algunos componentes de Bootstrap pintan con su propia paleta, escrita en su hoja, y no con las variables que `theme.css` traduce. Su azul (`#0d6efd`) no es el de WorkDesk (`#1d4ed8`), su rojo (`#dc3545`) no es el nuestro y su gris secundario (`#6c757d`) tampoco. Pasarlos a los tokens cambia lo que se ve, así que lo hace la entrega 4 (contraste), con sus capturas de antes y después:
+
+- `text-secondary` y `text-warning-emphasis`;
+- los avisos `alert-*` y el botón de cerrar;
+- los botones `btn-outline-primary`, `btn-outline-danger` y `btn-success`;
+- las pestañas `nav-pills`, la paginación, las casillas marcadas, la barra de progreso, `table-light`, `text-bg-light` y el texto de `<code>`.
+
+La lista está en `PENDING_BOOTSTRAP_COLORS`, y un test pide quitar cada componente de ella cuando `theme.css` lo traduzca.
 
 ---
 

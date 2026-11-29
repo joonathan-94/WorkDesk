@@ -71,7 +71,7 @@
     border-radius: 6px;
 
     background: var(--wd-primary);
-    color: #fff;
+    color: var(--wd-on-primary);
 
     font-size: 14px;
     font-weight: 600;
@@ -89,6 +89,6 @@
 }
 
 .error-link:focus-visible {
-    outline: 3px solid rgb(29 78 216 / 25%);
+    outline: 3px solid var(--wd-focus-ring);
     outline-offset: 2px;
 }
