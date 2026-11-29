@@ -35,6 +35,7 @@ from ..audit import AuditAction, record_admin_event
 from ..cleaning import blank_to_none
 from ..extensions import db
 from ..models import Estado, Role, StateAction, Ticket, TransicionEstado, User
+from ..models.tone import STATE_TONES, TONE_LABELS, Tone
 from ..tickets.service import CLOSED_STATE_CODE, INITIAL_STATE_CODE
 from ..tickets.state_actions import (
     AUTOMATIC_ACTIONS,
@@ -56,6 +57,10 @@ _DUPLICATE_STATE_NAME = "Ya hay otro estado con ese nombre."
 # confirmación para no mostrar algo que no se puede hacer.
 ALREADY_DISABLED = "Esta transición ya está deshabilitada."
 ALREADY_ENABLED = "Esta transición ya está habilitada."
+
+
+class ToneInUseError(CatalogRuleError):
+    """El tono elegido ya es el de otro estado."""
 
 
 class EssentialTransitionError(CatalogRuleError):
@@ -186,29 +191,35 @@ def update_state(
     actor: User,
     nombre_visible: str,
     descripcion: str | None,
+    tono: str | None = None,
 ) -> bool:
-    """Cambia el nombre visible y la descripción de un estado.
+    """Cambia el nombre visible, la descripción y el tono de un estado.
 
-    El código no cambia nunca. El nombre no puede repetirse entre los seis
-    estados (sin distinguir mayúsculas): las seis filas se bloquean mientras se
-    comprueba, así que dos Administradores que renombran a la vez no pueden
-    dejar dos estados con el mismo nombre. Devuelve False si no cambió nada.
-    Audita `ESTADO_MODIFICADO` con solo los campos que cambiaron.
+    El código no cambia nunca. Ni el nombre (sin distinguir mayúsculas) ni el
+    tono pueden ser los de otro estado: las seis filas se bloquean mientras se
+    comprueba, así que dos Administradores que cambian a la vez dos estados no
+    pueden dejarlos con el mismo nombre o el mismo tono. Sin `tono`, se conserva
+    el que tiene. Devuelve False si no cambió nada. Audita `ESTADO_MODIFICADO`
+    con solo los campos que cambiaron.
     """
     nombre_visible = _clean_state_name(nombre_visible)
     descripcion = _clean_state_description(descripcion)
 
     states = _lock_states()
     current = next(s for s in states if s.id == state.id)
+    tono = current.tono if tono is None else _clean_state_tone(tono)
+    others = [other for other in states if other.id != current.id]
 
-    if any(
-        other.id != current.id
-        and other.nombre_visible.casefold() == nombre_visible.casefold()
-        for other in states
-    ):
+    if any(other.nombre_visible.casefold() == nombre_visible.casefold() for other in others):
         raise DuplicateNameError(_DUPLICATE_STATE_NAME)
 
-    new_values = {"nombre_visible": nombre_visible, "descripcion": descripcion}
+    if owner := next((other for other in others if other.tono == tono), None):
+        raise ToneInUseError(
+            f"El tono {TONE_LABELS[Tone(tono)].lower()} ya es el de «{owner.nombre_visible}»: "
+            "cada estado tiene uno propio."
+        )
+
+    new_values = {"nombre_visible": nombre_visible, "descripcion": descripcion, "tono": tono}
     changed = {
         field: value
         for field, value in new_values.items()
@@ -541,3 +552,11 @@ def _clean_state_description(descripcion: str | None) -> str | None:
         )
 
     return descripcion
+
+
+def _clean_state_tone(tono: str) -> str:
+    """Un tono de los que puede tener un estado (`STATE_TONES`: la paleta sin el rojo)."""
+    if tono not in STATE_TONES:
+        raise CatalogRuleError("Elige uno de los tonos de la lista.")
+
+    return str(Tone(tono))

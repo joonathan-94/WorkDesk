@@ -601,6 +601,18 @@ a.hub-card:focus-visible {
     max-width: 680px;
 }
 
+/* Los tonos de un estado, en dos columnas desde pantallas pequeñas. */
+.tone-options {
+    display: grid;
+    gap: 0.25rem 1rem;
+}
+
+@media (min-width: 576px) {
+    .tone-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 /* --- Formulario de ticket y detalle ---------------------------------- */
 
 .form-card--wide {

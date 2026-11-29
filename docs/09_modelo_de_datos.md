@@ -644,7 +644,7 @@ Crítica
 | `nombre` | VARCHAR | No | Nombre visible. |
 | `descripcion` | TEXT | Sí | Descripción. |
 | `nivel` | INTEGER | No | Valor ordinal utilizado para ordenar y comparar prioridades; no impone una cola rígida de trabajo. |
-| `color` | VARCHAR | Sí | Representación visual. |
+| `tono` | VARCHAR | No | Un tono de la paleta cerrada (`CHECK`); fijo. Antes de `v0.9.0`, `color` (hexadecimal). |
 | `activo` | BOOLEAN | No | Vigencia. |
 | `fecha_creacion` | TIMESTAMPTZ | No | Creación. |
 | `usuario_creacion_id` | BIGINT | Sí | Creador. |
@@ -775,17 +775,20 @@ CERRADO
 | `codigo` | VARCHAR | No | Código estructural e inmutable. |
 | `nombre_visible` | VARCHAR | No | Nombre configurable. |
 | `descripcion` | TEXT | Sí | Ayuda contextual. |
-| `color` | VARCHAR | Sí | Atributo visual. |
+| `tono` | VARCHAR | No | Un tono de la paleta cerrada (`CHECK`), único entre los estados. Antes de `v0.9.0`, `color` (hexadecimal). |
 | `orden` | INTEGER | No | Orden visual. |
 
 ### Restricciones
 
 - `codigo` UNIQUE.
+- `tono` UNIQUE (`uq_estados_tono`) y limitado a la paleta (`ck_estados_tono`).
 - Los seis códigos estructurales forman parte del dominio de WorkDesk y no podrán crearse, eliminarse, sustituirse ni modificarse mediante configuración administrativa ordinaria.
 - Los atributos visibles permitidos sí podrán modificarse conforme a las reglas de negocio.
 - `Reabierto`, `Cancelado` y `Duplicado` no son estados estructurales.
 
 **Implementación (`v0.4.0`, entrega 12, RN-164).** No requiere migración. La pantalla de administración edita solo `nombre_visible` y `descripcion`; `codigo` es inmutable y `color` y `orden` quedan fuera de la entrega. La tabla no tiene una restricción de unicidad sobre `nombre_visible` (son seis filas y su edición es cosa del Administrador), así que el servicio comprueba que el nombre no se repita entre los seis, sin distinguir mayúsculas, con las seis filas bloqueadas (`SELECT ... FOR UPDATE`) para que dos renombrados simultáneos no se pisen. Renombrar no reescribe el pasado: los eventos del historial guardan en `valor_anterior` y `valor_nuevo` el nombre que el estado tenía en ese momento.
+
+**Tono (`v0.9.0`, migración `replace_state_and_priority_colors_with_tones`).** `color` (un hexadecimal que nada usaba para pintar) se reemplaza en `estados` y `prioridades` por `tono`, obligatorio y limitado a la paleta de `models/tone.py`. La migración da a cada fila el tono de su código, el que ya se veía, y al bajar recupera un hexadecimal por tono. El orden de los estados sigue sin editarse: es el del ciclo de vida.
 
 ---
 

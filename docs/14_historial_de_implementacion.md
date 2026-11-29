@@ -138,6 +138,7 @@ La fase `v0.2.0` completó:
 
 - la revisión previa (entrega 1): lo que llega del navegador ya no llega crudo a una consulta (unas veinte pantallas respondían 500 con un número enorme, el carácter nulo o una fecha en el límite), todo el JavaScript en módulos (la casilla «marcar todos» de la reasignación nunca había funcionado), la política de contenido sin estilos en línea, la caché con huella de los estáticos, la barra lateral sin animarse al cargar, los catálogos en 21 consultas en lugar de 62 y los tests en un navegador de verdad; la suite pasa de 5188 a 5277 tests.
 - los tokens (entrega 2): los 95 colores escritos a mano son tokens con su mismo valor, el tema claro no cambia (comprobado con capturas, colores calculados y declaraciones resueltas) y un ensayo del tema oscuro en el navegador recorre cada pantalla; la suite pasa a 5284 tests.
+- el color de los estados (entrega 3): estados y prioridades guardan un tono de una paleta cerrada, que el Administrador elige para cada estado y que todo lo que pinta lee de la base; «Nuevo» se distingue de «Cerrado»; con una migración; la suite pasa a 5315 tests.
 
 ## Implementado en `v0.8.0`
 
@@ -377,7 +378,8 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
 | # | Entrega | Estado | Tests al cerrar |
 | --- | --- | --- | --- |
 | 1 | Revisión previa | Integrada (PR #78) | 5277 |
-| 2 | Tokens y tema oscuro preparado | En revisión | 5284 |
+| 2 | Tokens y tema oscuro preparado | Integrada (PR #79) | 5284 |
+| 3 | Color de los estados | En revisión | 5315 |
 
 - **Entrega 1, revisión previa.** Primero se midió.
   - **Un sondeo de casos límite** (un esquema propio de `workdesk_test` con los 108 tickets de demostración y unas 150 peticiones con valores extremos) encontró errores 500 en unas veinte pantallas. Las causas fueron tres: un número que no cabe en un `bigint` (en la ruta, en la página o en el campo oculto de la versión), el carácter nulo (en la búsqueda, en los formularios y en el inicio de sesión) y una fecha cuyo día siguiente no existe. Cada familia se arregló en un solo lugar (el conversor de las rutas, los ayudantes de `query_params.py`, el campo numérico de los formularios y un rechazo con 400 antes de leer la petición), y un test recorre todas las rutas con un número.
@@ -394,6 +396,12 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
   - **El ensayo del tema oscuro.** Un test da otro valor a cada token, en la propia página, y mira qué sigue pintado como antes. Las primeras pasadas daban falsos positivos que enseñaron cómo medir: las transiciones de color devuelven el valor de partida (hay que terminarlas), el contenido de un `<details>` cerrado ni recalcula su estilo y un botón solo para lectores de pantalla no se pinta. Lo que quedó fue real: el texto blanco de los botones y el velo del menú móvil los ponía Bootstrap (ahora son tokens con el mismo valor), y varios componentes de Bootstrap llevan su paleta escrita en su propia hoja, con un azul que no es el de WorkDesk. Esos cambian lo que se ve y pasan a la entrega 4.
   - **Un error propio en el camino:** el script de conversión se llamaba `tokenize.py` y Python lo cargó en lugar de su módulo estándar del mismo nombre. Como cada cambio comprueba antes el texto exacto que sustituye, falló sin escribir nada.
   - **Guardianes nuevos**, con 11 mutaciones que se detectan todas: un color escrito en una hoja, los tres números de Bootstrap, un nombre de color, un token con errata, uno sin usar, un `-rgb` que no coincide, el tema claro cambiado, una variable de Bootstrap sin token, un pendiente resuelto sin quitarlo de la lista y, en el navegador, el texto de un botón y una opción de la barra lateral pintados con la paleta de Bootstrap.
+- **Entrega 3, color de los estados.** Primero se leyó lo que había: el hexadecimal guardado no lo usaba nadie, y tres partes del código (las macros de las insignias, `reports/charts.py` y `workload.css`) decidían el color por el código, cada una a su manera.
+  - **El diseño:** un tono de una paleta cerrada, no un color libre, porque un hexadecimal elegido a mano no se podría redefinir para el tema oscuro ni garantizar que se lea. Cada estado tiene un tono propio (si no, el color no ayudaría a distinguirlos) y el rojo queda fuera de los estados. Si el formulario no trae tono, se conserva el que había: así un envío incompleto no borra nada y los tests de renombrado siguieron valiendo tal cual.
+  - **La migración** copia su propio mapa de código a tono en lugar de importarlo. Para ensayarla sobre `workdesk_dev` sin escribir nada, se ejecutó su `upgrade()` con las piezas de Alembic (`MigrationContext` y `Operations`) dentro de una transacción que después se deshizo: los 108 tickets quedaban repartidos entre los seis tonos y la base volvió a estar exactamente igual.
+  - **Nueve tests asumían el diseño anterior** (leían `color`, buscaban la clase `badge-soft-*` o creaban una prioridad sin tono, ahora obligatorio) y se ajustaron sin cambiar lo que comprobaban. Uno de ellos, el de `nivel = 0`, seguía pasando, pero por la razón equivocada: saltaba antes la restricción del tono. Se le dio un tono para que salte la suya.
+  - **Las capturas encontraron un error que los tests no veían:** todas las barras de los reportes salían azules, porque `reports.css` se carga después de `theme.css` y su fondo por defecto pisaba el del tono. Los tests miraban la clase y no el color pintado. Ahora una prueba en el navegador compara el color de cada insignia y barra con el de su token.
+  - **Una mutación sobrevivió al principio:** cambiar el tono de «Alta» en `models/tone.py` no lo detectaba nada, porque la prueba de los datos iniciales comparaba la base con ese mismo mapa. Ahora los tonos de `docs/11` están escritos a mano en el test. Las 16 mutaciones se detectan; aceptar cualquier tono en el formulario es equivalente, porque el servicio vuelve a comprobarlo.
 
 ## Hito completado: v0.8.0
 

@@ -23,50 +23,51 @@ from ..models import (
     TransicionEstado,
 )
 from ..models.categoria import FALLBACK_CATEGORY_CODE
+from ..models.tone import PRIORITY_TONE_BY_CODE, STATE_TONE_BY_CODE
 from .codes import insert_missing_by_code
 
-# Estructurales protegidos. Colores según docs/11, sección 7.
+# Estructurales protegidos. El tono de cada uno sigue docs/11 (27.2 y 28).
 INITIAL_STATES = (
     {
         "codigo": "NUEVO",
         "nombre_visible": "Nuevo",
         "descripcion": "Ticket registrado, pendiente de atención.",
-        "color": "#64748B",
+        "tono": STATE_TONE_BY_CODE["NUEVO"].value,
         "orden": 1,
     },
     {
         "codigo": "ASIGNADO",
         "nombre_visible": "Asignado",
         "descripcion": "Ticket con técnico asignado, sin iniciar el trabajo.",
-        "color": "#7C3AED",
+        "tono": STATE_TONE_BY_CODE["ASIGNADO"].value,
         "orden": 2,
     },
     {
         "codigo": "EN_PROGRESO",
         "nombre_visible": "En progreso",
         "descripcion": "Ticket en atención.",
-        "color": "#1D4ED8",
+        "tono": STATE_TONE_BY_CODE["EN_PROGRESO"].value,
         "orden": 3,
     },
     {
         "codigo": "EN_ESPERA",
         "nombre_visible": "En espera",
         "descripcion": "Atención detenida a la espera de un tercero o dato.",
-        "color": "#F59E0B",
+        "tono": STATE_TONE_BY_CODE["EN_ESPERA"].value,
         "orden": 4,
     },
     {
         "codigo": "RESUELTO",
         "nombre_visible": "Resuelto",
         "descripcion": "Solución aplicada, pendiente de validación.",
-        "color": "#16A34A",
+        "tono": STATE_TONE_BY_CODE["RESUELTO"].value,
         "orden": 5,
     },
     {
         "codigo": "CERRADO",
         "nombre_visible": "Cerrado",
         "descripcion": "Ticket finalizado.",
-        "color": "#94A3B8",
+        "tono": STATE_TONE_BY_CODE["CERRADO"].value,
         "orden": 6,
     },
 )
@@ -77,28 +78,28 @@ INITIAL_PRIORITIES = (
         "nombre": "Baja",
         "descripcion": "Sin urgencia ni impacto relevante.",
         "nivel": 1,
-        "color": "#94A3B8",
+        "tono": PRIORITY_TONE_BY_CODE["BAJA"].value,
     },
     {
         "codigo": "MEDIA",
         "nombre": "Media",
         "descripcion": "Prioridad habitual.",
         "nivel": 2,
-        "color": "#1D4ED8",
+        "tono": PRIORITY_TONE_BY_CODE["MEDIA"].value,
     },
     {
         "codigo": "ALTA",
         "nombre": "Alta",
         "descripcion": "Afecta el trabajo y debe atenderse pronto.",
         "nivel": 3,
-        "color": "#EA580C",
+        "tono": PRIORITY_TONE_BY_CODE["ALTA"].value,
     },
     {
         "codigo": "CRITICA",
         "nombre": "Crítica",
         "descripcion": "Impide operar o afecta a muchas personas.",
         "nivel": 4,
-        "color": "#EF4444",
+        "tono": PRIORITY_TONE_BY_CODE["CRITICA"].value,
     },
 )
 

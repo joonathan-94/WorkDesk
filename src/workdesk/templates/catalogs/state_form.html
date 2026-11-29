@@ -1,6 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import page_header, breadcrumb %}
-{% from "_form_macros.html" import text_field, textarea_field %}
+{% from "_form_macros.html" import field_errors, text_field, textarea_field %}
 
 {% block title %}Editar estado{% endblock %}
 
@@ -44,10 +44,55 @@
                 hint="Opcional. Aparece como ayuda al pasar el cursor sobre el estado.",
             ) }}
 
+            {% set chosen = form.tono.data or state.tono %}
+
+            <fieldset
+                class="mb-3"
+                {% if form.tono.errors %}aria-describedby="{{ form.tono.id }}-error"{% endif %}
+            >
+                <legend class="form-label fs-6">Tono</legend>
+
+                <p class="form-text mt-0">
+                    El color de la insignia del estado en toda la aplicación. Cada estado
+                    tiene uno propio, para que se distingan de un vistazo; siempre se
+                    muestra con su nombre. El rojo no se ofrece: en WorkDesk dice «peligro».
+                </p>
+
+                <div class="tone-options">
+                    {% for tone, label, owner in tone_options %}
+                        <div class="form-check">
+                            <input
+                                class="form-check-input"
+                                type="radio"
+                                id="tono-{{ tone }}"
+                                name="{{ form.tono.name }}"
+                                value="{{ tone }}"
+                                {% if tone == chosen %}checked{% endif %}
+                                {% if owner %}disabled{% endif %}
+                            >
+
+                            <label
+                                class="form-check-label"
+                                for="tono-{{ tone }}"
+                            >
+                                <span class="badge badge-soft badge-tone-{{ tone }}">{{ state.nombre_visible }}</span>
+                                {{ label }}
+                                {% if owner %}
+                                    <span class="small text-secondary">· en uso por «{{ owner.nombre_visible }}»</span>
+                                {% endif %}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {{ field_errors(form.tono) }}
+            </fieldset>
+
             <div class="alert alert-info small">
                 El historial de cada ticket conserva el nombre que tenía el
                 estado cuando ocurrió cada cambio: renombrarlo no reescribe el
-                pasado.
+                pasado. El orden de los estados es el del ciclo de vida, de
+                Nuevo a Cerrado, y no se cambia.
             </div>
 
             <div class="d-flex gap-2 mt-4">

@@ -356,3 +356,77 @@ def test_a_fresh_install_built_only_from_the_migrations_works(tmp_path):
             "SELECT count(*) FROM (SELECT contexto->>'periodo_id' FROM historial_ticket "
             "WHERE tipo_evento = 'SLA_VENCIDO' GROUP BY 1 HAVING count(*) > 1) repetidos"
         ) == 0
+
+
+# La migración que cambió el color de estados y prioridades por un tono, y la anterior.
+TONE_MIGRATION = "b6f2c8d41e57"
+BEFORE_TONES = "a3d7e91c4b20"
+
+
+def test_the_tone_migration_keeps_the_colours_people_saw_and_can_be_undone():
+    """Una base con los hexadecimales de siempre recibe, para cada estado y prioridad, el
+    tono que ya se veía (salvo «Nuevo», que pasa a azul grisáceo), y al bajar recupera un
+    hexadecimal por tono. Una prioridad sin código queda gris."""
+    states = [
+        ("NUEVO", "#64748B", 1),
+        ("ASIGNADO", "#7C3AED", 2),
+        ("EN_PROGRESO", "#1D4ED8", 3),
+        ("EN_ESPERA", "#F59E0B", 4),
+        ("RESUELTO", "#16A34A", 5),
+        ("CERRADO", "#94A3B8", 6),
+    ]
+    priorities = [("BAJA", 1), ("MEDIA", 2), ("ALTA", 3), ("CRITICA", 4), (None, 5)]
+
+    with _scratch_schema("tones") as (engine, schema, env):
+        _ok(_flask(env, "db", "upgrade", BEFORE_TONES), "db upgrade (antes de los tonos)")
+
+        with engine.begin() as connection:
+            connection.execute(text(f'SET search_path TO "{schema}"'))
+
+            for code, color, order in states:
+                connection.execute(
+                    text("INSERT INTO estados (codigo, nombre_visible, color, orden) VALUES (:c, :c, :color, :o)"),
+                    {"c": code, "color": color, "o": order},
+                )
+
+            for code, level in priorities:
+                connection.execute(
+                    text("INSERT INTO prioridades (codigo, nombre, nivel, color) VALUES (:c, :n, :l, '#123456')"),
+                    {"c": code, "n": code or "Sin código", "l": level},
+                )
+
+        _ok(_flask(env, "db", "upgrade"), "db upgrade (con los tonos)")
+
+        def rows(table, column):
+            with engine.connect() as connection:
+                connection.execute(text(f'SET search_path TO "{schema}"'))
+
+                return dict(connection.execute(text(f"SELECT codigo, {column} FROM {table}")).all())
+
+        assert rows("estados", "tono") == {
+            "NUEVO": "slate",
+            "ASIGNADO": "purple",
+            "EN_PROGRESO": "blue",
+            "EN_ESPERA": "amber",
+            "RESUELTO": "green",
+            "CERRADO": "gray",
+        }
+        assert rows("prioridades", "tono") == {
+            "BAJA": "gray",
+            "MEDIA": "blue",
+            "ALTA": "orange",
+            "CRITICA": "red",
+            None: "gray",
+        }
+
+        _ok(_flask(env, "db", "downgrade", BEFORE_TONES), "db downgrade (sin los tonos)")
+
+        assert rows("estados", "color")["NUEVO"] == "#64748B"
+        assert rows("estados", "color")["CERRADO"] == "#94A3B8"
+        assert rows("prioridades", "color")["ALTA"] == "#EA580C"
+        assert _scalar(
+            engine,
+            schema,
+            "SELECT count(*) FROM information_schema.columns "
+            f"WHERE table_schema = '{schema}' AND column_name = 'tono'",
+        ) == 0

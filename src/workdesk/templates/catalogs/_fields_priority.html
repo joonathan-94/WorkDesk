@@ -6,14 +6,15 @@
 {{ textarea_field(form.descripcion, maxlength=500) }}
 
 <div class="mb-3">
-    <span class="form-label d-block">Nivel y color</span>
+    <span class="form-label d-block">Nivel y tono</span>
 
     <p class="mb-1">
         Nivel {{ item.nivel }} · {{ priority_badge(item) }}
     </p>
 
     <div class="form-text">
-        El nivel y el color son fijos: forman parte de la identidad visual
-        de WorkDesk y no se pueden cambiar.
+        El nivel y el tono son fijos: forman parte de la semántica visual
+        de WorkDesk (el rojo, por ejemplo, es solo de la prioridad crítica) y
+        no se pueden cambiar.
     </div>
 </div>

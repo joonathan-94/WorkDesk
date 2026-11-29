@@ -10,19 +10,12 @@ import math
 from dataclasses import dataclass
 
 from ..formatting import format_elapsed
+from ..models.tone import Tone
 from .queries import Comparison, Count, WeekRow
 
-# El color de cada estado y prioridad, por su código, como en sus insignias (docs/11,
-# secciones 27 y 28). Son clases que pintan con tokens `--wd-*`.
-STATE_TONES = {
-    "NUEVO": "neutral",
-    "ASIGNADO": "purple",
-    "EN_PROGRESO": "primary",
-    "EN_ESPERA": "warning",
-    "RESUELTO": "success",
-    "CERRADO": "neutral",
-}
-PRIORITY_TONES = {"BAJA": "neutral", "MEDIA": "primary", "ALTA": "warning", "CRITICA": "danger"}
+# Las barras de un estado o una prioridad llevan su tono, el mismo de su insignia
+# (`models/tone.py`); las de una categoría, que no tiene tono, el azul de siempre.
+DEFAULT_TONE = Tone.BLUE
 
 
 @dataclass(frozen=True)
@@ -35,7 +28,7 @@ class Bar:
     tone: str
 
 
-def bars(rows, tones: dict[str, str] | None = None) -> list[Bar]:
+def bars(rows) -> list[Bar]:
     """Las barras de un desglose (`BreakdownRow`). La mayor ocupa todo el largo; una con
     tickets nunca queda invisible (al menos un 2 %)."""
     largest = max((row.count.value for row in rows), default=0)
@@ -51,7 +44,7 @@ def bars(rows, tones: dict[str, str] | None = None) -> list[Bar]:
             row.label,
             row.count,
             percent(row.count.value),
-            (tones or {}).get(getattr(row.item, "codigo", None) or "", "primary"),
+            getattr(row.item, "tono", None) or DEFAULT_TONE,
         )
         for row in rows
     ]

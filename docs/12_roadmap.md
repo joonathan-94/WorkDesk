@@ -1320,8 +1320,8 @@ Se revisó toda la fase: se midió a escala, se recorrieron las pantallas en bus
 | RF-104 vínculo con tickets · RN-174 | Hecho | `tickets/knowledge_links.py` | `test_ticket_knowledge` |
 | RF-105 solución convertida en conocimiento | Hecho (borrador desde la resolución) | `/knowledge/new?ticket=<n>` | `test_ticket_knowledge` |
 | RF-113 área de configuración | Hecho | hub de administración y `/admin/settings/<grupo>` | `test_layout`, `test_settings_screens` |
-| RF-114, RF-115 y RF-117 categorías, prioridades y grupos | Hecho en fases anteriores; nivel y color de las prioridades, fijos por diseño | `/admin/...`, `/groups` | `test_catalogs*`, `test_groups` |
-| RF-118 estados y transiciones | Hecho, salvo color y orden de los estados (`v0.9.0`) | `/admin/states` | `test_states_admin` |
+| RF-114, RF-115 y RF-117 categorías, prioridades y grupos | Hecho en fases anteriores; nivel y tono de las prioridades, fijos por diseño | `/admin/...`, `/groups` | `test_catalogs*`, `test_groups` |
+| RF-118 estados y transiciones | Hecho; el tono de los estados llegó en `v0.9.0` y el orden quedó fijo por decisión | `/admin/states` | `test_states_admin`, `test_state_tones` |
 | RF-119 configuración de SLA · RN-165 | Hecho, con el interruptor general | `/admin/sla` | `test_sla_switch` |
 | RF-120 cierre y reapertura | Hecho | «Cierre y reapertura» | `test_settings_screens` |
 | RF-122 archivos | Hecho: tamaño y cantidad; los tipos permitidos son fijos por seguridad | «Archivos» | `test_settings_screens`, `test_ticket_create_uploads` |
@@ -1501,7 +1501,7 @@ La UI completa de restauración no es requisito prioritario de esta fase.
 **Semana:** 11  
 **Versión:** `v0.9.0`
 
-**Estado de ejecución:** en curso. Nueve entregas planificadas; las dos primeras, hechas.
+**Estado de ejecución:** en curso. Nueve entregas planificadas; las tres primeras, hechas.
 
 Aunque el Design System debe aplicarse durante todo el proyecto, esta fase realizará la revisión global.
 
@@ -1509,7 +1509,7 @@ Aunque el Design System debe aplicarse durante todo el proyecto, esta fase reali
 
 1. **Revisión previa** ✓: auditoría de todo lo construido antes de tocar lo visual, midiendo antes de cambiar. Un sondeo con valores extremos encontró errores 500 en unas veinte pantallas (números que no caben en un `bigint`, el carácter nulo, fechas en el límite del calendario): ahora lo que llega del navegador nunca llega crudo a una consulta. La casilla «marcar todos» de la reasignación nunca había funcionado (dos scripts declaraban el mismo nombre): todo el JavaScript pasa a módulos. La política de contenido ya no admite estilos en línea, los estáticos se guardan un año con la huella de su contenido (antes cada navegación revalidaba unos 16 archivos), la barra lateral contraída ya no se anima al cargar cada página y la carga de los catálogos pasó de 62 a 21 consultas. Llegan los **tests en un navegador de verdad** (Playwright, con el Edge del equipo). Sin migraciones.
 2. **Tokens y tema oscuro preparado** ✓: los 95 colores escritos a mano pasan a tokens `--wd-*` (de 20 a 75, agrupados por función) y Bootstrap toma sus colores de ellos. El tema claro no cambia: capturas idénticas, ningún color calculado distinto en 13 416 elementos y las 605 declaraciones resuelven al mismo valor. Un ensayo del tema oscuro en el navegador da otro valor a cada token en cada pantalla y comprueba que todo lo sigue, salvo los componentes de Bootstrap con paleta propia, que pasan a la entrega 4. Sin migraciones.
-3. **Color de los estados (RF-118):** el color de estados y prioridades pasa a ser un tono de una paleta cerrada (no un hexadecimal), elegible por el Administrador para cada estado; «Nuevo» se distingue de «Cerrado». Con una migración.
+3. **Color de los estados (RF-118)** ✓: estados y prioridades guardan un tono de una paleta cerrada de ocho, no un hexadecimal, y la insignia, los reportes y la carga de trabajo lo leen de ahí (antes cada uno decidía por el código, y no coincidían). El Administrador elige el tono de cada estado, nunca el de otro ni el rojo; «Nuevo» pasa a azul grisáceo. Con una migración.
 4. **Accesibilidad:** contraste AA, foco visible, teclado, tablas, errores asociados a cada campo, zonas táctiles y movimiento reducido.
 5. **Responsive y estados vacíos:** cada pantalla a 375, 768 y 1280 px sin desplazamiento horizontal, un componente común de estado vacío y la búsqueda en móvil.
 6. **Respuesta inmediata:** el botón «Guardando…» que impide el doble envío, los avisos de éxito como toast y el selector de archivos con arrastrar y soltar.
@@ -1551,6 +1551,15 @@ Se revisó todo lo construido hasta `v0.8.0`, midiendo antes de cambiar:
 - **El ensayo del tema oscuro.** Un test de navegador da otro valor a cada token en cada pantalla, con cada rol, y mira qué queda pintado como antes. Encontró dos cosas: el texto blanco de los botones principal y destructivo lo ponía Bootstrap (ahora es `--wd-on-primary`, el mismo blanco) y el velo del menú móvil también (ahora `--wd-backdrop`). Y destapó lo que esta entrega no puede tocar sin cambiar lo que se ve: algunos componentes de Bootstrap llevan su paleta escrita en su propia hoja, y su azul (`#0d6efd`) no es el de WorkDesk (`#1d4ed8`). Los usan las casillas marcadas, los botones con borde azul o rojo, las pestañas, la paginación, los avisos y el gris secundario. Pasan a la entrega 4, la del contraste, que ya cambia colores con capturas de antes y después (`docs/11`, 41.1).
 - **Guardianes nuevos:** ningún color fuera de `app.css` (tampoco los tres números ni los nombres), ningún token usado sin definir ni definido sin usar, cada `-rgb` igual a su color, Bootstrap solo con tokens, los colores del tema claro fijados en el test y la lista de pendientes de Bootstrap, que pide quitar cada uno cuando se resuelva. Las 11 mutaciones se detectan.
 
+### Color de los estados (entrega 3)
+
+- **Lo que había.** `estados.color` y `prioridades.color` guardaban un hexadecimal que nada usaba: la insignia, las barras de los reportes y las de la carga de trabajo tenían cada una su mapa de código a color, y no coincidían («Alta» era naranja en la insignia y ámbar en los gráficos). «Nuevo» y «Cerrado» compartían la insignia gris.
+- **Un tono en lugar de un color.** Ahora guardan uno de ocho tonos (`models/tone.py`), con un `CHECK` en la base. Cada tono es un trío de tokens y dos clases, así que se ve igual en todas partes, su texto se lee (AA, con un test) y el tema oscuro solo tendrá que redefinir los tokens. Todo lo que pinta lee el tono guardado; ya no queda ningún mapa de código a color.
+- **Lo elige el Administrador** para cada estado, en «Editar estado», viendo la insignia en cada tono. Nunca el de otro estado (cada uno se distingue por el suyo: índice único y comprobación con las filas bloqueadas) ni el rojo, que en WorkDesk dice «peligro». Las prioridades conservan su tono fijo.
+- **La migración** da a cada fila el tono que ya se veía y se puede deshacer. Se ensayó sobre `workdesk_dev` dentro de una transacción que después se deshizo, y una prueba la sube y la baja sobre una base con los hexadecimales de siempre.
+- **Lo que cambia a la vista**, medido con las capturas: las 90 insignias de «Nuevo» (azul grisáceo) y las barras de «Nuevo» y «Alta» (naranja, como su insignia). Nada más en los 13 416 elementos comparados.
+- **Un error que las capturas encontraron:** las barras de los reportes salían todas azules porque una hoja cargada después pisaba el color del tono, y los tests solo miraban la clase. Una prueba en el navegador compara ahora el color pintado de cada insignia y barra con el de su token.
+
 ### Revisar
 
 - consistencia con mockups;
@@ -1581,7 +1590,7 @@ El tema oscuro se desarrolla después del MVP (sección 32), pero esta fase deja
 - ✓ conversión de esos valores a tokens `--wd-*` y mapeo de las variables de Bootstrap a tokens, no a hexadecimales;
 - ✓ ampliación del catálogo de tokens: superficies, bordes, estados, tonos de insignia, sidebar, foco y sombras;
 - los componentes de Bootstrap que pintan con su propia paleta (entrega 4);
-- decisión sobre los colores que hoy se guardan en la base de datos (estados y prioridades);
+- ✓ decisión sobre los colores que se guardan en la base de datos (estados y prioridades): un tono de una paleta cerrada;
 - ✓ comprobación de que el tema claro se ve exactamente igual (capturas antes y después).
 
 Desde ahora, toda pantalla nueva usa tokens (`docs/11`, sección 41.1).
@@ -1952,7 +1961,7 @@ El modo oscuro ya figura como evolución (v1.3 en la lista anterior) y el Design
 - **Paleta:** valores oscuros de los tokens derivados del tema claro actual (azul `#1D4ED8`, fondo `#F1F5F9`, superficies `#FCFCFD`, texto, bordes y colores semánticos), conservando la jerarquía y el significado de cada color (rojo = destructivo, ámbar = advertencia...), sin negro puro en grandes superficies y con contraste AA.
 - **Mecanismo:** `data-bs-theme="dark"` de Bootstrap 5.3 con los tokens redefinidos para ese tema; respeto de la preferencia del sistema (`prefers-color-scheme`) y elección manual del usuario guardada en el navegador (`localStorage`), aplicada antes de pintar para evitar el parpadeo.
 - **Marca:** cambio dinámico a las variantes inversas del logotipo y del Login, que ya existen.
-- **Colores guardados en la base de datos** (estados y prioridades): decidir si se deriva una variante oscura automáticamente o se guarda un segundo color.
+- **Colores guardados en la base de datos** (estados y prioridades): resuelto en `v0.9.0`; guardan un tono, y el tema oscuro solo redefine los tokens de cada tono.
 - **Pantallas con color propio:** Login, cambio de contraseña, errores, gráficos de los dashboards e insignias de SLA.
 - **Verificación:** recorrido de todas las pantallas en ambos temas y pruebas de contraste.
 

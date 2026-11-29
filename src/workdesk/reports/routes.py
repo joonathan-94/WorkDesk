@@ -35,8 +35,6 @@ from ..security import (
 from ..tickets.queries import list_group_options, list_technician_options
 from . import bp
 from .charts import (
-    PRIORITY_TONES,
-    STATE_TONES,
     bars,
     count_change,
     resolution_line,
@@ -155,9 +153,9 @@ def reports_page():
         custom_period=CUSTOM_PERIOD,
         export_params=request_data.params,
         **request_data.options,
-        state_bars=bars(report.by_state, STATE_TONES),
+        state_bars=bars(report.by_state),
         category_bars=bars(report.by_category),
-        priority_bars=bars(report.by_priority, PRIORITY_TONES),
+        priority_bars=bars(report.by_priority),
         line=resolution_line(report.weeks),
         created_change=count_change(report.created),
         resolved_change=count_change(report.resolved),

@@ -1,7 +1,16 @@
-from sqlalchemy import BigInteger, Identity, Integer, String, Text
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    Identity,
+    Index,
+    Integer,
+    String,
+    Text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..extensions import db
+from .tone import TONE_CHECK
 
 # Código del estado en que el SLA puede pausarse (docs/06, RN-89). Es
 # estructural: lo que el Administrador renombra es el nombre visible.
@@ -13,11 +22,17 @@ class Estado(db.Model):
     """Estados estructurales del ticket (docs/09, 12.1).
 
     Son exactamente seis y su `codigo` es inmutable. Solo los atributos
-    visibles (`nombre_visible`, `descripcion`, `color`) son configurables, por
-    eso no lleva las columnas de vigencia de los demás catálogos.
+    visibles (`nombre_visible`, `descripcion` y `tono`) son configurables, por
+    eso no lleva las columnas de vigencia de los demás catálogos. El orden es el
+    del ciclo de vida y no se configura (docs/12, fase 9).
     """
 
     __tablename__ = "estados"
+    __table_args__ = (
+        CheckConstraint(TONE_CHECK, name="ck_estados_tono"),
+        # Cada estado se distingue de los demás por su tono, no solo por su nombre.
+        Index("uq_estados_tono", "tono", unique=True),
+    )
 
     id: Mapped[int] = mapped_column(
         BigInteger,
@@ -41,9 +56,10 @@ class Estado(db.Model):
         nullable=True,
     )
 
-    color: Mapped[str | None] = mapped_column(
+    # Un tono de la paleta cerrada (`models/tone.py`), no un color.
+    tono: Mapped[str] = mapped_column(
         String,
-        nullable=True,
+        nullable=False,
     )
 
     orden: Mapped[int] = mapped_column(

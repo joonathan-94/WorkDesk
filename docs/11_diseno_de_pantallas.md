@@ -1258,14 +1258,16 @@ No deben incorporarse como estados:
 
 ## 27.2. Colores por estado
 
-| Estado | Color |
-|---|---|
-| Nuevo | Azul grisáceo |
-| Asignado | Morado |
-| En progreso | Azul |
-| En espera | Ámbar |
-| Resuelto | Verde |
-| Cerrado | Gris |
+| Estado | Color | Tono (`models/tone.py`) |
+|---|---|---|
+| Nuevo | Azul grisáceo | `slate` |
+| Asignado | Morado | `purple` |
+| En progreso | Azul | `blue` |
+| En espera | Ámbar | `amber` |
+| Resuelto | Verde | `green` |
+| Cerrado | Gris | `gray` |
+
+**Implementación (`v0.9.0`, entrega 3).** Cada estado y prioridad guarda un **tono** de una paleta cerrada de ocho (gris, azul grisáceo, azul, morado, ámbar, naranja, verde y rojo), no un color. Cada tono es un trío de tokens (`--wd-tone-<tono>-bg`, `-text` y `-strong`, en `app.css`) y dos clases de `theme.css`: `badge-tone-<tono>` (la insignia) y `wd-fill-<tono>` (el relleno de una barra de un gráfico). La insignia, las barras de los reportes y la barra de la carga de trabajo leen el tono guardado, así que un mismo estado se ve igual en todas partes. El texto de cada tono contrasta al menos 4,5:1 con su fondo (hay un test). El Administrador puede elegir otro tono para un estado (UI-021), nunca el de otro estado ni el rojo.
 
 ---
 
@@ -1273,12 +1275,14 @@ No deben incorporarse como estados:
 
 Las cuatro prioridades son:
 
-| Prioridad | Color |
-|---|---|
-| Baja | Gris / verde suave |
-| Media | Azul |
-| Alta | Naranja |
-| Crítica | Rojo |
+| Prioridad | Color | Tono |
+|---|---|---|
+| Baja | Gris / verde suave | `gray` |
+| Media | Azul | `blue` |
+| Alta | Naranja | `orange` |
+| Crítica | Rojo | `red` |
+
+El tono de las prioridades es fijo (UI-019). Desde `v0.9.0` también lo usan los gráficos: «Alta» es naranja en su insignia y en sus barras (antes, ámbar en los gráficos).
 
 Siempre se muestra texto además del color.
 
@@ -2447,8 +2451,8 @@ Si la configuración permite parámetros, estos no deben alterar la semántica v
 
 **Implementación inicial (`v0.3.0`):**
 
-- Ruta `/admin/priorities`. La tabla muestra nombre, nivel, color (con una muestra y su valor hexadecimal, siempre junto al nombre), descripción y estado. No hay botón de alta: son exactamente cuatro.
-- El formulario solo edita el nombre y la descripción. El nivel y el color se muestran como texto fijo, con la indicación de que no se pueden cambiar porque forman parte de la identidad visual.
+- Ruta `/admin/priorities`. La tabla muestra nombre, nivel, tono (la insignia de la prioridad, como en el resto de la aplicación), descripción y estado. No hay botón de alta: son exactamente cuatro.
+- El formulario solo edita el nombre y la descripción. El nivel y el tono se muestran como texto fijo, con la indicación de que no se pueden cambiar porque forman parte de la semántica visual.
 - Siempre debe quedar al menos una prioridad activa: la última muestra la insignia "Protegida" en lugar de "Desactivar".
 - Los parámetros de SLA asociados a cada prioridad llegan con el SLA (`v0.5.0`).
 
@@ -2492,7 +2496,7 @@ No agregar `Reabierto` como séptimo estado.
 
 - Ruta `/admin/states`, enlazada desde la tarjeta «Estados y transiciones» del hub, con dos tarjetas: **Estados** y **Transiciones**. «Administración» sigue marcada en el menú.
 - **Estados:** tabla con el orden, la etiqueta del estado (con su código interno debajo), la descripción, cuántos tickets hay en él y el botón «Editar». Los seis aparecen siempre, sin botón de alta ni de baja. La etiqueta usa el mismo componente que el resto de la aplicación y la descripción se ve como ayuda al pasar el cursor.
-- **Editar estado** (`/admin/states/<id>/edit`): solo el nombre visible (obligatorio, hasta 50 caracteres) y la descripción (opcional, hasta 300, con contador). Avisa de que el código no cambia y de que el historial conserva el nombre que el estado tenía en su momento. El color y el orden no se editan en esta entrega y la pantalla lo dice.
+- **Editar estado** (`/admin/states/<id>/edit`): solo el nombre visible (obligatorio, hasta 50 caracteres) y la descripción (opcional, hasta 300, con contador). Avisa de que el código no cambia y de que el historial conserva el nombre que el estado tenía en su momento. Desde `v0.9.0` también elige el **tono**: cada opción muestra la insignia del estado en ese tono, y las que ya usa otro estado se ven deshabilitadas con su nombre («en uso por «Cerrado»»); el rojo no se ofrece. El orden no se edita: es el del ciclo de vida, y la pantalla lo dice.
 - **Transiciones:** un bloque por estado de origen, en el orden del flujo, con una fila por transición: estado de destino, acción (con su nombre neutro, por ejemplo «Confirmar la solución»), **quién la ejecuta** (los roles salen del catálogo de acciones; las automáticas explican cuándo ocurren) y si está habilitada o no, más quién y cuándo la modificó por última vez si se cambió.
 - **Acciones por fila:** «Deshabilitar» (rojo, porque deja de ofrecer una acción) o «Habilitar». Las transiciones que no pueden deshabilitarse muestran la etiqueta **Protegida** con un candado; la razón va como ayuda al pasar el cursor y también en texto para lectores de pantalla. Los casos son dos: las esenciales para el flujo y las que dejarían algún estado sin entrada o sin salida.
 - **Confirmación** (`/admin/transitions/<id>/deactivate` y `/activate`): pantalla propia, no un modal, que explica el efecto con los nombres actuales de los estados («La acción … dejará de ofrecerse a los tickets que estén en …») y pide un motivo opcional que queda en la auditoría. Si una regla lo impide, se avisa y se vuelve a la lista; la regla se comprueba también al abrir la confirmación, para no ofrecer algo que no se puede hacer.
@@ -3088,7 +3092,7 @@ El tema oscuro se desarrollará después del MVP (`docs/12`, sección 32), pero 
 2. **Un color nuevo es un token nuevo.** Se añade en `static/css/app.css` con su valor del tema claro y un nombre por su función, no por su aspecto (`--wd-warning` o `--wd-sidebar-bg`, no `--wd-amber` o `--wd-gray-900`). La excepción son los **tonos** de las insignias y los avisos (`--wd-tone-red-bg`), que sí se nombran por su color: un estado o una prioridad elige un tono, y el tono es lo que el tema oscuro redefine.
 3. **El tema claro actual es la referencia y no cambia:** azul principal `#1D4ED8`, fondo `#F1F5F9`, superficies `#FCFCFD`, texto `#111827` y `#64748B`, bordes `#DDE3EA`, verde `#16A34A`, ámbar `#F59E0B`, rojo `#EF4444`, morado `#7C3AED` y sidebar `#111827`. El tema oscuro se deriva de ella conservando la jerarquía y el significado de cada color (el rojo sigue siendo destructivo, el ámbar advertencia...).
 4. **Marca:** variante principal sobre fondos claros y variante inversa sobre oscuros (las inversas ya existen).
-5. **Colores guardados en la base de datos** (los de estados y prioridades, hoy un hexadecimal por registro): tendrán que adaptarse al tema oscuro. Decidido al planificar `v0.9.0` (`docs/12`, fase 9): pasan a ser un **tono** de una paleta cerrada (no un hexadecimal), y cada tono es un par de tokens que el tema oscuro redefine.
+5. **Colores guardados en la base de datos:** los estados y las prioridades guardan un **tono** de una paleta cerrada, no un hexadecimal (`v0.9.0`, entrega 3; sección 27.2). Cada tono es un trío de tokens que el tema oscuro redefine.
 6. **Sin estilos en línea.** La política de contenido no admite `style=` (revisión previa a `v0.9.0`): el largo de una barra dibujada en el servidor es una clase de `static/css/sizes.css` (`wd-w-42`, `wd-h-42`) y el color de una prioridad se muestra con su insignia.
 7. **Cada script es un módulo** (`<script type="module">`), salvo el de Bootstrap y `common/sidebar-state.js`, que aplica la barra lateral contraída antes de pintar.
 

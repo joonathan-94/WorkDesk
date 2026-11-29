@@ -6,12 +6,14 @@ exclusivas del Administrador y la autorización se comprueba en backend."""
 from flask import abort, flash, redirect, render_template, url_for
 
 from ..extensions import db
+from ..models.tone import STATE_TONES, TONE_LABELS
 from ..security import admin_only, current_actor
 from ..users.forms import ReasonForm
 from . import bp
 from .flow import (
     ALREADY_DISABLED,
     ALREADY_ENABLED,
+    ToneInUseError,
     activate_transition,
     count_tickets_by_state,
     deactivate_transition,
@@ -59,11 +61,15 @@ def state_edit(state_id: int):
                 actor=current_actor(),
                 nombre_visible=form.nombre_visible.data,
                 descripcion=form.descripcion.data,
+                tono=form.tono.data or None,
             )
             db.session.commit()
         except DuplicateNameError as error:
             db.session.rollback()
             form.nombre_visible.errors.append(str(error))
+        except ToneInUseError as error:
+            db.session.rollback()
+            form.tono.errors.append(str(error))
         except CatalogRuleError as error:
             db.session.rollback()
             flash(str(error), "error")
@@ -81,7 +87,16 @@ def state_edit(state_id: int):
         form=form,
         max_name=MAX_STATE_NAME_LENGTH,
         max_description=MAX_STATE_DESCRIPTION_LENGTH,
+        tone_options=_tone_options(state),
     )
+
+
+def _tone_options(state):
+    """Los tonos que puede tener el estado, cada uno con su nombre y, si ya es el de otro
+    estado, ese estado (la opción se muestra, pero no se puede elegir)."""
+    owners = {other.tono: other for other in list_states() if other.id != state.id}
+
+    return [(tone, TONE_LABELS[tone], owners.get(tone)) for tone in STATE_TONES]
 
 
 @bp.route("/transitions/<int:transition_id>/deactivate", methods=["GET", "POST"])

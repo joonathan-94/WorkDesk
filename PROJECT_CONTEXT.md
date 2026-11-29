@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v090-tokens
+feature/v090-state-colors
 ```
 
-Entrega 2 de `v0.9.0`: los colores escritos a mano pasan a tokens sin cambiar el tema claro (ver «Tokens y tema oscuro preparado»). **Sin migraciones ni dependencias nuevas.** La revisión previa (entrega 1) ya está integrada (PR #78).
+Entrega 3 de `v0.9.0`: el color de los estados y las prioridades pasa a ser un tono de una paleta cerrada, elegible por el Administrador para cada estado (ver «Color de los estados»). **Con una migración.** Las entregas 1 y 2 ya están integradas (PR #78 y #79).
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -649,13 +649,28 @@ Los colores pasan a tokens sin cambiar el aspecto del tema claro. **Sin migracio
 - **Guardianes nuevos** (`tests/test_frontend_conventions.py`): ningún color fuera de `app.css` (tampoco los tres números de Bootstrap ni los nombres de color), todo token usado existe y todo token existente se usa, cada `-rgb` es su color, cada color de Bootstrap sale de un token, los colores del tema claro están fijados (`LIGHT_THEME`: cambiar uno es una decisión explícita) y cada pendiente de Bootstrap se quita de la lista cuando se resuelve. Las 11 mutaciones se detectan.
 - **Tests:** 5284 (7 más). La suite completa tarda unos 5 min 26 s con `-n 6`: el ensayo del tema oscuro en cada pantalla suma unos 35 s.
 
+## Color de los estados (entrega 3 de `v0.9.0`)
+
+RF-118; reglas en `docs/06` (RN-164) y diseño en `docs/11` (27.2, 28 y UI-021). **Una migración** (`replace_state_and_priority_colors_with_tones`).
+
+- **Un tono, no un color.** `estados.color` y `prioridades.color` guardaban un hexadecimal que nadie usaba: la insignia, las barras de los reportes y las de la carga de trabajo elegían su color cada una por su cuenta, por el código, y no coincidían («Alta» era naranja en su insignia y ámbar en los gráficos). Ahora las dos tablas guardan `tono`, uno de una paleta cerrada de ocho (`models/tone.py`: gris, azul grisáceo, azul, morado, ámbar, naranja, verde y rojo), con un `CHECK` en la base. Cada tono es un trío de tokens (`--wd-tone-<tono>-bg`, `-text` y `-strong`) y dos clases (`badge-tone-<tono>` para la insignia y `wd-fill-<tono>` para el relleno de una barra), así que el tema oscuro solo tendrá que dar otros valores a esos tokens.
+- **Todo lo lee del tono guardado:** `state_badge` y `priority_badge` (`_ui_macros.html`), las barras de los reportes (`reports/charts.py`; las de una categoría, que no tiene tono, son azules) y la barra de distribución de la carga de trabajo. No queda ningún mapa de código a color, y un test lo vigila.
+- **«Nuevo» se distingue de «Cerrado»:** azul grisáceo y gris (`docs/11`, 27.2). Es el único cambio visible de las insignias; además, la barra de «Alta» en los gráficos pasa de ámbar al naranja de su insignia.
+- **El Administrador elige el tono de cada estado** en «Editar estado» (`/admin/states/<id>/edit`): las opciones muestran la insignia del estado en cada tono, y las que ya usa otro estado se ven deshabilitadas con su nombre. Cada estado tiene un tono propio (`uq_estados_tono`, y el servicio lo comprueba con las seis filas bloqueadas, como el nombre) y el rojo no se ofrece: en WorkDesk dice «peligro». Si el formulario no trae tono, el estado conserva el suyo. El cambio se audita (`ESTADO_MODIFICADO`, con el tono anterior y el nuevo).
+- **Las prioridades no cambian de tono:** es su semántica visual (UI-019) y la pantalla lo muestra como fijo.
+- **El orden de los estados no se configura** (decisión de la fase): es el del ciclo de vida y el código lo usa así. La pantalla lo explica.
+- **La migración** da a cada fila el tono de su código, el que ya se veía, y al bajar recupera un hexadecimal por tono. Lleva su propia copia del mapa: una migración debe dar siempre el mismo resultado aunque el código cambie después. Una prueba la ejecuta sobre una base con los hexadecimales de siempre, sube y baja.
+- **Encontrado al comparar las capturas:** las barras de los reportes salían todas azules, porque `reports.css` se carga después de `theme.css` y su fondo por defecto pisaba el del tono. Los tests miraban la clase y no el color. Ahora una prueba en el navegador compara el color pintado de cada insignia y cada barra con el de su token.
+- **Medido:** con las hojas de `main` y las nuevas, de los 13 416 elementos de 50 capturas solo cambian las 90 insignias de «Nuevo» y las barras de «Nuevo» y «Alta».
+- **Tests:** 5315 en total. `tests/test_state_tones.py` (área `catalogs`): los tokens y las clases de cada tono, el contraste AA de su texto, los tonos de `docs/11` escritos a mano, el servicio (con dos Administradores a la vez), la base, la pantalla y que todo lo que pinta siga al tono guardado. Además, la prueba de datos de la migración (`test_migrations`) y la del color pintado (`test_browser`). Las 16 mutaciones se detectan.
+
 ## Próximo hito
 
 ```text
 v0.9.0 — Calidad visual, responsive y accesibilidad
 ```
 
-En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la revisión previa y los tokens están hechos. El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
+En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la revisión previa, los tokens y el color de los estados están hechos. El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
 
 Pendiente, sin fase asignada:
 
@@ -1011,7 +1026,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente veintinueve migraciones:
+Existen actualmente treinta migraciones:
 
 ```text
 create_roles_table
@@ -1043,6 +1058,7 @@ create_knowledge_base_tables
 add_lock_revoker_to_ticket_edit_locks
 create_auth_events_table
 add_file_purge_date_to_attachments
+replace_state_and_priority_colors_with_tones
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) antes de la tabla que la usa, y la elimina en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -1217,7 +1233,7 @@ Seis catálogos que los tickets necesitan, cada uno con su modelo en `src/workde
 
 | Catálogo | Tabla | Notas |
 | --- | --- | --- |
-| `Estado` | `estados` | Los seis estructurales (`NUEVO`, `ASIGNADO`, `EN_PROGRESO`, `EN_ESPERA`, `RESUELTO`, `CERRADO`). El código es inmutable; el nombre visible y la descripción se editan desde la administración (`v0.4.0`, entrega 12) y el color y el orden no se editan. Sin columnas de vigencia. |
+| `Estado` | `estados` | Los seis estructurales (`NUEVO`, `ASIGNADO`, `EN_PROGRESO`, `EN_ESPERA`, `RESUELTO`, `CERRADO`). El código es inmutable; el nombre visible y la descripción se editan desde la administración (`v0.4.0`, entrega 12) y el tono también (`v0.9.0`, uno distinto por estado). El orden es el del ciclo de vida y no se edita. Sin columnas de vigencia. |
 | `Prioridad` | `prioridades` | Baja, Media, Alta y Crítica. `nivel > 0` y único entre las activas (índice parcial). Nombre único sin distinguir mayúsculas. |
 | `Categoria` | `categorias` | `codigo` opcional y único. Nombre único sin distinguir mayúsculas. La categoría de respaldo `SIN_CLASIFICAR` (orden 0) siempre existe y no puede desactivarse. |
 | `Ubicacion` | `ubicaciones` | Nombre único sin distinguir mayúsculas. `tipo` guarda el código de `LocationType` (`SUCURSAL`, `OFICINA`, `EDIFICIO`, `PISO`, `AREA`, `INSTALACION`, `OTRA`) o NULL; la lista vive en la aplicación, no en la base de datos. |
@@ -1234,7 +1250,7 @@ Módulo `src/workdesk/catalogs/` (blueprint `catalogs`, prefijo `/admin`), exclu
 
 - **Pantallas** (`/admin/categories`, `/admin/priorities`, `/admin/locations`): listado con filtro Todos / Activos / Inactivos (sin paginación: son catálogos cortos), formulario de alta y edición, y confirmación de desactivar o reactivar con motivo opcional. Las tres comparten las plantillas de `templates/catalogs/` (`list.html`, `form.html`, `status_confirm.html` y un parcial de campos por catálogo); `catalogs/screens.py` guarda lo que cambia de una a otra (textos, rutas, columnas).
 - **Categorías:** nombre, descripción y orden. Las creadas desde la interfaz no llevan `codigo`. Se ordenan por `orden` (las sin orden al final) y nombre.
-- **Prioridades:** no se crean y su nivel y color son fijos (docs/11, UI-019); solo se edita el nombre y la descripción, y se activa o desactiva. Siempre debe quedar al menos una activa: la comprobación bloquea las filas activas (`SELECT ... FOR UPDATE`) para que dos Administradores no desactiven a la vez las dos últimas. Reactivar una prioridad cuyo nivel ocupa otra activa se rechaza con un mensaje (índice único parcial).
+- **Prioridades:** no se crean y su nivel y tono son fijos (docs/11, UI-019); solo se edita el nombre y la descripción, y se activa o desactiva. Siempre debe quedar al menos una activa: la comprobación bloquea las filas activas (`SELECT ... FOR UPDATE`) para que dos Administradores no desactiven a la vez las dos últimas. Reactivar una prioridad cuyo nivel ocupa otra activa se rechaza con un mensaje (índice único parcial).
 - **Ubicaciones:** nombre, descripción y tipo (lista controlada `LocationType`).
 - **Motivos de espera** (entrega 2 de `v0.4.0`, `/admin/wait-reasons`): nombre, descripción, orden y la casilla "Permite añadir un texto libre" (`permite_texto_otro`, una `BooleanField`: sin marcar llega como falso). Comparten con las categorías el formulario base de nombre, descripción y orden (`_OrderedItemForm`) y las plantillas de `templates/catalogs/` (parcial `_fields_wait_reason.html` y el macro `checkbox_field` de `_form_macros.html`); el listado añade la columna "Texto libre". Ninguno está protegido: el motivo es opcional, así que no hace falta uno de respaldo. Aún no se usan al poner un ticket en espera: eso llega con los cambios de estado (entrega 3).
 - **Nombres únicos** sin distinguir mayúsculas, con comprobación en el servicio y respaldo en un índice único de base de datos. Una carrera entre dos altas la resuelve el índice y un savepoint (`begin_nested`), como en la creación de usuarios.
@@ -1307,7 +1323,7 @@ Módulo `src/workdesk/tickets/` (blueprint `tickets`, prefijo `/tickets`): `rout
 
 **Fechas en hora local:** el filtro de plantilla `local_datetime` (`src/workdesk/formatting.py`) convierte las fechas (guardadas con zona horaria) a `APP_TIMEZONE` con el formato `dd-mm-aaaa hh:mm` (docs/10, sección 79). Si la zona configurada no existe, muestra UTC. `start_of_local_day` da el primer instante de un día local, para filtrar por fechas, y `app_zone()` devuelve la zona horaria de la aplicación (también la usa `seed-demo-tickets`). Requiere el paquete `tzdata` en Windows.
 
-**Presentación:** macros nuevos en `_form_macros.html` (`checkbox_list_field`, y `textarea_field` ahora admite `required` y `counter`) y en `_ui_macros.html` (`state_badge`, `priority_badge`, con los colores de docs/11); scripts `static/js/common/char-counter.js` y `checklist-filter.js`, ambos mejoras progresivas.
+**Presentación:** macros nuevos en `_form_macros.html` (`checkbox_list_field`, y `textarea_field` ahora admite `required` y `counter`) y en `_ui_macros.html` (`state_badge`, `priority_badge`, con el tono guardado de cada uno; ver «Color de los estados»); scripts `static/js/common/char-counter.js` y `checklist-filter.js`, ambos mejoras progresivas.
 
 ## Listado de tickets (entrega 5 de `v0.3.0`)
 
@@ -1702,7 +1718,7 @@ Reglas completas en `docs/06` (RN-164), `docs/09` (12.1 y 12.2) y `docs/11` (UI-
 
 **Pantallas:** `GET /admin/states` (los estados y las transiciones en una sola pantalla), `GET, POST /admin/states/<id>/edit` y `GET, POST /admin/transitions/<id>/deactivate` y `/activate` (confirmación con motivo opcional, `ReasonForm`). Las plantillas están en `templates/catalogs/` (`states.html`, `state_form.html` y `transition_confirm.html`).
 
-**Estados:** solo se editan `nombre_visible` (hasta 50 caracteres) y `descripcion` (opcional, hasta 300); el código, el orden y el color no se editan. `update_state` bloquea las seis filas (`SELECT ... FOR UPDATE`) y rechaza un nombre repetido entre los seis, sin distinguir mayúsculas; devuelve `False` sin auditar si nada cambió. Renombrar no toca el historial (los eventos guardan el nombre de su momento). El macro `state_badge` muestra la descripción como ayuda (`title`) en toda la aplicación.
+**Estados:** se editan `nombre_visible` (hasta 50 caracteres), `descripcion` (opcional, hasta 300) y, desde `v0.9.0`, `tono`; el código y el orden no se editan. `update_state` bloquea las seis filas (`SELECT ... FOR UPDATE`) y rechaza un nombre repetido entre los seis, sin distinguir mayúsculas, o el tono de otro estado; devuelve `False` sin auditar si nada cambió. Renombrar no toca el historial (los eventos guardan el nombre de su momento). El macro `state_badge` muestra la descripción como ayuda (`title`) en toda la aplicación.
 
 **Transiciones:** se deshabilitan y habilitan una a una (`deactivate_transition` y `activate_transition`; habilitar siempre se puede). Hay dos protecciones:
 
@@ -2521,7 +2537,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5284 tests (unos 5 min 26 s con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5315 tests (unos 5 min 30 s con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
@@ -2896,7 +2912,7 @@ Nada de `v0.2.0` a `v0.8.0`. Lo que falta pertenece a las fases posteriores (lo 
 
 - las opciones de navegación y del hub de administración se añaden cuando existan sus pantallas (`navigation.py` y `admin/hub.py`);
 - las políticas de autorización adicionales se incorporan con cada módulo;
-- `v0.9.0`: el resto de la preparación para el tema oscuro (los componentes de Bootstrap con paleta propia, en la entrega 4, y el color de los estados como tono, en la 3); toda pantalla usa tokens y un test lo comprueba;
+- `v0.9.0`: el resto de la preparación para el tema oscuro (los componentes de Bootstrap con paleta propia, en la entrega 4); toda pantalla usa tokens, los estados y las prioridades guardan un tono, y un test lo comprueba;
 - después del MVP: modo oscuro, evaluación de actualizaciones en tiempo real (`docs/12`, sección 32) y las mejoras evaluadas en `docs/13_evolucion_post_mvp.md` (autoservicio y calidad, automatización operativa, flujos ITSM, activos y un módulo secundario de gestión de proyectos y tareas, solo para el personal); ninguna interfiere con el MVP.
 
 El orden propuesto de entregas está en `docs/12_roadmap.md`.

@@ -311,7 +311,7 @@ def test_requires_the_initial_state_to_exist(app, make_user):
 
     with app.app_context():
         category = Categoria(nombre="Prueba")
-        priority = Prioridad(nombre="Prueba", nivel=1)
+        priority = Prioridad(nombre="Prueba", nivel=1, tono="gray")
         db.session.add_all([category, priority])
         db.session.commit()
 

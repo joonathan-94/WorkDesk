@@ -109,28 +109,18 @@
     {% endif %}
 {% endmacro %}
 
-{# Estado de un ticket. El color sigue docs/11 (sección 27); siempre va
-   acompañado del nombre. #}
+{# Estado de un ticket, con el tono que tiene guardado (models/tone.py; docs/11, 27.2).
+   Siempre va acompañado del nombre: el color nunca es lo único que lo distingue. #}
 {% macro state_badge(estado) %}
-    {% set styles = {
-        'NUEVO': 'neutral',
-        'ASIGNADO': 'purple',
-        'EN_PROGRESO': 'primary',
-        'EN_ESPERA': 'warning',
-        'RESUELTO': 'success',
-        'CERRADO': 'neutral',
-    } %}
-
     {# La descripción del estado (configurable) es su ayuda contextual. #}
     <span
-        class="badge badge-soft badge-soft-{{ styles.get(estado.codigo, 'neutral') }}"
+        class="badge badge-soft badge-tone-{{ estado.tono }}"
         {% if estado.descripcion %}title="{{ estado.descripcion }}"{% endif %}
     >
         {{ estado.nombre_visible }}
     </span>
 {% endmacro %}
 
-{# Prioridad de un ticket (docs/11, sección 28). #}
 {# Insignia del SLA de un ticket (docs/11, sección 29). `snapshot` es lo que devuelve
    `evaluate_tickets_sla` (None si el ticket no tiene SLA). El SLA es solo del personal:
    quien llama decide si la muestra. Con `show_time` añade, debajo, el tiempo que
@@ -185,15 +175,9 @@
 {% endmacro %}
 
 
+{# Prioridad de un ticket, con su tono (docs/11, sección 28). #}
 {% macro priority_badge(prioridad) %}
-    {% set styles = {
-        'BAJA': 'neutral',
-        'MEDIA': 'primary',
-        'ALTA': 'orange',
-        'CRITICA': 'danger',
-    } %}
-
-    <span class="badge badge-soft badge-soft-{{ styles.get(prioridad.codigo, 'neutral') }}">
+    <span class="badge badge-soft badge-tone-{{ prioridad.tono }}">
         {{ prioridad.nombre }}
     </span>
 {% endmacro %}
