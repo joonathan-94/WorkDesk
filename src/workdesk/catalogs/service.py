@@ -157,7 +157,7 @@ def update_priority(
 ) -> bool:
     """Edita nombre y descripción de la prioridad.
 
-    No se crean prioridades nuevas y su nivel y color son fijos: son
+    No se crean prioridades nuevas y su nivel y tono son fijos: son
     exactamente cuatro y su semántica visual la define el Design System
     (docs/11, UI-019).
     """

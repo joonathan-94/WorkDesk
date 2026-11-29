@@ -308,12 +308,16 @@ def test_the_weekly_chart_has_an_equivalent_table(seeded, client):
 
 
 class _Item:
-    def __init__(self, code):
-        self.codigo = code
+    def __init__(self, tone):
+        self.tono = tone
 
 
-def _row(label, value, code=None):
-    return BreakdownRow(_Item(code), label, Count(value, TicketFilters()))
+class _Category:
+    """Una categoría no tiene tono."""
+
+
+def _row(label, value, tone=None):
+    return BreakdownRow(_Item(tone) if tone else _Category(), label, Count(value, TicketFilters()))
 
 
 def test_the_longest_bar_fills_the_track_and_a_small_one_stays_visible():
@@ -322,10 +326,11 @@ def test_the_longest_bar_fills_the_track_and_a_small_one_stays_visible():
     assert [bar.percent for bar in result] == [100, 2, 0, 50]
 
 
-def test_bars_take_the_colour_of_their_state_or_priority():
-    result = bars([_row("Crítica", 3, "CRITICA"), _row("Otra", 1, "INVENTADA")], {"CRITICA": "danger"})
+def test_bars_take_the_tone_of_their_state_or_priority():
+    """El mismo tono que su insignia, el guardado en la base; una categoría, el azul."""
+    result = bars([_row("Crítica", 3, "red"), _row("Nuevo", 2, "slate"), _row("Redes", 1)])
 
-    assert [bar.tone for bar in result] == ["danger", "primary"]
+    assert [bar.tone for bar in result] == ["red", "slate", "blue"]
 
 
 def test_bars_of_nothing_are_empty():

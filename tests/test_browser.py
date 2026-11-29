@@ -312,6 +312,38 @@ def test_the_screens_outside_the_tour_also_follow_the_tokens(seeded, live_server
     assert problems.errors == []
 
 
+# Cada insignia y cada barra con un tono, con el color que pinta el navegador y el de su token.
+_TONE_PAINT = r"""() => {
+    const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.trim().slice(i, i + 2), 16)).join(', ')})`;
+    const token = (name) => rgb(getComputedStyle(document.documentElement).getPropertyValue(name));
+    return [...document.querySelectorAll('[class*="badge-tone-"], [class*="wd-fill-"]')].map((el) => {
+        const [, kind, tone] = el.className.match(/(badge-tone|wd-fill)-(\w+)/);
+        const expected = token(`--wd-tone-${tone}-${kind === 'wd-fill' ? 'strong' : 'bg'}`);
+        return [el.className, getComputedStyle(el).backgroundColor, expected];
+    });
+}"""
+
+
+def test_every_badge_and_bar_paints_the_colour_of_its_tone(seeded, live_server, browser):
+    """La clase no basta: una hoja que se carga después puede pisar el color (pasó con las
+    barras de los reportes). Aquí se mira lo que pinta el navegador."""
+    page, problems = open_page(browser, live_server)
+    page.set_viewport_size({"width": 1280, "height": 900})
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    painted = []
+
+    for path in ("/reports", "/workload", "/tickets", "/dashboard"):
+        visit(page, path)
+        painted += page.evaluate(_TONE_PAINT)
+
+    assert {kind for kind in ("badge-tone", "wd-fill") if any(kind in row[0] for row in painted)} == {
+        "badge-tone",
+        "wd-fill",
+    }
+    assert [row for row in painted if row[1] != row[2]] == []
+    assert problems.errors == []
+
+
 # --- Cada script propio hace lo que promete ------------------------------------------------
 
 

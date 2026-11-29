@@ -173,10 +173,10 @@ def test_seed_does_not_overwrite_changes_made_by_an_administrator(app):
 
 def test_state_code_is_unique(app):
     with app.app_context():
-        db.session.add(Estado(codigo="NUEVO", nombre_visible="A", orden=1))
+        db.session.add(Estado(codigo="NUEVO", nombre_visible="A", orden=1, tono="slate"))
         db.session.commit()
 
-        db.session.add(Estado(codigo="NUEVO", nombre_visible="B", orden=2))
+        db.session.add(Estado(codigo="NUEVO", nombre_visible="B", orden=2, tono="gray"))
 
         with pytest.raises(IntegrityError):
             db.session.commit()
@@ -184,7 +184,7 @@ def test_state_code_is_unique(app):
 
 def test_priority_level_must_be_positive(app):
     with app.app_context():
-        db.session.add(Prioridad(codigo="X", nombre="X", nivel=0))
+        db.session.add(Prioridad(codigo="X", nombre="X", nivel=0, tono="gray"))
 
         with pytest.raises(IntegrityError):
             db.session.commit()
@@ -192,10 +192,10 @@ def test_priority_level_must_be_positive(app):
 
 def test_two_active_priorities_cannot_share_a_level(app):
     with app.app_context():
-        db.session.add(Prioridad(codigo="A", nombre="A", nivel=1))
+        db.session.add(Prioridad(codigo="A", nombre="A", nivel=1, tono="gray"))
         db.session.commit()
 
-        db.session.add(Prioridad(codigo="B", nombre="B", nivel=1))
+        db.session.add(Prioridad(codigo="B", nombre="B", nivel=1, tono="gray"))
 
         with pytest.raises(IntegrityError):
             db.session.commit()
@@ -203,8 +203,8 @@ def test_two_active_priorities_cannot_share_a_level(app):
 
 def test_an_inactive_priority_can_share_a_level(app):
     with app.app_context():
-        db.session.add(Prioridad(codigo="A", nombre="A", nivel=1, activo=False))
-        db.session.add(Prioridad(codigo="B", nombre="B", nivel=1))
+        db.session.add(Prioridad(codigo="A", nombre="A", nivel=1, activo=False, tono="gray"))
+        db.session.add(Prioridad(codigo="B", nombre="B", nivel=1, tono="gray"))
         db.session.commit()
 
         assert db.session.scalar(db.select(db.func.count(Prioridad.id))) == 2

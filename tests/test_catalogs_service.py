@@ -293,7 +293,7 @@ def test_the_fallback_category_can_be_renamed_but_keeps_its_code(app, admin_id):
 def test_update_priority_changes_name_and_description_only(app, admin_id):
     with app.app_context():
         medium = by_code(Prioridad, "MEDIA")
-        level, color = medium.nivel, medium.color
+        level, tone = medium.nivel, medium.tono
 
         changed = update_priority(
             medium,
@@ -306,7 +306,7 @@ def test_update_priority_changes_name_and_description_only(app, admin_id):
         assert changed is True
         assert medium.nombre == "Normal"
         assert medium.descripcion == "Lo habitual."
-        assert (medium.nivel, medium.color) == (level, color)
+        assert (medium.nivel, medium.tono) == (level, tone)
 
         entry = audit_entries()[-1]
 
@@ -565,7 +565,7 @@ def test_reactivating_a_priority_whose_level_is_taken_is_rejected(
         actor = admin(admin_id)
         low = by_code(Prioridad, "BAJA")
         deactivate_item(low, actor=actor)
-        db.session.add(Prioridad(codigo="OTRA", nombre="Otra", nivel=low.nivel))
+        db.session.add(Prioridad(codigo="OTRA", nombre="Otra", nivel=low.nivel, tono="gray"))
         db.session.commit()
         entries_before = len(audit_entries())
 

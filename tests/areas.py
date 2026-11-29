@@ -89,6 +89,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_catalogs_service",
         "test_wait_reasons",
         "test_states_admin",
+        "test_state_tones",
         "test_state_actions",
     ),
     # El núcleo de tickets y todo su ciclo de vida.

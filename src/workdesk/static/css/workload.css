@@ -20,21 +20,7 @@
     min-width: 0.25rem;
 }
 
-.distribution-segment--baja {
-    background: var(--wd-text-secondary);
-}
-
-.distribution-segment--media {
-    background: var(--wd-primary);
-}
-
-.distribution-segment--alta {
-    background: var(--wd-warning);
-}
-
-.distribution-segment--critica {
-    background: var(--wd-danger);
-}
+/* El color de cada tramo es el tono de su prioridad (`wd-fill-<tono>`, en theme.css). */
 
 .legend-item {
     display: inline-flex;

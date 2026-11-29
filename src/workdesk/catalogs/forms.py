@@ -8,6 +8,7 @@ from wtforms.validators import (
 )
 
 from ..cleaning import INTEGER_MAX, is_integer_text, parse_int, strip_text
+from ..models.tone import STATE_TONES
 from ..models.ubicacion import LocationType
 
 MAX_NAME_LENGTH = 100
@@ -123,10 +124,10 @@ class WaitReasonForm(_OrderedItemForm):
 
 
 class StateForm(FlaskForm):
-    """Nombre visible y descripción de un estado del flujo.
+    """Nombre visible, descripción y tono de un estado del flujo.
 
-    El código, el orden y el color de los estados no se editan (docs/06,
-    RN-164). Las reglas de negocio (nombre repetido) las aplica
+    El código y el orden de los estados no se editan (docs/06, RN-164). Las
+    reglas de negocio (nombre o tono de otro estado) las aplica
     `catalogs.flow`; aquí solo se valida la forma de los datos.
     """
 
@@ -154,9 +155,18 @@ class StateForm(FlaskForm):
         ],
     )
 
+    # Uno de la paleta (`models/tone.py`). Se valida sin los campos de selección de
+    # WTForms, como el tipo de una ubicación: la plantilla dibuja las opciones. La
+    # pantalla siempre lo envía; si no llega, el estado conserva el suyo.
+    tono = StringField("Tono", filters=[strip_text])
+
+    def validate_tono(self, field):
+        if field.data and field.data not in STATE_TONES:
+            raise ValidationError("Elige uno de los tonos de la lista.")
+
 
 class PriorityForm(_NamedItemForm):
-    """Solo nombre y descripción: el nivel y el color de las prioridades
+    """Solo nombre y descripción: el nivel y el tono de las prioridades
     son fijos (docs/11, UI-019)."""
 
 

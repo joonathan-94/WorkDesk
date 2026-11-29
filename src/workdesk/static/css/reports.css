@@ -9,36 +9,13 @@
     white-space: nowrap;
 }
 
-/* --- Colores de las barras (como las insignias de estado y prioridad) --- */
+/* --- Las barras: su color es el tono de su estado o prioridad (`wd-fill-<tono>`,
+   en theme.css), como en sus insignias; las de una categoría, azules. Esta hoja no les
+   da fondo: se carga después de theme.css y lo pisaría. --- */
 
 .report-bar {
     display: block;
     border-radius: 4px;
-    background: var(--wd-primary);
-}
-
-.report-bar--neutral {
-    background: var(--wd-text-secondary);
-}
-
-.report-bar--purple {
-    background: var(--wd-purple);
-}
-
-.report-bar--primary {
-    background: var(--wd-primary);
-}
-
-.report-bar--warning {
-    background: var(--wd-warning);
-}
-
-.report-bar--success {
-    background: var(--wd-success);
-}
-
-.report-bar--danger {
-    background: var(--wd-danger);
 }
 
 /* --- Barras horizontales (categoría y prioridad) --- */

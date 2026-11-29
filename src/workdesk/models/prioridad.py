@@ -12,6 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from ..extensions import db
 from ._catalog import CatalogAuditMixin
+from .tone import TONE_CHECK
 
 # Código de la prioridad que cuentan como «crítica» los dashboards y la carga de trabajo.
 # Es estructural: lo que el Administrador renombra es el nombre visible.
@@ -27,6 +28,7 @@ class Prioridad(CatalogAuditMixin, db.Model):
             "nivel > 0",
             name="ck_prioridades_nivel_gt_0",
         ),
+        CheckConstraint(TONE_CHECK, name="ck_prioridades_tono"),
         # Dos prioridades activas no pueden compartir nivel; una desactivada
         # sí, para poder reutilizar el nivel sin perder el histórico.
         Index(
@@ -71,7 +73,9 @@ class Prioridad(CatalogAuditMixin, db.Model):
         nullable=False,
     )
 
-    color: Mapped[str | None] = mapped_column(
+    # Un tono de la paleta cerrada (`models/tone.py`). Es fijo: forma parte de la semántica
+    # visual de la prioridad (docs/11, UI-019).
+    tono: Mapped[str] = mapped_column(
         String,
-        nullable=True,
+        nullable=False,
     )

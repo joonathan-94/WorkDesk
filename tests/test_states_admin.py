@@ -934,7 +934,6 @@ def test_the_state_screen_does_not_accept_a_code_or_an_order(client, app, admin)
             "descripcion": "",
             "codigo": "HACKEADO",
             "orden": 99,
-            "color": "#000000",
         },
     )
 
@@ -944,7 +943,7 @@ def test_the_state_screen_does_not_accept_a_code_or_an_order(client, app, admin)
         assert renamed.nombre_visible == "Otro nombre"
         assert renamed.codigo == "NUEVO"
         assert renamed.orden == 1
-        assert renamed.color != "#000000"
+        assert renamed.tono == "slate"
 
 
 def test_a_renamed_state_is_shown_everywhere_but_the_history_keeps_its_old_name(

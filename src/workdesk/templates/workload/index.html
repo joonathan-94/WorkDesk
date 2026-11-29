@@ -330,7 +330,7 @@
                                     >
                                         {% for priority, count, share in segments %}
                                             <span
-                                                class="distribution-segment distribution-segment--{{ priority.codigo|lower }} wd-w-{{ share }}"
+                                                class="distribution-segment wd-fill-{{ priority.tono }} wd-w-{{ share }}"
                                             ></span>
                                         {% endfor %}
                                     </div>
@@ -360,7 +360,7 @@
         <div class="card-footer small text-secondary">
             {% for priority in data.priorities|reverse %}
                 <span class="legend-item">
-                    <span class="distribution-segment distribution-segment--{{ priority.codigo|lower }} legend-swatch"></span>
+                    <span class="distribution-segment wd-fill-{{ priority.tono }} legend-swatch"></span>
                     {{ priority.nombre }}
                 </span>
             {% endfor %}

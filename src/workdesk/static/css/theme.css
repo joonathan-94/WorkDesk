@@ -180,3 +180,81 @@
     background: var(--wd-tone-purple-bg);
     color: var(--wd-tone-purple-text);
 }
+
+/* --- Tonos de los estados y las prioridades (models/tone.py) ------- */
+
+/* La insignia de un estado o una prioridad: `badge-tone-<tono>`. */
+
+.badge-tone-gray {
+    background: var(--wd-tone-gray-bg);
+    color: var(--wd-tone-gray-text);
+}
+
+.badge-tone-slate {
+    background: var(--wd-tone-slate-bg);
+    color: var(--wd-tone-slate-text);
+}
+
+.badge-tone-blue {
+    background: var(--wd-tone-blue-bg);
+    color: var(--wd-tone-blue-text);
+}
+
+.badge-tone-purple {
+    background: var(--wd-tone-purple-bg);
+    color: var(--wd-tone-purple-text);
+}
+
+.badge-tone-amber {
+    background: var(--wd-tone-amber-bg);
+    color: var(--wd-tone-amber-text);
+}
+
+.badge-tone-orange {
+    background: var(--wd-tone-orange-bg);
+    color: var(--wd-tone-orange-text);
+}
+
+.badge-tone-green {
+    background: var(--wd-tone-green-bg);
+    color: var(--wd-tone-green-text);
+}
+
+.badge-tone-red {
+    background: var(--wd-tone-red-bg);
+    color: var(--wd-tone-red-text);
+}
+
+/* El relleno de una barra de un gráfico, del color fuerte del tono: `wd-fill-<tono>`. */
+
+.wd-fill-gray {
+    background: var(--wd-tone-gray-strong);
+}
+
+.wd-fill-slate {
+    background: var(--wd-tone-slate-strong);
+}
+
+.wd-fill-blue {
+    background: var(--wd-tone-blue-strong);
+}
+
+.wd-fill-purple {
+    background: var(--wd-tone-purple-strong);
+}
+
+.wd-fill-amber {
+    background: var(--wd-tone-amber-strong);
+}
+
+.wd-fill-orange {
+    background: var(--wd-tone-orange-strong);
+}
+
+.wd-fill-green {
+    background: var(--wd-tone-green-strong);
+}
+
+.wd-fill-red {
+    background: var(--wd-tone-red-strong);
+}

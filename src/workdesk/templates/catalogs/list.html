@@ -9,7 +9,7 @@
         'descripcion': 'Descripción',
         'orden': 'Orden',
         'nivel': 'Nivel',
-        'color': 'Color',
+        'tono': 'Tono',
         'tipo': 'Tipo',
         'texto_libre': 'Texto libre',
         'estado': 'Estado',
@@ -25,8 +25,8 @@
             {{ '—' if item.orden is none else item.orden }}
         {% elif key == 'nivel' %}
             {{ item.nivel }}
-        {% elif key == 'color' %}
-            {# El color se ve tal como lo usa la aplicación: en la insignia de la prioridad. #}
+        {% elif key == 'tono' %}
+            {# El tono se ve tal como lo usa la aplicación: en la insignia de la prioridad. #}
             {{ priority_badge(item) }}
         {% elif key == 'tipo' %}
             {{ item.tipo_nombre or '—' }}

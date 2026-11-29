@@ -242,7 +242,7 @@ def test_the_fallback_category_is_shown_as_protected(client, make_user, ids):
     assert "Protegida" in content
 
 
-def test_priorities_list_shows_level_and_color_without_a_create_button(
+def test_priorities_list_shows_level_and_tone_without_a_create_button(
     client,
     make_user,
     ids,
@@ -255,8 +255,8 @@ def test_priorities_list_shows_level_and_color_without_a_create_button(
     for name in ("Baja", "Media", "Alta", "Crítica"):
         assert name in content
 
-    # El color se ve como en el resto de la aplicación: en la insignia de la prioridad.
-    assert "badge-soft-danger" in response.get_data(as_text=True)
+    # El tono se ve como en el resto de la aplicación: en la insignia de la prioridad.
+    assert "badge-tone-red" in response.get_data(as_text=True)
     assert "Nueva prioridad" not in content
     assert "/admin/priorities/new" not in content
 
@@ -530,7 +530,7 @@ def test_edit_category_rejects_another_ones_name(client, app, make_user, ids):
 # --- Prioridades ------------------------------------------------------
 
 
-def test_priority_form_shows_level_and_color_as_read_only(
+def test_priority_form_shows_level_and_tone_as_read_only(
     client,
     make_user,
     ids,
@@ -542,12 +542,12 @@ def test_priority_form_shows_level_and_color_as_read_only(
 
     assert 'name="nombre"' in content
     assert 'name="nivel"' not in content
-    assert 'name="color"' not in content
+    assert 'name="tono"' not in content
     assert "Nivel 2" in text(response)
-    assert "badge-soft-primary" in content
+    assert "badge-tone-blue" in content
 
 
-def test_edit_priority_changes_name_and_ignores_level_and_color(
+def test_edit_priority_changes_name_and_ignores_level_and_tone(
     client,
     app,
     make_user,
@@ -561,7 +561,7 @@ def test_edit_priority_changes_name_and_ignores_level_and_color(
             "nombre": "Normal",
             "descripcion": "Lo habitual.",
             "nivel": "9",
-            "color": "#000000",
+            "tono": "red",
         },
         follow_redirects=True,
     )
@@ -571,7 +571,7 @@ def test_edit_priority_changes_name_and_ignores_level_and_color(
     priority = row(app, Prioridad, ids["priority"])
 
     assert priority.nombre == "Normal"
-    assert (priority.nivel, priority.color) == (2, "#1D4ED8")
+    assert (priority.nivel, priority.tono) == (2, "blue")
 
 
 def test_edit_priority_rejects_a_repeated_name(client, make_user, ids):
@@ -863,7 +863,7 @@ def test_reactivating_a_priority_with_a_taken_level_is_reported(
     deactivate(app, Prioridad, ids["priority"])
 
     with app.app_context():
-        db.session.add(Prioridad(codigo="OTRA", nombre="Otra", nivel=2))
+        db.session.add(Prioridad(codigo="OTRA", nombre="Otra", nivel=2, tono="gray"))
         db.session.commit()
 
     admin_session(client, make_user)
