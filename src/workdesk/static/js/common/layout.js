@@ -8,7 +8,6 @@ const STORAGE_KEY = "workdesk.sidebar.collapsed";
 
 const root = document.documentElement;
 const toggle = document.querySelector("#sidebar-toggle");
-const toggleIcon = document.querySelector("#sidebar-toggle-icon");
 const toggleLabel = document.querySelector("#sidebar-toggle-label");
 const links = document.querySelectorAll(".sidebar-link[data-label]");
 
@@ -29,10 +28,8 @@ function applyState(collapsed) {
         collapsed ? "Expandir menú" : "Contraer menú",
     );
 
+    // El chevrón no cambia de icono: layout.css lo gira con la barra.
     toggleLabel.textContent = collapsed ? "Expandir" : "Contraer";
-    toggleIcon.className = `bi sidebar-link__icon ${
-        collapsed ? "bi-chevron-bar-right" : "bi-chevron-bar-left"
-    }`;
 
     // Con la sidebar colapsada solo se ven los iconos: la etiqueta pasa a
     // ser el tooltip de cada opción.
@@ -45,7 +42,7 @@ function applyState(collapsed) {
     });
 }
 
-if (toggle && toggleIcon && toggleLabel) {
+if (toggle && toggleLabel) {
     // El estado ya está en <html>: solo se alinean los textos con él (no cambia nada visible).
     applyState(root.classList.contains("sidebar-collapsed"));
 

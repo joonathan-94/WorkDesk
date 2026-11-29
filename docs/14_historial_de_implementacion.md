@@ -379,7 +379,8 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
 | --- | --- | --- | --- |
 | 1 | Revisión previa | Integrada (PR #78) | 5277 |
 | 2 | Tokens y tema oscuro preparado | Integrada (PR #79) | 5284 |
-| 3 | Color de los estados | En revisión | 5315 |
+| 3 | Color de los estados | Integrada (PR #80) | 5315 |
+| — | Barra lateral (fuera del plan) | En revisión | 5317 |
 
 - **Entrega 1, revisión previa.** Primero se midió.
   - **Un sondeo de casos límite** (un esquema propio de `workdesk_test` con los 108 tickets de demostración y unas 150 peticiones con valores extremos) encontró errores 500 en unas veinte pantallas. Las causas fueron tres: un número que no cabe en un `bigint` (en la ruta, en la página o en el campo oculto de la versión), el carácter nulo (en la búsqueda, en los formularios y en el inicio de sesión) y una fecha cuyo día siguiente no existe. Cada familia se arregló en un solo lugar (el conversor de las rutas, los ayudantes de `query_params.py`, el campo numérico de los formularios y un rechazo con 400 antes de leer la petición), y un test recorre todas las rutas con un número.
@@ -402,6 +403,11 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
   - **Nueve tests asumían el diseño anterior** (leían `color`, buscaban la clase `badge-soft-*` o creaban una prioridad sin tono, ahora obligatorio) y se ajustaron sin cambiar lo que comprobaban. Uno de ellos, el de `nivel = 0`, seguía pasando, pero por la razón equivocada: saltaba antes la restricción del tono. Se le dio un tono para que salte la suya.
   - **Las capturas encontraron un error que los tests no veían:** todas las barras de los reportes salían azules, porque `reports.css` se carga después de `theme.css` y su fondo por defecto pisaba el del tono. Los tests miraban la clase y no el color pintado. Ahora una prueba en el navegador compara el color de cada insignia y barra con el de su token.
   - **Una mutación sobrevivió al principio:** cambiar el tono de «Alta» en `models/tone.py` no lo detectaba nada, porque la prueba de los datos iniciales comparaba la base con ese mismo mapa. Ahora los tonos de `docs/11` están escritos a mano en el test. Las 16 mutaciones se detectan; aceptar cualquier tono en el formulario es equivalente, porque el servicio vuelve a comprobarlo.
+- **Barra lateral, fuera del plan.** Pedida antes de la entrega 4: el logotipo abierto no convencía y la transición se veía rara.
+  - **Primero se midió.** El logotipo oficial mide 1800 × 520 y, dentro, el isotipo ocupa x 24-474 y el texto x 506-1542 (medido con `getBBox` en el navegador): a 28 px de alto, las letras quedaban en unos 9 px. La transición se miró cuadro a cuadro, congelando las animaciones con la Web Animations API a 0, 60, 120, 180 y 240 ms: el ancho se animaba, pero las etiquetas desaparecían en el primer cuadro y los iconos saltaban al centro.
+  - **La solución usa solo los archivos oficiales.** El isotipo es el mismo en los dos estados y el texto sale del logotipo oficial, recortado con CSS a su propia escala. Así la marca no cambia y no hizo falta crear una variante nueva.
+  - **Dos guardianes de la entrega 2 saltaron con razón.** Una medida local con el prefijo de los tokens (`--wd-brand-mark`) pasó a llamarse `--sidebar-mark`. Y el guardián de colores confundía la curva de la animación con un color de tres números; se afinó sin dejar de detectar los colores de verdad.
+  - **Un detalle al probar «reducir movimiento»:** quedaba el fundido de color del botón bajo el ratón. Con esa preferencia también se apaga.
 
 ## Hito completado: v0.8.0
 

@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v090-state-colors
+feature/v090-sidebar
 ```
 
-Entrega 3 de `v0.9.0`: el color de los estados y las prioridades pasa a ser un tono de una paleta cerrada, elegible por el Administrador para cada estado (ver «Color de los estados»). **Con una migración.** Las entregas 1 y 2 ya están integradas (PR #78 y #79).
+Una mejora de la barra lateral pedida antes de la entrega 4: el logotipo abierto y la transición al contraer y expandir (ver «Barra lateral: logotipo y transición»). **Sin migraciones ni dependencias nuevas.** Las entregas 1 a 3 de `v0.9.0` ya están integradas (PR #78 a #80).
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -663,6 +663,21 @@ RF-118; reglas en `docs/06` (RN-164) y diseño en `docs/11` (27.2, 28 y UI-021).
 - **Encontrado al comparar las capturas:** las barras de los reportes salían todas azules, porque `reports.css` se carga después de `theme.css` y su fondo por defecto pisaba el del tono. Los tests miraban la clase y no el color. Ahora una prueba en el navegador compara el color pintado de cada insignia y cada barra con el de su token.
 - **Medido:** con las hojas de `main` y las nuevas, de los 13 416 elementos de 50 capturas solo cambian las 90 insignias de «Nuevo» y las barras de «Nuevo» y «Alta».
 - **Tests:** 5315 en total. `tests/test_state_tones.py` (área `catalogs`): los tokens y las clases de cada tono, el contraste AA de su texto, los tonos de `docs/11` escritos a mano, el servicio (con dos Administradores a la vez), la base, la pantalla y que todo lo que pinta siga al tono guardado. Además, la prueba de datos de la migración (`test_migrations`) y la del color pintado (`test_browser`). Las 16 mutaciones se detectan.
+
+## Barra lateral: logotipo y transición (fuera del plan de `v0.9.0`)
+
+Una mejora pedida antes de seguir con la entrega 4. **Sin migraciones ni dependencias nuevas.** Detalle en `docs/11` (sección 8).
+
+- **El logotipo abierto se veía chico:** el SVG oficial mide 1800 × 520 y su texto ocupa un tercio del alto, así que a 28 px las letras medían unos 9 px y el isotipo era más chico que el de la barra contraída. Ahora el isotipo mide 32 px en los dos estados (el mismo archivo y el mismo lugar), y al lado va el texto del logotipo oficial, recortado por CSS sin modificar el archivo, con unos 12 px de alto de mayúscula. En el menú del móvil, el logotipo completo pasa de 28 a 38 px de alto.
+- **La transición se veía rara:** el ancho se animaba 300 ms, pero las etiquetas desaparecían de golpe (`display: none`), los iconos saltaban al centro y el logotipo se cambiaba por el isotipo sin transición. Al expandir, el texto aparecía entero en una barra todavía angosta. Ahora:
+  - los iconos y el isotipo no se mueven;
+  - las etiquetas se desvanecen enseguida al contraer y aparecen al expandir cuando ya hay sitio;
+  - el ancho cambia en 240 ms con una curva más natural (`--wd-duration-sidebar` y `--wd-ease-standard`, en `app.css`);
+  - el chevrón gira;
+  - con «reducir movimiento», todo es inmediato.
+- **Accesibilidad:** con `display: none`, la barra contraída dejaba cada enlace sin nombre para un lector de pantalla (el icono es decorativo). Ahora la etiqueta sigue ahí, solo transparente.
+- **Un guardián afinado:** el de los colores escritos a mano (`test_frontend_conventions`) leía `cubic-bezier(0.2, 0, 0, 1)` como los tres números de un color; ya no.
+- **Tests:** en `test_browser`, que al contraer ningún icono ni el isotipo se muevan, que los textos se desvanezcan y los enlaces conserven su nombre, y que con «reducir movimiento» no haya animaciones. Las 5 mutaciones se detectan.
 
 ## Próximo hito
 
@@ -2248,7 +2263,7 @@ El dashboard del Solicitante es el definitivo (ver «Dashboard del Solicitante»
 
 `templates/layouts/app.html` es el layout de las pantallas autenticadas (dashboard, administración y usuarios). Las pantallas de acceso y las páginas de error son independientes y no lo usan.
 
-- **Sidebar** de 248 px sobre `#111827` con icono y texto. Se contrae a 72 px (solo iconos, con tooltip) con el botón "Contraer"; la preferencia se guarda en `localStorage` (`static/js/common/layout.js`, mejora progresiva) y `common/sidebar-state.js`, en el `<head>`, la aplica antes de pintar. Por debajo de 992 px se convierte en `offcanvas`.
+- **Sidebar** de 248 px sobre `#111827` con icono y texto. Se contrae a 72 px (solo iconos, con tooltip) con el botón "Contraer", sin que ningún icono ni el isotipo se muevan: solo se desvanecen los textos (ver «Barra lateral: logotipo y transición»); la preferencia se guarda en `localStorage` (`static/js/common/layout.js`, mejora progresiva) y `common/sidebar-state.js`, en el `<head>`, la aplica antes de pintar. Por debajo de 992 px se convierte en `offcanvas`.
 - **Topbar** de 64 px con avatar de iniciales, nombre, rol y menú de usuario (cambiar contraseña, cerrar sesión mediante POST con CSRF). En móvil: botón de menú, marca y avatar.
 - **Accesibilidad:** enlace "Saltar al contenido", `aria-current="page"` en la opción activa, foco visible y etiquetas ARIA.
 - **Avisos:** las categorías de `flash` (`success`, `error`, `warning`, `info`) se traducen a alertas de Bootstrap cerrables.
@@ -2537,7 +2552,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5315 tests (unos 5 min 30 s con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5317 tests (unos 5 min 30 s con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

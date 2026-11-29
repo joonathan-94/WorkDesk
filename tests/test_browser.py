@@ -408,6 +408,58 @@ def test_the_collapsed_sidebar_is_remembered_and_never_animates_on_load(
     assert problems.errors == []
 
 
+# Dónde está cada icono de la barra lateral y el isotipo, y cuánto se ve cada texto.
+_SIDEBAR_GEOMETRY = r"""() => ({
+    icons: [...document.querySelectorAll('.app-sidebar .sidebar-link__icon')].map((el) => {
+        const box = el.getBoundingClientRect();
+        return [Math.round(box.left), Math.round(box.top)];
+    }),
+    mark: (({ left, top, width }) => [Math.round(left), Math.round(top), Math.round(width)])(
+        document.querySelector('.sidebar-brand__mark').getBoundingClientRect()),
+    texts: [...document.querySelectorAll('.app-sidebar .sidebar-link__label, .sidebar-brand__wordmark')]
+        .map((el) => getComputedStyle(el).opacity),
+})"""
+
+
+def test_contracting_the_sidebar_moves_no_icon_and_keeps_every_name(seeded, live_server, browser):
+    """Al contraer, los iconos y el isotipo se quedan donde estaban (antes, los iconos saltaban
+    al centro y el logotipo se cambiaba de golpe) y solo se desvanecen los textos. Los textos
+    siguen siendo el nombre de cada enlace para un lector de pantalla."""
+    page, problems = open_page(browser, live_server)
+    page.set_viewport_size({"width": 1280, "height": 800})
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    expanded = page.evaluate(_SIDEBAR_GEOMETRY)
+
+    page.click("#sidebar-toggle")
+    expect(page.locator(".app-sidebar")).to_have_css("width", "72px")
+    page.evaluate("document.getAnimations().forEach((animation) => animation.finish())")
+    collapsed = page.evaluate(_SIDEBAR_GEOMETRY)
+
+    assert len(expanded["icons"]) > 8
+    assert collapsed["icons"] == expanded["icons"]
+    assert collapsed["mark"] == expanded["mark"]
+    assert set(expanded["texts"]) == {"1"}
+    assert set(collapsed["texts"]) == {"0"}
+    # El isotipo, centrado en los 72 px de la barra contraída, como cada icono.
+    assert abs(collapsed["mark"][0] + collapsed["mark"][2] / 2 - 36) <= 1
+    expect(page.get_by_role("link", name="Tickets", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Expandir menú")).to_be_visible()
+    assert problems.errors == []
+
+
+def test_with_reduced_motion_the_sidebar_changes_without_animating(seeded, live_server, browser):
+    context = browser.new_context(base_url=live_server.url, reduced_motion="reduce")
+    page = context.new_page()
+    page.set_viewport_size({"width": 1280, "height": 800})
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    page.click("#sidebar-toggle")
+
+    assert page.evaluate("document.getAnimations().length") == 0
+    assert page.locator(".app-sidebar").bounding_box()["width"] == 72
+
+    context.close()
+
+
 def test_the_login_shows_and_hides_the_password(live_server, browser):
     page, problems = open_page(browser, live_server)
     visit(page, "/login")

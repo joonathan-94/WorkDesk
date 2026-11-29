@@ -75,22 +75,27 @@
                     ></button>
                 </div>
 
+                {# El isotipo no cambia al contraer la barra: misma imagen, tamaño y lugar.
+                   El texto «WorkDesk» es el del logotipo oficial, recortado por CSS, y es lo
+                   único que se desvanece (layout.css). #}
                 <div class="sidebar-brand d-none d-lg-flex">
                     <a
+                        class="sidebar-brand__link"
                         href="{{ url_for('main.dashboard') }}"
                         aria-label="WorkDesk, ir al dashboard"
                     >
-                        <img
-                            class="sidebar-brand__logo"
-                            src="{{ url_for('static', filename='img/brand/workdesk-logo-inverse.svg') }}"
-                            alt=""
-                        >
-
                         <img
                             class="sidebar-brand__mark"
                             src="{{ url_for('static', filename='img/brand/workdesk-mark-inverse.svg') }}"
                             alt=""
                         >
+
+                        <span class="sidebar-brand__wordmark">
+                            <img
+                                src="{{ url_for('static', filename='img/brand/workdesk-logo-inverse.svg') }}"
+                                alt=""
+                            >
+                        </span>
                     </a>
                 </div>
 

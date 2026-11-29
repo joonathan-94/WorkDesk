@@ -32,10 +32,11 @@ _COLOR = re.compile(
     r"|\b(?:rgba?|hsla?)\(\s*\d"
 )
 # En una hoja, además: los tres números de un color para Bootstrap y los nombres de color
-# (`var(--wd-purple)` no cuenta: el nombre va pegado a un guion).
+# (`var(--wd-purple)` no cuenta: el nombre va pegado a un guion). Los tres números de un
+# color nunca cierran un paréntesis: los de `cubic-bezier(0.2, 0, 0, 1)` no son un color.
 _SHEET_COLOR = re.compile(
     _COLOR.pattern
-    + r"|(?<![\w.])\d{1,3},\s*\d{1,3},\s*\d{1,3}(?![\w.%])"
+    + r"|(?<![\w.])\d{1,3},\s*\d{1,3},\s*\d{1,3}(?![\w.%]|\s*\))"
     + r"|(?<![\w-])(?:white|black|red|green|blue|gray|grey|silver|yellow|orange|purple|pink|navy)(?![\w-])",
     re.IGNORECASE,
 )
