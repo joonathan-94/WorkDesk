@@ -383,10 +383,15 @@ def test_pending_change_redirects_every_page_to_the_change_screen(
 ):
     login_with_mandatory_change(client, app, make_user)
 
-    for path in ("/dashboard", "/", "/admin", "/login", "/no-existe"):
+    for path in ("/dashboard", "/", "/admin", "/login"):
         response = client.get(path)
 
         assert_redirects_to(response, "/account/password")
+
+    # Una URL sin ruta no sirve nada (su 404 no muestra datos), así que no carga a la
+    # persona: si la cargara, las peticiones propias de las herramientas del navegador
+    # (`/.well-known/...`, con otro User-Agent) cerrarían su sesión (`test_session_limits`).
+    assert client.get("/no-existe").status_code == 404
 
 
 def test_pending_change_blocks_actions_on_other_routes(

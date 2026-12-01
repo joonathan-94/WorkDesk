@@ -22,6 +22,30 @@
     </header>
 {% endmacro %}
 
+{# Un estado vacío (docs/11, sección 34): qué falta y, si se puede, qué hacer. Con
+   {% call %}, el bloque son las acciones. `boxed` le pone marco cuando el vacío ocupa la
+   pantalla; dentro de una tarjeta no lo necesita. #}
+{% macro empty_state(title, text=None, icon="inbox", boxed=False) %}
+    <div class="empty-state{% if boxed %} empty-state--boxed{% endif %}">
+        <i
+            class="bi bi-{{ icon }} empty-state__icon"
+            aria-hidden="true"
+        ></i>
+
+        <p class="empty-state__title">{{ title }}</p>
+
+        {% if text %}
+            <p class="empty-state__text">{{ text }}</p>
+        {% endif %}
+
+        {% if caller %}
+            <div class="empty-state__actions">
+                {{ caller() }}
+            </div>
+        {% endif %}
+    </div>
+{% endmacro %}
+
 {# Los dos botones de exportación (RF-099 y RF-100). `params` son los filtros de la
    pantalla: el archivo trae exactamente lo que se ve, y el servidor vuelve a comprobar
    los permisos. Son enlaces normales: funcionan sin JavaScript. #}

@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header %}
+{% from "_ui_macros.html" import page_header, empty_state %}
 
 {% block title %}Notificaciones{% endblock %}
 
@@ -185,13 +185,10 @@
             </nav>
         {% endif %}
     {% else %}
-        <p class="text-center text-secondary border rounded p-4 mb-0">
-            {% if view == 'no-leidas' %}
-                No tienes notificaciones sin leer.
-            {% else %}
-                Todavía no tienes notificaciones. Aquí aparecerán los avisos
-                sobre tus tickets.
-            {% endif %}
-        </p>
+        {% if view == 'no-leidas' %}
+            {{ empty_state("No tienes notificaciones sin leer.", icon="check2-circle", boxed=True) }}
+        {% else %}
+            {{ empty_state("Todavía no tienes notificaciones.", "Aquí aparecerán los avisos sobre tus tickets.", icon="bell", boxed=True) }}
+        {% endif %}
     {% endif %}
 {% endblock %}

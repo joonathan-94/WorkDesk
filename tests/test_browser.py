@@ -9,6 +9,9 @@ ejecutarse.
 
 - **Cada pantalla, con cada rol**, sin errores de JavaScript, sin violaciones de la política
   de contenido (`securitypolicyviolation`) y sin recursos que fallen.
+- **Cada pantalla cabe a cualquier ancho** (375, 768 y 992 px): ni la página ni una tabla se
+  desplazan de lado, y las tablas se leen como tarjetas en el móvil. En un celular de verdad
+  (User-Agent y pantalla táctil), cada opción del menú se abre sin perder la sesión.
 - **Cada color sale de un token** (el ensayo del tema oscuro): con otros valores en los
   tokens, nada visible queda pintado como antes.
 - **Cada script propio hace lo que promete** (una prueba por script).
@@ -34,6 +37,7 @@ from src.workdesk.models import Estado, Ticket, User
 from tests.demo_data import DEMO_PASSWORD
 from tests.test_frontend_conventions import LIGHT_THEME
 from tests.test_pages_smoke import ALLOWED, ROLE_USERS, TICKET_SCREENS
+from tests.test_session_limits import DESKTOP, DEVTOOLS_REQUESTS
 
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright no está instalado.")
 expect = sync_api.expect
@@ -210,7 +214,12 @@ def test_every_screen_works_in_a_real_browser(seeded, app, live_server, browser,
         assert response.status < 400, f"{path}: {response.status}"
         assert violations == [], f"{path}: la política de contenido bloqueó {violations}"
 
-        if found := inspect(page):
+        found = inspect(page)
+
+        if overflow := horizontal_overflow(page):
+            found["se desplaza de lado"] = overflow
+
+        if found:
             findings[path] = found
 
     assert problems.errors == []
@@ -316,7 +325,7 @@ def test_the_screens_outside_the_tour_also_pass_the_checks(seeded, app, live_ser
     results["/login"] = inspect(page)
     sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
     visit(page, "/tickets?vista=todos&prioridad=1")
-    page.click("summary")
+    page.get_by_text("Más filtros").click()
     page.evaluate("document.getAnimations().forEach((animation) => animation.finish())")
     results["/tickets?prioridad=1"] = inspect(page)
 
@@ -366,6 +375,115 @@ def test_every_badge_and_bar_paints_the_colour_of_its_tone(seeded, live_server, 
         "wd-fill",
     }
     assert [row for row in painted if row[1] != row[2]] == []
+    assert problems.errors == []
+
+
+# --- Cada pantalla cabe a cualquier ancho ----------------------------------------------------
+
+# La página y las tablas que se desplazan de lado, con cuánto les sobra.
+_OVERFLOW = r"""() => {
+    const found = [];
+    const extra = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    if (extra > 0) found.push(`la página: ${extra} px`);
+    for (const box of document.querySelectorAll('.table-responsive')) {
+        if (box.checkVisibility() && box.scrollWidth > box.clientWidth + 1) {
+            found.push(`una tabla: ${box.scrollWidth - box.clientWidth} px`);
+        }
+    }
+    return found;
+}"""
+
+# Los anchos de docs/11 (31): móvil, tablet y el primero con la barra lateral.
+WIDTHS = (375, 768, 992)
+
+
+def horizontal_overflow(page) -> list[str]:
+    """Lo que se desplaza de lado en la pantalla abierta, a cada ancho. Deja el de partida."""
+    original = page.viewport_size
+    found = []
+
+    for width in WIDTHS:
+        page.set_viewport_size({"width": width, "height": 800})
+        found += [f"{width} px, {item}" for item in page.evaluate(_OVERFLOW)]
+
+    page.set_viewport_size(original)
+
+    return found
+
+
+def test_on_a_phone_every_table_reads_as_a_list_of_cards(seeded, live_server, browser):
+    page, problems = open_page(browser, live_server)
+    page.set_viewport_size({"width": 375, "height": 800})
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    visit(page, "/workload")
+    first_cell = page.locator("table.table-stack.is-labelled tbody tr td, table.table-stack.is-labelled tbody tr th").first
+
+    expect(first_cell).to_have_css("display", "block")
+    # El rótulo de cada celda es el de su columna, y se escribe solo: «Activos», no «Activos » ni
+    # un texto repetido a mano.
+    labels = page.locator("table.table-stack").first.locator("tbody tr").first.locator("[data-label]")
+    assert labels.count() >= 6
+    assert labels.nth(1).get_attribute("data-label") == "Activos"
+    # Sigue siendo una tabla para un lector de pantalla: al cambiar `display`, los roles
+    # explícitos lo aseguran (el selector por rol de Playwright lee el HTML, así que se miran
+    # los atributos).
+    table = page.locator("table.table-stack").first
+    assert table.get_attribute("role") == "table"
+    assert table.locator("thead th").first.get_attribute("role") == "columnheader"
+    assert table.locator("tbody tr").first.get_attribute("role") == "row"
+    assert {cell.get_attribute("role") for cell in table.locator("tbody tr").first.locator("td, th").all()} <= {"cell", "rowheader"}
+
+    page.set_viewport_size({"width": 1280, "height": 800})
+
+    expect(first_cell).to_have_css("display", "table-cell")
+    assert problems.errors == []
+
+
+def test_without_javascript_nothing_scrolls_the_page_sideways(seeded, live_server, browser, make_user):
+    """Sin JavaScript las tablas no se apilan: se desplazan dentro de su recuadro, sin mover la
+    página."""
+    context = browser.new_context(base_url=live_server.url, java_script_enabled=False)
+    page = context.new_page()
+    page.set_viewport_size({"width": 375, "height": 800})
+    sign_in_as(page, "ADMINISTRADOR", make_user)
+
+    # Las pantallas de administración eran las que ensanchaban toda la página (sus tablas
+    # llevan textos solo para lectores de pantalla).
+    for path in ("/workload", "/reports", "/dashboard", "/tickets?vista=todos", "/admin/states", "/admin/sla",
+                 "/admin/audit", "/admin/categories", "/groups", "/users"):
+        page.goto(path)
+        extra = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+
+        assert extra <= 0, path
+
+    context.close()
+
+
+def test_the_search_opens_from_a_button_on_a_phone(seeded, live_server, browser):
+    page, problems = open_page(browser, live_server)
+    page.set_viewport_size({"width": 375, "height": 800})
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    expect(page.locator("#mobile-search")).to_be_hidden()
+
+    # Otras pruebas dejan pestañas abiertas: esta tiene que ser la activa para tener el foco.
+    page.bring_to_front()
+    page.get_by_label("Abrir la búsqueda").click()
+    box = page.locator("#mobile-search")
+
+    expect(box).to_be_visible()
+    expect(box).to_be_focused()
+    panel = page.locator(".topbar-search__panel").bounding_box()
+    assert panel["x"] >= 0 and panel["x"] + panel["width"] <= 375
+    # De verdad se ve: lo que hay bajo su centro es el panel (un recorte lo dejaría invisible
+    # aunque tenga tamaño).
+    x, y = panel["x"] + panel["width"] / 2, panel["y"] + panel["height"] / 2
+    assert page.evaluate("([x, y]) => !!document.elementFromPoint(x, y)?.closest('.topbar-search__panel')", [x, y])
+
+    box.fill("wifi")
+    box.press("Enter")
+    page.wait_for_url("**/tickets?vista=todos&q=wifi")
+
+    assert page.locator("h1").inner_text() == "Tickets"
     assert problems.errors == []
 
 
@@ -642,3 +760,50 @@ def test_the_edit_screen_warns_when_the_session_ends(seeded, app, live_server, b
     expect(notice).to_contain_text("Tu sesión terminó")
     expect(page.locator('form[data-edit-lock] button[type="submit"]').first).to_be_disabled()
     assert problems.errors == []
+
+
+PHONE_UA = (
+    "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/131.0.0.0 Mobile Safari/537.36"
+)
+
+
+@pytest.mark.parametrize("role", ["ADMINISTRADOR", "SOLICITANTE"])
+def test_on_a_phone_every_menu_option_opens_without_losing_the_session(
+    seeded, live_server, browser, make_user, role
+):
+    """Con un celular de verdad (User-Agent, pantalla táctil y 400 px), quien inicia sesión
+    recorre todo el menú lateral sin volver nunca al login (el Administrador y el Solicitante
+    tienen los menús más distintos), también mientras las herramientas del navegador piden
+    sus propios archivos con el User-Agent de escritorio y la misma cookie. Cambiar de
+    navegador en una pantalla sí cierra la sesión, a propósito: lo comprueba
+    `test_session_limits`."""
+    context = browser.new_context(
+        base_url=live_server.url,
+        user_agent=PHONE_UA,
+        viewport={"width": 400, "height": 648},
+        is_mobile=True,
+        has_touch=True,
+        device_scale_factor=2,
+    )
+    page = context.new_page()
+    sign_in_as(page, role, make_user)
+
+    for path in DEVTOOLS_REQUESTS:
+        context.request.get(path, headers=DESKTOP)
+
+    menu = page.get_by_label("Menú de navegación")
+    links = "nav[aria-label=Principal] a"
+    hrefs = page.eval_on_selector_all(links, "(found) => found.map((link) => link.getAttribute('href'))")
+    assert len(hrefs) >= 4
+
+    for href in hrefs:
+        page.get_by_label("Abrir menú").tap()
+        expect(menu).to_be_visible()
+        with page.expect_navigation():
+            menu.locator(f'{links}[href="{href}"]').tap()
+        page.wait_for_load_state("load")
+
+        assert "/login" not in page.url, f"{href} llevó al login"
+
+    context.close()

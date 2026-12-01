@@ -210,13 +210,13 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table align-middle mb-0">
+                <table class="table table-stack align-middle mb-0">
                     <thead>
                         <tr>
                             <th scope="col">Ticket</th>
                             <th scope="col">Estado</th>
                             <th scope="col">Prioridad</th>
-                            <th scope="col">Técnico(s)</th>
+                            <th scope="col" class="d-md-none d-xl-table-cell">Técnico(s)</th>
                             {% if show_sla %}
                                 <th scope="col">SLA</th>
                             {% endif %}
@@ -235,7 +235,7 @@
                                 </td>
                                 <td>{{ state_badge(ticket.estado) }}</td>
                                 <td>{{ priority_badge(ticket.prioridad) }}</td>
-                                <td>
+                                <td class="d-md-none d-xl-table-cell">
                                     {% if current %}
                                         {{ current[0].tecnico.nombre }} {{ current[0].tecnico.apellido }}
                                         {% if current|length > 1 %}

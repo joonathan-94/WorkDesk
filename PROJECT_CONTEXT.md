@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v090-accessibility
+feature/v090-responsive
 ```
 
-Entrega 4 de `v0.9.0`: accesibilidad, con contraste AA en cada pantalla (ver «Accesibilidad»). **Sin migraciones ni dependencias nuevas.** Las entregas 1 a 3 y la mejora de la barra lateral ya están integradas (PR #78 a #81).
+Entrega 5 de `v0.9.0`: responsive y estados vacíos (ver «Responsive y estados vacíos»). **Sin migraciones ni dependencias nuevas.** Las entregas 1 a 4 y la mejora de la barra lateral ya están integradas (PR #78 a #82).
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -710,13 +710,26 @@ RNF-057 a RNF-062 y `docs/11` (secciones 32 y 33). **Sin migraciones ni dependen
 
   Las 14 mutaciones se detectan.
 
+## Responsive y estados vacíos (entrega 5 de `v0.9.0`)
+
+`docs/11` (secciones 31 y 34). **Sin migraciones ni dependencias nuevas.**
+
+- **Se midió primero** cada pantalla a 375, 768, 992 y 1280 px con los cuatro roles. A 375 px, ocho pantallas desplazaban **toda la página** (hasta 378 px de más) y veinte tenían tablas que había que mover de lado; en 768 y 992 px, otra docena. Ahora, ninguna.
+- **El desborde de la página** tenía una sola causa: los textos solo para lectores de pantalla son `position: absolute` y se escapaban del contenedor desplazable de la tabla. `.table-responsive` es ahora `position: relative`.
+- **Tablas como tarjetas en el móvil** (`table-stack`, `static/js/common/table-stack.js` y `layout.css`): cada fila es una tarjeta y cada celda lleva el nombre de su columna, que el script copia de la cabecera (así una columna condicional no se olvida), con los roles de tabla explícitos para los lectores de pantalla. Sin JavaScript la tabla se desplaza dentro de su recuadro, sin mover la página. El listado de tickets ya tenía sus propias tarjetas.
+- **Entre el móvil y el escritorio** (768 a 1199 px) las celdas van algo más apretadas y las columnas secundarias se ocultan y vuelven desde 1200 px: categoría y grupo en el listado, pausa en las políticas de SLA, técnicos y fecha en los dashboards y la barra de distribución de la carga de trabajo (que en el móvil sí se ve).
+- **Estado vacío común** (`empty_state` en `_ui_macros.html`): icono, título, explicación y acción. Lo usan el listado de tickets, usuarios, grupos, catálogos, notificaciones, base de conocimiento, auditoría, reasignación y el dashboard del solicitante. Los avisos breves dentro de un formulario siguen como texto.
+- **Búsqueda en el móvil:** un botón de lupa en la barra superior abre el buscador (es un `<details>`: funciona sin JavaScript; con él, el cursor va al campo).
+- **Tests:** 5372. En `test_browser`, cada pantalla con cada rol se mide a 375, 768 y 992 px (ni la página ni una tabla se desplazan de lado), las tablas como tarjetas, la página sin JavaScript y la búsqueda en el móvil; en `test_frontend_conventions`, toda tabla lleva `table-stack` y no quedan vacíos sueltos. Las 10 mutaciones se detectan; las 8 del cierre de sesión, también (`test_session_limits`, `test_request_cost` y el menú en un celular emulado de `test_browser`, con las peticiones de las herramientas del navegador).
+- **Probando en modo celular, cada clic llevaba al login (un error real).** Las herramientas del navegador piden sus propios archivos (`/.well-known/appspecific/com.chrome.devtools.json` y los `.map` de Bootstrap) con el User-Agent real de escritorio, aunque emulen un celular, y con la cookie de la página. WorkDesk cargaba al usuario en toda petición, también en esas (una URL sin ruta y los estáticos), así que la protección de la sesión (`session_protection = "strong"`) veía otro navegador y la vaciaba. Ahora un estático, `/health` y una URL sin ruta no cargan al usuario (`is_sessionless_request`, en `auth/session.py`; de paso, cada CSS e imagen deja de consultar la base). La protección sigue igual en toda pantalla: una cookie usada desde otro navegador no sirve. Si una sesión se descarta por eso, el login lo explica («Tu sesión se cerró porque cambió el navegador o la conexión...») y el log anota la petición y el navegador, nunca la cookie; una sesión anónima (el token CSRF del login) no cuenta como perdida.
+
 ## Próximo hito
 
 ```text
 v0.9.0 — Calidad visual, responsive y accesibilidad
 ```
 
-En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la revisión previa, los tokens, el color de los estados y la accesibilidad están hechos. El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
+En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la revisión previa, los tokens, el color de los estados, la accesibilidad y el responsive están hechos. El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
 
 Pendiente, sin fase asignada:
 
@@ -2053,7 +2066,7 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 
 - **Contraseña actual incorrecta:** cuenta como intento fallido y respeta el bloqueo temporal. Al alcanzar el máximo de intentos se cierra la sesión; con la cuenta bloqueada no se acepta ningún cambio, ni siquiera con la contraseña correcta.
 - **Cambio correcto:** sube `token_version` (invalida las demás sesiones), reinicia los intentos fallidos y vuelve a iniciar la sesión actual para no desconectar al usuario. El inicio de la sesión no se reinicia: cambiar la contraseña no amplía la duración máxima (8 horas por defecto).
-- **Cambio obligatorio:** mientras `debe_cambiar_password` sea verdadero, un `before_app_request` (`require_password_change`, en `auth/routes.py`) redirige cualquier ruta a `/account/password`. Solo se permiten esa pantalla, `POST /logout` y las rutas técnicas (`/health`, `static`). Se aplica en backend, no solo ocultando enlaces, y se ejecuta después de los límites de sesión.
+- **Cambio obligatorio:** mientras `debe_cambiar_password` sea verdadero, un `before_app_request` (`require_password_change`, en `auth/routes.py`) redirige cualquier ruta a `/account/password`. Solo se permiten esa pantalla, `POST /logout` y las rutas técnicas (`/health`, `static`); una URL que no corresponde a ninguna ruta responde 404, como para cualquiera, porque no carga a la persona (ver «Sesiones»). Se aplica en backend, no solo ocultando enlaces, y se ejecuta después de los límites de sesión.
 - La pantalla tiene dos modos. En modo obligatorio (`account/password_required.html`) es una pantalla aislada, con el estilo del login, sin navegación y con la opción de cerrar sesión. En modo normal (`account/password.html`) usa el layout principal con Bootstrap y el botón "Volver a Mi cuenta".
 
 ## Mi cuenta
@@ -2086,6 +2099,8 @@ session_protection      = strong
 ```
 
 El nombre de la cookie lo fija `create_app` (`security/startup.py`, `session_cookie_name`) desde `v0.8.0`: el de Flask, `session`, delataba con qué está hecha la aplicación. El prefijo `__Host-` hace que el navegador solo la acepte con `Secure`, `Path=/` y sin dominio. El login y el logout vacían la sesión entera.
+
+**La sesión queda atada al navegador** (`session_protection = strong`): Flask-Login guarda una huella de la IP y del User-Agent y, si cambian, descarta la sesión y pide entrar de nuevo con «Tu sesión se cerró porque cambió el navegador o la conexión desde la que entraste.» (la señal `session_protected` de Flask-Login la anota y `login_message`, en `auth/session.py`, elige el aviso; quien nunca entró sigue viendo «Debes iniciar sesión para acceder.»). Así una cookie robada no sirve desde otro equipo, y por eso cambiar de navegador (o activar la emulación de un celular después de entrar) cierra la sesión. Solo pasan por esa protección las peticiones que necesitan saber quién es la persona: un estático, `/health` y una URL sin ruta no cargan al usuario (`is_sessionless_request`), porque las herramientas del navegador piden sus propios archivos con el User-Agent real y cerraban la sesión de quien probaba la vista móvil (`tests/test_session_limits.py` y `tests/test_request_cost.py` lo comprueban).
 
 **Arranque seguro** (`security/startup.py`): con `APP_ENV=production` la aplicación no arranca si la `SECRET_KEY` tiene menos de 32 caracteres o si el modo depuración está activo; en cualquier entorno rechaza el texto de ejemplo del README como clave, y tampoco arranca si los adjuntos o los respaldos quedan dentro de `static` o uno dentro del otro.
 
@@ -2583,7 +2598,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5359 tests (unos 5 min 50 s con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5372 tests (unos 6 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

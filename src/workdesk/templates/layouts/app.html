@@ -234,6 +234,57 @@
 
                 <div class="app-topbar__spacer"></div>
 
+                {# En el móvil la búsqueda se abre desde un botón (docs/11, 31.3). Es un
+                   <details>: funciona sin JavaScript. #}
+                <details class="topbar-search d-md-none">
+                    <summary
+                        class="btn btn-outline-secondary"
+                        aria-label="Abrir la búsqueda"
+                    >
+                        <i
+                            class="bi bi-search"
+                            aria-hidden="true"
+                        ></i>
+                    </summary>
+
+                    <form
+                        class="topbar-search__panel"
+                        method="get"
+                        action="{{ url_for('tickets.list_tickets_page') }}"
+                        role="search"
+                    >
+                        <input
+                            type="hidden"
+                            name="vista"
+                            value="todos"
+                        >
+
+                        <label
+                            class="visually-hidden"
+                            for="mobile-search"
+                        >
+                            Buscar ticket por ID o texto
+                        </label>
+
+                        <input
+                            class="form-control"
+                            id="mobile-search"
+                            name="q"
+                            type="search"
+                            maxlength="100"
+                            placeholder="ID o texto..."
+                            autocomplete="off"
+                        >
+
+                        <button
+                            class="btn btn-primary"
+                            type="submit"
+                        >
+                            Buscar
+                        </button>
+                    </form>
+                </details>
+
                 {# La campana: lleva al centro de notificaciones y muestra cuántas hay
                    sin leer. El número lo calcula el servidor en cada página; con
                    JavaScript se actualiza cada 30 segundos (common/notifications.js). #}
@@ -397,6 +448,10 @@
     <script
         type="module"
         src="{{ url_for('static', filename='js/common/layout.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/table-stack.js') }}"
     ></script>
 
     <script

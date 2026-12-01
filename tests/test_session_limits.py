@@ -292,6 +292,80 @@ def test_user_can_login_again_after_expiration(
     assert client.get("/dashboard").status_code == 200
 
 
+DESKTOP = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0"}
+PHONE = {"User-Agent": "Mozilla/5.0 (Linux; Android 10; K) Chrome/131.0 Mobile"}
+
+
+def test_someone_who_never_signed_in_is_asked_to_sign_in(client):
+    # Ver el login deja en la sesión el token CSRF: una sesión anónima con algo dentro,
+    # que Flask-Login también «protege». No es una sesión perdida.
+    client.get("/login")
+    response = client.get("/workload")
+
+    assert_redirected_to_login(response)
+    page = client.get(response.location).get_data(as_text=True)
+    assert "Debes iniciar sesión para acceder." in page
+    assert "cambió el navegador" not in page
+
+
+def test_a_session_does_not_survive_a_change_of_browser(client, admin_user):
+    """La sesión queda atada al navegador que inició sesión (`session_protection = "strong"`).
+
+    Una cookie robada y usada desde otro navegador no sirve: Flask-Login la descarta. Por eso
+    activar la emulación de un celular en las herramientas del navegador (que cambia el
+    User-Agent) cierra la sesión, y basta con volver a entrar con el navegador nuevo. El login
+    explica qué pasó: «Debes iniciar sesión» confundiría a quien estaba dentro.
+    """
+    client.post(
+        "/login",
+        data={"username": admin_user["username"], "password": admin_user["password"]},
+        headers=DESKTOP,
+    )
+    assert client.get("/workload", headers=DESKTOP).status_code == 200
+
+    response = client.get("/workload", headers=PHONE)
+
+    assert_redirected_to_login(response)
+    page = client.get(response.location, headers=PHONE).get_data(as_text=True)
+    assert "cambió el navegador o la conexión" in page
+    assert "Debes iniciar sesión" not in page
+    assert client.get("/workload", headers=DESKTOP).status_code == 302
+
+    client.post(
+        "/login",
+        data={"username": admin_user["username"], "password": admin_user["password"]},
+        headers=PHONE,
+    )
+    assert client.get("/workload", headers=PHONE).status_code == 200
+
+
+# Lo que piden las herramientas del navegador por su cuenta mientras se emula un celular,
+# con el User-Agent real y la cookie de la página (visto en el log de quien probaba).
+DEVTOOLS_REQUESTS = [
+    "/.well-known/appspecific/com.chrome.devtools.json",
+    "/static/vendor/bootstrap/css/bootstrap.min.css.map",
+    "/static/css/app.css",
+]
+
+
+def test_the_browser_tools_do_not_close_a_session_started_on_an_emulated_phone(
+    client, admin_user
+):
+    """Con el modo celular, el navegador pide sus propios archivos con el User-Agent de
+    escritorio. Esas peticiones no necesitan saber quién es la persona, así que no cargan
+    al usuario ni pasan por la protección de la sesión: no la cierran."""
+    client.post(
+        "/login",
+        data={"username": admin_user["username"], "password": admin_user["password"]},
+        headers=PHONE,
+    )
+
+    for path in DEVTOOLS_REQUESTS:
+        client.get(path, headers=DESKTOP)
+
+    assert client.get("/workload", headers=PHONE).status_code == 200
+
+
 @pytest.mark.parametrize(
     ("config_key", "invalid_value"),
     [

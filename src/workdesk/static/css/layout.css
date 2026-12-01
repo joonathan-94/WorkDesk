@@ -866,3 +866,171 @@ a.hub-card:focus-visible {
     font-weight: 600;
     letter-spacing: 0.03em;
 }
+
+/* --- Estados vacíos (docs/11, sección 34) --------------------------- */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    padding: 28px 16px;
+
+    color: var(--wd-text-muted);
+
+    text-align: center;
+}
+
+/* Cuando el vacío ocupa una pantalla entera, lleva su marco. */
+.empty-state--boxed {
+    border: 1px dashed var(--wd-border-strong);
+    border-radius: var(--wd-radius);
+}
+
+.empty-state__icon {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.empty-state__title {
+    margin: 0;
+
+    color: var(--wd-text-primary);
+
+    font-weight: 600;
+}
+
+.empty-state__text {
+    max-width: 34rem;
+    margin: 0;
+
+    font-size: 0.875rem;
+}
+
+.empty-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+
+    margin-top: 8px;
+}
+
+/* --- Búsqueda en el móvil ------------------------------------------- */
+
+.topbar-search > summary {
+    list-style: none;
+}
+
+.topbar-search > summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Sin el despliegue suave de los demás <details> (theme.css): mientras dura, el contenido aún
+   no se pinta y el foco que se manda al campo se pierde. */
+.topbar-search::details-content {
+    transition: none;
+}
+
+.topbar-search__panel {
+    position: absolute;
+    top: 64px;
+    right: 0;
+    left: 0;
+    z-index: 1030;
+
+    display: flex;
+    gap: 8px;
+
+    padding: 12px 16px;
+
+    border-bottom: 1px solid var(--wd-border);
+
+    background: var(--wd-surface);
+    box-shadow: var(--wd-shadow);
+}
+
+.app-topbar {
+    position: relative;
+}
+
+/* --- Tablas apiladas en el móvil ------------------------------------ */
+
+/* Cada fila es una tarjeta y cada celda lleva delante el nombre de su columna
+   (`data-label`, que escribe common/table-stack.js). Sin JavaScript, la tabla se
+   desplaza de lado. */
+@media (max-width: 767.98px) {
+    .table-stack.is-labelled,
+    .table-stack.is-labelled > tbody,
+    .table-stack.is-labelled > tbody > tr,
+    .table-stack.is-labelled > tbody > tr > td,
+    .table-stack.is-labelled > tbody > tr > th {
+        display: block;
+
+        width: 100%;
+    }
+
+    /* La cabecera sigue ahí para los lectores de pantalla. */
+    .table-stack.is-labelled > thead {
+        position: absolute;
+
+        width: 1px;
+        height: 1px;
+
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .table-stack.is-labelled > tbody > tr {
+        padding: 10px 16px;
+
+        border-bottom: 1px solid var(--wd-border);
+    }
+
+    .table-stack.is-labelled > tbody > tr:last-child {
+        border-bottom: 0;
+    }
+
+    .table-stack.is-labelled > tbody > tr > td,
+    .table-stack.is-labelled > tbody > tr > th {
+        position: relative;
+
+        padding: 3px 0;
+
+        border: 0;
+
+        text-align: left !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    .table-stack.is-labelled > tbody > tr > [data-label] {
+        min-height: 1.8em;
+        padding-left: 42%;
+    }
+
+    .table-stack.is-labelled > tbody > tr > [data-label]::before {
+        content: attr(data-label);
+
+        position: absolute;
+        left: 0;
+
+        width: 40%;
+
+        color: var(--wd-text-muted);
+
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+
+    /* Una celda vacía (una columna sin contenido) no ocupa una línea. */
+    .table-stack.is-labelled > tbody > tr > td:empty {
+        display: none;
+    }
+
+    /* La barra de distribución de la carga de trabajo ocupa lo que haya. */
+    .table-stack.is-labelled .distribution-cell {
+        min-width: 0;
+    }
+}

@@ -66,6 +66,17 @@ def test_the_role_comes_with_the_user_not_in_a_query_of_its_own(client, make_use
     assert "JOIN roles" in statements[0], statements[0]
 
 
+@pytest.mark.parametrize("url", ["/static/css/app.css", "/no-existe", "/health"])
+def test_what_needs_no_person_does_not_load_the_user(client, make_user, url):
+    # Un estático, una URL sin ruta y `/health` no leen la sesión: ni una consulta por el
+    # usuario (antes, cada CSS e imagen lo cargaba) ni la protección de la sesión.
+    login(client, make_user("TECNICO"))
+
+    _response, statements = _statements(client, url)
+
+    assert not any("FROM usuarios" in s for s in statements), statements
+
+
 def test_the_notification_poll_costs_three_queries(client, make_user):
     # La consulta que el navegador repite cada 30 segundos en cada pestaña abierta.
     login(client, make_user("TECNICO"))

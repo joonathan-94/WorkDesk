@@ -1402,6 +1402,12 @@ xxl   1400 px
 - paneles laterales pasan al flujo vertical;
 - búsqueda puede abrirse mediante acción específica.
 
+**Implementación (`v0.9.0`, entrega 5).** Se comprueba en un navegador cada pantalla a 375, 768 y 992 px: ni la página ni una tabla se desplazan de lado.
+
+- **Móvil:** las tablas son una lista de tarjetas; cada celda lleva delante el nombre de su columna (`table-stack`; sin JavaScript, la tabla se desplaza dentro de su recuadro). El listado de tickets tiene sus propias tarjetas.
+- **Búsqueda:** un botón de lupa en la barra superior abre el buscador bajo ella.
+- **Entre 768 y 1199 px:** las celdas van más apretadas y las columnas secundarias se ocultan (categoría y grupo en el listado, pausa en las políticas de SLA, técnicos y fecha en los dashboards, la barra de distribución en la carga de trabajo).
+
 ---
 
 # 32. Accesibilidad
@@ -1502,6 +1508,10 @@ Estados específicos de tickets:
 - Resuelto pendiente de validación;
 - Cerrado;
 - reapertura disponible según reglas.
+
+---
+
+**Estado vacío (`v0.9.0`).** Un componente común (`empty_state`): un icono, qué falta, una explicación breve y, si se puede, la acción que sigue («Crear ticket», «Limpiar filtros»). Distingue «todavía no hay nada» de «nada coincide con los filtros». En una pantalla completa lleva un marco discontinuo; dentro de una tarjeta, no.
 
 ---
 

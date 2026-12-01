@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, kpi_card, state_badge, priority_badge %}
+{% from "_ui_macros.html" import page_header, kpi_card, state_badge, priority_badge, empty_state %}
 
 {% block title %}Dashboard{% endblock %}
 
@@ -111,7 +111,7 @@
 
             {% if data.recent_tickets %}
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-stack table-hover align-middle mb-0">
                         <thead>
                             <tr>
                                 <th scope="col">ID</th>
@@ -119,7 +119,7 @@
                                 <th scope="col">Estado</th>
                                 <th scope="col">Prioridad</th>
                                 <th scope="col">Atendido por</th>
-                                <th scope="col">Actualizado</th>
+                                <th scope="col" class="d-md-none d-xl-table-cell">Actualizado</th>
                             </tr>
                         </thead>
 
@@ -159,7 +159,7 @@
                                             <span class="text-secondary">Sin asignar</span>
                                         {% endif %}
                                     </td>
-                                    <td class="text-nowrap text-secondary small">
+                                    <td class="text-nowrap text-secondary small d-md-none d-xl-table-cell">
                                         {{ ticket.fecha_actualizacion|local_datetime }}
                                     </td>
                                 </tr>
@@ -168,16 +168,14 @@
                     </table>
                 </div>
             {% else %}
-                <div class="card-body text-center text-secondary">
-                    <p class="mb-2">Todavía no tienes tickets.</p>
-
+                {% call empty_state("Todavía no tienes tickets.", "Cuando pidas ayuda, el ticket y su avance aparecerán aquí.", icon="ticket-perforated") %}
                     <a
                         class="btn btn-primary"
                         href="{{ url_for('tickets.new_ticket') }}"
                     >
                         Crear mi primer ticket
                     </a>
-                </div>
+                {% endcall %}
             {% endif %}
         </section>
 
@@ -222,9 +220,7 @@
                     {% endfor %}
                 </ul>
             {% else %}
-                <div class="card-body text-center text-secondary">
-                    No tienes notificaciones.
-                </div>
+                {{ empty_state("No tienes notificaciones.", icon="bell") }}
             {% endif %}
         </section>
     </div>
