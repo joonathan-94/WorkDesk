@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, breadcrumb, active_badge, priority_badge %}
+{% from "_ui_macros.html" import page_header, breadcrumb, active_badge, priority_badge, empty_state %}
 
 {% block title %}{{ screen.title }}{% endblock %}
 
@@ -121,7 +121,7 @@
     {% if items %}
         <div class="card">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-stack table-hover align-middle mb-0">
                     <thead>
                         <tr>
                             {% for key in screen.columns %}
@@ -177,8 +177,6 @@
             </div>
         </div>
     {% else %}
-        <p class="text-center text-secondary border rounded p-4 mb-0">
-            {{ screen.empty_message }}
-        </p>
+        {{ empty_state(screen.empty_message, icon="list-ul", boxed=True) }}
     {% endif %}
 {% endblock %}

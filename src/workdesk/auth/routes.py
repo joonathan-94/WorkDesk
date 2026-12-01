@@ -36,10 +36,10 @@ from .security import (
     reset_login_failures,
 )
 from .session import (
-    EXEMPT_ENDPOINTS,
     PASSIVE_ENDPOINTS,
     PASSWORD_CHANGE_ALLOWED_ENDPOINTS,
     PASSWORD_CHANGE_ENDPOINT,
+    is_sessionless_request,
     session_has_expired,
     start_session_clock,
     touch_session,
@@ -49,7 +49,7 @@ from .session import (
 @bp.before_app_request
 def enforce_session_limits():
     """Aplica la inactividad y la duración máxima a toda petición."""
-    if request.endpoint in EXEMPT_ENDPOINTS:
+    if is_sessionless_request():
         return None
 
     if not current_user.is_authenticated:
@@ -98,6 +98,9 @@ def require_password_change():
     pantalla de cambio de contraseña, el cierre de sesión y las rutas
     técnicas. Se ejecuta después de `enforce_session_limits`.
     """
+    if is_sessionless_request():
+        return None
+
     if not current_user.is_authenticated:
         return None
 

@@ -53,3 +53,12 @@ if (toggle && toggleLabel) {
         savePreference(collapsed);
     });
 }
+
+// La búsqueda del móvil: al abrirla, el cursor va al campo.
+const mobileSearch = document.querySelector(".topbar-search");
+
+mobileSearch?.addEventListener("toggle", () => {
+    if (mobileSearch.open) {
+        mobileSearch.querySelector("input[type=search]").focus();
+    }
+});

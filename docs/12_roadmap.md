@@ -1501,7 +1501,7 @@ La UI completa de restauración no es requisito prioritario de esta fase.
 **Semana:** 11  
 **Versión:** `v0.9.0`
 
-**Estado de ejecución:** en curso. Nueve entregas planificadas; las cuatro primeras, hechas.
+**Estado de ejecución:** en curso. Nueve entregas planificadas; las cinco primeras, hechas.
 
 Aunque el Design System debe aplicarse durante todo el proyecto, esta fase realizará la revisión global.
 
@@ -1511,7 +1511,7 @@ Aunque el Design System debe aplicarse durante todo el proyecto, esta fase reali
 2. **Tokens y tema oscuro preparado** ✓: los 95 colores escritos a mano pasan a tokens `--wd-*` (de 20 a 75, agrupados por función) y Bootstrap toma sus colores de ellos. El tema claro no cambia: capturas idénticas, ningún color calculado distinto en 13 416 elementos y las 605 declaraciones resuelven al mismo valor. Un ensayo del tema oscuro en el navegador da otro valor a cada token en cada pantalla y comprueba que todo lo sigue, salvo los componentes de Bootstrap con paleta propia, que pasan a la entrega 4. Sin migraciones.
 3. **Color de los estados (RF-118)** ✓: estados y prioridades guardan un tono de una paleta cerrada de ocho, no un hexadecimal, y la insignia, los reportes y la carga de trabajo lo leen de ahí (antes cada uno decidía por el código, y no coincidían). El Administrador elige el tono de cada estado, nunca el de otro ni el rojo; «Nuevo» pasa a azul grisáceo. Con una migración.
 4. **Accesibilidad** ✓: contraste AA en cada pantalla (la primera auditoría encontró 670 textos por debajo, ahora ninguno), campos con borde visible, foco sólido, la ayuda y el error de cada campo asociados a él, «Saltar al contenido», controles de al menos 24 px o bien separados y «reducir movimiento». Los componentes de Bootstrap con paleta propia pasaron a los tokens. Sin migraciones.
-5. **Responsive y estados vacíos:** cada pantalla a 375, 768 y 1280 px sin desplazamiento horizontal, un componente común de estado vacío y la búsqueda en móvil.
+5. **Responsive y estados vacíos** ✓: cada pantalla a 375, 768 y 992 px sin desplazamiento horizontal (antes, ocho desplazaban toda la página en el móvil), las tablas como tarjetas, un componente común de estado vacío y la búsqueda en móvil. Sin migraciones.
 6. **Respuesta inmediata:** el botón «Guardando…» que impide el doble envío, los avisos de éxito como toast y el selector de archivos con arrastrar y soltar.
 7. **Pestañas del detalle del ticket** (Actividad, Archivos, Historial, Relaciones y Conocimiento), con la pestaña en la dirección de la página y lo recién publicado resaltado.
 8. **Confirmaciones en un modal**, como mejora progresiva sobre las pantallas de confirmación de siempre.
@@ -1571,6 +1571,13 @@ Pedida antes de la entrega 4. El logotipo abierto se veía chico (el isotipo, m�
 - **Bootstrap, del todo en los tokens:** los componentes con paleta propia (avisos, pestañas, paginación, casillas, `table-light`, la cruz de cerrar...) toman sus colores de los tokens, y el ensayo del tema oscuro ya no tiene excepciones.
 - **Formularios y teclado:** la ayuda de cada campo asociada a él, un solo patrón en «Mostrar contraseña» y «Saltar al contenido» visible y sin desplazar la página.
 - **Movimiento:** tokens de duración y «reducir movimiento» global; los `<details>` se abren suaves.
+
+### Responsive y estados vacíos (entrega 5)
+
+- **Medido** con los cuatro roles a 375, 768, 992 y 1280 px: ocho pantallas desplazaban toda la página en el móvil y veinte tenían tablas que moverse de lado. Ahora, ninguna.
+- **El desborde** era un texto para lectores de pantalla que se escapaba del contenedor de su tabla.
+- **Tablas:** tarjetas en el móvil, columnas secundarias ocultas entre 768 y 1199 px.
+- **Estado vacío** común y **búsqueda** en el móvil.
 
 ### Revisar
 

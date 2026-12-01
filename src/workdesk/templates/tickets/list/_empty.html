@@ -1,33 +1,34 @@
-<div class="text-center text-secondary border rounded p-4">
-    {% if is_filtered %}
-        <p class="mb-2">No se encontraron tickets con esos criterios.</p>
-
+{% from "_ui_macros.html" import empty_state %}
+{% if is_filtered %}
+    {% call empty_state("No se encontraron tickets con esos criterios.", "Prueba con otra búsqueda o quita algún filtro.", icon="search", boxed=True) %}
         <a
             class="btn btn-outline-secondary btn-sm"
             href="{{ url_for(list_url, vista=tab) }}"
         >
             Limpiar filtros
         </a>
+    {% endcall %}
+{% else %}
+    {% if tab == 'abiertos' %}
+        {% set message = "No hay tickets abiertos." %}
+    {% elif tab == 'cerrados' %}
+        {% set message = "No hay tickets cerrados." %}
+    {% elif is_staff %}
+        {% set message = "Todavía no hay tickets registrados." %}
     {% else %}
-        <p class="mb-2">
-            {% if tab == 'abiertos' %}
-                No hay tickets abiertos.
-            {% elif tab == 'cerrados' %}
-                No hay tickets cerrados.
-            {% elif is_staff %}
-                Todavía no hay tickets registrados.
-            {% else %}
-                Todavía no tienes tickets.
-            {% endif %}
-        </p>
+        {% set message = "Todavía no tienes tickets." %}
+    {% endif %}
 
-        {% if tab != 'cerrados' %}
+    {% if tab == 'cerrados' %}
+        {{ empty_state(message, "Los tickets resueltos y cerrados aparecerán aquí.", icon="archive", boxed=True) }}
+    {% else %}
+        {% call empty_state(message, icon="inbox", boxed=True) %}
             <a
                 class="btn btn-primary btn-sm"
                 href="{{ url_for('tickets.new_ticket') }}"
             >
                 Crear ticket
             </a>
-        {% endif %}
+        {% endcall %}
     {% endif %}
-</div>
+{% endif %}

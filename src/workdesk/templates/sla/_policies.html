@@ -27,14 +27,14 @@
 
     {% if policy_rows %}
         <div class="table-responsive">
-            <table class="table align-middle mb-0">
+            <table class="table table-stack align-middle mb-0">
                 <thead>
                     <tr>
                         <th scope="col">Prioridad</th>
                         <th scope="col">Primera respuesta</th>
                         <th scope="col">Resolución</th>
                         <th scope="col">Umbral de aviso</th>
-                        <th scope="col">Pausa en «{{ on_hold_name }}»</th>
+                        <th scope="col" class="d-md-none d-xl-table-cell">Pausa en «{{ on_hold_name }}»</th>
                         <th scope="col">Estado</th>
                         <th scope="col">
                             <span class="visually-hidden">Acciones</span>
@@ -75,7 +75,7 @@
                                     {% endif %}
                                 </td>
 
-                                <td>{{ 'Sí' if policy.pausa_en_espera else 'No' }}</td>
+                                <td class="d-md-none d-xl-table-cell">{{ 'Sí' if policy.pausa_en_espera else 'No' }}</td>
 
                                 <td>
                                     {% if policy.activo %}
@@ -87,10 +87,11 @@
                             {% else %}
                                 <td
                                     class="text-secondary"
-                                    colspan="4"
+                                    colspan="3"
                                 >
                                     Sin objetivos: esta prioridad no tiene SLA.
                                 </td>
+                                <td class="d-md-none d-xl-table-cell"></td>
 
                                 <td>
                                     <span class="badge badge-soft badge-soft-warning">Sin definir</span>

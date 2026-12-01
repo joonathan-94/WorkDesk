@@ -140,6 +140,7 @@ La fase `v0.2.0` completó:
 - los tokens (entrega 2): los 95 colores escritos a mano son tokens con su mismo valor, el tema claro no cambia (comprobado con capturas, colores calculados y declaraciones resueltas) y un ensayo del tema oscuro en el navegador recorre cada pantalla; la suite pasa a 5284 tests.
 - el color de los estados (entrega 3): estados y prioridades guardan un tono de una paleta cerrada, que el Administrador elige para cada estado y que todo lo que pinta lee de la base; «Nuevo» se distingue de «Cerrado»; con una migración; la suite pasa a 5315 tests.
 - la accesibilidad (entrega 4): contraste AA en cada pantalla, comprobado por una auditoría en el navegador, campos visibles, foco sólido y formularios mejor descritos; la suite pasa a 5359 tests.
+- el responsive (entrega 5): ninguna pantalla se desplaza de lado, las tablas son tarjetas en el móvil, un estado vacío común y la búsqueda en móvil; la suite pasa a 5372 tests.
 
 ## Implementado en `v0.8.0`
 
@@ -382,7 +383,8 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
 | 2 | Tokens y tema oscuro preparado | Integrada (PR #79) | 5284 |
 | 3 | Color de los estados | Integrada (PR #80) | 5315 |
 | — | Barra lateral (fuera del plan) | Integrada (PR #81) | 5317 |
-| 4 | Accesibilidad | En revisión | 5359 |
+| 4 | Accesibilidad | Integrada (PR #82) | 5359 |
+| 5 | Responsive y estados vacíos | En revisión | 5372 |
 
 - **Entrega 1, revisión previa.** Primero se midió.
   - **Un sondeo de casos límite** (un esquema propio de `workdesk_test` con los 108 tickets de demostración y unas 150 peticiones con valores extremos) encontró errores 500 en unas veinte pantallas. Las causas fueron tres: un número que no cabe en un `bigint` (en la ruta, en la página o en el campo oculto de la versión), el carácter nulo (en la búsqueda, en los formularios y en el inicio de sesión) y una fecha cuyo día siguiente no existe. Cada familia se arregló en un solo lugar (el conversor de las rutas, los ayudantes de `query_params.py`, el campo numérico de los formularios y un rechazo con 400 antes de leer la petición), y un test recorre todas las rutas con un número.
@@ -421,6 +423,12 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
   - **El gris secundario no podía ser uno solo:** #64748b cumple sobre una tarjeta y no sobre el fondo. Se hizo contextual: cada superficie fija `--wd-text-muted`. Resultó que las listas pintan el color del fondo también dentro de las tarjetas, así que van con el gris del fondo.
   - **Un artefacto de la prueba:** el ensayo del tema oscuro, al devolver los tokens a su valor, disparaba otra vez las transiciones de color, y la auditoría leía la barra lateral a mitad de camino (1,13:1). Ahora el ensayo termina las animaciones también al final.
   - **Una mutación sobrevivió al principio:** sin el estilo de «Saltar al contenido» el enlace se seguía viendo, porque Bootstrap ya lo muestra. Lo que el estilo evita es que empuje la página, y eso es lo que comprueba ahora la prueba. Las 14 mutaciones se detectan.
+- **Entrega 5, responsive y estados vacíos.**
+  - **La causa del desborde de página** no se veía mirando las tablas: su caja ya se desplazaba. Eran los textos para lectores de pantalla, que al ser absolutos y no tener un ancestro posicionado ensanchaban todo el documento.
+  - **Apilar con el nombre de columna** se hace con un script que copia la cabecera, en lugar de escribir `data-label` en unas treinta plantillas: una columna condicional (el SLA, el técnico) no puede quedar sin rótulo.
+  - **Lo que enseñaron las mutaciones:** tres sobrevivieron porque las pruebas no miraban lo que decían: `get_by_role` de Playwright lee el HTML y no ve la pérdida de semántica (se miran los atributos), un panel recortado conserva su tamaño (se mira qué hay bajo su centro) y el desborde solo existía sin JavaScript (la prueba recorre las pantallas que fallaban).
+  - **Un error propio:** quité como «innecesario» el CSS que apaga el despliegue suave del buscador; con la transición, el contenido aún no está pintado cuando se le manda el foco y se pierde. La prueba lo detectó y ahora hay una mutación para ello.
+  - **Probando en modo celular, cada clic llevaba al login, y la primera explicación fue equivocada.** Primero se atribuyó solo a la protección de la sesión (`session_protection = "strong"`, que la ata al User-Agent): activar el modo celular después de entrar la cierra, a propósito. Una prueba con Edge emulando un teléfono recorría el menú sin problemas, pero quien probaba seguía cayendo al login aun entrando ya en modo celular. El log (se añadió una línea por cada sesión descartada, con la petición y el navegador) mostró la causa: las herramientas del navegador piden por su cuenta `/.well-known/appspecific/com.chrome.devtools.json` y los `.map` de Bootstrap con el User-Agent real de escritorio y la cookie de la página, y WorkDesk cargaba al usuario en toda petición, también en esas. La prueba automática no abría las herramientas, por eso no lo veía. Ahora un estático, `/health` y una URL sin ruta no cargan al usuario (`is_sessionless_request`): la protección sigue intacta en las pantallas y cada CSS o imagen deja de consultar la base. El mismo log destapó otro error del aviso nuevo («tu sesión se cerró porque cambió el navegador»): Flask-Login también protege una sesión anónima que solo guarda el token CSRF del login, así que se habría mostrado a quien nunca entró; ahora solo cuenta una cookie que traía una sesión iniciada. La prueba del navegador hace ahora esas mismas peticiones antes de recorrer el menú. Ocho mutaciones (las peticiones sin ruta o los estáticos cargando al usuario, el aviso para una sesión anónima, la protección en `"basic"`, sin la señal y sin el aviso) se detectan.
 
 ## Hito completado: v0.8.0
 

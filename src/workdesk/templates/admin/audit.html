@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, pagination_nav, export_buttons %}
+{% from "_ui_macros.html" import page_header, pagination_nav, export_buttons, empty_state %}
 
 {% block title %}Auditoría{% endblock %}
 
@@ -186,7 +186,7 @@
     {% if pagination.items %}
         <div class="card">
             <div class="table-responsive">
-                <table class="table align-middle mb-0 audit-table">
+                <table class="table table-stack align-middle mb-0 audit-table">
                     <thead>
                         <tr>
                             <th scope="col">Fecha</th>
@@ -312,8 +312,6 @@
 
         {{ pagination_nav(pagination, 'admin.audit', params) }}
     {% else %}
-        <p class="text-center text-secondary border rounded p-4 mb-0">
-            No hay registros con esos criterios.
-        </p>
+        {{ empty_state("No hay registros con esos criterios.", "Prueba con otro período o quita algún filtro.", icon="search", boxed=True) }}
     {% endif %}
 {% endblock %}

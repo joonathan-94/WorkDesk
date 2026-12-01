@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, state_badge, priority_badge %}
+{% from "_ui_macros.html" import page_header, state_badge, priority_badge, empty_state %}
 
 {% block title %}Reasignación{% endblock %}
 
@@ -143,10 +143,8 @@
         {% endif %}
 
         {% if not tickets %}
-            <div class="card card-body text-center text-secondary">
-                {{ who.nombre }} {{ who.apellido }} no tiene tickets activos
-                {% if filters.prioridad or filters.estado or filters.grupo %}con esos filtros{% endif %}.
-            </div>
+            {% set suffix = " con esos filtros" if filters.prioridad or filters.estado or filters.grupo else "" %}
+            {{ empty_state(who.nombre ~ " " ~ who.apellido ~ " no tiene tickets activos" ~ suffix ~ ".", icon="inbox", boxed=True) }}
         {% else %}
             <form
                 method="post"
@@ -182,7 +180,7 @@
                     {% endif %}
 
                     <div class="table-responsive">
-                        <table class="table align-middle mb-0">
+                        <table class="table table-stack align-middle mb-0">
                             <thead>
                                 <tr>
                                     <th scope="col">

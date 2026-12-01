@@ -516,3 +516,23 @@ summary:focus-visible,
         block-size: auto;
     }
 }
+
+/* Un texto solo para lectores de pantalla es `position: absolute`: sin un ancestro posicionado
+   se escapa del desplazamiento de su tabla y ensancha toda la página en el móvil. */
+.table-responsive {
+    position: relative;
+}
+
+/* Entre el móvil y el escritorio, las tablas van algo más apretadas para caber sin
+   desplazarse de lado (docs/11, 31.2). */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .table > :not(caption) > * > * {
+        padding-right: 0.35rem;
+        padding-left: 0.35rem;
+    }
+
+    .table .btn-sm {
+        padding-right: 0.4rem;
+        padding-left: 0.4rem;
+    }
+}

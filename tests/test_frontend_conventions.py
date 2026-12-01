@@ -264,6 +264,27 @@ LIGHT_THEME = {
 }
 
 
+def test_every_data_table_reads_as_cards_on_a_phone():
+    """Toda tabla lleva `table-stack`, para que common/table-stack.js la convierta en tarjetas
+    en el móvil. La excepción es el listado de tickets, que tiene sus propias tarjetas."""
+    missing = [
+        path.relative_to(TEMPLATES).as_posix()
+        for path in _templates()
+        if path.relative_to(TEMPLATES).as_posix() != "tickets/list/_results.html"
+        for tag in re.findall(r"<table\b[^>]*>", _read(path))
+        if "table-stack" not in tag
+    ]
+
+    assert missing == []
+
+
+def test_empty_lists_use_the_common_component():
+    """Los vacíos de pantalla usan `empty_state` (`_ui_macros.html`), no un recuadro suelto."""
+    loose = re.compile(r"""class="[^"]*text-center text-secondary border rounded""")
+
+    assert _matching(_templates(), loose) == []
+
+
 def test_the_light_theme_is_the_approved_one():
     tokens = _defined_tokens()
     colors = {name: value for name, value in tokens.items() if _SHEET_COLOR.search(value)}

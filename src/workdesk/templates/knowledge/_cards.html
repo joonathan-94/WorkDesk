@@ -1,3 +1,4 @@
+{% from "_ui_macros.html" import empty_state %}
 {# Tarjetas y filas de artículos que comparten la portada y los relacionados. #}
 
 {% macro article_list(articles, empty_text) %}
@@ -19,7 +20,9 @@
             {% endfor %}
         </ul>
     {% else %}
-        <p class="text-secondary mb-0">{{ empty_text }}</p>
+        {% if empty_text %}
+            {{ empty_state(empty_text, icon="book") }}
+        {% endif %}
     {% endif %}
 {% endmacro %}
 

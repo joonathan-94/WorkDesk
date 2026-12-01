@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from flask import session
+from flask import current_app, g, request, session
 from sqlalchemy.orm import joinedload
 
 from .. import settings
@@ -14,6 +14,20 @@ SESSION_ACTIVITY_KEY = "session_last_activity"
 # Rutas técnicas que no cuentan como actividad del usuario
 # ni deben provocar la expiración de su sesión.
 EXEMPT_ENDPOINTS = frozenset({"static", "system.health"})
+
+
+def is_sessionless_request() -> bool:
+    """Una petición que no necesita saber quién es la persona: un archivo estático,
+    `/health` o una URL que no corresponde a ninguna ruta (`endpoint` es `None`).
+
+    En ellas nada lee `current_user`, porque leerlo carga al usuario y con él la
+    protección de la sesión (`session_protection = "strong"`): las herramientas del
+    navegador piden sus propios archivos (`/.well-known/appspecific/...`, los `.map`) con el
+    User-Agent real aunque emulen un celular, y con la cookie de la página. Si esas peticiones
+    cargaran al usuario, cerrarían la sesión de quien está probando la vista móvil. Además,
+    un archivo estático no consulta la base de datos.
+    """
+    return request.endpoint is None or request.endpoint in EXEMPT_ENDPOINTS
 
 # Consultas que el navegador hace solo, sin que la persona haga nada (hoy, el contador de
 # la campana de notificaciones, cada 30 segundos). Se comprueban como cualquier petición:
@@ -29,6 +43,46 @@ PASSWORD_CHANGE_ALLOWED_ENDPOINTS = EXEMPT_ENDPOINTS | {
     PASSWORD_CHANGE_ENDPOINT,
     "auth.logout",
 }
+
+# La sesión queda atada al navegador y a la conexión que iniciaron sesión
+# (`session_protection = "strong"`): si cambian, Flask-Login la descarta, así una cookie
+# robada no sirve desde otro equipo. «Debes iniciar sesión» confundiría a quien estaba
+# dentro hace un momento (por ejemplo, al emular un celular en las herramientas del
+# navegador, que cambia el User-Agent): el login le dice qué pasó.
+SESSION_PROTECTED_MESSAGE = (
+    "Tu sesión se cerró porque cambió el navegador o la conexión desde la que entraste. "
+    "Inicia sesión nuevamente."
+)
+
+
+def note_session_protected(sender, **extra) -> None:
+    """Receptor de la señal `session_protected` de Flask-Login: anota que esta petición
+    perdió una sesión iniciada por haber cambiado de navegador o de conexión.
+
+    Flask-Login también la emite con una sesión anónima que guarda algo (el token CSRF del
+    formulario de login, un aviso pendiente): eso no es una sesión perdida y no se anota.
+    Como al emitirla ya borró la identidad de la sesión, se mira la cookie tal como llegó.
+
+    Deja en el log qué petición fue y con qué navegador llegó, para saber cuál trajo otra
+    huella. Nunca la cookie."""
+    sent = current_app.session_interface.open_session(current_app, request)
+
+    if not sent or "_user_id" not in sent:
+        return
+
+    g.session_protection_tripped = True
+    current_app.logger.warning(
+        "Sesión descartada por cambio de navegador o conexión: %s %r, ip=%s, navegador=%r",
+        request.method,
+        request.path,
+        request.remote_addr,
+        request.user_agent.string[:255],
+    )
+
+
+def login_message(message: str) -> str:
+    """El aviso del login (`localize_callback` de Flask-Login)."""
+    return SESSION_PROTECTED_MESSAGE if g.get("session_protection_tripped") else message
 
 
 def load_user(session_id: str) -> User | None:

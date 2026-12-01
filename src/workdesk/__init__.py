@@ -1,11 +1,12 @@
 import os
 
 from flask import Flask, request
+from flask_login.signals import session_protected
 
 from .account import bp as account_bp
 from .admin import bp as admin_bp
 from .auth import bp as auth_bp
-from .auth.session import load_user
+from .auth.session import load_user, login_message, note_session_protected
 from .catalogs import bp as catalogs_bp
 from .cli import register_commands
 from .config import Config
@@ -90,6 +91,8 @@ def create_app(
     login_manager.login_view = "auth.login"
     login_manager.login_message = "Debes iniciar sesión para acceder."
     login_manager.login_message_category = "warning"
+    login_manager.localize_callback = login_message
+    session_protected.connect(note_session_protected)
 
     register_commands(app)
     register_error_handlers(app)

@@ -14,11 +14,11 @@
                     {% if show_sla %}
                         <th scope="col">SLA</th>
                     {% endif %}
-                    <th scope="col">Categoría</th>
+                    <th scope="col" class="d-none d-xl-table-cell">Categoría</th>
                     {% if is_staff %}
                         <th scope="col">Solicitante(s)</th>
                         <th scope="col">Técnico(s)</th>
-                        <th scope="col">Grupo</th>
+                        <th scope="col" class="d-none d-xl-table-cell">Grupo</th>
                     {% endif %}
                     <th scope="col">Actualizado</th>
                 </tr>
@@ -48,11 +48,11 @@
                         {% if show_sla %}
                             <td>{{ sla_badge(slas[ticket.id]) }}</td>
                         {% endif %}
-                        <td>{{ ticket.categoria.nombre }}</td>
+                        <td class="d-none d-xl-table-cell">{{ ticket.categoria.nombre }}</td>
                         {% if is_staff %}
                             <td>{{ requesters_summary(ticket) }}</td>
                             <td>{{ technicians_summary(ticket) }}</td>
-                            <td>
+                            <td class="d-none d-xl-table-cell">
                                 {% if ticket.grupo %}
                                     {{ ticket.grupo.nombre }}
                                 {% else %}

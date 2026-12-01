@@ -265,7 +265,7 @@
         </div>
 
         <div class="table-responsive">
-            <table class="table align-middle mb-0">
+            <table class="table table-stack align-middle mb-0">
                 <thead>
                     <tr>
                         <th scope="col">Técnico</th>
@@ -280,7 +280,7 @@
                         <th scope="col" class="text-end">Sin actividad</th>
                         {% endif %}
                         <th scope="col" class="text-end">Resueltos</th>
-                        <th scope="col">Distribución</th>
+                        <th scope="col" class="d-md-none d-xl-table-cell">Distribución</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -320,7 +320,7 @@
                             <td class="text-end">{{ count_link(row.inactive, list_link(tecnico=who.id, sin_actividad=1), 'sin actividad reciente') }}</td>
                             {% endif %}
                             <td class="text-end">{{ count_link(row.resolved, list_link(tecnico=who.id, estado=resolved_id), 'resueltos') }}</td>
-                            <td class="distribution-cell">
+                            <td class="distribution-cell d-md-none d-xl-table-cell">
                                 {% if row.active %}
                                     {% set segments = distribution(row) %}
                                     <div
@@ -359,7 +359,7 @@
 
         <div class="card-footer small text-secondary">
             {% for priority in data.priorities|reverse %}
-                <span class="legend-item">
+                <span class="legend-item d-md-none d-xl-inline-flex">
                     <span class="distribution-segment wd-fill-{{ priority.tono }} legend-swatch"></span>
                     {{ priority.nombre }}
                 </span>
@@ -376,7 +376,7 @@
         </div>
 
         <div class="table-responsive">
-            <table class="table align-middle mb-0">
+            <table class="table table-stack align-middle mb-0">
                 <thead>
                     <tr>
                         <th scope="col">Grupo</th>
