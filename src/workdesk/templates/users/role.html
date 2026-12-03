@@ -1,10 +1,17 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
 {% from "_form_macros.html" import select_field, textarea_field %}
 
 {% block title %}Cambiar rol{% endblock %}
 
 {% block content %}
+    {{ breadcrumb([
+        ("Administración", url_for('admin.index')),
+        ("Usuarios", url_for('users.list_users_page')),
+        (user.nombre ~ " " ~ user.apellido, url_for('users.detail', user_id=user.id)),
+        ("Cambiar rol", None),
+    ]) }}
+
     {{ page_header(
         "Cambiar rol",
         user.nombre ~ " " ~ user.apellido ~ " · rol actual: " ~ user.rol.nombre,

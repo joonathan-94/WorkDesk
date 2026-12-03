@@ -134,7 +134,7 @@ La fase `v0.2.0` completó:
 
 ---
 
-## En curso: `v0.9.0`
+## Implementado en `v0.9.0`
 
 - la revisión previa (entrega 1): lo que llega del navegador ya no llega crudo a una consulta (unas veinte pantallas respondían 500 con un número enorme, el carácter nulo o una fecha en el límite), todo el JavaScript en módulos (la casilla «marcar todos» de la reasignación nunca había funcionado), la política de contenido sin estilos en línea, la caché con huella de los estáticos, la barra lateral sin animarse al cargar, los catálogos en 21 consultas en lugar de 62 y los tests en un navegador de verdad; la suite pasa de 5188 a 5277 tests.
 - los tokens (entrega 2): los 95 colores escritos a mano son tokens con su mismo valor, el tema claro no cambia (comprobado con capturas, colores calculados y declaraciones resueltas) y un ensayo del tema oscuro en el navegador recorre cada pantalla; la suite pasa a 5284 tests.
@@ -143,6 +143,7 @@ La fase `v0.2.0` completó:
 - el responsive (entrega 5): ninguna pantalla se desplaza de lado, las tablas son tarjetas en el móvil, un estado vacío común y la búsqueda en móvil; la suite pasa a 5372 tests.
 - el rediseño (entrega 6, que absorbe la 7): una pasada visual sobre todo el sistema, toasts y «Guardando…», pestañas en el detalle del ticket, archivos comprimidos con vista previa, visor de imágenes, subida con progreso y «descargar todo», la base de conocimiento rediseñada y sus sugerencias al crear un ticket (EVO-01); sin nada externo; la suite pasa a 5427 tests.
 - los modales (entrega 8): las confirmaciones se abren en un modal que muestra la pantalla de siempre, con los errores en el mismo modal; de paso se corrigió la subida con progreso de la entrega 6, que dejaba la página sin JavaScript; la suite pasa a 5442 tests.
+- el cierre (entrega 9): la hoja de estilos principal partida en estructura, componentes y archivos, el CSS sin uso fuera, la ruta de navegación coherente en toda la administración, la documentación alineada con lo construido y la escala medida con unos 20 000 tickets y 5000 artículos; la suite cierra la fase con 5447 tests.
 
 ## Implementado en `v0.8.0`
 
@@ -371,7 +372,7 @@ Entrega por entrega:
 
 - **Entrega 10, cierre de la fase:** se midió a escala (unos 20 000 tickets, 5000 artículos y 24 000 avisos: ninguna pantalla pasa del medio segundo), se recorrieron 162 pantallas con los cuatro roles buscando errores del servidor y de accesibilidad, y se comparó cada requisito con el código. La matriz encontró la ubicación obligatoria (RF-019), que se hizo; el recorrido, dos selectores de Grupos con el mismo `id`; y la revisión, tres formas distintas de escribir un tamaño de archivo (una mostraba «0 MB»), `sla-status` equivocado con el SLA apagado y dos comandos que fallaban en Windows al redirigir su salida. Todo con su prueba, y la documentación cerrada con la matriz de trazabilidad (`docs/12`, fase 7). La suite pasó de 4657 a 4681 tests.
 
-## Hito en curso: v0.9.0
+## Hito completado: v0.9.0
 
 ```text
 v0.9.0 — Calidad visual, responsive y accesibilidad
@@ -388,7 +389,8 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
 | 4 | Accesibilidad | Integrada (PR #82) | 5359 |
 | 5 | Responsive y estados vacíos | Integrada (PR #83) | 5372 |
 | 6 | Rediseño, archivos y sugerencias (absorbe la 7) | Integrada (PR #84) | 5427 |
-| 8 | Confirmaciones en un modal | En revisión | 5442 |
+| 8 | Confirmaciones en un modal | Integrada (PR #85) | 5442 |
+| 9 | Cierre de la fase | En revisión | 5447 |
 
 - **Entrega 1, revisión previa.** Primero se midió.
   - **Un sondeo de casos límite** (un esquema propio de `workdesk_test` con los 108 tickets de demostración y unas 150 peticiones con valores extremos) encontró errores 500 en unas veinte pantallas. Las causas fueron tres: un número que no cabe en un `bigint` (en la ruta, en la página o en el campo oculto de la versión), el carácter nulo (en la búsqueda, en los formularios y en el inicio de sesión) y una fecha cuyo día siguiente no existe. Cada familia se arregló en un solo lugar (el conversor de las rutas, los ayudantes de `query_params.py`, el campo numérico de los formularios y un rechazo con 400 antes de leer la petición), y un test recorre todas las rutas con un número.
@@ -456,6 +458,13 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
   - **Un riesgo que se cerró a propósito:** el «plan B» de reenviar el formulario de forma normal solo vale si nada se guardó. Si la respuesta llega de otra dirección, ya se guardó, y se navega sin reenviar; una prueba exige que el archivo subido aparezca una sola vez.
   - **Detalles del modal:** los `id` del contenido llevan un prefijo (el detalle del ticket tiene campos propios y una etiqueta podría apuntar al equivocado), los scripts que la pantalla necesita y la página no tenía se cargan al abrirla, y soltar el ratón sobre el fondo después de seleccionar texto ya no cierra el modal.
   - **Las mutaciones** (18) se detectan todas salvo una equivalente (quitar el `no-store` de la redirección como dato, que las cabeceras de seguridad ya ponen). Dos sobrevivieron al principio porque las pruebas miraban mal. Sin su manejador, «Cancelar» navegaba al mismo ticket: el modal «desaparecía» y la dirección era la misma, así que la prueba pasaba; ahora marca la página y exige que siga siendo la misma. La devolución del foco la hace el `<dialog>` nativo cuando el enlace sigue visible; lo que agrega el script es el caso del menú «Más acciones», que la prueba no ejercitaba y ahora sí.
+- **Entrega 9, cierre de la fase.** Como en los cierres anteriores, primero se midió y después se cambió, solo donde la medida o la lectura lo justificaba.
+  - **El CSS que creció con el rediseño:** `layout.css` pasaba de 2000 líneas y cargaba en todas las pantallas la subida de archivos y el visor, que solo usan dos. Se partió en estructura, componentes y archivos moviendo las secciones tal cual, y una comparación regla por regla (379 antes, 379 después) confirmó que nada cambió. Un recorrido de cada clase contra plantillas, scripts y Python encontró tres restos del propio rediseño.
+  - **Las capturas encontraron lo que ninguna prueba veía:** Usuarios y Auditoría, módulos anteriores a la convención, no tenían la ruta «Administración / …»; el Supervisor veía una ruta de un solo elemento encima de un título igual, y una pantalla del ticket no mostraba su número en el subtítulo. Ahora un test exige la ruta a toda pantalla del hub.
+  - **La documentación contra el código, frase por frase:** `docs/11` todavía pedía los avisos arriba a la derecha, *skeletons* y un panel lateral, y siete notas de fases anteriores daban por pendientes las pestañas, los modales o el color de los estados. Ninguna se borró: cada una quedó con hacia dónde evolucionó y por qué.
+  - **La escala** con unos 20 000 tickets y 5000 artículos no pidió nada: el detalle del ticket con su tarjeta del solicitante (también la de una persona con cientos de tickets) tarda unos 28 ms y las sugerencias menos de 11.
+  - **Un velo que parecía claro:** en las capturas, el fondo del modal se veía más suave de lo esperado. Medido en el navegador, era el negro al 50 % previsto: el fondo de la aplicación es muy claro.
+  - **Las 6 mutaciones del cierre se detectan.** Una prueba nueva cubre lo que la partición del CSS dejaba a la intemperie: si el detalle o «Crear ticket» perdieran su hoja, seguirían funcionando y solo se verían mal, y ninguna prueba lo habría notado.
 
 ## Hito completado: v0.8.0
 

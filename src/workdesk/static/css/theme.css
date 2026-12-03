@@ -59,7 +59,7 @@
 .kpi-card,
 .hub-card,
 .dropdown-menu,
-.modal-content,
+.confirm-modal,
 .alert {
     --wd-text-muted: var(--wd-text-secondary);
     --bs-secondary-color: var(--wd-text-secondary);
@@ -138,8 +138,7 @@ summary:focus-visible,
 }
 
 /* El icono de un botón ya tiene su separación (`gap`). */
-.btn > .bi.me-1,
-.btn > .bi.me-2 {
+.btn > .bi.me-1 {
     margin-right: 0 !important;
 }
 
@@ -258,22 +257,6 @@ summary:focus-visible,
 
 .card-header {
     font-weight: 600;
-}
-
-/* Una tarjeta que es un enlace (o lo contiene entero) sube un poco al pasar el ratón. */
-.card-link-lift {
-    transition:
-        transform var(--wd-duration-normal) var(--wd-ease-standard),
-        box-shadow var(--wd-duration-normal) var(--wd-ease-standard),
-        border-color var(--wd-duration-normal) ease;
-}
-
-.card-link-lift:hover {
-    border-color: var(--wd-border-hover);
-
-    box-shadow: var(--wd-shadow-md);
-
-    transform: translateY(-2px);
 }
 
 /* El título de una sección dentro de una tarjeta o de una página. */

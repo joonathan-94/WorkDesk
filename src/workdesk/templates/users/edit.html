@@ -1,10 +1,17 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
 {% from "_form_macros.html" import text_field %}
 
 {% block title %}Editar usuario{% endblock %}
 
 {% block content %}
+    {{ breadcrumb([
+        ("Administración", url_for('admin.index')),
+        ("Usuarios", url_for('users.list_users_page')),
+        (user.nombre ~ " " ~ user.apellido, url_for('users.detail', user_id=user.id)),
+        ("Editar", None),
+    ]) }}
+
     {{ page_header("Editar usuario", user.nombre ~ " " ~ user.apellido) }}
 
     <form

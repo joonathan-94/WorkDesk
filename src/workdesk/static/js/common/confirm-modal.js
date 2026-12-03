@@ -83,6 +83,10 @@ const close = () => {
     if (!sending) dialog?.close();
 };
 
+// `navigate` y `redirectTarget` están también en file-drop.js, a propósito: un script no
+// importa a otro, porque la dirección del importado no llevaría la huella de su contenido
+// (`static_assets.py`) y el navegador lo volvería a pedir en cada página.
+//
 // Va a la página de destino. Si solo cambia el ancla (`/tickets/12#archivos` estando ya en
 // esa dirección), el navegador no recargaría: se fija la dirección y se recarga, para que
 // la página muestre lo nuevo y su aviso.

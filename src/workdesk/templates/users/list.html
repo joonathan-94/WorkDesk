@@ -1,9 +1,14 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, status_badges, empty_state %}
+{% from "_ui_macros.html" import page_header, breadcrumb, status_badges, empty_state %}
 
 {% block title %}Usuarios{% endblock %}
 
 {% block content %}
+    {{ breadcrumb([
+        ("Administración", url_for('admin.index')),
+        ("Usuarios", None),
+    ]) }}
+
     {% call page_header("Usuarios", "Consulta y administra las cuentas de WorkDesk.") %}
         <a
             class="btn btn-primary"

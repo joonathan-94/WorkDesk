@@ -374,3 +374,17 @@ def test_the_history_shows_the_timeline_with_its_filters(client, app, catalog, t
     assert 'class="timeline"' in page
     assert 'data-history-kinds="conversacion"' in page
     assert 'data-history-kind="cambios"' in page
+
+
+def test_the_screens_with_files_load_their_styles(client, app, catalog, team):
+    """La subida de archivos y el visor viven en `files.css`, que solo cargan las pantallas
+    que los usan (cierre de `v0.9.0`). Si una la perdiera, seguiría funcionando pero se
+    vería sin estilos: ninguna otra prueba lo notaría."""
+    public_id = new_ticket(app, catalog, team)
+    login(client, team["tec"])
+
+    for url in (f"/tickets/{public_id}", "/tickets/new"):
+        page = client.get(url).get_data(as_text=True)
+
+        assert "/static/css/ticket.css" in page, url
+        assert "/static/css/files.css" in page, url

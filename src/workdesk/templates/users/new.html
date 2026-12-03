@@ -1,10 +1,16 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
 {% from "_form_macros.html" import select_field, temporary_password_fields, text_field %}
 
 {% block title %}Nuevo usuario{% endblock %}
 
 {% block content %}
+    {{ breadcrumb([
+        ("Administración", url_for('admin.index')),
+        ("Usuarios", url_for('users.list_users_page')),
+        ("Nuevo usuario", None),
+    ]) }}
+
     {{ page_header(
         "Nuevo usuario",
         "Crea una cuenta con una contraseña temporal. El usuario deberá cambiarla en su primer inicio de sesión.",
