@@ -210,6 +210,8 @@ Como información obligatoria de creación se consideran:
 
 `Impacto` y `Urgencia` serán atributos opcionales en el MVP. Podrán utilizarse cuando aporten valor para análisis, métricas o clasificación, pero su ausencia no impedirá crear ni gestionar un ticket.
 
+**Nota de alcance (`v1.0.0`).** El MVP no los utiliza: no existen ni las columnas de `tickets` ni los catálogos `impactos` y `urgencias`. Quedan fuera del MVP (decisión 3 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
+
 La ubicación física podrá ser obligatoria u opcional según la configuración.
 
 ---
@@ -1109,6 +1111,8 @@ Un Técnico con acceso podrá realizar las mismas acciones operativas permitidas
 
 La asignación y la pertenencia a grupos se conservarán como mecanismos de organización, responsabilidad, carga de trabajo y trazabilidad. El Administrador podrá configurar restricciones de visibilidad u operación cuando la organización lo requiera.
 
+**Nota de alcance (`v1.0.0`).** El MVP implementa el comportamiento predeterminado de esta regla. La restricción configurable no existe y queda fuera del MVP (decisión 1 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
+
 ---
 
 ## RN-100 — Acceso del Supervisor
@@ -1861,7 +1865,7 @@ Aplica RN-58, RN-59 y RN-91 en la implementación de `v0.5.0` (entrega 8). Lo ej
 * **A quién se avisa del cierre.** A los solicitantes vigentes y a los técnicos asignados («Ticket cerrado automáticamente»), sin nombrar a nadie ni el motivo interno.
 * **Configuración.** `AUTO_CLOSE_HOURS` y `SCHEDULER_INTERVAL_SECONDS` son variables de entorno (enteros mayores que cero; la aplicación no arranca con otro valor) hasta que la configuración administrable de `v0.7.0` (RN-58) las reemplace.
 
-**Fuera de esta entrega:** las excepciones de SLA (RF-083) y los avisos de la *primera respuesta* vencida.
+**Fuera de esta entrega:** las excepciones de SLA (RF-083) y los avisos de la *primera respuesta* vencida. Ambas cosas quedaron **fuera del MVP** (decisiones 5 y 2 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)): las excepciones de SLA pasan a EVO-33 y los avisos de la primera respuesta vencida no tienen destino previsto.
 
 ---
 

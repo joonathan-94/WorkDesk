@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v090-closing
+chore/v100-review
 ```
 
-Entrega 9 de `v0.9.0`: el cierre de la fase (ver «Cierre de `v0.9.0`»). **Sin migraciones ni dependencias nuevas.** Las entregas 1 a 8 (la 6 absorbió la 7) y la mejora de la barra lateral ya están integradas (PR #78 a #85).
+Entrega 1 de `v1.0.0`: la revisión previa y la matriz de trazabilidad del MVP (ver «Revisión previa a `v1.0.0`»). **Sin migraciones ni dependencias nuevas y sin cambios de comportamiento.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -776,19 +776,29 @@ La entrega 9 revisó toda la fase: se midió antes de cambiar, se buscaron las i
 - **Navegadores (RNF-050):** las pruebas corren en Edge; para Chrome, Firefox y Safari se revisó cada función que usa la fase (`<dialog>`, `:has()`, `color-mix()`, `dvh`, las transiciones entre páginas, que se ignoran donde no existen): todas están en sus versiones actuales.
 - **Tests:** 5447, cinco más: dos en `test_layout` (la ruta de cada pantalla del hub y la de un solo elemento), uno en `test_ticket_files` (las pantallas con archivos cargan sus hojas) y dos del guardián de tokens, que se aplicó solo a las dos hojas nuevas. Las 6 mutaciones del cierre se detectan: quitar la ruta de Usuarios o de Auditoría, dibujar una ruta de un solo elemento, o que el layout, el detalle o «Crear ticket» pierdan su hoja.
 
+## Revisión previa a `v1.0.0` (entrega 1 de `v1.0.0`)
+
+Primera entrega de la fase 10: antes de estabilizar nada, saber con evidencia qué se prometió, qué existe y qué prueba lo defiende. **Sin migraciones, sin dependencias nuevas y sin cambios de comportamiento.** Lo único nuevo en código es un test.
+
+- **La matriz de trazabilidad de todo el MVP** (`docs/15_trazabilidad_del_mvp.md`). Hasta ahora solo las fases 5 a 9 tenían una matriz por identificador en `docs/12`; las fases 1 a 4 no citaban ningún RF y ningún caso de uso estaba citado en ningún documento. Ahora cada RF (135), RNF (102), CU (49) y pantalla (30) tiene una fila con su estado (`Hecho`, `Acotado`, `Fuera del MVP` o `Pendiente de v1.0.0`), el lugar del código y las pruebas que lo defienden. Se armó leyendo el código y las pruebas, no los documentos de planificación: «sin cita» no era «sin hacer» (de 66 RF sin cita, 64 estaban hechos, según un muestreo del código). Resultado: 129 RF hechos y 6 acotados; 93 RNF hechos, 3 acotados, 2 fuera del MVP y 4 pendientes (RNF-032 y RNF-035 se cierran en la entrega 4, RNF-077 y RNF-087 en las entregas 6, 8 y 10); 43 CU hechos, 5 acotados y 1 fuera del MVP; las 30 pantallas existen.
+- **Siete decisiones de alcance** que los documentos dejaban abiertas o contradecían, cerradas por escrito el 2026-12-03 (sección 4 de `docs/15`): la visibilidad configurable del personal (RN-99, RF-011, RNF-020), el aviso de la primera respuesta vencida (RF-082) y las excepciones manuales de SLA (CU-031, que pasa a EVO-33) quedan **fuera del MVP**; el impacto y la urgencia (columnas que figuraban aquí como pendientes sin fase) también; la búsqueda por texto en categoría, técnico y grupo (RF-089) y el multidioma (RNF-079) quedan **acotados**; y el contexto de los logs (RNF-035) se completa en la entrega 4. Cada decisión dejó una «Nota de alcance» en el documento que la origina (`docs/04`, `05`, `06`, `07`, `09` y `11`).
+- **La matriz se comprueba sola** (`tests/test_docs_coherence.py`, cinco tests): todo identificador definido en los documentos de requisitos tiene exactamente una fila, ninguna fila cita un identificador que no existe, cada estado es uno de los cuatro, cada prueba o archivo que cita existe en el repositorio, el resumen de cifras es el recuento real de las filas y las matrices por fase de `docs/12` también citan solo pruebas reales (50 comprobadas). Un requisito nuevo sin fila hace fallar la suite.
+- **Un hueco real de pruebas:** RF-027 («un ticket de menor prioridad puede trabajarse mientras otro de mayor espera») no tenía ninguna prueba que lo defendiera. Se escribió (`test_a_lower_priority_ticket_can_be_worked_while_a_higher_one_waits`) y se comprobó con una mutación que falla si el motor de estados empezara a imponer un orden por prioridad.
+- **Textos desfasados** que la lectura contra el código encontró y se corrigieron: la cabecera y las notas «llegará» de `docs/12` (decía que la siguiente fase era `v0.5.0`), el orden de los bloques de `docs/14` (el relato de `v0.9.0` aparecía antes que el de `v0.8.0`), una nota de `docs/11` que daba por futuras tarjetas del hub que existen desde `v0.8.0`, una cita a un módulo de tests que `v0.8.0` repartió por tema, y esta rama de trabajo.
+- **Línea base medida** (la que compararán el resto de entregas): 5453 tests en 6 min 48 s con `-n 6` (5452 pasan y uno se salta, el de los permisos de POSIX en Windows; los más lentos son el recorrido de cada pantalla en el navegador, de 57 a 76 s por rol salvo el Solicitante, y las dos pruebas de migraciones, 55 s y 29 s; `v0.9.0` anotó unos 6 min, y el equipo no estaba en reposo mientras se medía); Ruff sin avisos; 41 066 líneas de Python en `src`, 62 627 en los tests, 95 plantillas, 1747 líneas de JavaScript y 5892 de CSS propios, 30 migraciones; cuatro funciones en 11–12 de complejidad (`cli/demo.py:register`, `seeds/demo_tickets/validation.py:_check_relation_steps`, `tickets/queries.py:listing_conditions` y `tickets/routes/states.py:change_ticket_state`, con el límite del proyecto en 12); los tests más largos son `test_ticket_resolution` (1988 líneas), `test_groups` (1569) y `test_ticket_relations` (1498). La escala no se volvió a medir porque no cambió código de la aplicación: valen las cifras del cierre de `v0.9.0` (mediana de 11 ms y p95 de 137 ms con unos 20 000 tickets); se medirá de nuevo en el cierre de la fase.
+- **Tests:** 5453 (seis más: los cinco de la matriz y el de RF-027). Las 11 mutaciones de la entrega se detectan: diez sobre la documentación (entre ellas quitar una fila de la matriz, citar un identificador inventado, un estado desconocido, una prueba o un archivo que no existe, un resumen falso y una matriz de fase con una prueba inexistente) y una sobre el código (un orden por prioridad en el motor de estados, que hace fallar el test de RF-027).
+
 ## Próximo hito
 
 ```text
 v1.0.0 — Estabilización y release del MVP
 ```
 
-La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda.
+La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (la primera, hecha: la revisión previa y la matriz de trazabilidad; la lista completa está en `docs/12`, fase 10).
 
 Lo que `v0.9.0` deja para después, con su destino, está en `docs/12_roadmap.md` (fase 9, «Cierre de la fase»): el tema oscuro (preparado, después del MVP), la vista previa de PDF, y las menciones, respuestas predefinidas y registro de horas (EVO-35 a EVO-37).
 
-Pendiente, sin fase asignada:
-
-- las columnas de impacto y urgencia de `tickets`, cuando existan sus catálogos;
+Las columnas de impacto y urgencia de `tickets`, que figuraban aquí como pendientes sin fase, quedaron **fuera del MVP** por decisión escrita (ver `docs/15_trazabilidad_del_mvp.md`, decisión 3).
 
 ---
 
@@ -2660,7 +2670,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5447 tests (unos 6 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5453 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
@@ -3003,6 +3013,20 @@ docs/12_roadmap.md
 ```text
 docs/13_evolucion_post_mvp.md
 ```
+
+## Historial de implementación
+
+```text
+docs/14_historial_de_implementacion.md
+```
+
+## Trazabilidad del MVP
+
+```text
+docs/15_trazabilidad_del_mvp.md
+```
+
+Estado de cada RF, RNF, CU y pantalla: qué existe, dónde y qué prueba lo defiende. `tests/test_docs_coherence.py` la mantiene al día.
 
 ---
 

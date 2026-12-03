@@ -406,6 +406,25 @@ def test_an_assigned_ticket_can_also_be_started(app, catalog, staff):
         )
 
 
+def test_a_lower_priority_ticket_can_be_worked_while_a_higher_one_waits(
+    app,
+    catalog,
+    staff,
+):
+    # RF-027: la prioridad es una referencia operativa, no una regla que bloquee el trabajo.
+    urgent = make_ticket(app, catalog, staff["id"], priority_id=catalog["high"])
+    minor = make_ticket(
+        app, catalog, staff["id"], title="Cambiar el mouse", priority_id=catalog["medium"]
+    )
+
+    with app.app_context():
+        assert run(minor, staff["id"], Action.INICIAR).codigo == "EN_PROGRESO"
+        assert run(minor, staff["id"], Action.RESOLVER).codigo == "RESUELTO"
+
+        # El de mayor prioridad sigue esperando y nada lo impidió.
+        assert ticket_by_public_id(urgent).estado.codigo == "NUEVO"
+
+
 def test_the_full_operational_cycle_raises_the_version_each_time(
     app,
     catalog,

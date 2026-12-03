@@ -285,6 +285,8 @@ Como comportamiento predeterminado del MVP, el Técnico tendrá visibilidad oper
 
 El Administrador podrá configurar restricciones de visibilidad y operación cuando una organización requiera un alcance más limitado.
 
+**Nota de alcance (`v1.0.0`).** El MVP entrega el comportamiento predeterminado de este requisito: el personal ve y opera sobre todos los tickets. La restricción configurable por el Administrador no existe y queda fuera del MVP (decisión 1 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
+
 **Alcance:** MVP.
 
 ---
@@ -372,8 +374,8 @@ Cada ticket debe permitir gestionar como mínimo:
 * Título.
 * Descripción.
 * Categoría.
-* Impacto, cuando se utilice.
-* Urgencia, cuando se utilice.
+* Impacto, cuando se utilice (no se utiliza en el MVP: decisión 3 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
+* Urgencia, cuando se utilice (ídem).
 * Prioridad.
 * Estado.
 * Ubicación física cuando corresponda.
@@ -1253,6 +1255,8 @@ El sistema debe generar notificaciones internas cuando un ticket alcance las con
 
 **Alcance:** MVP.
 
+**Nota de alcance (`v1.0.0`).** El aviso cubre el vencimiento de la resolución. El aviso de la primera respuesta vencida queda fuera del MVP: el objetivo de primera respuesta se calcula y se muestra en la tarjeta «SLA», pero el planificador no lo notifica (decisión 2 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
+
 ---
 
 ## RF-083 — Gestión de excepciones de SLA
@@ -1366,6 +1370,8 @@ El sistema debe permitir realizar búsquedas mediante campos relevantes, incluye
 * Grupo.
 
 **Alcance:** MVP.
+
+**Nota de alcance (`v1.0.0`).** El texto libre busca en el número, el título, la descripción y, para el personal, los solicitantes. La categoría, el técnico y el grupo se filtran con un selector, que es más exacto que un texto y cubre el «cuando corresponda» del requisito (decisión 4 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
 
 ---
 

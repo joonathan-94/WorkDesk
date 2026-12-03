@@ -36,6 +36,7 @@ Referencias principales:
 - `docs/12_roadmap.md` — orden de implementación.
 - `docs/13_evolucion_post_mvp.md` — mejoras evaluadas para después del MVP y principio de ejecución 100 % local.
 - `docs/14_historial_de_implementacion.md` — relato por versión y por entrega (decisiones, errores hallados y tests); no describe el estado actual.
+- `docs/15_trazabilidad_del_mvp.md` — estado de cada requisito, caso de uso y pantalla del MVP: qué existe, dónde y qué prueba lo defiende.
 
 No cargar o reinterpretar toda la documentación si la tarea solo requiere una parte concreta.
 

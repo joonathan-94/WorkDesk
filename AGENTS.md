@@ -443,6 +443,7 @@ Consultar la fuente adecuada según la tarea:
 - UI/UX y branding: `docs/11_diseno_de_pantallas.md`
 - roadmap: `docs/12_roadmap.md`
 - evolución posterior al MVP: `docs/13_evolucion_post_mvp.md`
+- estado de cada requisito del MVP (qué existe, dónde y qué prueba lo defiende): `docs/15_trazabilidad_del_mvp.md`
 
 Para conocer el inventario real de assets de marca y su estado de integración, consultar también:
 

@@ -2388,7 +2388,7 @@ Cada card:
 - metadata opcional;
 - navegación completa desde la card.
 
-**Implementación inicial (`v0.2.0`):** el hub muestra las cuatro secciones con todas sus tarjetas (definidas en `admin/hub.py`). Solo "Usuarios" está implementada y enlaza con su pantalla; las demás se muestran atenuadas con la etiqueta "Próximamente" y sin enlace, para reflejar el diseño sin presentar como disponible algo que todavía no existe. Al implementar cada sección basta con indicar su ruta en `admin/hub.py`.
+**Implementación (`v0.2.0` a `v0.8.0`):** el hub muestra las cuatro secciones con todas sus tarjetas (definidas en `admin/hub.py`). En `v0.2.0` solo "Usuarios" estaba implementada; las demás se mostraban atenuadas con la etiqueta "Próximamente" y sin enlace, para reflejar el diseño sin presentar como disponible algo que todavía no existía. Cada sección se activó indicando su ruta en `admin/hub.py`, y desde `v0.8.0` todas las tarjetas existen y enlazan con su pantalla: hoy no se muestra ninguna «Próximamente».
 
 La pantalla no debe convertirse en un formulario gigante.
 

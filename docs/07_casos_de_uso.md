@@ -1228,6 +1228,8 @@ El Técnico puede consultar el SLA, pero no puede modificarlo, reiniciarlo ni al
 
 **Alcance:** MVP.
 
+**Nota de alcance (`v1.0.0`).** El MVP cubre lo que RF-083 acota a «lo que ya existe» (políticas, tiempos, horarios, interruptor general y registro de las acciones manuales). La acción de excepción por ticket que describe este caso de uso no existe y **queda fuera del MVP**: pasa a EVO-33 (decisión 5 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
+
 ---
 
 # 18. Casos de uso de notificaciones

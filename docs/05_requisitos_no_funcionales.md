@@ -347,6 +347,8 @@ Como principio general:
 * Los Supervisores tendrán acceso operacional global.
 * Los Administradores tendrán acceso administrativo global.
 
+**Nota de alcance (`v1.0.0`).** El MVP entrega el comportamiento predeterminado descrito arriba. Las restricciones adicionales que podría configurar el Administrador no existen y quedan fuera del MVP (decisión 1 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
+
 ---
 
 ## RNF-021 — Protección de archivos adjuntos
@@ -531,6 +533,8 @@ Cuando corresponda, los logs podrán incluir:
 * Excepción.
 
 No deberán registrarse datos sensibles innecesarios.
+
+**Nota de alcance (`v1.0.0`).** Hasta `v0.9.0` el log guarda fecha, nivel, módulo y mensaje. `v1.0.0` añade el identificador de la petición y el del usuario (nunca su nombre ni otros datos personales); la IP y el tiempo de respuesta quedan fuera, porque el registro de accesos ya guarda la IP de cada intento de entrar (decisión 7 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
 
 ---
 
@@ -967,6 +971,8 @@ La estructura del sistema deberá evitar dependencias rígidas del idioma para f
 * Otros idiomas.
 
 La internacionalización completa no constituye un requisito obligatorio del MVP.
+
+**Nota de alcance (`v1.0.0`).** La interfaz está en español, con los textos escritos en las plantillas y sin un catálogo de traducción. Es el límite que el requisito admite (decisión 6 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
 
 ---
 
