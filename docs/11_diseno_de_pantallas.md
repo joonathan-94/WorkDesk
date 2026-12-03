@@ -3134,7 +3134,7 @@ El tema oscuro se desarrollará después del MVP (`docs/12`, sección 32), pero 
 
 1. **Todo color es un token.** Los colores se expresan con las variables `--wd-*` (o con las variables de Bootstrap que `theme.css` ya mapea a ellas). Fuera de `app.css` no se escribe ningún color: ni hexadecimales, ni `rgb()`, ni los tres números que pide Bootstrap (`29, 78, 216`), ni nombres de color (`white`), en CSS, plantillas o scripts.
 2. **Un color nuevo es un token nuevo.** Se añade en `static/css/app.css` con su valor del tema claro y un nombre por su función, no por su aspecto (`--wd-warning` o `--wd-sidebar-bg`, no `--wd-amber` o `--wd-gray-900`). La excepción son los **tonos** de las insignias y los avisos (`--wd-tone-red-bg`), que sí se nombran por su color: un estado o una prioridad elige un tono, y el tono es lo que el tema oscuro redefine.
-3. **El tema claro actual es la referencia y no cambia:** azul principal `#1D4ED8`, fondo `#F1F5F9`, superficies `#FCFCFD`, texto `#111827` y `#64748B`, bordes `#DDE3EA`, verde `#16A34A`, ámbar `#F59E0B`, rojo `#EF4444`, morado `#7C3AED` y sidebar `#111827`. El tema oscuro se deriva de ella conservando la jerarquía y el significado de cada color (el rojo sigue siendo destructivo, el ámbar advertencia...).
+3. **El tema claro actual es la referencia y no cambia sin una decisión explícita:** azul principal `#1D4ED8`, fondo `#F1F5F9`, superficies `#FFFFFF` (eran `#FCFCFD` hasta el rediseño de `v0.9.0`, entrega 6, sección 41.2), texto `#111827` y `#64748B`, bordes `#DDE3EA`, verde `#16A34A`, ámbar `#F59E0B`, rojo `#EF4444`, morado `#7C3AED` y sidebar `#111827`. El tema oscuro se deriva de ella conservando la jerarquía y el significado de cada color (el rojo sigue siendo destructivo, el ámbar advertencia...).
 4. **Marca:** variante principal sobre fondos claros y variante inversa sobre oscuros (las inversas ya existen).
 5. **Colores guardados en la base de datos:** los estados y las prioridades guardan un **tono** de una paleta cerrada, no un hexadecimal (`v0.9.0`, entrega 3; sección 27.2). Cada tono es un trío de tokens que el tema oscuro redefine.
 6. **Sin estilos en línea.** La política de contenido no admite `style=` (revisión previa a `v0.9.0`): el largo de una barra dibujada en el servidor es una clase de `static/css/sizes.css` (`wd-w-42`, `wd-h-42`) y el color de una prioridad se muestra con su insignia.
@@ -3171,6 +3171,54 @@ El tema oscuro se desarrollará después del MVP (`docs/12`, sección 32), pero 
 **Los componentes de Bootstrap también siguen a los tokens** (`v0.9.0`, entrega 4). Bootstrap escribe en su hoja los colores de algunos componentes (su azul es `#0d6efd`, no el `#1d4ed8` de WorkDesk). `theme.css` traduce los de los avisos, los botones con borde, el verde de confirmar, las pestañas, la paginación, las casillas, la barra de progreso, `table-light`, `text-bg-light`, `<code>` y el gris secundario. La cruz de cerrar es una máscara con el color de un token. El ensayo del tema oscuro ya no tiene excepciones.
 
 ---
+
+## 41.2. Rediseño de `v0.9.0` (entrega 6)
+
+Una pasada sobre todo el sistema para que se sienta como un producto terminado: serio, sobrio y sutil. Sin fuentes nuevas (se mantiene la del sistema), sin librerías y sin nada externo: HTML, CSS, el Bootstrap que ya estaba y JavaScript propio, todo como mejora progresiva.
+
+**Tokens nuevos** (`app.css`):
+
+- **superficie blanca:** `--wd-surface` pasa de `#FCFCFD` a `#FFFFFF` sobre el mismo fondo `#F1F5F9`, decisión explícita del proyecto (el guardián `LIGHT_THEME` se actualizó a propósito);
+- **elevación:** `--wd-shadow-xs`, `-sm`, `-md` y `-lg` (se conserva `--wd-shadow`);
+- **radios:** `--wd-radius-sm` (6 px), `--wd-radius` (8 px), `--wd-radius-lg` (12 px) y `--wd-radius-pill`;
+- **movimiento:** `--wd-duration-enter` (260 ms) y `--wd-ease-out`, además de los de la sección 33;
+- **marca:** `--wd-brand-glow`, `--wd-brand-glow-accent` y `--wd-on-brand-muted`, solo para el panel del login.
+
+**Componentes:**
+
+- **Tarjetas** con borde y sombra suave; las que son un enlace (las del hub, los KPI, los artículos) se elevan 2 px bajo el ratón.
+- **Cabeceras de tabla** en mayúsculas pequeñas; en listas y tablas los enlaces no se subrayan hasta pasar el ratón.
+- **Insignias de estado con un punto** de su tono, en forma de píldora; los avisos con una barra izquierda de 4 px.
+- **Barra lateral:** la opción activa lleva una barra de acento y su icono en azul. La barra superior es translúcida y fija.
+- **Avisos de éxito como toast**, abajo a la derecha, en una región `aria-live`: se van solos a los 6 s (uno tras otro si hay varios) y tienen su cruz. Los errores y las advertencias siguen dentro de la página, porque hay que leerlos con calma. Sin JavaScript, el toast se queda hasta cerrarlo.
+- **«Guardando…»:** al enviar un formulario POST, el botón muestra un indicador y su texto de trabajo (`data-busy-label`: «Publicando…», «Entrando…»; si no hay, «Procesando…») y un segundo envío no sale. El botón no se deshabilita, para no perder su `name` y su `value`. Al volver atrás, se restaura.
+- **Transición entre páginas** (`@view-transition { navigation: auto; }`): un fundido breve de 200 ms, con la barra lateral y la superior fijas. Los navegadores que no la soportan la ignoran; con «reducir movimiento», no hay ninguna.
+- **Menú «Más acciones»** (`<details class="action-menu">`): funciona sin JavaScript; con él, se cierra al hacer clic fuera o con Escape.
+
+**Archivos:**
+
+- **Subida** (`file_drop` en `_form_macros.html` y `common/file-drop.js`): envuelve el campo nativo, así que sin JavaScript funciona como siempre. Con él, se arrastra y suelta en toda la zona, se ve la lista de lo elegido (icono, nombre, tamaño y «Quitar»), se comprueba antes de enviar el tipo, el tamaño y la cantidad con los límites vigentes (el servidor vuelve a validarlo todo) y la subida muestra su progreso real. **«Tomar foto»** solo aparece en pantallas táctiles (`pointer: coarse`) y abre la cámara trasera.
+- **Visor de imágenes** (`common/image-viewer.js`, sobre `<dialog>`): zoom de 0,25× a 8× (botones, rueda, doble clic y pellizco), desplazamiento con borde elástico, rotación, anterior y siguiente (flechas, deslizar o la tira de miniaturas), el nombre y quién lo subió, y «Descargar el original». Teclado: ←/→, + y −, 0 (restablecer), R (girar) y Esc; el foco vuelve a la miniatura al cerrar. Sin JavaScript, la miniatura descarga la imagen.
+- **Pestaña Archivos:** tarjetas con miniatura o icono por tipo, su origen («Del ticket», «Comentario de...», «Nota interna de...»), un filtro por nombre y por tipo, y «Descargar todo (.zip)».
+
+**Detalle del ticket (UI-005):**
+
+- **Cabecera:** las acciones principales a la vista y el resto en «Más acciones». La insignia de prioridad lleva a «Cambiar prioridad» a quien puede usarla. «Cierre excepcional» pasa a llamarse **«Cerrar sin validación»** y «Poner en espera» explica que pausa el SLA.
+- **Pestañas** Conversación, Archivos e Historial (`tickets/detail-tabs.js`), con el patrón de ARIA (flechas, Inicio y Fin) y la pestaña en la dirección de la página (`#archivos`): recargar o volver deja la misma, y un enlace a algo de dentro (`#comentario-12`) abre su pestaña y lo resalta. Sin JavaScript se ven una debajo de otra, con su título.
+- **Compositor:** «Respuesta pública» o «Nota interna» como un control segmentado sobre dos radios nativos; con la nota interna, el compositor se tiñe de morado y avisa «el solicitante no la verá» (lo decide el radio marcado, con CSS: funciona sin JavaScript).
+- **Historial como línea de tiempo:** un icono y un tono por tipo de evento (`EVENT_STYLES`, con un test que exige uno por evento), los eventos de la misma persona en el mismo instante agrupados en una entrada y un filtro «Todo», «Conversación» y «Cambios».
+- **Tarjeta del solicitante** (solo el personal): correo con «Copiar», teléfono, cargo y «Ver sus tickets (N · M abiertos)», que abre el listado filtrado (`solicitante=<id>`, un filtro solo del personal).
+- **SLA:** un texto destacado, «Quedan 1 h 45 min», «Vencido hace 20 min», «Detenido» o «En pausa».
+
+**Listado:** cada fila lleva a su izquierda una barra del color de su prioridad; el número, el título y la categoría van juntos, y el grupo bajo los técnicos.
+
+**Base de conocimiento (UI-009 y UI-010):** el buscador como protagonista (más alto, con la lupa dentro y el botón integrado), las categorías como chips con su icono genérico (`bi-folder2`), los destacados como tarjetas con extracto de dos líneas, los recientes como lista con su pin y «Lectura de N min», y al final «¿No encontraste lo que necesitabas?» con el acceso a «Crear ticket». El artículo se lee en una columna de ancho controlado con interlineado amplio.
+
+**Sugerencias al crear un ticket (RN-185):** al escribir el título aparece, bajo él, «Esto podría ayudarte» con hasta 5 artículos; los enlaces se abren en otra pestaña (se avisa) para no perder lo escrito.
+
+**Login:** desde 992 px, dos columnas: un panel de marca oscuro con la variante inversa del logotipo (`workdesk-login-brand-inverse.svg`, su uso documentado) y tres ventajas, y el formulario. En el móvil, la columna de siempre. La tarjeta entra suave y el botón dice «Entrando…».
+
+**Dashboards y reportes:** el saludo «Hola, Nombre»; tarjetas KPI blancas con la cifra en el color de su tono, una barra de acento en las que piden atención y una flecha que aparece bajo el ratón; las barras de los reportes crecen una vez al cargar (sin animación con «reducir movimiento»). Las cifras usan números tabulares.
 
 # 42. Integración con Bootstrap
 

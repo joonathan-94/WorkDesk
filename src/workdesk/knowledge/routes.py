@@ -23,6 +23,7 @@ from .queries import (
     recent_articles,
     related_articles,
     search_articles,
+    suggest_articles,
 )
 
 
@@ -66,6 +67,21 @@ def index():
         featured=[] if searching else featured_articles(current_user),
         recent=[] if searching else recent_articles(current_user),
         can_write=can_create_article(current_user),
+    )
+
+
+@bp.get("/suggest")
+@login_required
+def suggest():
+    """Artículos que podrían resolver lo que se está escribiendo en «Crear ticket» (EVO-01).
+
+    Devuelve un fragmento de HTML que tickets/kb-suggest.js pone junto al formulario; sin
+    resultados, un fragmento vacío. Solo publicados y legibles para quien pregunta, y lo
+    escrito no se guarda en ningún lado. Como toda pantalla, se sirve sin caché.
+    """
+    return render_template(
+        "knowledge/_suggestions.html",
+        articles=suggest_articles(current_user, request.args.get("q", "")),
     )
 
 

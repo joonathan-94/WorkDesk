@@ -1,44 +1,61 @@
 {# Cabecera con las acciones del ticket y los avisos que dependen de su estado. #}
 {% from "_ui_macros.html" import state_badge, priority_badge %}
 
-<header class="page-header">
-    <div>
+<header class="page-header ticket-header">
+    <div class="ticket-header__main">
         <h1 class="page-title text-break">
-            <span class="text-secondary">#{{ ticket.public_id }}</span>
+            <span class="ticket-header__number">#{{ ticket.public_id }}</span>
             {{ ticket.titulo }}
         </h1>
 
-        <p class="page-description">
+        <p class="ticket-header__meta">
             {{ state_badge(ticket.estado) }}
-            {{ priority_badge(ticket.prioridad) }}
-            <span class="ms-1">
+
+            {# La prioridad lleva a su pantalla de cambio (que pide el motivo). #}
+            {% if show_priority %}
+                <a
+                    class="badge-link"
+                    href="{{ url_for('tickets.change_ticket_priority', public_id=ticket.public_id) }}"
+                    title="Cambiar la prioridad"
+                >
+                    {{ priority_badge(ticket.prioridad) }}
+                    <span class="visually-hidden">(cambiar la prioridad)</span>
+                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                </a>
+            {% else %}
+                {{ priority_badge(ticket.prioridad) }}
+            {% endif %}
+
+            <span class="ticket-header__date">
+                <i class="bi bi-calendar3" aria-hidden="true"></i>
                 Creado el {{ ticket.fecha_creacion|local_datetime }}
             </span>
         </p>
     </div>
 
-    {# Solo se ofrecen al personal y mientras el ticket no esté cerrado;
-       cada ruta comprueba la autorización por su cuenta. #}
+    {# Solo se ofrecen al personal y mientras el ticket no esté cerrado (salvo
+       reabrirlo); cada ruta comprueba la autorización por su cuenta. Las acciones
+       principales quedan a la vista y el resto, en «Más acciones». #}
+    {% set primary_actions = state_actions|selectattr('info.primary')|list %}
+    {# Sin acciones principales (un ticket cerrado: «Reabrir ticket»), las demás quedan a
+       la vista. #}
+    {% set primary_actions = primary_actions or state_actions %}
+    {% set other_actions = state_actions|reject('in', primary_actions)|list %}
+
     {% if show_edit or show_priority or state_actions or can_self_assign or show_assignment %}
-        <div class="d-flex flex-wrap gap-2">
-            {# Cambios de estado válidos desde el estado actual y para el
-               rol: puede haber uno o dos. #}
-            {% for option in state_actions %}
+        <div class="ticket-header__actions">
+            {% for option in primary_actions %}
                 <a
                     class="btn {{ 'btn-primary' if option.info.primary else 'btn-outline-secondary' }}"
                     href="{{ url_for('tickets.change_ticket_state', public_id=ticket.public_id, action_slug=option.info.slug) }}"
+                    title="{{ option.info.description }}"
                 >
-                    <i
-                        class="bi bi-{{ option.info.icon }} me-1"
-                        aria-hidden="true"
-                    ></i>
+                    <i class="bi bi-{{ option.info.icon }}" aria-hidden="true"></i>
                     {{ option.info.label }}
                 </a>
             {% endfor %}
 
-            {# Un Técnico se asigna o deja el ticket con un clic: es
-               reversible. Supervisor y Administrador abren la pantalla
-               de asignación. #}
+            {# Un Técnico se asigna o deja el ticket con un clic: es reversible. #}
             {% if can_self_assign %}
                 <form
                     method="post"
@@ -54,52 +71,75 @@
                         class="btn btn-outline-secondary"
                         type="submit"
                     >
-                        <i
-                            class="bi bi-person-{{ 'dash' if my_assignment else 'plus' }} me-1"
-                            aria-hidden="true"
-                        ></i>
+                        <i class="bi bi-person-{{ 'dash' if my_assignment else 'plus' }}" aria-hidden="true"></i>
                         {{ 'Dejar ticket' if my_assignment else 'Asignarme' }}
                     </button>
                 </form>
             {% endif %}
 
-            {% if show_assignment %}
-                <a
-                    class="btn btn-outline-secondary"
-                    href="{{ url_for('tickets.assignment_page', public_id=ticket.public_id) }}"
-                >
-                    <i
-                        class="bi bi-people me-1"
-                        aria-hidden="true"
-                    ></i>
-                    Asignar
-                </a>
-            {% endif %}
+            {% if other_actions or show_assignment or show_edit or show_priority %}
+                {# Un <details>: se abre sin JavaScript; common/layout.js lo cierra al
+                   hacer clic fuera o con Escape. #}
+                <details class="action-menu">
+                    <summary class="btn btn-outline-secondary">
+                        <i class="bi bi-three-dots" aria-hidden="true"></i>
+                        Más acciones
+                    </summary>
 
-            {% if show_edit %}
-                <a
-                    class="btn btn-outline-secondary"
-                    href="{{ url_for('tickets.edit_ticket', public_id=ticket.public_id) }}"
-                >
-                    <i
-                        class="bi bi-pencil me-1"
-                        aria-hidden="true"
-                    ></i>
-                    Editar
-                </a>
-            {% endif %}
+                    <ul class="action-menu__list">
+                        {% for option in other_actions %}
+                            <li>
+                                <a
+                                    class="action-menu__item"
+                                    href="{{ url_for('tickets.change_ticket_state', public_id=ticket.public_id, action_slug=option.info.slug) }}"
+                                >
+                                    <i class="bi bi-{{ option.info.icon }}" aria-hidden="true"></i>
+                                    {{ option.info.label }}
+                                </a>
+                            </li>
+                        {% endfor %}
 
-            {% if show_priority %}
-                <a
-                    class="btn btn-outline-secondary"
-                    href="{{ url_for('tickets.change_ticket_priority', public_id=ticket.public_id) }}"
-                >
-                    <i
-                        class="bi bi-flag me-1"
-                        aria-hidden="true"
-                    ></i>
-                    Cambiar prioridad
-                </a>
+                        {% if other_actions and (show_assignment or show_edit or show_priority) %}
+                            <li class="action-menu__separator" role="separator"></li>
+                        {% endif %}
+
+                        {% if show_assignment %}
+                            <li>
+                                <a
+                                    class="action-menu__item"
+                                    href="{{ url_for('tickets.assignment_page', public_id=ticket.public_id) }}"
+                                >
+                                    <i class="bi bi-people" aria-hidden="true"></i>
+                                    Asignar
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% if show_edit %}
+                            <li>
+                                <a
+                                    class="action-menu__item"
+                                    href="{{ url_for('tickets.edit_ticket', public_id=ticket.public_id) }}"
+                                >
+                                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    Editar
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% if show_priority %}
+                            <li>
+                                <a
+                                    class="action-menu__item"
+                                    href="{{ url_for('tickets.change_ticket_priority', public_id=ticket.public_id) }}"
+                                >
+                                    <i class="bi bi-flag" aria-hidden="true"></i>
+                                    Cambiar prioridad
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </details>
             {% endif %}
         </div>
     {% endif %}

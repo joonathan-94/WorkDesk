@@ -6,41 +6,95 @@
     display: grid;
     gap: 1rem;
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
 }
 
 .kpi-card {
+    position: relative;
+
     display: flex;
     align-items: flex-start;
     gap: 0.9rem;
-    padding: 1rem 1.1rem;
-    background: var(--wd-surface);
+
+    padding: 1.1rem 1.15rem;
+
     border: 1px solid var(--wd-border);
-    border-radius: var(--wd-radius);
-    box-shadow: var(--wd-shadow);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
     color: inherit;
+    box-shadow: var(--wd-shadow-sm);
+
     text-decoration: none;
-    transition: border-color var(--wd-duration-fast) ease;
+
+    overflow: hidden;
+
+    transition:
+        transform var(--wd-duration-normal) var(--wd-ease-standard),
+        box-shadow var(--wd-duration-normal) var(--wd-ease-standard),
+        border-color var(--wd-duration-normal) ease;
 }
 
 .kpi-card:hover,
 .kpi-card:focus-visible {
-    border-color: var(--wd-primary);
+    border-color: var(--wd-border-hover);
+
     color: inherit;
+    box-shadow: var(--wd-shadow-md);
+
+    transform: translateY(-2px);
 }
 
-/* Sobre un fondo teñido, ni el gris secundario más oscuro llega a AA: el texto secundario
-   toma el color del tono. */
-.kpi-card--warning {
-    --wd-text-muted: var(--wd-tone-amber-text);
+/* Lo que pide atención se marca con una barra del color de su tono y la cifra en ese color,
+   sin teñir toda la tarjeta: la pantalla sigue tranquila y lo urgente igual se ve. */
+.kpi-card--warning::before,
+.kpi-card--danger::before {
+    content: "";
 
-    background: var(--wd-warning-soft);
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+
+    width: 4px;
 }
 
-.kpi-card--danger {
-    --wd-text-muted: var(--wd-tone-red-text);
+.kpi-card--warning::before {
+    background: var(--wd-warning);
+}
 
-    background: var(--wd-danger-soft);
+.kpi-card--danger::before {
+    background: var(--wd-danger-strong);
+}
+
+.kpi-card--warning .kpi-value {
+    color: var(--wd-tone-amber-text);
+}
+
+.kpi-card--danger .kpi-value {
+    color: var(--wd-danger-text);
+}
+
+/* La flecha de «ir al listado», a la vista solo bajo el ratón o con el foco. */
+.kpi-go {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+
+    color: var(--wd-text-muted);
+
+    opacity: 0;
+
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        translate var(--wd-duration-fast) ease;
+}
+
+.kpi-card:hover .kpi-go,
+.kpi-card:focus-visible .kpi-go {
+    opacity: 1;
+
+    translate: 2px -2px;
 }
 
 .kpi-icon {
@@ -71,7 +125,7 @@
 
 .kpi-icon--warning {
     background: var(--wd-warning-soft);
-    color: var(--wd-warning);
+    color: var(--wd-tone-amber-strong);
 }
 
 .kpi-icon--danger {
@@ -86,18 +140,27 @@
 }
 
 .kpi-label {
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
     font-weight: 600;
 }
 
 .kpi-value {
+    margin: 2px 0;
+
     font-size: 2rem;
     font-weight: 700;
-    line-height: 1.15;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
 }
 
 .kpi-hint {
     color: var(--wd-text-muted);
-    font-size: 0.85rem;
+
+    font-size: 0.8125rem;
+    line-height: 1.4;
 }
 
 /* Aviso de algo que espera a quien consulta (por ejemplo, una solución por revisar). */
@@ -107,16 +170,21 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    margin-bottom: 1rem;
+
+    margin-bottom: 1.5rem;
     padding: 0.9rem 1.1rem;
-    background: var(--wd-warning-soft);
-    border: 1px solid var(--wd-border);
+
+    border: 1px solid var(--wd-tone-amber-border);
+    border-left: 4px solid var(--wd-warning);
     border-radius: var(--wd-radius);
+
+    background: var(--wd-tone-amber-subtle);
+    color: var(--wd-tone-amber-text);
 }
 
 .dashboard-columns {
     display: grid;
-    gap: 1rem;
+    gap: 1.25rem;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 

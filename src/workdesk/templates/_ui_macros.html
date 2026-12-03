@@ -121,6 +121,12 @@
                 <span class="kpi-hint">{{ hint }}</span>
             {% endif %}
         </span>
+
+        {# La tarjeta entera lleva al listado que explica la cifra. #}
+        <i
+            class="bi bi-arrow-up-right kpi-go"
+            aria-hidden="true"
+        ></i>
     </a>
 {% endmacro %}
 
@@ -138,7 +144,7 @@
 {% macro state_badge(estado) %}
     {# La descripción del estado (configurable) es su ayuda contextual. #}
     <span
-        class="badge badge-soft badge-tone-{{ estado.tono }}"
+        class="badge badge-soft badge-dot badge-tone-{{ estado.tono }}"
         {% if estado.descripcion %}title="{{ estado.descripcion }}"{% endif %}
     >
         {{ estado.nombre_visible }}

@@ -1,37 +1,138 @@
-{# Lista de adjuntos con su descarga. La descarga y la eliminación comprueban
-   la autorización en el servidor; aquí solo se decide qué enlaces mostrar. #}
+{# Los archivos de un ticket. La descarga, la vista previa y la eliminación comprueban la
+   autorización en el servidor; aquí solo se decide qué enlaces mostrar.
+
+   Una imagen se ve en miniatura y abre el visor (common/image-viewer.js); sin JavaScript,
+   el mismo enlace la descarga. #}
+
+{% macro _meta(file) -%}
+    {{ file.tamano_bytes|filesize }} · {{ file.subido_por.nombre }} {{ file.subido_por.apellido }} · {{ file.fecha_subida|local_datetime }}
+{%- endmacro %}
+
+{# Una tarjeta de la pestaña Archivos: miniatura o icono, nombre, origen, peso y acciones. #}
+{% macro file_card(row, is_closed) %}
+    {% set file = row.file %}
+    {% set download = url_for('tickets.download_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) %}
+
+    <li
+        class="file-card"
+        id="archivo-{{ file.id }}"
+        data-file-item
+        data-kind="{{ row.kind }}"
+        data-name="{{ file.nombre_original|lower }}"
+    >
+        {% if row.previewable %}
+            <a
+                class="file-card__thumb"
+                href="{{ download }}"
+                data-viewer="ticket"
+                data-preview="{{ url_for('tickets.preview_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                data-name="{{ file.nombre_original }}"
+                data-meta="{{ _meta(file) }}"
+                aria-label="Ver {{ file.nombre_original }}"
+            >
+                <img
+                    src="{{ url_for('tickets.preview_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                >
+            </a>
+        {% else %}
+            <a
+                class="file-card__thumb file-card__thumb--icon file-card__thumb--{{ row.kind }}"
+                href="{{ download }}"
+                aria-label="Descargar {{ file.nombre_original }}"
+            >
+                <i class="bi bi-{{ row.icon }}" aria-hidden="true"></i>
+            </a>
+        {% endif %}
+
+        <div class="file-card__body">
+            <a
+                class="file-card__name text-break"
+                href="{{ download }}"
+                title="{{ file.nombre_original }}"
+            >
+                {{ file.nombre_original }}
+            </a>
+            <span class="file-card__meta">{{ row.origin }}</span>
+            <span class="file-card__meta">
+                {{ file.tamano_bytes|filesize }} · {{ file.fecha_subida|local_datetime }}
+            </span>
+        </div>
+
+        <div class="file-card__actions">
+            <a
+                class="btn btn-sm btn-outline-secondary"
+                href="{{ download }}"
+                aria-label="Descargar {{ file.nombre_original }}"
+                title="Descargar"
+            >
+                <i class="bi bi-download" aria-hidden="true"></i>
+            </a>
+
+            {% if row.can_delete and not is_closed %}
+                <a
+                    class="btn btn-sm btn-outline-danger"
+                    href="{{ url_for('tickets.delete_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                    aria-label="Eliminar {{ file.nombre_original }}"
+                    title="Eliminar"
+                >
+                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                </a>
+            {% endif %}
+        </div>
+    </li>
+{% endmacro %}
+
+{# Los archivos bajo un comentario: las imágenes en miniatura y el resto como fichas. #}
 {% macro file_list(rows, is_closed) %}
     {% if rows %}
-        <ul class="list-unstyled small mb-0 mt-2">
+        <ul class="comment-files">
             {% for row in rows %}
                 {% set file = row.file %}
-                <li class="d-flex flex-wrap align-items-center gap-2">
-                    <i
-                        class="bi bi-paperclip"
-                        aria-hidden="true"
-                    ></i>
-                    <a
-                        class="text-break"
-                        href="{{ url_for('tickets.download_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
-                    >
-                        {{ file.nombre_original }}
-                    </a>
-                    <span class="text-secondary">
-                        {{ file.tamano_bytes|filesize }}
-                        ·
-                        {{ file.subido_por.nombre }} {{ file.subido_por.apellido }}
-                        ·
-                        {{ file.fecha_subida|local_datetime }}
-                    </span>
+                {% set download = url_for('tickets.download_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) %}
 
-                    {% if row.can_delete and not is_closed %}
+                <li class="comment-file{% if row.previewable %} comment-file--image{% endif %}">
+                    {% if row.previewable %}
                         <a
-                            class="text-danger"
-                            href="{{ url_for('tickets.delete_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                            class="comment-file__thumb"
+                            href="{{ download }}"
+                            data-viewer="ticket"
+                            data-preview="{{ url_for('tickets.preview_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                            data-name="{{ file.nombre_original }}"
+                            data-meta="{{ _meta(file) }}"
+                            aria-label="Ver {{ file.nombre_original }}"
                         >
-                            Eliminar
+                            <img
+                                src="{{ url_for('tickets.preview_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                            >
                         </a>
                     {% endif %}
+
+                    <span class="comment-file__info">
+                        <i class="bi bi-{{ row.icon }}" aria-hidden="true"></i>
+                        <a
+                            class="text-break"
+                            href="{{ download }}"
+                        >
+                            {{ file.nombre_original }}
+                        </a>
+                        <span class="comment-file__size">{{ file.tamano_bytes|filesize }}</span>
+
+                        {% if row.can_delete and not is_closed %}
+                            <a
+                                class="comment-file__delete"
+                                href="{{ url_for('tickets.delete_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                                aria-label="Eliminar {{ file.nombre_original }}"
+                            >
+                                Eliminar
+                            </a>
+                        {% endif %}
+                    </span>
                 </li>
             {% endfor %}
         </ul>

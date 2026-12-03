@@ -15,7 +15,7 @@
     {% set list_url = 'tickets.list_tickets_page' %}
     {% set summary = data.overview.summary %}
 
-    {% call page_header('Dashboard', 'Resumen operativo del equipo y de tu trabajo.') %}
+    {% call page_header('Hola, ' ~ current_user.nombre, 'Resumen operativo del equipo y de tu trabajo.') %}
         <a
             class="btn btn-outline-secondary"
             href="{{ url_for('workload.workload_page') }}"

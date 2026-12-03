@@ -112,7 +112,7 @@ def rows_of(response) -> list[str]:
     html = response.get_data(as_text=True)
     table = html.split("<tbody>")[1].split("</tbody>")[0] if "<tbody>" in html else ""
 
-    return re.findall(r"#(\d+)\s*</a>", table)
+    return re.findall(r'class="ticket-row__number">#(\d+)<', table)
 
 
 # --- El listado -------------------------------------------------------------------------

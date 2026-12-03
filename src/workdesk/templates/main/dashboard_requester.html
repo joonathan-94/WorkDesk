@@ -13,7 +13,7 @@
 {% block content %}
     {% set list_url = 'tickets.list_tickets_page' %}
 
-    {% call page_header('Dashboard', 'Resumen de tus solicitudes y actividad reciente.') %}
+    {% call page_header('Hola, ' ~ current_user.nombre, 'Resumen de tus solicitudes y actividad reciente.') %}
         <a
             class="btn btn-primary"
             href="{{ url_for('tickets.new_ticket') }}"

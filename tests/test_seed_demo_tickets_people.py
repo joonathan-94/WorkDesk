@@ -478,7 +478,7 @@ def test_the_requester_sees_the_public_conversation_but_never_the_notes(app, see
     html = client.get(f"/tickets/{public_id}").get_data(as_text=True)
     plain = " ".join(re.sub(r"<[^>]+>", " ", html).split())
 
-    assert "Actividad (3)" in plain
+    assert "Conversación (3)" in plain
     assert "Ya forzamos la sincronización" in plain
     assert "¿Es por eso?" in plain
     assert "sincroniza las credenciales" not in html
@@ -495,7 +495,7 @@ def test_a_requester_sees_one_comment_where_staff_wrote_two_notes(app, seeded):
     html = client.get(f"/tickets/{public_id}").get_data(as_text=True)
     plain = " ".join(re.sub(r"<[^>]+>", " ", html).split())
 
-    assert "Actividad (1)" in plain
+    assert "Conversación (1)" in plain
     assert "cambiar unos cables en la bodega" in plain
     assert "errores CRC" not in html
     assert "NOTA INTERNA" not in html
@@ -509,7 +509,7 @@ def test_staff_sees_the_notes_marked_as_internal(app, seeded):
 
     plain = page_text(client, public_id)
 
-    assert "Actividad (3)" in plain
+    assert "Conversación (3)" in plain
     assert "errores CRC en los puertos 3 y 4" in plain
     assert plain.count("NOTA INTERNA") == 2
     assert "Solo visible para soporte" in plain

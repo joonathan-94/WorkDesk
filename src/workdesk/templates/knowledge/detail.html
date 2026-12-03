@@ -16,10 +16,14 @@
     ]) }}
 
     <article class="article-reading">
-        <header class="mb-3">
-            <h1 class="h3 text-break">{{ article.titulo }}</h1>
-            <p class="small text-secondary mb-2">
+        <header class="article-header">
+            <span class="article-card__category">
+                <i class="bi bi-folder2" aria-hidden="true"></i>
                 {{ article.categoria.nombre }}
+            </span>
+            <h1 class="page-title text-break mt-2">{{ article.titulo }}</h1>
+            <p class="article-header__meta">
+                <span><i class="bi bi-clock" aria-hidden="true"></i> {{ article.contenido|reading_time }}</span>
                 {% if article.fecha_publicacion %}
                     · Publicado el {{ article.fecha_publicacion|local_datetime }}
                 {% endif %}
@@ -55,22 +59,44 @@
             </div>
         {% endif %}
 
-        <div class="card card-body mb-3">
-            <p class="ticket-text">{{ article.contenido }}</p>
+        <div class="card mb-4">
+            <div class="card-body article-body">
+                <p class="ticket-text">{{ article.contenido }}</p>
+            </div>
         </div>
 
         {% if related %}
-            <section class="card mb-3" aria-labelledby="related-title">
+            <section class="card mb-4" aria-labelledby="related-title">
                 <div class="card-body">
-                    <h2 class="h6" id="related-title">Artículos relacionados</h2>
+                    <h2 class="section-title mb-3" id="related-title">Artículos relacionados</h2>
                     {{ article_list(related, "") }}
                 </div>
             </section>
         {% endif %}
 
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-outline-secondary" href="{{ url_for('knowledge.index') }}">Volver a Base de conocimiento</a>
-            <a class="btn btn-outline-primary" href="{{ url_for('tickets.new_ticket') }}">Crear ticket</a>
-        </div>
+        <section
+            class="kb-help"
+            aria-labelledby="help-title"
+        >
+            <span
+                class="kb-help__icon"
+                aria-hidden="true"
+            >
+                <i class="bi bi-headset"></i>
+            </span>
+            <div class="kb-help__text">
+                <h2 class="kb-help__title" id="help-title">¿Esto no resolvió tu problema?</h2>
+                <p class="mb-0">Crea un ticket y el equipo de soporte te ayudará.</p>
+            </div>
+            <a class="btn btn-primary" href="{{ url_for('tickets.new_ticket') }}">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                Crear ticket
+            </a>
+        </section>
+
+        <a class="btn btn-outline-secondary mt-3" href="{{ url_for('knowledge.index') }}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            Volver a Base de conocimiento
+        </a>
     </article>
 {% endblock %}

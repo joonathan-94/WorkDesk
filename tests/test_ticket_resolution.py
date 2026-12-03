@@ -1832,7 +1832,7 @@ def test_only_a_supervisor_can_open_the_exceptional_close(
     screen = client.get(url(resolved, "close-exceptional"))
 
     assert screen.status_code == 200
-    assert "Motivo del cierre excepcional" in text(screen)
+    assert "Por qué se cierra sin la validación del solicitante" in text(screen)
 
     empty = client.post(
         url(resolved, "close-exceptional"),

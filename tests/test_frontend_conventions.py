@@ -174,7 +174,7 @@ LIGHT_THEME = {
     "--wd-on-primary": "#ffffff",
     "--wd-primary-soft": "#eff6ff",
     "--wd-background": "#f1f5f9",
-    "--wd-surface": "#fcfcfd",
+    "--wd-surface": "#ffffff",
     "--wd-text-primary": "#111827",
     "--wd-text-secondary": "#64748b",
     "--wd-text-secondary-on-background": "#5b6b80",
@@ -259,8 +259,14 @@ LIGHT_THEME = {
     "--wd-success-rgb": "22, 163, 74",
     "--wd-warning-rgb": "245, 158, 11",
     "--wd-danger-rgb": "239, 68, 68",
-    "--wd-shadow-sm": "0 1px 2px rgb(15 23 42 / 4%)",
+    "--wd-shadow-xs": "0 1px 2px rgb(15 23 42 / 5%)",
+    "--wd-shadow-sm": "0 1px 2px rgb(15 23 42 / 4%), 0 1px 3px rgb(15 23 42 / 6%)",
+    "--wd-shadow-md": "0 2px 4px -2px rgb(15 23 42 / 6%), 0 6px 16px -4px rgb(15 23 42 / 10%)",
     "--wd-shadow": "0 1px 2px rgb(15 23 42 / 4%), 0 8px 24px rgb(15 23 42 / 6%)",
+    "--wd-shadow-lg": "0 4px 8px -4px rgb(15 23 42 / 8%), 0 20px 40px -12px rgb(15 23 42 / 22%)",
+    "--wd-brand-glow": "rgb(59 130 246 / 32%)",
+    "--wd-brand-glow-accent": "rgb(6 182 212 / 22%)",
+    "--wd-on-brand-muted": "#b8c4d6",
 }
 
 

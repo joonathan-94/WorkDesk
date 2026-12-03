@@ -1,0 +1,1089 @@
+/* El detalle de un ticket (docs/11, UI-005): cabecera, pestañas, conversación, archivos,
+   línea de tiempo y la columna lateral. Solo tokens (app.css). */
+
+/* --- Cabecera --------------------------------------------------------- */
+
+.ticket-header {
+    align-items: flex-end;
+}
+
+.ticket-header__main {
+    flex: 1 1 420px;
+
+    min-width: 0;
+}
+
+.ticket-header__number {
+    margin-right: 0.25em;
+
+    color: var(--wd-text-muted);
+
+    font-weight: 500;
+}
+
+.ticket-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+
+    margin: 8px 0 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+}
+
+.ticket-header__date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ticket-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* La prioridad que lleva a cambiarla: la insignia con una flecha pequeña. */
+.badge-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+
+    padding: 2px 4px 2px 2px;
+
+    border-radius: var(--wd-radius-pill);
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+    text-decoration: none;
+
+    transition: background-color var(--wd-duration-fast) ease;
+}
+
+.badge-link:hover {
+    background: var(--wd-control-hover-bg);
+}
+
+/* --- Descripción ------------------------------------------------------ */
+
+.ticket-description {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+}
+
+/* --- Pestañas --------------------------------------------------------- */
+
+.ticket-tabs__nav {
+    display: flex;
+    gap: 4px;
+
+    padding: 6px 8px 0;
+
+    border-bottom: 1px solid var(--wd-border);
+
+    overflow-x: auto;
+
+    scrollbar-width: none;
+}
+
+.ticket-tabs__tab {
+    position: relative;
+
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+
+    padding: 12px 14px;
+
+    border: 0;
+    border-radius: var(--wd-radius) var(--wd-radius) 0 0;
+
+    background: transparent;
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    transition:
+        color var(--wd-duration-fast) ease,
+        background-color var(--wd-duration-fast) ease;
+}
+
+.ticket-tabs__tab:hover {
+    background: var(--wd-row-hover-bg);
+    color: var(--wd-text-primary);
+}
+
+.ticket-tabs__tab:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: -2px;
+}
+
+/* La elegida: el texto del color principal y una línea bajo ella. */
+.ticket-tabs__tab[aria-selected="true"] {
+    color: var(--wd-primary);
+}
+
+.ticket-tabs__tab::after {
+    content: "";
+
+    position: absolute;
+    right: 10px;
+    bottom: -1px;
+    left: 10px;
+
+    height: 2px;
+
+    border-radius: var(--wd-radius-pill) var(--wd-radius-pill) 0 0;
+
+    background: var(--wd-primary);
+
+    transform: scaleX(0);
+
+    transition: transform var(--wd-duration-normal) var(--wd-ease-standard);
+}
+
+.ticket-tabs__tab[aria-selected="true"]::after {
+    transform: scaleX(1);
+}
+
+.ticket-tabs__count {
+    min-width: 22px;
+    padding: 1px 7px;
+
+    border-radius: var(--wd-radius-pill);
+
+    background: var(--wd-tone-gray-bg);
+    color: var(--wd-tone-gray-text);
+
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.ticket-tabs__tab[aria-selected="true"] .ticket-tabs__count {
+    background: var(--wd-tone-blue-bg);
+    color: var(--wd-tone-blue-text);
+}
+
+/* Sin JavaScript las secciones van seguidas, cada una con su título. Con pestañas el
+   título sobra a la vista (es la pestaña), pero sigue ahí para los lectores de pantalla. */
+.tab-panel + .tab-panel {
+    margin-top: 2rem;
+}
+
+.tab-panel__title {
+    margin: 0 0 1rem;
+
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.ticket-tabs.is-tabbed .tab-panel + .tab-panel {
+    margin-top: 0;
+}
+
+.ticket-tabs.is-tabbed .tab-panel__title {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.tab-panel:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 4px;
+    border-radius: var(--wd-radius);
+}
+
+.ticket-tabs.is-tabbed .tab-panel:not([hidden]) {
+    animation: ticket-panel-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+@keyframes ticket-panel-in {
+    from {
+        translate: 0 4px;
+    }
+}
+
+/* --- Conversación ------------------------------------------------------ */
+
+.comment-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    margin: 0 0 1.5rem;
+    padding: 0;
+
+    list-style: none;
+}
+
+.comment {
+    transition: box-shadow var(--wd-duration-normal) ease;
+}
+
+.comment:target {
+    animation: ticket-target 1600ms ease-out;
+}
+
+@keyframes ticket-target {
+    from {
+        box-shadow: 0 0 0 4px var(--wd-tone-blue-border);
+    }
+}
+
+/* Los archivos bajo un mensaje: las imágenes en miniatura, el resto como fichas. */
+.comment-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin: 10px 0 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.comment-file {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    max-width: 100%;
+}
+
+.comment-file__thumb {
+    display: block;
+
+    width: 160px;
+    height: 110px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-row-hover-bg);
+
+    overflow: hidden;
+}
+
+.comment-file__thumb img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform var(--wd-duration-normal) var(--wd-ease-standard);
+}
+
+.comment-file__thumb:hover img {
+    transform: scale(1.04);
+}
+
+.comment-file__info {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+
+    max-width: 100%;
+    padding: 6px 10px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-surface);
+
+    font-size: 0.8125rem;
+}
+
+.comment-file--image .comment-file__info {
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+}
+
+.comment-file__size {
+    color: var(--wd-text-muted);
+}
+
+.comment-file__delete {
+    color: var(--wd-danger-text);
+}
+
+/* --- Compositor -------------------------------------------------------- */
+
+.composer {
+    padding: 16px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-row-hover-bg);
+
+    transition:
+        background-color var(--wd-duration-normal) ease,
+        border-color var(--wd-duration-normal) ease;
+}
+
+/* Elegir «Nota interna» tiñe el editor de morado: queda claro, antes de escribir, que el
+   solicitante no lo verá. Funciona sin JavaScript (el radio marcado lo decide). */
+.composer:has(#tipo-interno:checked),
+.composer.is-internal:not(:has(#tipo-publico:checked)) {
+    border-color: var(--wd-purple);
+
+    background: var(--wd-purple-soft);
+}
+
+.composer__mode {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+
+    margin: 0 0 14px;
+    padding: 0;
+
+    border: 0;
+}
+
+/* Los radios reales, ocultos tras su etiqueta: heredan el color del texto (el navegador
+   les daría un negro fijo, ajeno a los tokens). */
+.composer__mode .btn-check {
+    border-color: currentcolor;
+    outline-color: currentcolor;
+
+    color: inherit;
+}
+
+.composer__mode .invalid-feedback {
+    grid-column: 1 / -1;
+}
+
+.composer__mode-option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+
+    padding: 10px 12px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        border-color var(--wd-duration-fast) ease,
+        box-shadow var(--wd-duration-fast) ease,
+        background-color var(--wd-duration-fast) ease;
+}
+
+.composer__mode-option:hover {
+    border-color: var(--wd-border-strong);
+}
+
+.composer__mode-hint {
+    flex-basis: 100%;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.btn-check:checked + .composer__mode-option--public {
+    border-color: var(--wd-primary);
+
+    background: var(--wd-primary-soft);
+    color: var(--wd-tone-blue-text);
+    box-shadow: inset 0 0 0 1px var(--wd-primary);
+}
+
+.btn-check:checked + .composer__mode-option--internal {
+    border-color: var(--wd-purple);
+
+    background: var(--wd-surface);
+    color: var(--wd-tone-purple-text);
+    box-shadow: inset 0 0 0 1px var(--wd-purple);
+}
+
+/* La ayuda de la opción elegida, en el color de su tono: el gris no se lee sobre el azul
+   suave (AA). */
+.btn-check:checked + .composer__mode-option--public .composer__mode-hint {
+    color: var(--wd-tone-blue-text);
+}
+
+.btn-check:checked + .composer__mode-option--internal .composer__mode-hint {
+    color: var(--wd-tone-purple-text);
+}
+
+.btn-check:focus-visible + .composer__mode-option {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}
+
+.composer__internal-note {
+    display: none;
+
+    margin: 0 0 8px;
+
+    color: var(--wd-tone-purple-text);
+
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.composer:has(#tipo-interno:checked) .composer__internal-note {
+    display: block;
+}
+
+.composer .form-control {
+    background: var(--wd-surface);
+}
+
+.composer__files {
+    margin-bottom: 12px;
+}
+
+.composer__files > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--wd-primary);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    list-style: none;
+}
+
+.composer__files > summary::-webkit-details-marker {
+    display: none;
+}
+
+.composer__files[open] > summary {
+    margin-bottom: 10px;
+}
+
+.composer__footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (max-width: 575.98px) {
+    .composer__mode {
+        grid-template-columns: 1fr;
+    }
+
+    .composer__footer .btn {
+        width: 100%;
+    }
+}
+
+/* --- Pestaña Archivos -------------------------------------------------- */
+
+.file-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+
+    margin-bottom: 14px;
+}
+
+.file-toolbar__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.file-toolbar__search {
+    position: relative;
+}
+
+.file-toolbar__search .bi {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+
+    transform: translateY(-50%);
+
+    pointer-events: none;
+}
+
+.file-toolbar__search .form-control {
+    min-height: 34px;
+    width: 220px;
+    max-width: 100%;
+    padding-left: 30px;
+}
+
+.file-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+
+    margin: 0 0 1.25rem;
+    padding: 0;
+
+    list-style: none;
+}
+
+.file-card {
+    display: flex;
+    flex-direction: column;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-surface);
+
+    overflow: hidden;
+
+    transition:
+        box-shadow var(--wd-duration-normal) var(--wd-ease-standard),
+        border-color var(--wd-duration-normal) ease,
+        transform var(--wd-duration-normal) var(--wd-ease-standard);
+}
+
+.file-card:hover {
+    border-color: var(--wd-border-hover);
+
+    box-shadow: var(--wd-shadow-md);
+
+    transform: translateY(-2px);
+}
+
+.file-card[hidden] {
+    display: none;
+}
+
+.file-card__thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    aspect-ratio: 16 / 10;
+
+    border-bottom: 1px solid var(--wd-border);
+
+    background: var(--wd-row-hover-bg);
+
+    overflow: hidden;
+}
+
+.file-card__thumb img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform var(--wd-duration-normal) var(--wd-ease-standard);
+}
+
+.file-card__thumb:hover img {
+    transform: scale(1.04);
+}
+
+/* Un archivo sin vista previa: el icono de su tipo sobre un fondo de su grupo. */
+.file-card__thumb--icon {
+    color: var(--wd-tone-slate-strong);
+
+    font-size: 2.5rem;
+    text-decoration: none;
+}
+
+.file-card__thumb--document {
+    background: var(--wd-tone-blue-subtle);
+    color: var(--wd-tone-blue-strong);
+}
+
+.file-card__thumb--archive {
+    background: var(--wd-tone-amber-subtle);
+    color: var(--wd-tone-amber-strong);
+}
+
+.file-card__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+
+    padding: 10px 12px 4px;
+
+    min-width: 0;
+}
+
+.file-card__name {
+    display: -webkit-box;
+
+    color: var(--wd-text-primary);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    overflow: hidden;
+
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.file-card__name:hover {
+    color: var(--wd-primary);
+    text-decoration: underline;
+}
+
+.file-card__meta {
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+}
+
+.file-card__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+
+    padding: 6px 10px 10px;
+}
+
+.file-grid__none {
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+}
+
+.file-upload {
+    padding-top: 1.25rem;
+
+    border-top: 1px solid var(--wd-border);
+}
+
+/* --- Línea de tiempo --------------------------------------------------- */
+
+.timeline {
+    position: relative;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+/* La línea que une los eventos, detrás de sus iconos. */
+.timeline::before {
+    content: "";
+
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 15px;
+
+    width: 2px;
+
+    border-radius: var(--wd-radius-pill);
+
+    background: var(--wd-border);
+}
+
+.timeline__item {
+    position: relative;
+
+    display: flex;
+    gap: 14px;
+
+    padding-bottom: 18px;
+}
+
+.timeline__item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline__item[hidden] {
+    display: none;
+}
+
+.timeline__icon {
+    position: relative;
+    z-index: 1;
+
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    border: 3px solid var(--wd-surface);
+    border-radius: 50%;
+
+    font-size: 0.875rem;
+}
+
+.timeline__icon--gray {
+    background: var(--wd-tone-gray-bg);
+    color: var(--wd-tone-gray-text);
+}
+
+.timeline__icon--slate {
+    background: var(--wd-tone-slate-bg);
+    color: var(--wd-tone-slate-text);
+}
+
+.timeline__icon--blue {
+    background: var(--wd-tone-blue-bg);
+    color: var(--wd-tone-blue-text);
+}
+
+.timeline__icon--purple {
+    background: var(--wd-tone-purple-bg);
+    color: var(--wd-tone-purple-text);
+}
+
+.timeline__icon--amber {
+    background: var(--wd-tone-amber-bg);
+    color: var(--wd-tone-amber-text);
+}
+
+.timeline__icon--orange {
+    background: var(--wd-tone-orange-bg);
+    color: var(--wd-tone-orange-text);
+}
+
+.timeline__icon--green {
+    background: var(--wd-tone-green-bg);
+    color: var(--wd-tone-green-text);
+}
+
+.timeline__icon--red {
+    background: var(--wd-tone-red-bg);
+    color: var(--wd-tone-red-text);
+}
+
+.timeline__body {
+    flex: 1 1 auto;
+
+    min-width: 0;
+    padding-top: 5px;
+}
+
+.timeline__event + .timeline__event {
+    margin-top: 6px;
+}
+
+.timeline__title {
+    display: block;
+
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.timeline__line {
+    display: block;
+
+    font-size: 0.8125rem;
+}
+
+.timeline__line--muted,
+.timeline__meta {
+    color: var(--wd-text-muted);
+}
+
+.timeline__meta {
+    display: block;
+
+    margin-top: 4px;
+
+    font-size: 0.75rem;
+}
+
+/* --- Columna lateral ---------------------------------------------------- */
+
+.person__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-bottom: 12px;
+}
+
+.person__avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 50%;
+
+    background: var(--wd-tone-blue-bg);
+    color: var(--wd-tone-blue-text);
+
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.person__name {
+    margin: 0;
+
+    font-weight: 600;
+}
+
+.person__role {
+    margin: 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}
+
+.person__contact {
+    display: grid;
+    gap: 6px;
+
+    margin: 0 0 12px;
+    padding: 0;
+
+    font-size: 0.875rem;
+
+    list-style: none;
+}
+
+.person__contact li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    min-width: 0;
+}
+
+.person__contact .bi {
+    color: var(--wd-text-muted);
+}
+
+.person__contact a {
+    min-width: 0;
+}
+
+.person__tickets {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.person__tickets:hover {
+    text-decoration: underline;
+}
+
+.person__tickets .bi {
+    transition: translate var(--wd-duration-fast) ease;
+}
+
+.person__tickets:hover .bi {
+    translate: 3px 0;
+}
+
+/* Los detalles: la etiqueta a la izquierda y el valor a la derecha. */
+.detail-list {
+    display: grid;
+    grid-template-columns: minmax(96px, auto) 1fr;
+    gap: 10px 16px;
+
+    margin: 0;
+
+    font-size: 0.875rem;
+}
+
+.detail-list dt {
+    color: var(--wd-text-muted);
+
+    font-weight: 400;
+}
+
+.detail-list dd {
+    margin: 0;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+/* --- El reloj del SLA ---------------------------------------------------- */
+
+.sla-clock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+
+    margin-bottom: 12px;
+}
+
+.sla-clock__time {
+    font-size: 1.125rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+}
+
+.sla-clock--danger .sla-clock__time {
+    color: var(--wd-danger-text);
+}
+
+.sla-clock--warning .sla-clock__time {
+    color: var(--wd-tone-amber-text);
+}
+
+/* --- El listado de tickets ------------------------------------------------ */
+
+/* El color de la prioridad de cada ticket, como una barra fina a la izquierda de su fila
+   (o de su tarjeta en el móvil). La insignia sigue diciendo cuál es: el color no es la
+   única pista. */
+.ticket-row--gray {
+    --ticket-accent: var(--wd-tone-gray-strong);
+}
+
+.ticket-row--slate {
+    --ticket-accent: var(--wd-tone-slate-strong);
+}
+
+.ticket-row--blue {
+    --ticket-accent: var(--wd-tone-blue-strong);
+}
+
+.ticket-row--purple {
+    --ticket-accent: var(--wd-tone-purple-strong);
+}
+
+.ticket-row--amber {
+    --ticket-accent: var(--wd-tone-amber-strong);
+}
+
+.ticket-row--orange {
+    --ticket-accent: var(--wd-tone-orange-strong);
+}
+
+.ticket-row--green {
+    --ticket-accent: var(--wd-tone-green-strong);
+}
+
+.ticket-row--red {
+    --ticket-accent: var(--wd-tone-red-strong);
+}
+
+/* Un pseudoelemento y no `box-shadow`: Bootstrap pinta con él el fondo de las celdas. */
+.ticket-row__main {
+    position: relative;
+}
+
+/* Con sitio de sobra, el título nunca queda aplastado. Entre 768 y 1199 px las celdas se
+   aprietan (theme.css) para no desplazar la tabla de lado. */
+@media (min-width: 1200px) {
+    .ticket-row__main {
+        min-width: 260px;
+    }
+}
+
+.ticket-row__main::before {
+    content: "";
+
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 0;
+
+    width: 3px;
+
+    border-radius: 0 var(--wd-radius-pill) var(--wd-radius-pill) 0;
+
+    background: var(--ticket-accent, transparent);
+}
+
+.ticket-table > tbody > tr > .ticket-row__main {
+    padding-left: 14px;
+}
+
+.ticket-row__link {
+    display: block;
+
+    color: var(--wd-text-primary);
+
+    text-decoration: none;
+}
+
+.table .ticket-row__link:hover .ticket-row__title {
+    color: var(--wd-primary);
+    text-decoration: underline;
+}
+
+.ticket-row__number {
+    margin-right: 6px;
+
+    color: var(--wd-primary);
+
+    font-weight: 600;
+}
+
+.ticket-row__title {
+    font-weight: 500;
+
+    overflow-wrap: anywhere;
+}
+
+.ticket-row__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    margin-top: 2px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}
+
+.ticket-card {
+    border-left: 3px solid var(--ticket-accent, var(--wd-border));
+
+    transition:
+        box-shadow var(--wd-duration-normal) ease,
+        transform var(--wd-duration-normal) var(--wd-ease-standard);
+}
+
+.ticket-card:hover {
+    box-shadow: var(--wd-shadow-md);
+}

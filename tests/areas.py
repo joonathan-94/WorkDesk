@@ -68,6 +68,7 @@ AREAS: dict[str, tuple[str, ...]] = {
     "knowledge": (
         "test_knowledge_model",
         "test_knowledge_screens",
+        "test_knowledge_suggestions",
         "test_ticket_knowledge",
         "test_duplicate_warning",
     ),
@@ -98,6 +99,7 @@ AREAS: dict[str, tuple[str, ...]] = {
     "tickets": (
         "test_ticket_assignment",
         "test_ticket_attachments",
+        "test_ticket_files",
         "test_ticket_comments",
         "test_ticket_edit_lock",
         "test_ticket_create_uploads",

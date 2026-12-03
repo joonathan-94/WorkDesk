@@ -1,37 +1,133 @@
 {% from "_ui_macros.html" import state_badge, priority_badge %}
 {% set requesters = ticket.solicitantes_vigentes %}
 
+{# El personal ve primero a quién atiende: sus datos de contacto (para llamar o escribir sin
+   salir del ticket) y cuántos tickets tiene. El Solicitante no ve esta tarjeta. #}
+{% if is_staff %}
+    <section
+        class="card mb-4 requester-card"
+        aria-labelledby="requester-title"
+    >
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+            <h2
+                class="section-title"
+                id="requester-title"
+            >
+                {{ 'Solicitante' if requesters|length <= 1 else 'Solicitantes' }}
+            </h2>
+
+            {# Agregar o retirar solicitantes: solo el personal y mientras el ticket no
+               esté cerrado (la ruta lo comprueba por su cuenta). #}
+            {% if show_requesters %}
+                <a
+                    class="small"
+                    href="{{ url_for('tickets.requesters_page', public_id=ticket.public_id) }}"
+                >
+                    Gestionar
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            {% for requester in requesters %}
+                {% set person = requester.solicitante %}
+                {% set counts = requester_counts.get(person.id, (0, 0)) %}
+
+                <div class="person{% if not loop.last %} mb-3 pb-3 border-bottom{% endif %}">
+                    <div class="person__header">
+                        <span
+                            class="person__avatar"
+                            aria-hidden="true"
+                        >
+                            {{ person|initials }}
+                        </span>
+                        <div class="min-w-0">
+                            <p class="person__name">{{ person.nombre }} {{ person.apellido }}</p>
+                            {% if person.cargo or person.departamento_area %}
+                                <p class="person__role">
+                                    {{ [person.cargo, person.departamento_area]|select|join(' · ') }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <ul class="person__contact">
+                        <li>
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <a
+                                class="text-break"
+                                href="mailto:{{ person.email }}"
+                            >{{ person.email }}</a>
+                            <button
+                                class="copy-button"
+                                type="button"
+                                data-copy="{{ person.email }}"
+                                aria-label="Copiar el correo de {{ person.nombre }}"
+                                title="Copiar"
+                                hidden
+                            >
+                                <i class="bi bi-copy" aria-hidden="true"></i>
+                            </button>
+                        </li>
+
+                        {% if person.telefono %}
+                            <li>
+                                <i class="bi bi-telephone" aria-hidden="true"></i>
+                                <a href="tel:{{ person.telefono }}">{{ person.telefono }}</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+
+                    <a
+                        class="person__tickets"
+                        href="{{ url_for('tickets.list_tickets_page', solicitante=person.id, vista='todos') }}"
+                    >
+                        Ver sus tickets
+                        <span class="text-secondary">
+                            ({{ counts[0] }} · {{ counts[1] }} {{ 'abierto' if counts[1] == 1 else 'abiertos' }})
+                        </span>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            {% else %}
+                <p class="text-secondary small mb-0">Sin solicitante</p>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+
 <section
     class="card"
     aria-labelledby="summary-title"
 >
-    <div class="card-body">
+    <div class="card-header">
         <h2
-            class="h6 mb-3"
+            class="section-title"
             id="summary-title"
         >
-            Resumen
+            Detalles
         </h2>
+    </div>
 
-        <dl class="mb-0">
-            <dt class="small text-secondary fw-normal">Estado</dt>
+    <div class="card-body">
+        <dl class="detail-list">
+            <dt>Estado</dt>
             <dd>{{ state_badge(ticket.estado) }}</dd>
 
-            <dt class="small text-secondary fw-normal">Prioridad</dt>
+            <dt>Prioridad</dt>
             <dd>{{ priority_badge(ticket.prioridad) }}</dd>
 
-            <dt class="small text-secondary fw-normal">Categoría</dt>
+            <dt>Categoría</dt>
             <dd>{{ ticket.categoria.nombre }}</dd>
 
-            <dt class="small text-secondary fw-normal">Ubicación</dt>
+            <dt>Ubicación</dt>
             <dd>{{ ticket.ubicacion.nombre if ticket.ubicacion else '—' }}</dd>
 
-            {# Quién atiende el ticket. El personal ve además el
-               grupo; el Solicitante, solo "Atendido por" (docs/11,
-               UI-005). #}
+            {# Quién atiende el ticket. El personal ve además el grupo; el Solicitante,
+               solo "Atendido por" (docs/11, UI-005). #}
             {% set assigned = ticket.tecnicos_vigentes %}
 
-            <dt class="small text-secondary fw-normal">
+            <dt>
                 {% if is_staff %}
                     {{ 'Técnico' if assigned|length == 1 else 'Técnicos' }}
                 {% else %}
@@ -52,12 +148,12 @@
                         {% endfor %}
                     </ul>
                 {% else %}
-                    {{ 'Sin asignar' if is_staff else 'Aún sin asignar' }}
+                    <span class="text-secondary">{{ 'Sin asignar' if is_staff else 'Aún sin asignar' }}</span>
                 {% endif %}
             </dd>
 
             {% if is_staff %}
-                <dt class="small text-secondary fw-normal">Grupo</dt>
+                <dt>Grupo</dt>
                 <dd>
                     {{ ticket.grupo.nombre if ticket.grupo else '—' }}
                     {% if ticket.grupo and not ticket.grupo.activo %}
@@ -66,19 +162,19 @@
                 </dd>
             {% endif %}
 
-            <dt class="small text-secondary fw-normal">Creado</dt>
+            <dt>Creado</dt>
             <dd>{{ ticket.fecha_creacion|local_datetime }}</dd>
 
-            <dt class="small text-secondary fw-normal">Actualizado</dt>
+            <dt>Actualizado</dt>
             <dd>{{ ticket.fecha_actualizacion|local_datetime }}</dd>
 
             {% if ticket.fecha_resolucion %}
-                <dt class="small text-secondary fw-normal">Fecha de resolución</dt>
+                <dt>Fecha de resolución</dt>
                 <dd>{{ ticket.fecha_resolucion|local_datetime }}</dd>
             {% endif %}
 
             {% if ticket.fecha_cierre %}
-                <dt class="small text-secondary fw-normal">Fecha de cierre</dt>
+                <dt>Fecha de cierre</dt>
                 <dd>
                     {{ ticket.fecha_cierre|local_datetime }}
                     {% if ticket.motivo_cierre %}
@@ -89,43 +185,10 @@
                 </dd>
             {% endif %}
 
-            {# El personal ve además quién lo creó y los solicitantes
-               (docs/11, UI-005); el Solicitante no. #}
+            {# El personal ve además quién lo creó (docs/11, UI-005); el Solicitante no. #}
             {% if is_staff %}
-                <dt class="small text-secondary fw-normal">Creado por</dt>
-                <dd>
-                    {{ ticket.creado_por.nombre }} {{ ticket.creado_por.apellido }}
-                </dd>
-
-                <dt class="small text-secondary fw-normal">
-                    {{ 'Solicitante' if requesters|length == 1 else 'Solicitantes' }}
-
-                    {# Agregar o retirar solicitantes: solo el personal
-                       y mientras el ticket no esté cerrado (la ruta
-                       lo comprueba por su cuenta). #}
-                    {% if show_requesters %}
-                        <a
-                            class="ms-1"
-                            href="{{ url_for('tickets.requesters_page', public_id=ticket.public_id) }}"
-                        >
-                            Gestionar
-                        </a>
-                    {% endif %}
-                </dt>
-                <dd class="mb-0">
-                    {% if requesters %}
-                        <ul class="list-unstyled mb-0">
-                            {% for requester in requesters %}
-                                <li>
-                                    {{ requester.solicitante.nombre }}
-                                    {{ requester.solicitante.apellido }}
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    {% else %}
-                        Sin solicitante
-                    {% endif %}
-                </dd>
+                <dt>Creado por</dt>
+                <dd>{{ ticket.creado_por.nombre }} {{ ticket.creado_por.apellido }}</dd>
             {% endif %}
         </dl>
     </div>

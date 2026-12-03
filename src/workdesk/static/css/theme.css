@@ -32,9 +32,17 @@
     --bs-body-font-family: var(--wd-font);
     --bs-body-font-size: 0.9375rem;
 
-    --bs-border-radius: 8px;
-    --bs-border-radius-sm: 6px;
-    --bs-border-radius-lg: 10px;
+    --bs-border-radius: var(--wd-radius);
+    --bs-border-radius-sm: var(--wd-radius-sm);
+    --bs-border-radius-lg: var(--wd-radius-lg);
+    --bs-border-radius-pill: var(--wd-radius-pill);
+    --bs-box-shadow-sm: var(--wd-shadow-xs);
+    --bs-box-shadow: var(--wd-shadow-md);
+    --bs-box-shadow-lg: var(--wd-shadow-lg);
+
+    /* Los enlaces se subrayan en el texto corrido; en tablas, listas y tarjetas, solo bajo
+       el ratón (más abajo). */
+    --bs-link-decoration: underline;
 
     --bs-focus-ring-color: var(--wd-focus-ring);
 
@@ -50,7 +58,6 @@
 .card,
 .kpi-card,
 .hub-card,
-.app-topbar,
 .dropdown-menu,
 .modal-content,
 .alert {
@@ -58,10 +65,12 @@
     --bs-secondary-color: var(--wd-text-secondary);
 }
 
-/* Los ítems de una lista llevan el color del fondo de la aplicación (`--bs-body-bg`), también
+/* La barra superior es translúcida: debajo pasa el fondo de la aplicación.
+   Los ítems de una lista llevan el color del fondo de la aplicación (`--bs-body-bg`), también
    dentro de una tarjeta: su texto secundario es el del fondo. Va después de las tarjetas para
    ganarles. */
 .app-content,
+.app-topbar,
 .list-group {
     --wd-text-muted: var(--wd-text-secondary-on-background);
     --bs-secondary-color: var(--wd-text-secondary-on-background);
@@ -107,6 +116,43 @@ summary:focus-visible,
 .btn {
     --bs-btn-font-weight: 600;
     --bs-btn-font-size: 0.875rem;
+    --bs-btn-padding-x: 0.875rem;
+    --bs-btn-padding-y: 0.4375rem;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+
+    transition:
+        color var(--wd-duration-fast) ease,
+        background-color var(--wd-duration-fast) ease,
+        border-color var(--wd-duration-fast) ease,
+        box-shadow var(--wd-duration-fast) ease,
+        transform var(--wd-duration-fast) ease;
+}
+
+/* Al pulsar, el botón cede un píxel: se siente que respondió. */
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+/* El icono de un botón ya tiene su separación (`gap`). */
+.btn > .bi.me-1,
+.btn > .bi.me-2 {
+    margin-right: 0 !important;
+}
+
+.btn-sm {
+    --bs-btn-padding-x: 0.625rem;
+    --bs-btn-padding-y: 0.25rem;
+    --bs-btn-font-size: 0.8125rem;
+}
+
+.btn-lg {
+    --bs-btn-padding-x: 1.25rem;
+    --bs-btn-padding-y: 0.625rem;
+    --bs-btn-font-size: 0.9375rem;
 }
 
 .btn-primary {
@@ -122,6 +168,8 @@ summary:focus-visible,
     --bs-btn-active-border-color: var(--wd-primary-active);
     --bs-btn-disabled-bg: var(--wd-primary);
     --bs-btn-disabled-border-color: var(--wd-primary);
+
+    box-shadow: var(--wd-shadow-xs);
 }
 
 /* El rojo se reserva para las acciones destructivas. */
@@ -200,10 +248,41 @@ summary:focus-visible,
 .card {
     --bs-card-bg: var(--wd-surface);
     --bs-card-border-color: var(--wd-border);
-    --bs-card-border-radius: 8px;
+    --bs-card-border-radius: var(--wd-radius-lg);
+    --bs-card-inner-border-radius: calc(var(--wd-radius-lg) - 1px);
     --bs-card-cap-bg: transparent;
+    --bs-card-cap-padding-y: 0.875rem;
 
     box-shadow: var(--wd-shadow-sm);
+}
+
+.card-header {
+    font-weight: 600;
+}
+
+/* Una tarjeta que es un enlace (o lo contiene entero) sube un poco al pasar el ratón. */
+.card-link-lift {
+    transition:
+        transform var(--wd-duration-normal) var(--wd-ease-standard),
+        box-shadow var(--wd-duration-normal) var(--wd-ease-standard),
+        border-color var(--wd-duration-normal) ease;
+}
+
+.card-link-lift:hover {
+    border-color: var(--wd-border-hover);
+
+    box-shadow: var(--wd-shadow-md);
+
+    transform: translateY(-2px);
+}
+
+/* El título de una sección dentro de una tarjeta o de una página. */
+.section-title {
+    margin: 0;
+
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
 }
 
 .table {
@@ -215,9 +294,43 @@ summary:focus-visible,
 .table > thead > tr > th {
     color: var(--bs-secondary-color);
 
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
     white-space: nowrap;
+}
+
+.table > tbody > tr > * {
+    transition: background-color var(--wd-duration-fast) ease;
+}
+
+/* --- Enlaces --------------------------------------------------------- */
+
+a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+/* En una tabla, una lista o la cabecera de una tarjeta el enlace ya se distingue por su
+   lugar y su color: el subrayado aparece al pasar el ratón o con el foco. */
+.table a:not(.btn),
+.list-group a:not(.btn),
+.card-header a:not(.btn),
+.link-quiet {
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.table a:not(.btn):hover,
+.list-group a:not(.btn):hover,
+.card-header a:not(.btn):hover,
+.link-quiet:hover,
+.table a:not(.btn):focus-visible,
+.list-group a:not(.btn):focus-visible,
+.card-header a:not(.btn):focus-visible,
+.link-quiet:focus-visible {
+    text-decoration: underline;
 }
 
 /* --- Formularios --------------------------------------------------- */
@@ -231,6 +344,10 @@ summary:focus-visible,
 .form-control,
 .form-select {
     min-height: 40px;
+
+    transition:
+        border-color var(--wd-duration-fast) ease,
+        box-shadow var(--wd-duration-fast) ease;
 
     border-color: var(--wd-border-control);
 }
@@ -325,6 +442,27 @@ summary:focus-visible,
 /* --- Tonos de los estados y las prioridades (models/tone.py) ------- */
 
 /* La insignia de un estado o una prioridad: `badge-tone-<tono>`. */
+
+.badge-soft {
+    border-radius: var(--wd-radius-pill);
+}
+
+/* El estado lleva delante un punto de su color: se reconoce de un vistazo en una lista. */
+.badge-dot::before {
+    content: "";
+
+    display: inline-block;
+
+    width: 0.45em;
+    height: 0.45em;
+    margin-right: 0.4em;
+
+    border-radius: 50%;
+
+    background: currentcolor;
+
+    vertical-align: 0.1em;
+}
 
 .badge-tone-gray {
     background: var(--wd-tone-gray-bg);
@@ -440,6 +578,51 @@ summary:focus-visible,
     color: var(--wd-text-primary) !important;
 }
 
+/* Los avisos: el fondo claro, el borde y el texto de su tono, con el borde izquierdo más
+   marcado. */
+.alert {
+    --bs-alert-border-radius: var(--wd-radius);
+
+    border-left-width: 4px;
+}
+
+/* --- Menús desplegables ------------------------------------------------ */
+
+.dropdown-menu {
+    --bs-dropdown-border-color: var(--wd-border);
+    --bs-dropdown-border-radius: var(--wd-radius);
+    --bs-dropdown-box-shadow: var(--wd-shadow-lg);
+    --bs-dropdown-link-hover-bg: var(--wd-control-hover-bg);
+    --bs-dropdown-link-active-bg: var(--wd-primary);
+    --bs-dropdown-link-active-color: var(--wd-on-primary);
+    --bs-dropdown-item-padding-y: 0.45rem;
+    --bs-dropdown-font-size: 0.875rem;
+
+    padding: 0.375rem;
+
+    box-shadow: var(--bs-dropdown-box-shadow);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    border-radius: var(--wd-radius-sm);
+}
+
+.dropdown-menu.show {
+    animation: wd-menu-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+@keyframes wd-menu-in {
+    /* `translate` y no `transform`: Popper coloca el menú con `transform`. */
+    from {
+        opacity: 0;
+        translate: 0 -4px;
+    }
+}
+
 /* Los avisos: el fondo claro, el borde y el texto de su tono. */
 .alert-success {
     --bs-alert-color: var(--wd-tone-green-text);
@@ -534,5 +717,9 @@ summary:focus-visible,
     .table .btn-sm {
         padding-right: 0.4rem;
         padding-left: 0.4rem;
+    }
+
+    .table > thead > tr > th {
+        letter-spacing: 0;
     }
 }

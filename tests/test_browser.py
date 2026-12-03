@@ -23,9 +23,13 @@ las de `pg_dump`). Otro navegador: `WORKDESK_TEST_BROWSER=chrome` (o `chromium`,
 `playwright install chromium`).
 """
 
+import io
 import logging
 import os
+import re
+import struct
 import threading
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -33,7 +37,7 @@ import pytest
 from werkzeug.serving import make_server
 
 from src.workdesk.extensions import db
-from src.workdesk.models import Estado, Ticket, User
+from src.workdesk.models import Comment, Estado, Ticket, User
 from tests.demo_data import DEMO_PASSWORD
 from tests.test_frontend_conventions import LIGHT_THEME
 from tests.test_pages_smoke import ALLOWED, ROLE_USERS, TICKET_SCREENS
@@ -807,3 +811,330 @@ def test_on_a_phone_every_menu_option_opens_without_losing_the_session(
         assert "/login" not in page.url, f"{href} llevó al login"
 
     context.close()
+
+
+# --- Rediseño de la entrega 6: archivos, pestañas, avisos y sugerencias ----------------------
+
+
+def _png(width: int, height: int) -> bytes:
+    """Una imagen PNG de verdad (gris), para que el navegador la dibuje."""
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return (
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+        )
+
+    rows = b"".join(b"\x00" + b"\x80" * width for _ in range(height))
+
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(rows))
+        + chunk(b"IEND", b"")
+    )
+
+
+def _ticket_with_images(app) -> str:
+    """Un ticket abierto con dos fotos adjuntas por su técnico."""
+    number = _ticket_numbers(app)["open"]
+    client = app.test_client()
+    client.post("/login", data={"username": ROLE_USERS["TECNICO"], "password": DEMO_PASSWORD})
+    response = client.post(
+        f"/tickets/{number}/attachments",
+        data={
+            "archivos": [
+                (io.BytesIO(_png(40, 30)), "pantalla-1.png"),
+                (io.BytesIO(_png(30, 40)), "pantalla-2.png"),
+            ]
+        },
+        content_type="multipart/form-data",
+    )
+
+    assert response.status_code == 302
+
+    return number
+
+
+def test_the_image_viewer_zooms_rotates_moves_and_gives_the_focus_back(
+    seeded, app, live_server, browser
+):
+    number = _ticket_with_images(app)
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    visit(page, f"/tickets/{number}#archivos")
+    opener = page.locator("#archivos a[data-viewer]").first
+    opener.click()
+    viewer = page.locator("dialog.viewer")
+    image = viewer.locator(".viewer__image")
+
+    expect(viewer).to_be_visible()
+    expect(image).to_have_attribute("src", re.compile(r"/preview$"))
+    page.wait_for_function("document.querySelector('.viewer__image').naturalWidth > 0")
+
+    page.keyboard.press("+")
+    expect(image).to_have_attribute("style", re.compile(r"scale\(1\.25\)"))
+    page.keyboard.press("r")
+    expect(image).to_have_attribute("style", re.compile(r"rotate\(90deg\)"))
+    page.keyboard.press("0")
+    expect(image).to_have_attribute("style", re.compile(r"rotate\(0deg\) scale\(1\)"))
+
+    page.keyboard.press("ArrowRight")
+    expect(viewer.locator(".viewer__count")).to_contain_text("Imagen 2 de 2")
+    expect(viewer.locator(".viewer__name")).to_have_text("pantalla-2.png")
+    expect(viewer.locator(".viewer__thumb")).to_have_count(2)
+
+    page.keyboard.press("Escape")
+    expect(viewer).to_be_hidden()
+    assert opener.evaluate("element => element === document.activeElement")
+    assert problems.errors == []
+
+
+def test_the_image_preview_is_revalidated_and_never_shown_to_a_stranger(
+    seeded, app, live_server, browser
+):
+    number = _ticket_with_images(app)
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    visit(page, f"/tickets/{number}")
+    preview = page.locator("#archivos a[data-viewer]").first.get_attribute("data-preview")
+    response = page.request.get(preview)
+
+    assert response.status == 200
+    assert response.headers["content-type"] == "image/png"
+    assert "no-cache" in response.headers["cache-control"]
+
+    again = page.request.get(preview, headers={"If-None-Match": response.headers["etag"]})
+
+    assert again.status == 304
+    assert problems.errors == []
+
+
+def test_choosing_files_lists_them_checks_them_and_lets_you_remove_one(
+    seeded, app, live_server, browser
+):
+    app.config["UPLOAD_MAX_BYTES"] = 2048
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
+    visit(page, "/tickets/new")
+    drop = page.locator("[data-file-drop]")
+    items = drop.locator(".file-drop__item")
+
+    expect(drop).to_have_class(re.compile(r"\bis-enhanced\b"))
+    # En un escritorio no hay cámara que abrir.
+    expect(drop.locator(".file-drop__camera")).to_be_hidden()
+
+    drop.locator(".file-drop__input").set_input_files(
+        [
+            {"name": "error.log", "mimeType": "text/plain", "buffer": b"falla al imprimir"},
+            {"name": "captura.png", "mimeType": "image/png", "buffer": _png(10, 10)},
+        ]
+    )
+    expect(items).to_have_count(2)
+
+    # Elegir más suma a la lista; lo que no se puede subir se explica y queda fuera.
+    drop.locator(".file-drop__input").set_input_files(
+        [
+            {"name": "grande.txt", "mimeType": "text/plain", "buffer": b"x" * 4096},
+            {"name": "programa.exe", "mimeType": "application/octet-stream", "buffer": b"MZ"},
+        ]
+    )
+    expect(items).to_have_count(2)
+    expect(drop.locator("[data-file-error]")).to_contain_text("grande.txt")
+    expect(drop.locator("[data-file-error]")).to_contain_text("no está permitido")
+
+    drop.get_by_role("button", name="Quitar error.log").click()
+    expect(items).to_have_count(1)
+    assert drop.locator(".file-drop__input").evaluate("input => input.files.length") == 1
+    assert problems.errors == []
+
+
+def test_on_a_touch_screen_the_upload_offers_the_camera(seeded, live_server, browser):
+    context = browser.new_context(
+        base_url=live_server.url,
+        viewport={"width": 390, "height": 844},
+        is_mobile=True,
+        has_touch=True,
+    )
+    page = context.new_page()
+    sign_in(page, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
+    visit(page, "/tickets/new")
+    camera = page.locator("[data-file-drop] [data-file-camera]")
+
+    assert page.evaluate("matchMedia('(pointer: coarse)').matches")
+    expect(page.locator("[data-file-drop] .file-drop__camera")).to_be_visible()
+    assert camera.get_attribute("capture") == "environment"
+    assert camera.get_attribute("accept") == "image/*"
+
+    camera.set_input_files({"name": "foto.png", "mimeType": "image/png", "buffer": _png(8, 8)})
+    expect(page.locator("[data-file-drop] .file-drop__item")).to_have_count(1)
+    context.close()
+
+
+def test_the_ticket_tabs_follow_the_keyboard_and_are_remembered(seeded, app, live_server, browser):
+    number = _ticket_numbers(app)["open"]
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    visit(page, f"/tickets/{number}")
+    tab = lambda name: page.locator(f"#tab-{name}")
+
+    expect(page.get_by_role("tablist")).to_be_visible()
+    expect(tab("actividad")).to_have_attribute("aria-selected", "true")
+    expect(page.locator("#archivos")).to_be_hidden()
+
+    tab("actividad").focus()
+    page.keyboard.press("ArrowRight")
+    expect(tab("archivos")).to_have_attribute("aria-selected", "true")
+    expect(tab("archivos")).to_be_focused()
+    expect(page.locator("#archivos")).to_be_visible()
+    expect(page.locator("#actividad")).to_be_hidden()
+    assert page.url.endswith("#archivos")
+
+    page.keyboard.press("End")
+    expect(tab("historial")).to_have_attribute("aria-selected", "true")
+
+    page.reload()
+    expect(tab("historial")).to_have_attribute("aria-selected", "true")
+    expect(page.locator("#historial")).to_be_visible()
+    assert problems.errors == []
+
+
+def test_the_composer_tints_an_internal_note_and_cannot_be_sent_twice(
+    seeded, app, live_server, browser
+):
+    number = _ticket_numbers(app)["open"]
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    visit(page, f"/tickets/{number}")
+    composer = page.locator("form.composer")
+    background = lambda: composer.evaluate(
+        "element => getComputedStyle(element).backgroundColor"
+    )
+    public = background()
+
+    page.locator("label[for=tipo-interno]").click()
+    expect(composer.locator(".composer__internal-note")).to_be_visible()
+    # El color cambia con una transición: se espera a que termine.
+    page.wait_for_function(
+        "previous => getComputedStyle(document.querySelector('form.composer')).backgroundColor"
+        " !== previous && !document.getAnimations().length",
+        arg=public,
+    )
+    assert background() != public
+
+    page.locator("label[for=tipo-publico]").click()
+    expect(composer.locator(".composer__internal-note")).to_be_hidden()
+
+    # Un doble clic: el primer envío marca el botón y el segundo se cancela. Dos envíos en el
+    # mismo instante terminan en una sola navegación aunque nada los frene (el navegador
+    # descarta la primera), así que se mira el evento: un oyente en `window`, que corre
+    # después del de la página, anota si cada envío salió y detiene la navegación.
+    composer.locator("textarea").fill("Ya revisé el equipo.")
+    result = page.evaluate(
+        """() => {
+            const form = document.querySelector("form.composer");
+            const cancelled = [];
+            const watch = (event) => {
+                cancelled.push(event.defaultPrevented);
+                event.preventDefault();
+            };
+            window.addEventListener("submit", watch);
+            form.requestSubmit();
+            const label = form.querySelector("button.is-busy")?.textContent.trim() ?? "";
+            form.requestSubmit();
+            window.removeEventListener("submit", watch);
+            return { label, cancelled };
+        }"""
+    )
+
+    assert result == {"label": "Publicando…", "cancelled": [False, True]}
+
+    # Y el envío de verdad: se guarda una vez y llega el aviso de éxito.
+    with page.expect_navigation():
+        page.evaluate(
+            """() => {
+                const form = document.querySelector("form.composer");
+                delete form.dataset.submitting;
+                form.requestSubmit();
+            }"""
+        )
+
+    with app.app_context():
+        saved = db.session.scalar(
+            db.select(db.func.count(Comment.id)).where(Comment.contenido == "Ya revisé el equipo.")
+        )
+
+    assert saved == 1
+
+    toast = page.locator(".wd-toast")
+    expect(toast).to_be_visible()
+    expect(toast).to_contain_text("Comentario")
+    # El aviso de éxito se va solo.
+    expect(toast).to_be_hidden(timeout=10_000)
+    assert problems.errors == []
+
+
+def test_the_more_actions_menu_closes_outside_or_with_escape(seeded, app, live_server, browser):
+    number = _ticket_numbers(app)["open"]
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    visit(page, f"/tickets/{number}")
+    menu = page.locator("details.action-menu")
+
+    menu.locator("summary").click()
+    expect(menu).to_have_attribute("open", "")
+    expect(menu.locator(".action-menu__item").first).to_be_visible()
+
+    page.locator("main h1").click()
+    expect(menu).not_to_have_attribute("open", "")
+
+    menu.locator("summary").click()
+    page.keyboard.press("Escape")
+    expect(menu).not_to_have_attribute("open", "")
+    assert problems.errors == []
+
+
+def test_typing_a_title_suggests_readable_articles(seeded, app, live_server, browser):
+    from src.workdesk.knowledge.service import create_article, publish_article
+    from src.workdesk.models import ArticleVisibility, Categoria
+
+    with app.app_context():
+        person = lambda username: db.session.scalar(
+            db.select(User).where(User.username == username)
+        )
+        category = db.session.scalar(db.select(Categoria.id).limit(1))
+
+        for title, visibility in (
+            ("La impresora no imprime", ArticleVisibility.PUBLICO),
+            ("Impresora de soporte interno", ArticleVisibility.PRIVADO),
+        ):
+            article = create_article(
+                actor=person(ROLE_USERS["TECNICO"]),
+                title=title,
+                content="Revisa el papel y la cola de impresión.",
+                category_id=category,
+                visibility=visibility,
+            )
+            publish_article(
+                article, actor=person(ROLE_USERS["SUPERVISOR"]), expected_version=article.version
+            )
+
+        db.session.commit()
+
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
+    visit(page, "/tickets/new")
+    panel = page.locator("[data-kb-suggest]")
+
+    expect(panel).to_be_hidden()
+
+    page.locator("#titulo").press_sequentially("Mi impresora no funciona", delay=20)
+    expect(panel).to_be_visible(timeout=5000)
+    expect(panel).to_contain_text("Esto podría ayudarte")
+    expect(panel).to_contain_text("La impresora no imprime")
+    expect(panel).not_to_contain_text("soporte interno")
+
+    page.locator("#titulo").fill("no")
+    expect(panel).to_be_hidden()
+    assert problems.errors == []

@@ -1540,6 +1540,16 @@ El sistema debe permitir utilizar una resolución de ticket como base para gener
 
 ---
 
+## RF-135 — Sugerencias de conocimiento al crear un ticket
+
+**Actores:** Todos los roles.
+
+Mientras una persona escribe el título de un ticket, el sistema debe sugerirle los artículos de la Base de Conocimientos que podrían resolverlo, solo entre los publicados que pueda leer. La sugerencia nunca impide crear el ticket y lo escrito no se guarda (RN-185).
+
+**Alcance:** MVP (`v0.9.0`; adelanta EVO-01 de `13_evolucion_post_mvp.md`).
+
+---
+
 # 27. Historial y auditoría
 
 ## RF-106 — Historial del ticket
@@ -1967,7 +1977,7 @@ Estas capacidades podrán incorporarse posteriormente de acuerdo con el roadmap 
 | Búsqueda              | RF-088 a RF-092 | Sí  |
 | Dashboards            | RF-093 a RF-097 | Sí  |
 | Reportes              | RF-098 a RF-101 | Sí  |
-| Base de conocimientos | RF-102 a RF-105 | Sí  |
+| Base de conocimientos | RF-102 a RF-105 y RF-135 | Sí  |
 | Auditoría             | RF-106 a RF-109 | Sí  |
 | Retención             | RF-110 a RF-112 | Sí  |
 | Configuración         | RF-113 a RF-123 | Sí  |

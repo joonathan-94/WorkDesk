@@ -1,0 +1,34 @@
+{# Las sugerencias de «Crear ticket» (EVO-01): un fragmento que tickets/kb-suggest.js pone
+   junto al formulario. Los enlaces se abren en otra pestaña para no perder lo escrito. #}
+{% if articles %}
+    <p class="kb-suggest__title">
+        <i class="bi bi-lightbulb" aria-hidden="true"></i>
+        Esto podría ayudarte
+    </p>
+    <p class="kb-suggest__hint">
+        Estas guías resuelven problemas parecidos. Se abren en otra pestaña: lo que
+        escribiste aquí no se pierde.
+    </p>
+    <ul class="kb-suggest__list">
+        {% for article in articles %}
+            <li>
+                <a
+                    class="kb-suggest__item"
+                    href="{{ url_for('knowledge.detail', article_id=article.id) }}"
+                    target="_blank"
+                    rel="noopener"
+                >
+                    <i class="bi bi-journal-text" aria-hidden="true"></i>
+                    <span>
+                        <span class="kb-suggest__name">{{ article.titulo }}</span>
+                        <span class="kb-suggest__meta">
+                            {{ article.categoria.nombre }} · {{ article.contenido|reading_time }}
+                            <span class="visually-hidden">(se abre en otra pestaña)</span>
+                        </span>
+                    </span>
+                    <i class="bi bi-box-arrow-up-right kb-suggest__external" aria-hidden="true"></i>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

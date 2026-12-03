@@ -1,6 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import page_header, breadcrumb, pagination_nav %}
-{% from "knowledge/_cards.html" import article_list %}
+{% from "knowledge/_cards.html" import article_list, article_grid %}
 
 {% block title %}Base de conocimiento{% endblock %}
 
@@ -19,57 +19,87 @@
     {% call page_header("Base de conocimiento", "Encuentra guías y soluciones para resolver problemas frecuentes.") %}
         {% if can_write %}
             <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-outline-secondary" href="{{ url_for('knowledge.manage') }}">Gestionar artículos</a>
+                <a class="btn btn-outline-primary" href="{{ url_for('knowledge.manage') }}">
+                    <i class="bi bi-list-ul" aria-hidden="true"></i>
+                    Gestionar artículos
+                </a>
                 <a class="btn btn-primary" href="{{ url_for('knowledge.new_article') }}">
-                    <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
                     Nuevo artículo
                 </a>
             </div>
         {% endif %}
     {% endcall %}
 
-    <form class="card card-body mb-3" method="get" action="{{ url_for('knowledge.index') }}" role="search">
-        <label class="form-label" for="q">Buscar en la base de conocimiento</label>
-        <div class="input-group">
+    {# El buscador es lo primero: casi siempre alguien llega aquí con un problema. #}
+    <form
+        class="kb-search"
+        method="get"
+        action="{{ url_for('knowledge.index') }}"
+        role="search"
+    >
+        <label
+            class="kb-search__label"
+            for="q"
+        >
+            Buscar en la base de conocimiento
+        </label>
+        <div class="kb-search__field">
+            <i
+                class="bi bi-search kb-search__icon"
+                aria-hidden="true"
+            ></i>
             <input
-                class="form-control"
+                class="form-control kb-search__input"
                 type="search"
                 id="q"
                 name="q"
                 value="{{ query }}"
                 maxlength="{{ query_max }}"
-                placeholder="Buscar artículos, soluciones o palabras clave..."
+                placeholder="Describe tu problema: «no imprime», «olvidé mi contraseña»..."
             >
             {% if category_id %}
                 <input type="hidden" name="categoria" value="{{ category_id }}">
             {% endif %}
-            <button class="btn btn-primary" type="submit">Buscar</button>
+            <button class="btn btn-primary kb-search__button" type="submit">Buscar</button>
         </div>
+
+        {% if categories %}
+            <nav
+                class="kb-search__categories"
+                aria-label="Explorar por categoría"
+            >
+                <ul class="chip-group list-unstyled mb-0">
+                    {% if category_id %}
+                        <li>
+                            <a class="chip" href="{{ url_for('knowledge.index') }}">
+                                <i class="bi bi-grid" aria-hidden="true"></i>
+                                Todas
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% for category, count in categories %}
+                        <li>
+                            <a
+                                class="chip{% if category.id == category_id %} is-active{% endif %}"
+                                {% if category.id == category_id %}aria-current="true"{% endif %}
+                                href="{{ url_for('knowledge.index', categoria=category.id) }}"
+                            >
+                                <i class="bi bi-folder2" aria-hidden="true"></i>
+                                {{ category.nombre }}
+                                <span class="chip__count">({{ count }})</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        {% endif %}
     </form>
 
-    {% if categories %}
-        <nav class="mb-3" aria-label="Explorar por categoría">
-            <ul class="nav nav-pills flex-wrap gap-1">
-                {% for category, count in categories %}
-                    <li class="nav-item">
-                        <a
-                            class="nav-link{% if category.id == category_id %} active{% endif %}"
-                            {% if category.id == category_id %}aria-current="true"{% endif %}
-                            href="{{ url_for('knowledge.index', categoria=category.id) }}"
-                        >
-                            {{ category.nombre }}
-                            <span class="ms-1">({{ count }})</span>
-                        </a>
-                    </li>
-                {% endfor %}
-            </ul>
-        </nav>
-    {% endif %}
-
     {% if searching %}
-        <section class="card mb-3" aria-labelledby="results-title">
+        <section class="card kb-section" aria-labelledby="results-title">
             <div class="card-body">
-                <h2 class="h6" id="results-title">
+                <h2 class="section-title mb-3" id="results-title">
                     {{ results.total }} {{ 'resultado' if results.total == 1 else 'resultados' }}
                     {% if query %}para «{{ query }}»{% endif %}
                     {% if category_name %}en {{ category_name }}{% endif %}
@@ -80,27 +110,41 @@
         {{ pagination_nav(results, 'knowledge.index', {'q': query or None, 'categoria': category_id}) }}
     {% else %}
         {% if featured %}
-            <section class="card mb-3" aria-labelledby="featured-title">
-                <div class="card-body">
-                    <h2 class="h6" id="featured-title">Artículos destacados</h2>
-                    {{ article_list(featured, "") }}
-                </div>
+            <section class="kb-section" aria-labelledby="featured-title">
+                <h2 class="kb-section__title" id="featured-title">
+                    <i class="bi bi-pin-angle" aria-hidden="true"></i>
+                    Artículos destacados
+                </h2>
+                {{ article_grid(featured) }}
             </section>
         {% endif %}
 
-        <section class="card mb-3" aria-labelledby="recent-title">
+        <section class="card kb-section" aria-labelledby="recent-title">
             <div class="card-body">
-                <h2 class="h6" id="recent-title">Artículos recientes</h2>
+                <h2 class="section-title mb-3" id="recent-title">Artículos recientes</h2>
                 {{ article_list(recent, "Todavía no hay artículos publicados.") }}
             </div>
         </section>
     {% endif %}
 
-    <section class="card card-body d-flex flex-row flex-wrap justify-content-between align-items-center gap-3">
-        <div>
-            <h2 class="h6 mb-1">¿No encontraste lo que necesitabas?</h2>
-            <p class="small text-secondary mb-0">Crea un ticket y el equipo de soporte te ayudará.</p>
+    {# El último recurso, siempre a la vista: si nada de esto resolvió el problema. #}
+    <section
+        class="kb-help"
+        aria-labelledby="help-title"
+    >
+        <span
+            class="kb-help__icon"
+            aria-hidden="true"
+        >
+            <i class="bi bi-headset"></i>
+        </span>
+        <div class="kb-help__text">
+            <h2 class="kb-help__title" id="help-title">¿No encontraste lo que necesitabas?</h2>
+            <p class="mb-0">Crea un ticket y el equipo de soporte te ayudará.</p>
         </div>
-        <a class="btn btn-outline-primary" href="{{ url_for('tickets.new_ticket') }}">Crear ticket</a>
+        <a class="btn btn-primary btn-lg" href="{{ url_for('tickets.new_ticket') }}">
+            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+            Crear ticket
+        </a>
     </section>
 {% endblock %}

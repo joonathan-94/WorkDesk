@@ -765,7 +765,7 @@ def test_a_requester_publishes_a_comment_on_their_ticket(client, app, catalog, t
 
     page = plain_text(client.get(f"/tickets/{public_id}"))
 
-    assert "Actividad (1)" in page
+    assert "Conversación (1)" in page
     assert "Sigue sin funcionar" in page
     assert "Javiera Torres" in page
     assert "Solicitante" in page
@@ -973,7 +973,7 @@ def test_the_requester_never_receives_the_note_in_any_form(client, app, catalog,
     assert "servidor X" not in html
     for phrase in NOTE_PHRASES:
         assert phrase not in html
-    assert "Actividad (1)" in visible
+    assert "Conversación (1)" in visible
     assert "Sigue sin ir" in visible
 
     # Tampoco puede llegar a sus pantallas: 404, igual que si no existiera.
@@ -1000,7 +1000,7 @@ def test_staff_sees_the_note_marked_as_internal(client, app, catalog, team, key)
     login(client, team[key])
     page = plain_text(client.get(f"/tickets/{public_id}"))
 
-    assert "Actividad (2)" in page
+    assert "Conversación (2)" in page
     assert "Es un tema del servidor" in page
     assert "NOTA INTERNA" in page
     assert "Solo visible para soporte" in page
@@ -1341,7 +1341,7 @@ def test_deleting_asks_for_confirmation_and_then_hides_the_comment(
         html = html_of(client, public_id)
 
         assert "Me equivoqué de ticket" not in html
-        assert "Actividad (0)" in strip_tags(html)
+        assert "Conversación (0)" in strip_tags(html)
 
     with app.app_context():
         comment = db.session.get(Comment, comment_id)

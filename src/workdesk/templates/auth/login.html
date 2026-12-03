@@ -17,7 +17,48 @@
 {% block body_attributes %} class="auth-page"{% endblock %}
 
 {% block body %}
-    <main class="auth-layout">
+    <main class="auth-layout auth-layout--split">
+        {# El panel de marca, solo en pantallas grandes: qué es WorkDesk, en tres líneas. #}
+        <section
+            class="auth-showcase"
+            aria-labelledby="showcase-title"
+        >
+            <img
+                class="auth-showcase__logo"
+                src="{{ url_for('static', filename='img/brand/workdesk-logo-inverse.svg') }}"
+                alt="WorkDesk"
+            >
+
+            <div class="auth-showcase__body">
+                <h2
+                    id="showcase-title"
+                    class="auth-showcase__title"
+                >
+                    El soporte de TI, ordenado de principio a fin.
+                </h2>
+
+                <p class="auth-showcase__text">
+                    Pide ayuda, sigue cada paso y encuentra respuestas sin esperar.
+                </p>
+
+                <ul class="auth-showcase__points">
+                    <li>
+                        Tus solicitudes y su estado, siempre a la vista.
+                    </li>
+                    <li>
+                        Plazos de atención claros para todo el equipo.
+                    </li>
+                    <li>
+                        Soluciones listas en la base de conocimiento.
+                    </li>
+                </ul>
+            </div>
+
+            <p class="auth-showcase__footer">
+                Mesa de ayuda · Funciona en tu propia red
+            </p>
+        </section>
+
         <div class="auth-container">
             <div class="login-brand">
                 <img
@@ -61,6 +102,7 @@
                     class="login-form"
                     method="post"
                     action="{{ url_for('auth.login') }}"
+                    data-busy-label="Entrando…"
                 >
                     <input
                         type="hidden"
@@ -147,5 +189,9 @@
     <script
         type="module"
         src="{{ url_for('static', filename='js/common/password-toggle.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/submit-feedback.js') }}"
     ></script>
 {% endblock %}

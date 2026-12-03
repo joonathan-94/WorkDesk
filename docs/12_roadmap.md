@@ -1512,8 +1512,8 @@ Aunque el Design System debe aplicarse durante todo el proyecto, esta fase reali
 3. **Color de los estados (RF-118)** ✓: estados y prioridades guardan un tono de una paleta cerrada de ocho, no un hexadecimal, y la insignia, los reportes y la carga de trabajo lo leen de ahí (antes cada uno decidía por el código, y no coincidían). El Administrador elige el tono de cada estado, nunca el de otro ni el rojo; «Nuevo» pasa a azul grisáceo. Con una migración.
 4. **Accesibilidad** ✓: contraste AA en cada pantalla (la primera auditoría encontró 670 textos por debajo, ahora ninguno), campos con borde visible, foco sólido, la ayuda y el error de cada campo asociados a él, «Saltar al contenido», controles de al menos 24 px o bien separados y «reducir movimiento». Los componentes de Bootstrap con paleta propia pasaron a los tokens. Sin migraciones.
 5. **Responsive y estados vacíos** ✓: cada pantalla a 375, 768 y 992 px sin desplazamiento horizontal (antes, ocho desplazaban toda la página en el móvil), las tablas como tarjetas, un componente común de estado vacío y la búsqueda en móvil. Sin migraciones.
-6. **Respuesta inmediata:** el botón «Guardando…» que impide el doble envío, los avisos de éxito como toast y el selector de archivos con arrastrar y soltar.
-7. **Pestañas del detalle del ticket** (Actividad, Archivos, Historial, Relaciones y Conocimiento), con la pestaña en la dirección de la página y lo recién publicado resaltado.
+6. **Rediseño, archivos y sugerencias** ✓: una pasada visual sobre todo el sistema (superficies blancas, sombras y radios por escala, cabeceras, tablas, insignias con punto, barra lateral, login en dos columnas), los avisos de éxito como toast, «Guardando…» sin doble envío y la transición entre páginas. El detalle del ticket pasa a pestañas (Conversación, Archivos e Historial), con un compositor que se tiñe en la nota interna, la tarjeta del solicitante y la línea de tiempo. Los archivos admiten comprimidos y WebP, se suben arrastrando (y con la cámara en el celular) con progreso real, las imágenes se ven en un visor propio y se descargan todos en un ZIP. La base de conocimiento se rediseña y sus artículos se sugieren al escribir el título de un ticket (EVO-01). Absorbe la antigua entrega 7. Sin migraciones ni dependencias.
+7. ~~Pestañas del detalle del ticket~~: absorbida por la entrega 6.
 8. **Confirmaciones en un modal**, como mejora progresiva sobre las pantallas de confirmación de siempre.
 9. **Cierre de la fase.**
 
@@ -1527,7 +1527,15 @@ Se tomaron al planificarla:
 - **«Nuevo» en azul grisáceo,** distinto del gris de «Cerrado», como pide `docs/11` (27.2).
 - **Las confirmaciones, en un modal que carga la misma pantalla de confirmación:** sin JavaScript (o si algo falla) se abre la pantalla de siempre, y el envío es el mismo. Editar el ticket y cambiar la prioridad siguen siendo pantallas, por el bloqueo de edición. No se usa el panel lateral (offcanvas): la asignación tiene tres formularios y «Más filtros» ya funciona plegado.
 - **Sin esqueletos de carga** (`docs/11`, sección 25): las páginas llegan completas del servidor y no hay nada que se cargue después.
-- **Dónde animar:** solo lo que ayuda a entender qué pasó (el botón que guarda, el aviso que llega, la pestaña elegida, lo recién publicado), siempre respetando el movimiento reducido. Nunca las cifras, los gráficos, las insignias de SLA ni los errores.
+- **Dónde animar:** solo lo que ayuda a entender qué pasó (el botón que guarda, el aviso que llega, la pestaña elegida, lo recién publicado), siempre respetando el movimiento reducido. Nunca las cifras, las insignias de SLA ni los errores. Las barras de los reportes crecen una vez al cargar (entrega 6), sin animación con «reducir movimiento».
+
+Y al planificar la entrega 6:
+
+- **Nada externo:** sin fuentes nuevas (se mantiene la del sistema), sin librerías (el visor de imágenes, la subida y las pestañas son propios) y sin descargas.
+- **La paleta clara cambia a propósito en un punto:** las tarjetas pasan de `#FCFCFD` a blanco puro sobre el fondo de siempre, con una escala de sombras y radios. El guardián `LIGHT_THEME` se actualizó a sabiendas.
+- **EVO-01 entra al MVP:** sugerir artículos mientras se escribe el título de un ticket.
+- **Las categorías llevan un icono genérico** (`bi-folder2`), sin migración.
+- **No se implementan:** editor enriquecido o Markdown (el contenido es texto plano, RN-173), menciones, plantillas de respuesta y registro de horas (quedan como EVO-35 a EVO-37), un botón «pausar» (ya existe «Poner en espera», que pausa el SLA), insignias que cambian el estado con un clic (romperían la confirmación), reutilizar adjuntos de otros tickets (cruza la visibilidad), miniaturas generadas en el servidor (pedirían Pillow) y la vista previa de PDF.
 
 ### Revisión previa (entrega 1)
 

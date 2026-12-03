@@ -39,13 +39,19 @@ TEMP_DIR = "_tmp"
 _PNG = b"\x89PNG\r\n\x1a\n"
 
 # extensión -> (tipo MIME, comprobación del contenido). Lista blanca: todo lo
-# que no esté aquí se rechaza (ejecutables, scripts, HTML, SVG, archivos
-# comprimidos...). El MIME se deduce de la extensión validada.
+# que no esté aquí se rechaza (ejecutables, scripts, HTML, SVG...). El MIME se
+# deduce de la extensión validada.
+#
+# Los comprimidos (zip, 7z, rar, tar y sus variantes gz, bz2, xz y zst, de Windows,
+# macOS y Linux) se guardan y se descargan tal cual: WorkDesk nunca los abre, así
+# que lo que lleven dentro no lo ejecuta ni lo descomprime el servidor. Un
+# `.tar.gz` se reconoce por su última extensión (`gz`).
 ALLOWED_TYPES = {
     "png": ("image/png", "png"),
     "jpg": ("image/jpeg", "jpeg"),
     "jpeg": ("image/jpeg", "jpeg"),
     "gif": ("image/gif", "gif"),
+    "webp": ("image/webp", "webp"),
     "pdf": ("application/pdf", "pdf"),
     "txt": ("text/plain", "text"),
     "log": ("text/plain", "text"),
@@ -62,6 +68,39 @@ ALLOWED_TYPES = {
         "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         "zip",
     ),
+    "zip": ("application/zip", "zip"),
+    "7z": ("application/x-7z-compressed", "7z"),
+    "rar": ("application/vnd.rar", "rar"),
+    "tar": ("application/x-tar", "tar"),
+    "gz": ("application/gzip", "gzip"),
+    "tgz": ("application/gzip", "gzip"),
+    "bz2": ("application/x-bzip2", "bzip2"),
+    "xz": ("application/x-xz", "xz"),
+    "zst": ("application/zstd", "zstd"),
+}
+
+# Las imágenes que el navegador muestra por sí mismo: tienen vista previa y se abren en
+# el visor del ticket. Las demás solo se descargan.
+PREVIEWABLE_TYPES = frozenset({"image/png", "image/jpeg", "image/gif", "image/webp"})
+
+# Para la interfaz: el grupo de cada tipo (el filtro de la pestaña Archivos) y su icono
+# de Bootstrap Icons.
+_KINDS = {
+    "image": ("Imágenes", "file-earmark-image"),
+    "document": ("Documentos", "file-earmark-text"),
+    "archive": ("Comprimidos", "file-earmark-zip"),
+}
+_KIND_OF_EXTENSION = {
+    **dict.fromkeys(("png", "jpg", "jpeg", "gif", "webp"), "image"),
+    **dict.fromkeys(("pdf", "txt", "log", "csv", "docx", "xlsx", "pptx"), "document"),
+    **dict.fromkeys(("zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "zst"), "archive"),
+}
+_ICON_OF_EXTENSION = {
+    "pdf": "file-earmark-pdf",
+    "docx": "file-earmark-word",
+    "xlsx": "file-earmark-excel",
+    "csv": "file-earmark-spreadsheet",
+    "pptx": "file-earmark-ppt",
 }
 
 _CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
@@ -102,6 +141,25 @@ def clean_filename(name: str | None) -> str:
 
 def extension_of(name: str) -> str:
     return name.rpartition(".")[2].lower() if "." in name else ""
+
+
+def file_kind(name: str) -> str:
+    """`image`, `document` o `archive`, por la extensión del nombre guardado."""
+    return _KIND_OF_EXTENSION.get(extension_of(name), "document")
+
+
+def file_icon(name: str) -> str:
+    """El icono de Bootstrap Icons de un archivo, por su extensión."""
+    return _ICON_OF_EXTENSION.get(extension_of(name)) or _KINDS[file_kind(name)][1]
+
+
+def file_kinds() -> list[tuple[str, str]]:
+    """Los grupos del filtro de la pestaña Archivos: (código, nombre)."""
+    return [(code, label) for code, (label, _icon) in _KINDS.items()]
+
+
+def is_previewable(mime_type: str) -> bool:
+    return mime_type in PREVIEWABLE_TYPES
 
 
 def store_upload(upload, root: str | Path, max_bytes: int) -> StoredFile:
@@ -191,15 +249,33 @@ def remove_file(root: str | Path, relative: str) -> None:
         absolute_path(root, relative).unlink(missing_ok=True)
 
 
+# La firma de los formatos comprimidos que se reconocen por sus primeros bytes.
+_SIGNATURES = {
+    "7z": b"7z\xbc\xaf\x27\x1c",
+    "rar": b"Rar!\x1a\x07",
+    "gzip": b"\x1f\x8b",
+    "bzip2": b"BZh",
+    "xz": b"\xfd7zXZ\x00",
+    "zstd": b"\x28\xb5\x2f\xfd",
+}
+
+
 def _check_signature(name: str, kind: str, first_chunk: bytes) -> None:
-    ok = {
-        "png": first_chunk.startswith(_PNG),
-        "jpeg": first_chunk.startswith(b"\xff\xd8\xff"),
-        "gif": first_chunk[:6] in (b"GIF87a", b"GIF89a"),
-        "pdf": first_chunk.startswith(b"%PDF-"),
-        "zip": first_chunk.startswith(b"PK\x03\x04"),
-        "text": True,
-    }[kind]
+    if kind in _SIGNATURES:
+        ok = first_chunk.startswith(_SIGNATURES[kind])
+    else:
+        ok = {
+            "png": first_chunk.startswith(_PNG),
+            "jpeg": first_chunk.startswith(b"\xff\xd8\xff"),
+            "gif": first_chunk[:6] in (b"GIF87a", b"GIF89a"),
+            "webp": first_chunk[:4] == b"RIFF" and first_chunk[8:12] == b"WEBP",
+            "pdf": first_chunk.startswith(b"%PDF-"),
+            # Un zip vacío empieza directamente por el final de su directorio.
+            "zip": first_chunk[:4] in (b"PK\x03\x04", b"PK\x05\x06"),
+            # La marca de un tar está en el byte 257 de su primera cabecera.
+            "tar": first_chunk[257:262] == b"ustar",
+            "text": True,
+        }[kind]
 
     if not ok:
         raise UploadError(

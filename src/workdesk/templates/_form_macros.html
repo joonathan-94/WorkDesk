@@ -453,3 +453,117 @@
         {{ field_errors(field) }}
     </div>
 {% endmacro %}
+
+{# Subir archivos (docs/11, 21.2): una zona donde soltarlos, la lista de los elegidos con
+   «Quitar», la comprobación de su tipo, tamaño y cantidad antes de enviar, el progreso de
+   la subida y, en un celular, «Tomar foto» (common/file-drop.js).
+
+   Es una mejora progresiva: sin JavaScript se ve el campo de archivos de siempre y el
+   servidor comprueba todo igual. `extensions` son las permitidas, sin punto. #}
+{% macro file_drop(id, label, hint, max_files, max_bytes, extensions, name="archivos") %}
+    <div
+        class="file-drop"
+        data-file-drop
+        data-max-files="{{ max_files }}"
+        data-max-bytes="{{ max_bytes }}"
+        data-extensions="{{ extensions|join(',') }}"
+    >
+        <label
+            class="form-label"
+            for="{{ id }}"
+        >
+            {{ label }}
+        </label>
+
+        <div class="file-drop__zone">
+            <input
+                class="form-control file-drop__input"
+                id="{{ id }}"
+                type="file"
+                name="{{ name }}"
+                accept=".{{ extensions|join(',.') }}"
+                aria-describedby="{{ id }}-hint"
+                multiple
+            >
+
+            <div
+                class="file-drop__prompt"
+                aria-hidden="true"
+            >
+                <i class="bi bi-cloud-arrow-up file-drop__icon"></i>
+                <span class="file-drop__lead">
+                    <span class="file-drop__drag-text">Arrastra los archivos aquí o</span>
+                    elígelos
+                </span>
+            </div>
+
+            <div class="file-drop__actions">
+                <button
+                    class="btn btn-outline-secondary btn-sm"
+                    type="button"
+                    data-file-pick
+                >
+                    <i class="bi bi-folder2-open" aria-hidden="true"></i>
+                    Elegir archivos
+                </button>
+
+                {# Solo en pantallas táctiles (layout.css): abre la cámara del celular. #}
+                <label class="btn btn-outline-secondary btn-sm file-drop__camera">
+                    <i class="bi bi-camera" aria-hidden="true"></i>
+                    Tomar foto
+                    <input
+                        class="visually-hidden"
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        data-file-camera
+                    >
+                </label>
+            </div>
+        </div>
+
+        <div
+            class="form-text"
+            id="{{ id }}-hint"
+        >
+            {{ hint }}
+        </div>
+
+        <div
+            class="file-drop__error"
+            role="alert"
+            data-file-error
+            hidden
+        ></div>
+
+        <ul
+            class="file-drop__list"
+            data-file-list
+            aria-label="Archivos elegidos"
+        ></ul>
+
+        <div
+            class="file-drop__progress"
+            data-file-progress
+            hidden
+        >
+            <div
+                class="progress"
+                role="progressbar"
+                aria-label="Subiendo archivos"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+            >
+                <div
+                    class="progress-bar"
+                    data-file-progress-bar
+                ></div>
+            </div>
+            <span
+                class="file-drop__progress-text"
+                data-file-progress-text
+            ></span>
+        </div>
+    </div>
+{% endmacro %}

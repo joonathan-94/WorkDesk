@@ -1,62 +1,119 @@
+{# La línea de tiempo del ticket. Cada entrada es lo que hizo una persona en un mismo
+   instante (la ruta agrupa los eventos de una misma operación), con el icono de su primer
+   evento. Los filtros «Conversación» y «Cambios» los aplica tickets/history-filter.js; sin
+   JavaScript se ve todo. Qué eventos y motivos llegan aquí lo decide la ruta. #}
 <section
-    class="card"
-    aria-labelledby="history-title"
+    class="tab-panel"
+    id="historial"
+    role="tabpanel"
+    aria-labelledby="tab-historial"
+    tabindex="0"
 >
-    <div class="card-body">
-        <h2
-            class="h6 mb-3"
-            id="history-title"
+    <h2 class="tab-panel__title">Historial</h2>
+
+    <div
+        class="chip-group mb-3"
+        role="group"
+        aria-label="Qué mostrar"
+        data-history-filter
+        hidden
+    >
+        <button
+            class="chip is-active"
+            type="button"
+            data-history-kind=""
+            aria-pressed="true"
         >
-            Historial
-        </h2>
+            Todo
+        </button>
+        <button
+            class="chip"
+            type="button"
+            data-history-kind="conversacion"
+            aria-pressed="false"
+        >
+            Conversación
+        </button>
+        <button
+            class="chip"
+            type="button"
+            data-history-kind="cambios"
+            aria-pressed="false"
+        >
+            Cambios
+        </button>
+    </div>
 
-        <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
-            {% for row in history %}
-                <li>
-                    <span class="fw-semibold">
-                        {{ row.entry.evento_nombre }}
-                    </span>
+    <ol class="timeline">
+        {% for group in history_groups %}
+            <li
+                class="timeline__item"
+                data-history-kinds="{{ group.kinds|sort|join(' ') }}"
+            >
+                <span
+                    class="timeline__icon timeline__icon--{{ group.tone }}"
+                    aria-hidden="true"
+                >
+                    <i class="bi bi-{{ group.icon }}"></i>
+                </span>
 
-                    {# Qué cambió, para todos los roles. #}
-                    {% for line in row.changes %}
-                        <span class="small d-block text-break">
-                            {{ line }}
-                        </span>
+                <div class="timeline__body">
+                    {% for row in group.rows %}
+                        <div class="timeline__event">
+                            <span class="timeline__title">
+                                {{ row.entry.evento_nombre }}
+                            </span>
+
+                            {# Qué cambió, para todos los roles. #}
+                            {% for line in row.changes %}
+                                <span class="timeline__line text-break">{{ line }}</span>
+                            {% endfor %}
+
+                            {# El motivo es una nota interna: solo lo recibe el
+                               personal (ver la ruta). #}
+                            {% if row.wait_reason %}
+                                <span class="timeline__line timeline__line--muted text-break">
+                                    Motivo de espera: {{ row.wait_reason }}
+                                </span>
+                            {% endif %}
+
+                            {% if row.reason %}
+                                <span class="timeline__line timeline__line--muted text-break">
+                                    Motivo: {{ row.reason }}
+                                </span>
+                            {% endif %}
+
+                            {# El motivo de un rechazo es del propio solicitante: lo ve
+                               quien ve el ticket. #}
+                            {% if row.rejection %}
+                                <span class="timeline__line timeline__line--muted text-break">
+                                    Motivo del rechazo: {{ row.rejection }}
+                                </span>
+                            {% endif %}
+                        </div>
                     {% endfor %}
 
-                    {# El motivo es una nota interna: solo lo
-                       recibe el personal (ver la ruta). #}
-                    {% if row.wait_reason %}
-                        <span class="small d-block text-secondary text-break">
-                            Motivo de espera: {{ row.wait_reason }}
-                        </span>
-                    {% endif %}
-
-                    {% if row.reason %}
-                        <span class="small d-block text-secondary text-break">
-                            Motivo: {{ row.reason }}
-                        </span>
-                    {% endif %}
-
-                    {# El motivo de un rechazo es del propio
-                       solicitante: lo ve quien ve el ticket. #}
-                    {% if row.rejection %}
-                        <span class="small d-block text-secondary text-break">
-                            Motivo del rechazo: {{ row.rejection }}
-                        </span>
-                    {% endif %}
-
-                    <span class="small text-secondary d-block">
-                        {{ row.entry.fecha_hora|local_datetime }}
-                        ·
-                        {% if row.entry.actor %}
-                            {{ row.entry.actor.nombre }} {{ row.entry.actor.apellido }}
+                    <span class="timeline__meta">
+                        {% if group.actor %}
+                            {{ group.actor.nombre }} {{ group.actor.apellido }}
                         {% else %}
                             Sistema
                         {% endif %}
+                        ·
+                        <time datetime="{{ group.at.isoformat() }}">
+                            {{ group.at|local_datetime }}
+                        </time>
                     </span>
-                </li>
-            {% endfor %}
-        </ul>
-    </div>
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+
+    <p
+        class="small text-secondary mb-0"
+        data-history-none
+        hidden
+    >
+        No hay eventos de este tipo.
+    </p>
 </section>

@@ -311,3 +311,190 @@
         padding: 28px 22px;
     }
 }
+
+/* --- El inicio de sesión en dos columnas (desde 992 px) ---------------- */
+
+/* A la izquierda, el panel de marca: el fondo de la barra lateral con dos luces suaves del
+   azul y el cian del logotipo y una retícula apenas visible que se desvanece. A la derecha,
+   el formulario de siempre. En el móvil el panel no aparece. */
+.auth-showcase {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .auth-layout--split {
+        display: grid;
+        grid-template-columns: minmax(420px, 46%) 1fr;
+        align-items: stretch;
+
+        padding: 0;
+    }
+
+    .auth-layout--split .auth-container {
+        align-self: center;
+        justify-self: center;
+
+        padding: 32px 20px;
+    }
+
+    /* El logotipo ya está en el panel. */
+    .auth-layout--split .login-brand {
+        display: none;
+    }
+
+    .auth-showcase {
+        position: relative;
+        isolation: isolate;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 40px;
+
+        min-height: 100vh;
+        padding: 48px 56px;
+
+        background:
+            radial-gradient(55% 45% at 15% 10%, var(--wd-brand-glow), transparent 70%),
+            radial-gradient(50% 40% at 90% 95%, var(--wd-brand-glow-accent), transparent 70%),
+            var(--wd-sidebar-bg);
+        color: var(--wd-sidebar-text-strong);
+
+        overflow: hidden;
+    }
+
+    .auth-showcase::before {
+        content: "";
+
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+
+        background-image:
+            linear-gradient(var(--wd-sidebar-separator) 1px, transparent 1px),
+            linear-gradient(90deg, var(--wd-sidebar-separator) 1px, transparent 1px);
+        background-size: 44px 44px;
+
+        opacity: 0.45;
+
+        /* Una máscara solo mira la opacidad: cualquier color opaco sirve. */
+        mask-image: radial-gradient(70% 60% at 30% 40%, var(--wd-sidebar-bg), transparent);
+    }
+}
+
+.auth-showcase__logo {
+    width: 180px;
+    height: auto;
+}
+
+.auth-showcase__body {
+    max-width: 440px;
+}
+
+.auth-showcase__title {
+    margin: 0 0 14px;
+
+    font-size: 2rem;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+}
+
+.auth-showcase__text {
+    margin: 0 0 28px;
+
+    color: var(--wd-on-brand-muted);
+
+    font-size: 1.0625rem;
+    line-height: 1.55;
+}
+
+.auth-showcase__points {
+    display: grid;
+    gap: 14px;
+
+    margin: 0;
+    padding: 0;
+
+    color: var(--wd-sidebar-text);
+
+    list-style: none;
+}
+
+.auth-showcase__points li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Una marca de verificación dibujada con CSS: el login no carga ninguna hoja de iconos. */
+.auth-showcase__points li::before {
+    content: "";
+
+    flex: 0 0 auto;
+
+    width: 26px;
+    height: 26px;
+
+    border: 1px solid var(--wd-sidebar-separator);
+    border-radius: 50%;
+
+    background:
+        linear-gradient(var(--wd-sidebar-active-accent), var(--wd-sidebar-active-accent)) 9px 13px / 5px 2px no-repeat,
+        linear-gradient(var(--wd-sidebar-active-accent), var(--wd-sidebar-active-accent)) 12px 10px / 2px 8px no-repeat,
+        var(--wd-sidebar-hover-bg);
+
+    rotate: 45deg;
+}
+
+.auth-showcase__footer {
+    margin: 0;
+
+    color: var(--wd-on-brand-muted);
+
+    font-size: 0.8125rem;
+}
+
+/* La tarjeta entra posándose (sin cambiar su color: los lectores de contraste la leen igual
+   durante la animación). */
+.login-card {
+    animation: auth-rise var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+@keyframes auth-rise {
+    from {
+        translate: 0 10px;
+    }
+}
+
+/* «Entrando…» (common/submit-feedback.js): el login no carga Bootstrap, así que el indicador
+   se dibuja aquí. */
+.login-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.login-submit.is-busy {
+    cursor: progress;
+}
+
+.login-submit .spinner-border {
+    display: inline-block;
+
+    width: 1rem;
+    height: 1rem;
+
+    border: 2px solid currentcolor;
+    border-right-color: transparent;
+    border-radius: 50%;
+
+    animation: auth-spin 700ms linear infinite;
+}
+
+@keyframes auth-spin {
+    to {
+        rotate: 1turn;
+    }
+}

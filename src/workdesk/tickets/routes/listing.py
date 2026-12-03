@@ -27,7 +27,7 @@ from ...exports import (
     too_many_rows_message,
 )
 from ...extensions import db
-from ...query_params import choice_arg, date_arg, page_arg
+from ...query_params import choice_arg, date_arg, int_arg, page_arg
 from ...security import STAFF_ROLES, current_actor, has_any_role
 from ...sla import periods as sla_periods
 from ...sla.evaluation import evaluate_tickets_sla
@@ -268,4 +268,6 @@ def read_listing_filters(
         resolved_to=date_arg("resuelto_hasta"),
         # Como el SLA, solo del personal: para un Solicitante el parámetro no existe.
         inactive=is_staff and request.args.get("sin_actividad") == "1",
+        # Solo del personal, como el técnico: para un Solicitante el parámetro no existe.
+        requester_id=int_arg("solicitante") if is_staff else None,
     )

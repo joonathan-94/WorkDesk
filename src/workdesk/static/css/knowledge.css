@@ -1,26 +1,422 @@
-/* Base de conocimiento (docs/11, UI-009 y UI-010). Solo tokens --wd-*. */
+/* Base de conocimiento (docs/11, UI-009 y UI-010). Solo tokens --wd-*.
+
+   La portada está pensada para resolver sin esperar: el buscador primero, las categorías
+   a un clic, las guías destacadas como tarjetas y, al final, el camino a un ticket. */
+
+/* --- Buscador ---------------------------------------------------------- */
+
+.kb-search {
+    margin-bottom: 2rem;
+    padding: 24px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-lg);
+
+    background:
+        radial-gradient(60% 120% at 100% 0%, var(--wd-primary-soft), transparent 70%),
+        var(--wd-surface);
+    box-shadow: var(--wd-shadow-sm);
+}
+
+.kb-search__label {
+    display: block;
+
+    margin-bottom: 10px;
+
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.kb-search__field {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+}
+
+.kb-search__icon {
+    position: absolute;
+    left: 16px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 1.05rem;
+
+    pointer-events: none;
+}
+
+.kb-search__input.form-control {
+    min-height: 52px;
+    padding: 0 112px 0 44px;
+
+    border-radius: var(--wd-radius);
+
+    font-size: 1rem;
+}
+
+/* El botón, dentro de la misma barra. */
+.kb-search__button {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    bottom: 6px;
+
+    padding-right: 1.1rem;
+    padding-left: 1.1rem;
+}
+
+.kb-search__categories {
+    margin-top: 14px;
+}
+
+/* --- Secciones ------------------------------------------------------------ */
+
+.kb-section {
+    margin-bottom: 2rem;
+}
+
+.kb-section__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin: 0 0 12px;
+
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.kb-section__title .bi {
+    color: var(--wd-primary);
+}
+
+/* --- Destacados: tarjetas ------------------------------------------------- */
+
+.article-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.article-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    height: 100%;
+    padding: 18px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+    box-shadow: var(--wd-shadow-sm);
+
+    text-decoration: none;
+
+    transition:
+        transform var(--wd-duration-normal) var(--wd-ease-standard),
+        box-shadow var(--wd-duration-normal) var(--wd-ease-standard),
+        border-color var(--wd-duration-normal) ease;
+}
+
+.article-card:hover {
+    border-color: var(--wd-border-hover);
+
+    color: var(--wd-text-primary);
+    box-shadow: var(--wd-shadow-md);
+
+    transform: translateY(-2px);
+}
+
+.article-card__category {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.article-card__title {
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.article-card:hover .article-card__title {
+    color: var(--wd-primary);
+}
+
+.article-card__excerpt,
+.article-item__excerpt {
+    display: -webkit-box;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+    line-height: 1.55;
+
+    overflow: hidden;
+    overflow-wrap: anywhere;
+
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.article-card__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    margin-top: auto;
+
+    color: var(--wd-primary);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.article-card__more .bi {
+    transition: translate var(--wd-duration-fast) ease;
+}
+
+.article-card:hover .article-card__more .bi {
+    translate: 3px 0;
+}
+
+/* --- Lista de artículos ---------------------------------------------------- */
+
+.article-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.article-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+
+    padding: 12px;
+
+    border-radius: var(--wd-radius);
+
+    color: var(--wd-text-primary);
+
+    text-decoration: none;
+
+    transition: background-color var(--wd-duration-fast) ease;
+}
+
+.article-item:hover {
+    background: var(--wd-row-hover-bg);
+    color: var(--wd-text-primary);
+}
+
+.article-item__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-icon-bg);
+    color: var(--wd-primary);
+
+    font-size: 1.05rem;
+}
+
+.article-item__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+
+    min-width: 0;
+}
+
+.article-item__title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.article-item:hover .article-item__title {
+    color: var(--wd-primary);
+}
+
+.article-item__pin {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+
+    margin-left: 6px;
+    padding: 1px 8px;
+
+    border-radius: var(--wd-radius-pill);
+
+    background: var(--wd-tone-amber-bg);
+    color: var(--wd-tone-amber-text);
+
+    font-size: 0.6875rem;
+    font-weight: 600;
+    vertical-align: 0.1em;
+}
+
+.article-item__meta {
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+}
+
+.article-item__arrow {
+    align-self: center;
+
+    color: var(--wd-text-muted);
+
+    opacity: 0;
+
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        translate var(--wd-duration-fast) ease;
+}
+
+.article-item:hover .article-item__arrow {
+    opacity: 1;
+
+    translate: 3px 0;
+}
+
+/* --- «¿No encontraste lo que necesitabas?» --------------------------------- */
+
+.kb-help {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 20px;
+
+    padding: 22px 24px;
+
+    border: 1px solid var(--wd-tone-blue-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-tone-blue-subtle);
+    color: var(--wd-tone-blue-text);
+}
+
+.kb-help__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+
+    width: 52px;
+    height: 52px;
+
+    border-radius: 50%;
+
+    background: var(--wd-surface);
+    color: var(--wd-primary);
+    box-shadow: var(--wd-shadow-sm);
+
+    font-size: 1.5rem;
+}
+
+.kb-help__text {
+    flex: 1 1 240px;
+}
+
+.kb-help__title {
+    margin: 0 0 2px;
+
+    color: var(--wd-text-primary);
+
+    font-size: 1.0625rem;
+    font-weight: 650;
+}
+
+/* --- Lectura de un artículo ------------------------------------------------- */
 
 /* El ancho de lectura de un artículo se controla: no ocupa toda la pantalla. */
 .article-reading {
     max-width: 76ch;
 }
 
-.article-list__item {
-    padding: 12px 0;
-
-    border-top: 1px solid var(--wd-border);
+.article-header {
+    margin-bottom: 1.25rem;
 }
 
-.article-list__item:first-child {
-    padding-top: 0;
+.article-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
 
-    border-top: 0;
+    margin: 0 0 10px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
 }
 
-.article-list__item:last-child {
-    padding-bottom: 0;
+.article-body {
+    padding: 24px 28px;
+
+    font-size: 1rem;
+    line-height: 1.75;
 }
 
-.article-list__excerpt {
-    overflow-wrap: anywhere;
+@media (max-width: 575.98px) {
+    .kb-search {
+        padding: 18px 16px;
+    }
+
+    .kb-search__input.form-control {
+        padding-right: 16px;
+    }
+
+    /* En el celular, el botón va debajo, a lo ancho: un blanco grande para el dedo. */
+    .kb-search__field {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .kb-search__icon {
+        top: 18px;
+    }
+
+    .kb-search__button {
+        position: static;
+
+        min-height: 44px;
+    }
+
+    .article-body {
+        padding: 18px;
+    }
+
+    .kb-help .btn {
+        width: 100%;
+    }
 }

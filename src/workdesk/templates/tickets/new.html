@@ -1,6 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import page_header %}
-{% from "_form_macros.html" import text_field, textarea_field, select_field, checkbox_list_field %}
+{% from "_form_macros.html" import text_field, textarea_field, select_field, checkbox_list_field, file_drop %}
 
 {% block title %}Crear ticket{% endblock %}
 
@@ -74,6 +74,19 @@
                     hint="Resume el problema o solicitud en una frase.",
                 ) }}
 
+                {# EVO-01: mientras se escribe el título, las guías de la base de conocimiento
+                   que podrían resolverlo (tickets/kb-suggest.js). Sin JavaScript no aparece y
+                   el formulario funciona igual. #}
+                <aside
+                    class="kb-suggest"
+                    aria-live="polite"
+                    aria-label="Guías que podrían ayudarte"
+                    data-kb-suggest
+                    data-url="{{ url_for('knowledge.suggest') }}"
+                    data-source="#{{ form.titulo.id }}"
+                    hidden
+                ></aside>
+
                 {{ textarea_field(
                     form.descripcion,
                     required=True,
@@ -84,19 +97,15 @@
                 ) }}
 
                 <div class="mb-3">
-                    <label class="form-label" for="ticket-files">Adjuntar archivos (opcional)</label>
-                    <input
-                        class="form-control"
-                        id="ticket-files"
-                        type="file"
-                        name="archivos"
-                        multiple
-                        aria-describedby="ticket-files-help"
-                    >
-                    <div class="form-text" id="ticket-files-help">
-                        Hasta {{ max_files }} archivos de {{ max_upload|filesize }}
-                        ({{ allowed_extensions|join(', ') }}).
-                    </div>
+                    {{ file_drop(
+                        "ticket-files",
+                        "Adjuntar archivos (opcional)",
+                        "Hasta " ~ max_files ~ " archivos de " ~ (max_upload|filesize) ~ " cada uno: capturas, fotos, documentos o comprimidos.",
+                        max_files,
+                        max_upload,
+                        allowed_extensions,
+                    ) }}
+
                     {% if files_to_choose_again %}
                         <div class="alert alert-warning mt-2 mb-0" role="status">
                             Vuelve a elegir tus archivos: el navegador no los conserva.
@@ -227,5 +236,15 @@
     <script
         type="module"
         src="{{ url_for('static', filename='js/common/checklist-filter.js') }}"
+    ></script>
+
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/file-drop.js') }}"
+    ></script>
+
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/tickets/kb-suggest.js') }}"
     ></script>
 {% endblock %}

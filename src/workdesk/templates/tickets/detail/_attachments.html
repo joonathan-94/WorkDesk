@@ -1,67 +1,133 @@
-{% from "tickets/detail/_file_list.html" import file_list %}
+{% from "tickets/detail/_file_list.html" import file_card %}
+{% from "_form_macros.html" import file_drop %}
+{% from "_ui_macros.html" import empty_state %}
 
-{# Archivos del ticket (los de un comentario se ven bajo él). #}
+{# La pestaña Archivos: todos los archivos que esta persona ve (los del ticket y los de cada
+   comentario o nota), con su origen; buscar y filtrar por tipo (tickets/file-filter.js);
+   descargar todo en un .zip, y subir. #}
 <section
-    class="card mb-4"
+    class="tab-panel"
     id="archivos"
-    aria-labelledby="files-title"
+    role="tabpanel"
+    aria-labelledby="tab-archivos"
+    tabindex="0"
 >
-    <div class="card-body">
-        <h2
-            class="h6 mb-3"
-            id="files-title"
-        >
-            Archivos
-            <span class="text-secondary fw-normal">({{ ticket_files|length }})</span>
-        </h2>
+    <h2 class="tab-panel__title">
+        Archivos
+        <span class="text-secondary fw-normal">({{ all_files|length }})</span>
+    </h2>
 
-        {% if ticket_files %}
-            {{ file_list(ticket_files, is_closed) }}
-        {% else %}
-            <p class="text-secondary small">Todavía no hay archivos del ticket.</p>
-        {% endif %}
-
-        {% if show_uploader %}
-            <form
-                class="mt-3"
-                method="post"
-                action="{{ url_for('tickets.add_ticket_attachments', public_id=ticket.public_id) }}"
-                enctype="multipart/form-data"
-                novalidate
+    {% if all_files %}
+        <div class="file-toolbar">
+            <div
+                class="file-toolbar__filters"
+                data-file-filter
+                hidden
             >
-                {{ comment_form.csrf_token }}
-
                 <label
-                    class="form-label"
-                    for="ticket-files"
+                    class="visually-hidden"
+                    for="file-search"
                 >
-                    Adjuntar archivos
+                    Buscar un archivo por su nombre
                 </label>
-                <input
-                    class="form-control mb-2"
-                    id="ticket-files"
-                    type="file"
-                    name="archivos"
-                    multiple
-                >
-                <div class="form-text mb-3">
-                    Hasta {{ max_files }} archivos de {{ max_upload|filesize }}
-                    ({{ allowed_extensions|join(', ') }}).
-                    Los ve quien ve el ticket; para un archivo solo
-                    del equipo, adjúntalo a una nota interna.
+                <div class="file-toolbar__search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input
+                        class="form-control form-control-sm"
+                        id="file-search"
+                        type="search"
+                        placeholder="Buscar por nombre"
+                        data-file-search
+                    >
                 </div>
 
-                <button
-                    class="btn btn-outline-primary"
-                    type="submit"
+                <div
+                    class="chip-group"
+                    role="group"
+                    aria-label="Tipo de archivo"
                 >
-                    Subir
-                </button>
-            </form>
-        {% elif is_closed %}
-            <p class="small text-secondary mb-0">
-                Un ticket cerrado no admite archivos nuevos.
-            </p>
-        {% endif %}
-    </div>
+                    <button
+                        class="chip is-active"
+                        type="button"
+                        data-file-kind=""
+                        aria-pressed="true"
+                    >
+                        Todos
+                    </button>
+                    {% for code, label in file_kinds %}
+                        <button
+                            class="chip"
+                            type="button"
+                            data-file-kind="{{ code }}"
+                            aria-pressed="false"
+                        >
+                            {{ label }}
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <a
+                class="btn btn-sm btn-outline-secondary ms-auto"
+                href="{{ url_for('tickets.download_ticket_archive', public_id=ticket.public_id) }}"
+            >
+                <i class="bi bi-file-earmark-zip" aria-hidden="true"></i>
+                Descargar todo (.zip)
+            </a>
+        </div>
+
+        <ul
+            class="file-grid"
+            data-file-grid
+        >
+            {% for row in all_files %}
+                {{ file_card(row, is_closed) }}
+            {% endfor %}
+        </ul>
+
+        <p
+            class="file-grid__none"
+            data-file-none
+            hidden
+        >
+            Ningún archivo coincide con la búsqueda.
+        </p>
+    {% else %}
+        {% call empty_state("Todavía no hay archivos", "Las capturas, los registros o los documentos que ayuden a resolver el ticket se suben aquí.", icon="paperclip") %}{% endcall %}
+    {% endif %}
+
+    {% if show_uploader %}
+        <form
+            class="file-upload"
+            method="post"
+            action="{{ url_for('tickets.add_ticket_attachments', public_id=ticket.public_id) }}"
+            enctype="multipart/form-data"
+            data-return-hash="#archivos"
+            data-busy-label="Subiendo…"
+            novalidate
+        >
+            {{ comment_form.csrf_token }}
+
+            {{ file_drop(
+                "ticket-files",
+                "Adjuntar archivos",
+                "Hasta " ~ max_files ~ " archivos de " ~ (max_upload|filesize) ~ " cada uno: imágenes, PDF, documentos de Office, texto y comprimidos. Los ve quien ve el ticket; para un archivo solo del equipo, adjúntalo a una nota interna.",
+                max_files,
+                max_upload,
+                allowed_extensions,
+            ) }}
+
+            <button
+                class="btn btn-primary"
+                type="submit"
+            >
+                <i class="bi bi-upload" aria-hidden="true"></i>
+                Subir
+            </button>
+        </form>
+    {% elif is_closed %}
+        <p class="small text-secondary mb-0 mt-3">
+            Un ticket cerrado no admite archivos nuevos.
+        </p>
+    {% endif %}
 </section>

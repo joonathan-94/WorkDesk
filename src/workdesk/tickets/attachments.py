@@ -21,6 +21,8 @@ Reglas:
 - No sube la versión del ticket ni cambia «Actualizado».
 """
 
+import tempfile
+import zipfile
 from collections.abc import Iterable
 
 from flask import current_app
@@ -118,6 +120,98 @@ def attachment_path(attachment: Attachment):
         current_app.config["UPLOADS_DIR"],
         attachment.ruta_archivo,
     )
+
+
+# --- Descargar todo ----------------------------------------------------
+
+# Tope del ZIP de «Descargar todo»: se arma en el servidor (en memoria hasta 32 MB y en un
+# temporal del disco por encima), así que no puede crecer sin límite.
+MAX_ARCHIVE_BYTES = 500 * 1024 * 1024
+_ARCHIVE_IN_MEMORY = 32 * 1024 * 1024
+
+
+def build_archive(ticket: Ticket, viewer: User):
+    """El ZIP con los adjuntos de `ticket` que `viewer` puede ver (la misma consulta que
+    la pestaña Archivos: un Solicitante nunca recibe los de una nota interna).
+
+    Devuelve `(archivo, cantidad)`, con el archivo al principio y listo para enviarse;
+    quien llama lo cierra. Lanza `TicketRuleError` si no hay nada que descargar o si la
+    suma pasa de `MAX_ARCHIVE_BYTES`.
+
+    - Los nombres van sin carpetas (los guardados ya vienen depurados por `clean_filename`)
+      y sin repetirse: «informe.pdf» e «informe (2).pdf».
+    - Solo se comprime el texto; una imagen, un PDF, un documento de Office o un comprimido
+      ya vienen comprimidos y volver a hacerlo solo gasta tiempo (como en los respaldos).
+    - Un adjunto sin su archivo físico se omite y se anota en el log.
+    """
+    attachments = list_attachments(ticket, viewer)
+
+    if not attachments:
+        raise TicketRuleError("Este ticket no tiene archivos para descargar.")
+
+    if sum(attachment.tamano_bytes for attachment in attachments) > MAX_ARCHIVE_BYTES:
+        raise TicketRuleError(
+            "Los archivos de este ticket son demasiados para descargarlos juntos: "
+            "descárgalos de a uno."
+        )
+
+    # Se devuelve abierto a propósito: lo cierra la respuesta que lo envía.
+    target = tempfile.SpooledTemporaryFile(max_size=_ARCHIVE_IN_MEMORY)  # noqa: SIM115
+    used: set[str] = set()
+    count = 0
+
+    try:
+        with zipfile.ZipFile(target, "w") as archive:
+            for attachment in attachments:
+                try:
+                    path = attachment_path(attachment)
+                except ValueError:
+                    path = None
+
+                if path is None or not path.is_file():
+                    current_app.logger.error(
+                        "Adjunto sin archivo físico: archivo_id=%s", attachment.id
+                    )
+                    continue
+
+                archive.write(
+                    path,
+                    arcname=_unique_name(attachment.nombre_original, used),
+                    compress_type=(
+                        zipfile.ZIP_DEFLATED
+                        if attachment.mime_type.startswith("text/")
+                        else zipfile.ZIP_STORED
+                    ),
+                )
+                count += 1
+    except BaseException:
+        target.close()
+        raise
+
+    if count == 0:
+        target.close()
+        raise TicketRuleError("Los archivos de este ticket no están disponibles.")
+
+    target.seek(0)
+
+    return target, count
+
+
+def _unique_name(name: str, used: set[str]) -> str:
+    """`name` o, si ya está en el ZIP, «nombre (2).ext», «nombre (3).ext»..."""
+    candidate = name
+    # La extensión tal como se subió («Informe.PDF» sigue siendo «.PDF»).
+    stem, dot, extension = name.rpartition(".")
+    stem, suffix = (stem, f".{extension}") if dot and stem else (name, "")
+    number = 2
+
+    while candidate.lower() in used:
+        candidate = f"{stem} ({number}){suffix}"
+        number += 1
+
+    used.add(candidate.lower())
+
+    return candidate
 
 
 # --- Subir y eliminar -------------------------------------------------

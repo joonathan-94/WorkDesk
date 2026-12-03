@@ -3,6 +3,13 @@
 
 {% block title %}#{{ ticket.public_id }} {{ ticket.titulo }}{% endblock %}
 
+{% block styles %}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/ticket.css') }}"
+    >
+{% endblock %}
+
 {% block content %}
     {{ breadcrumb([
         ('Tickets' if is_staff else 'Mis tickets', url_for('tickets.list_tickets_page')),
@@ -16,16 +23,73 @@
     <div class="row g-4">
         <div class="col-lg-8">
             {% include "tickets/detail/_description.html" %}
-            {% include "tickets/detail/_activity.html" %}
-            {% include "tickets/detail/_attachments.html" %}
-            {% include "tickets/detail/_relations.html" %}
-            {% include "tickets/detail/_knowledge.html" %}
-            {% include "tickets/detail/_history.html" %}
+
+            {# Conversación, Archivos e Historial: pestañas con JavaScript
+               (tickets/detail-tabs.js); sin él, las tres secciones seguidas. #}
+            <div
+                class="card ticket-tabs"
+                data-tabs
+            >
+                <div
+                    class="ticket-tabs__nav"
+                    role="tablist"
+                    aria-label="Secciones del ticket"
+                    hidden
+                >
+                    <button
+                        class="ticket-tabs__tab"
+                        id="tab-actividad"
+                        type="button"
+                        role="tab"
+                        aria-controls="actividad"
+                        aria-selected="true"
+                    >
+                        <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+                        Conversación
+                        <span class="ticket-tabs__count">{{ comments|length }}</span>
+                    </button>
+                    <button
+                        class="ticket-tabs__tab"
+                        id="tab-archivos"
+                        type="button"
+                        role="tab"
+                        aria-controls="archivos"
+                        aria-selected="false"
+                        tabindex="-1"
+                    >
+                        <i class="bi bi-paperclip" aria-hidden="true"></i>
+                        Archivos
+                        <span class="ticket-tabs__count">{{ all_files|length }}</span>
+                    </button>
+                    <button
+                        class="ticket-tabs__tab"
+                        id="tab-historial"
+                        type="button"
+                        role="tab"
+                        aria-controls="historial"
+                        aria-selected="false"
+                        tabindex="-1"
+                    >
+                        <i class="bi bi-clock-history" aria-hidden="true"></i>
+                        Historial
+                    </button>
+                </div>
+
+                <div class="card-body">
+                    {% include "tickets/detail/_activity.html" %}
+                    {% include "tickets/detail/_attachments.html" %}
+                    {% include "tickets/detail/_history.html" %}
+                </div>
+            </div>
         </div>
 
         <div class="col-lg-4">
             {% include "tickets/detail/_summary.html" %}
             {% include "tickets/detail/_sla.html" %}
+            <div class="mt-4">
+                {% include "tickets/detail/_relations.html" %}
+                {% include "tickets/detail/_knowledge.html" %}
+            </div>
         </div>
     </div>
 {% endblock %}
@@ -34,5 +98,29 @@
     <script
         type="module"
         src="{{ url_for('static', filename='js/common/char-counter.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/file-drop.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/image-viewer.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/copy.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/tickets/detail-tabs.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/tickets/file-filter.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/tickets/history-filter.js') }}"
     ></script>
 {% endblock %}

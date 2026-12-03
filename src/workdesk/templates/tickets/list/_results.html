@@ -1,66 +1,59 @@
 {% from "_ui_macros.html" import state_badge, priority_badge, sla_badge %}
 {% from "tickets/list/_macros.html" import requesters_summary, technicians_summary %}
 
-{# Tabla en pantallas medianas y grandes. #}
+{# Tabla en pantallas medianas y grandes. La primera columna reúne lo que identifica al
+   ticket (número, título y categoría) para que el título tenga sitio; una barra fina del
+   color de su prioridad marca cada fila. #}
 <div class="card d-none d-md-block">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 ticket-table">
             <thead>
                 <tr>
-                    <th scope="col">ID</th>
-                    <th scope="col">Título</th>
+                    <th scope="col">Ticket</th>
                     <th scope="col">Estado</th>
                     <th scope="col">Prioridad</th>
                     {% if show_sla %}
                         <th scope="col">SLA</th>
                     {% endif %}
-                    <th scope="col" class="d-none d-xl-table-cell">Categoría</th>
                     {% if is_staff %}
                         <th scope="col">Solicitante(s)</th>
-                        <th scope="col">Técnico(s)</th>
-                        <th scope="col" class="d-none d-xl-table-cell">Grupo</th>
+                        <th scope="col">Técnico(s) / Grupo</th>
                     {% endif %}
-                    <th scope="col">Actualizado</th>
+                    <th scope="col" class="d-none d-xl-table-cell">Actualizado</th>
                 </tr>
             </thead>
 
             <tbody>
                 {% for ticket in pagination.items %}
-                    <tr>
-                        <td>
+                    <tr class="ticket-row ticket-row--{{ ticket.prioridad.tono }}">
+                        <td class="ticket-row__main">
                             <a
-                                class="fw-semibold text-decoration-none"
+                                class="ticket-row__link"
                                 href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}"
                             >
-                                #{{ ticket.public_id }}
+                                <span class="ticket-row__number">#{{ ticket.public_id }}</span>
+                                <span class="ticket-row__title">{{ ticket.titulo }}</span>
                             </a>
-                        </td>
-                        <td class="text-break">
-                            <a
-                                class="text-reset text-decoration-none"
-                                href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}"
-                            >
-                                {{ ticket.titulo }}
-                            </a>
+                            <span class="ticket-row__meta">
+                                <i class="bi bi-folder2" aria-hidden="true"></i>
+                                {{ ticket.categoria.nombre }}
+                            </span>
                         </td>
                         <td>{{ state_badge(ticket.estado) }}</td>
                         <td>{{ priority_badge(ticket.prioridad) }}</td>
                         {% if show_sla %}
                             <td>{{ sla_badge(slas[ticket.id]) }}</td>
                         {% endif %}
-                        <td class="d-none d-xl-table-cell">{{ ticket.categoria.nombre }}</td>
                         {% if is_staff %}
                             <td>{{ requesters_summary(ticket) }}</td>
-                            <td>{{ technicians_summary(ticket) }}</td>
-                            <td class="d-none d-xl-table-cell">
-                                {% if ticket.grupo %}
-                                    {{ ticket.grupo.nombre }}
-                                {% else %}
-                                    <span class="text-secondary">—</span>
-                                {% endif %}
+                            <td>
+                                {{ technicians_summary(ticket) }}
+                                <span class="ticket-row__meta d-block">
+                                    {{ ticket.grupo.nombre if ticket.grupo else 'Sin grupo' }}
+                                </span>
                             </td>
                         {% endif %}
-                        <td class="text-nowrap text-secondary small">
+                        <td class="text-nowrap text-secondary small d-none d-xl-table-cell">
                             {{ ticket.fecha_actualizacion|local_datetime }}
                         </td>
                     </tr>
@@ -74,7 +67,7 @@
 <div class="d-md-none d-flex flex-column gap-2">
     {% for ticket in pagination.items %}
         <a
-            class="card card-body text-decoration-none text-reset"
+            class="card card-body text-decoration-none text-reset ticket-card ticket-row--{{ ticket.prioridad.tono }}"
             href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}"
         >
             <span class="d-flex justify-content-between gap-2">

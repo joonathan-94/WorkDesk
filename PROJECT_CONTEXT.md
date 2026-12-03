@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v090-responsive
+feature/v090-design
 ```
 
-Entrega 5 de `v0.9.0`: responsive y estados vacíos (ver «Responsive y estados vacíos»). **Sin migraciones ni dependencias nuevas.** Las entregas 1 a 4 y la mejora de la barra lateral ya están integradas (PR #78 a #82).
+Entrega 6 de `v0.9.0`: rediseño visual, archivos y sugerencias de la base de conocimiento (ver «Rediseño, archivos y sugerencias»), que absorbe la antigua entrega 7. **Sin migraciones ni dependencias nuevas.** Las entregas 1 a 5 y la mejora de la barra lateral ya están integradas (PR #78 a #83).
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -723,13 +723,39 @@ RNF-057 a RNF-062 y `docs/11` (secciones 32 y 33). **Sin migraciones ni dependen
 - **Tests:** 5372. En `test_browser`, cada pantalla con cada rol se mide a 375, 768 y 992 px (ni la página ni una tabla se desplazan de lado), las tablas como tarjetas, la página sin JavaScript y la búsqueda en el móvil; en `test_frontend_conventions`, toda tabla lleva `table-stack` y no quedan vacíos sueltos. Las 10 mutaciones se detectan; las 8 del cierre de sesión, también (`test_session_limits`, `test_request_cost` y el menú en un celular emulado de `test_browser`, con las peticiones de las herramientas del navegador).
 - **Probando en modo celular, cada clic llevaba al login (un error real).** Las herramientas del navegador piden sus propios archivos (`/.well-known/appspecific/com.chrome.devtools.json` y los `.map` de Bootstrap) con el User-Agent real de escritorio, aunque emulen un celular, y con la cookie de la página. WorkDesk cargaba al usuario en toda petición, también en esas (una URL sin ruta y los estáticos), así que la protección de la sesión (`session_protection = "strong"`) veía otro navegador y la vaciaba. Ahora un estático, `/health` y una URL sin ruta no cargan al usuario (`is_sessionless_request`, en `auth/session.py`; de paso, cada CSS e imagen deja de consultar la base). La protección sigue igual en toda pantalla: una cookie usada desde otro navegador no sirve. Si una sesión se descarta por eso, el login lo explica («Tu sesión se cerró porque cambió el navegador o la conexión...») y el log anota la petición y el navegador, nunca la cookie; una sesión anónima (el token CSRF del login) no cuenta como perdida.
 
+## Rediseño, archivos y sugerencias (entrega 6 de `v0.9.0`)
+
+`docs/11` (41.2), `docs/06` (RN-160 y RN-185) y `docs/04` (RF-135). Absorbe la antigua entrega 7 (pestañas). **Sin migraciones ni dependencias nuevas:** nada externo (ni fuentes, ni librerías, ni descargas).
+
+- **Base visual.** Superficies blancas (`--wd-surface` pasa de `#FCFCFD` a `#FFFFFF`, decisión explícita; `LIGHT_THEME` se actualizó a propósito), escalas de sombras y radios, cabeceras de tabla, insignias de estado con un punto, la opción activa de la barra lateral con una barra de acento y la barra superior translúcida y fija. Todo con tokens.
+- **Respuesta inmediata** (antes entrega 6): los avisos de éxito son toasts que se van solos a los 6 s (`common/toasts.js`; los errores siguen en la página), «Guardando…» en el botón de todo formulario POST sin doble envío y sin deshabilitarlo (`common/submit-feedback.js`) y una transición breve entre páginas (`@view-transition`), que se apaga con «reducir movimiento».
+- **Login en dos columnas** desde 992 px, con un panel de marca que usa la variante inversa del logotipo, y «Entrando…».
+- **Archivos:**
+  - **tipos nuevos** con su firma de bytes: `webp`, `zip`, `7z`, `rar`, `tar`, `gz`, `tgz`, `bz2`, `xz` y `zst`. WorkDesk nunca abre un comprimido;
+  - **vista previa** de las imágenes (`/tickets/<n>/attachments/<id>/preview`): las mismas comprobaciones que la descarga, `inline` con el tipo guardado, `nosniff`, `sandbox` y `private, no-cache` con la huella guardada como `ETag` (revalidar es un 304 y la autorización se comprueba cada vez);
+  - **descargar todo** (`/tickets/<n>/attachments/archive`): un ZIP con lo que esa persona puede ver, sin nombres repetidos y con un tope de 500 MB (`build_archive`);
+  - **subida** con un componente común (`file_drop` y `common/file-drop.js`): arrastrar y soltar, lista con «Quitar», comprobación antes de enviar, progreso real y «Tomar foto» solo en pantallas táctiles;
+  - **visor de imágenes propio** (`common/image-viewer.js`, sobre `<dialog>`): zoom, desplazamiento, rotación, galería, teclado y gestos.
+- **Detalle del ticket:**
+  - **pestañas** Conversación, Archivos e Historial (antes entrega 7; `tickets/detail-tabs.js`), con la pestaña en la dirección;
+  - **cabecera** con las acciones principales y «Más acciones»; «Cierre excepcional» se llama «Cerrar sin validación» y «Poner en espera» dice que pausa el SLA;
+  - **compositor** que se tiñe de morado en la nota interna (CSS con `:has`, sin JavaScript);
+  - **historial como línea de tiempo** (`EVENT_STYLES` en `tickets/history.py`, los eventos del mismo instante agrupados, filtro por tipo);
+  - **tarjeta del solicitante** (solo personal) con «Copiar» el correo y «Ver sus tickets (N · M abiertos)», que usa el filtro nuevo `solicitante=<id>` del listado (`TicketFilters.requester_id`, solo del personal en la ruta y en la consulta);
+  - **SLA** con «Quedan…» o «Vencido hace…».
+- **Listado:** una barra del color de la prioridad en cada fila.
+- **Base de conocimiento** rediseñada (buscador protagonista, chips de categoría, tarjetas, «Lectura de N min» con el filtro `reading_time`) y **sugerencias al crear un ticket** (EVO-01 adelantado, RN-185): `GET /knowledge/suggest?q=` devuelve hasta 5 artículos publicados y legibles (`suggest_articles`, una palabra significativa basta), sin guardar nada; `tickets/kb-suggest.js` lo consulta mientras se escribe el título.
+- **Dashboards y reportes:** el saludo «Hola, Nombre», tarjetas KPI con acento y barras de los reportes que crecen al cargar.
+- **No se implementó**, con su motivo en `docs/12` (fase 9): editor enriquecido, menciones, respuestas predefinidas y registro de horas (EVO-35 a EVO-37), insignias que cambian el estado con un clic, reutilizar adjuntos de otros tickets, miniaturas en el servidor y vista previa de PDF.
+- **Tests:** 5427. `tests/test_ticket_files.py` (los tipos y sus firmas, la vista previa, el ZIP, la tarjeta y el filtro del solicitante y la línea de tiempo), `tests/test_knowledge_suggestions.py` (visibilidad por rol, palabras, límite, caché y consultas) y, en `test_browser`, el visor, la subida, la cámara, las pestañas, el compositor con el doble envío y el toast, el menú de acciones y las sugerencias. Las 25 mutaciones de la entrega se detectan, salvo una equivalente: quitar la devolución del foco del visor, porque el `<dialog>` nativo ya la hace en Edge (se conserva para Safari).
+
 ## Próximo hito
 
 ```text
 v0.9.0 — Calidad visual, responsive y accesibilidad
 ```
 
-En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la revisión previa, los tokens, el color de los estados, la accesibilidad y el responsive están hechos. El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
+En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la revisión previa, los tokens, el color de los estados, la accesibilidad, el responsive y el rediseño (que absorbió la entrega 7, las pestañas) están hechos. Quedan los modales (entrega 8) y el cierre (entrega 9). El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
 
 Pendiente, sin fase asignada:
 
@@ -1609,7 +1635,7 @@ Reglas completas en `docs/06` (RN-160), `docs/09` (18.1) y `docs/10` (secciones 
 
 **Modelo** (`models/attachment.py`, `Attachment`, tabla `archivos`): `ticket_id`, `comentario_id` (opcional: el adjunto de un comentario o nota hereda su visibilidad), `nombre_original` (depurado, solo metadato), `nombre_interno` (UUID, único), `ruta_archivo` (relativa), `mime_type` (deducido de la extensión), `tamano_bytes`, `hash` (SHA-256), `usuario_subida_id`, `fecha_subida`, y la eliminación lógica (`activo`, `fecha_eliminacion`, `usuario_eliminacion_id`). `CHECK` de tamaño y de coherencia de la eliminación.
 
-**Almacenamiento** (`tickets/storage.py`): lista blanca `ALLOWED_TYPES` (`png`, `jpg`, `jpeg`, `gif`, `pdf`, `txt`, `log`, `csv`, `docx`, `xlsx`, `pptx`) con comprobación de la firma de bytes (los de texto, sin bytes nulos); el MIME declarado por el cliente se ignora. `store_upload` escribe por bloques en `UPLOADS_DIR/_tmp`, calcula el SHA-256 y comprueba el tamaño mientras lee, y solo entonces mueve el archivo a `AAAA/MM/<uuid>`; un rechazo no deja nada. `absolute_path` resuelve contra la raíz y rechaza rutas que salgan de ella. `clean_filename` quita directorios y caracteres de control. `MAX_FILES_PER_REQUEST` = 5.
+**Almacenamiento** (`tickets/storage.py`): lista blanca `ALLOWED_TYPES` (`png`, `jpg`, `jpeg`, `gif`, `pdf`, `txt`, `log`, `csv`, `docx`, `xlsx`, `pptx` y, desde `v0.9.0`, `webp` y los comprimidos `zip`, `7z`, `rar`, `tar`, `gz`, `tgz`, `bz2`, `xz` y `zst`, que nunca se abren en el servidor) con comprobación de la firma de bytes (los de texto, sin bytes nulos); el MIME declarado por el cliente se ignora. `store_upload` escribe por bloques en `UPLOADS_DIR/_tmp`, calcula el SHA-256 y comprueba el tamaño mientras lee, y solo entonces mueve el archivo a `AAAA/MM/<uuid>`; un rechazo no deja nada. `absolute_path` resuelve contra la raíz y rechaza rutas que salgan de ella. `clean_filename` quita directorios y caracteres de control. `MAX_FILES_PER_REQUEST` = 5.
 
 **Configuración:** `UPLOAD_MAX_BYTES` (10 MB), `UPLOAD_MAX_FILES_PER_TICKET` (20) y `UPLOADS_DIR` (por defecto `instance/uploads`); las dos primeras se validan al iniciar. `MAX_CONTENT_LENGTH` se calcula con ellas y una petición mayor responde 413 (`errors.py`). En los tests, `UPLOADS_DIR` es un directorio temporal (fixture `app`).
 
@@ -2231,6 +2257,7 @@ GET        /admin/system
 GET        /knowledge
 GET        /knowledge/<id>
 GET        /knowledge/manage
+GET        /knowledge/suggest
 GET, POST  /knowledge/new
 GET, POST  /knowledge/<id>/edit
 GET, POST  /knowledge/<id>/actions/<accion>
@@ -2269,6 +2296,8 @@ GET, POST  /tickets/<public_id>/comments/<comment_id>/edit
 GET, POST  /tickets/<public_id>/comments/<comment_id>/delete
 POST       /tickets/<public_id>/attachments
 GET        /tickets/<public_id>/attachments/<attachment_id>/download
+GET        /tickets/<public_id>/attachments/<attachment_id>/preview
+GET        /tickets/<public_id>/attachments/archive
 GET, POST  /tickets/<public_id>/attachments/<attachment_id>/delete
 GET        /tickets/<public_id>/relations
 POST       /tickets/<public_id>/relations/add
@@ -2598,7 +2627,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5372 tests (unos 6 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5427 tests (unos 6 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
