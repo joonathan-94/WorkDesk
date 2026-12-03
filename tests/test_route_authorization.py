@@ -39,6 +39,8 @@ REQUESTER_ENDPOINTS = {
     "tickets.delete_ticket_comment": "elimina sus comentarios dentro del plazo",
     "tickets.add_ticket_attachments": "adjunta archivos (RN-160)",
     "tickets.download_ticket_attachment": "descarga los archivos que puede ver",
+    "tickets.preview_ticket_attachment": "ve las imágenes que puede ver",
+    "tickets.download_ticket_archive": "descarga juntos los archivos que puede ver",
     "tickets.delete_ticket_attachment": "elimina sus archivos dentro del plazo",
     "tickets.change_ticket_state": (
         "confirma, rechaza o reabre; la política de cada acción decide (RN-161)"
@@ -52,7 +54,8 @@ ADMIN_ONLY_PREFIXES = ("users.", "catalogs.", "admin.", "sla.")
 STAFF_METHODS = ("GET", "POST")
 # Las únicas rutas de la base de conocimiento para todos: la visibilidad de cada
 # artículo la decide la consulta.
-KNOWLEDGE_READING = {"knowledge.index", "knowledge.detail"}
+# Leer y, al crear un ticket, recibir sugerencias de artículos (EVO-01).
+KNOWLEDGE_READING = {"knowledge.index", "knowledge.detail", "knowledge.suggest"}
 
 
 def ticket_routes(app):

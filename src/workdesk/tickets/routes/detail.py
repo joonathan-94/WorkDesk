@@ -40,13 +40,21 @@ from .. import bp
 from ..attachments import list_attachments
 from ..comments import list_comments
 from ..forms import CommentForm
-from ..history import describe_history_changes
+from ..history import describe_history_changes, event_style
 from ..knowledge_links import list_links
 from ..lifecycle import available_actions
 from ..locking import current_edit_lock
+from ..queries import requester_ticket_counts
 from ..relations import KIND_DUPLICATE_OF, KIND_PRINCIPAL_OF, list_relations
 from ..service import list_ticket_history
-from ..storage import MAX_FILES_PER_REQUEST, allowed_extensions
+from ..storage import (
+    MAX_FILES_PER_REQUEST,
+    allowed_extensions,
+    file_icon,
+    file_kind,
+    file_kinds,
+    is_previewable,
+)
 from .common import my_assignment, ticket_is_closed, visible_ticket_or_404
 
 
@@ -69,8 +77,10 @@ def render_detail(ticket, comment_form):
     is_closed = ticket_is_closed(ticket)
     now = datetime.now(UTC)
 
-    files = _attachment_rows(ticket, now)
+    comments = _comment_rows(ticket, now)
+    files = _attachment_rows(ticket, now, {row["comment"].id: row["comment"] for row in comments})
     files_by_comment = _group_by_comment(files)
+    history = _history_rows(ticket, is_staff)
     header_actions, validation_actions = _split_state_actions(
         available_actions(ticket, current_user)
     )
@@ -79,7 +89,8 @@ def render_detail(ticket, comment_form):
     return render_template(
         "tickets/detail.html",
         ticket=ticket,
-        history=_history_rows(ticket, is_staff),
+        history=history,
+        history_groups=_history_groups(history),
         is_staff=is_staff,
         is_closed=is_closed,
         # Solo para decidir qué botones mostrar; las rutas de edición
@@ -95,9 +106,12 @@ def render_detail(ticket, comment_form):
         show_requesters=can_manage_requesters(current_user) and not is_closed,
         # Comentarios: el formulario se ofrece mientras el ticket esté abierto y
         # el selector de nota interna solo al personal.
-        comments=_comment_rows(ticket, now),
+        comments=comments,
         files_by_comment=files_by_comment,
-        ticket_files=files_by_comment.get(None, []),
+        # La pestaña Archivos reúne todos (los del ticket y los de cada comentario o nota
+        # que esta persona ve), con su origen.
+        all_files=files,
+        file_kinds=file_kinds(),
         show_uploader=can_attach_files(current_user, ticket) and not is_closed,
         max_files=MAX_FILES_PER_REQUEST,
         max_upload=value_of(settings.UPLOAD_MAX_BYTES),
@@ -121,6 +135,13 @@ def render_detail(ticket, comment_form):
         article_links=list_links(ticket, current_user),
         can_link_articles=can_link_articles(current_user),
         sla_period_rows=_sla_period_rows(ticket) if is_staff else [],
+        # La tarjeta del solicitante (solo personal): sus datos de contacto y cuántos
+        # tickets tiene.
+        requester_counts=(
+            requester_ticket_counts(r.solicitante_id for r in ticket.solicitantes_vigentes)
+            if is_staff
+            else {}
+        ),
     )
 
 
@@ -152,16 +173,35 @@ def _comment_rows(ticket, now) -> list[dict]:
     ]
 
 
-def _attachment_rows(ticket, now) -> list[dict]:
+def _attachment_rows(ticket, now, comments: dict) -> list[dict]:
     """Archivos del ticket (ya filtrados por la consulta, igual que los
-    comentarios) con si el usuario puede eliminarlos."""
+    comentarios) con si el usuario puede eliminarlos y cómo mostrarlos: su
+    grupo, su icono, si tiene vista previa y de dónde viene. `comments` son
+    los comentarios que esta persona ve, por id (el origen se lee de ahí, sin
+    una consulta por archivo)."""
     return [
         {
             "file": attachment,
             "can_delete": can_delete_attachment(current_user, attachment, now=now),
+            "kind": file_kind(attachment.nombre_original),
+            "icon": file_icon(attachment.nombre_original),
+            "previewable": is_previewable(attachment.mime_type),
+            "origin": _origin(attachment, comments),
         }
         for attachment in list_attachments(ticket, current_actor())
     ]
+
+
+def _origin(attachment, comments: dict) -> str:
+    """«Del ticket», «Comentario de Ana Díaz» o «Nota interna de Ana Díaz»."""
+    comment = comments.get(attachment.comentario_id)
+
+    if comment is None:
+        return "Del ticket"
+
+    author = f"{comment.autor.nombre} {comment.autor.apellido}"
+
+    return f"Nota interna de {author}" if comment.es_nota_interna else f"Comentario de {author}"
 
 
 def _group_by_comment(files: list[dict]) -> dict:
@@ -202,6 +242,42 @@ def _history_rows(ticket, is_staff: bool) -> list[dict]:
         }
         for entry in list_ticket_history(ticket, current_actor())
     ]
+
+
+def _history_groups(rows: list[dict]) -> list[dict]:
+    """La línea de tiempo: los eventos que hizo la misma persona en el mismo instante (la
+    misma operación, por ejemplo cambiar el estado y dejar un comentario) van juntos en
+    una sola entrada. Cada grupo lleva el icono y el tono de su primer evento, y en qué
+    filtros aparece («conversación» o «cambios»)."""
+    groups: list[dict] = []
+
+    for row in rows:
+        entry = row["entry"]
+        icon, tone, kind = event_style(entry.tipo_evento)
+        last = groups[-1] if groups else None
+
+        if (
+            last is not None
+            and last["at"] == entry.fecha_hora
+            and last["actor_id"] == entry.actor_usuario_id
+        ):
+            last["rows"].append(row)
+            last["kinds"].add(kind)
+            continue
+
+        groups.append(
+            {
+                "at": entry.fecha_hora,
+                "actor_id": entry.actor_usuario_id,
+                "actor": entry.actor,
+                "icon": icon,
+                "tone": tone,
+                "kinds": {kind},
+                "rows": [row],
+            }
+        )
+
+    return groups
 
 
 def _split_state_actions(actions):

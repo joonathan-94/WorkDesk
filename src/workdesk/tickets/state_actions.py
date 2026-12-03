@@ -135,8 +135,8 @@ STATE_ACTIONS = {
         icon="pause-circle",
         description=(
             "Usa la espera cuando no se puede avanzar por una causa concreta "
-            "(un dato pendiente, un tercero, una aprobación). El motivo es "
-            "opcional."
+            "(un dato pendiente, un tercero, una aprobación). Mientras espera, "
+            "el reloj del SLA se pausa. El motivo es opcional."
         ),
         success_message="El ticket #{number} pasó a «{state}».",
         policy=_by_role(can_change_state),
@@ -230,7 +230,9 @@ STATE_ACTIONS = {
     StateAction.CIERRE_EXCEPCIONAL: StateActionInfo(
         action=StateAction.CIERRE_EXCEPCIONAL,
         slug="close-exceptional",
-        label="Cierre excepcional",
+        # El nombre técnico sigue siendo «cierre excepcional» (el motivo de cierre y el
+        # historial); el botón dice qué hace, para que no se confunda con cancelar.
+        label="Cerrar sin validación",
         icon="shield-check",
         description=(
             "Cierra un ticket pendiente de validación sin esperar al "
@@ -241,7 +243,7 @@ STATE_ACTIONS = {
         success_message="El ticket #{number} quedó «{state}» (cierre excepcional).",
         policy=_by_role(can_close_exceptionally),
         roles=(RoleCode.SUPERVISOR, RoleCode.ADMINISTRADOR),
-        text_label="Motivo del cierre excepcional",
+        text_label="Por qué se cierra sin la validación del solicitante",
         text_hint="Obligatorio. Queda en el historial y solo lo ve el personal.",
         text_required=True,
         text_required_message="Explica por qué se cierra de forma excepcional.",

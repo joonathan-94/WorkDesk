@@ -20,7 +20,9 @@
     /* --- Superficies y texto -------------------------------------------------------- */
 
     --wd-background: #f1f5f9;
-    --wd-surface: #fcfcfd;
+    /* Las tarjetas, blancas sobre el fondo teñido: la diferencia la marcan su borde y una
+       sombra muy suave, no el color. */
+    --wd-surface: #ffffff;
 
     --wd-text-primary: #111827;
     --wd-text-secondary: #64748b;
@@ -50,7 +52,7 @@
     --wd-control-hover-bg: #f1f5f9;
     --wd-control-active-bg: #e2e8f0;
     --wd-control-focus-bg: #eef2f7;
-    /* La fila de una tabla bajo el ratón. */
+    /* La fila de una tabla bajo el ratón, y el fondo de las cabeceras de tabla y de tarjeta. */
     --wd-row-hover-bg: #f8fafc;
     /* El círculo de los iconos de las tarjetas del hub. */
     --wd-icon-bg: #e8eefc;
@@ -165,15 +167,38 @@
     /* Contraer y expandir la barra lateral: una curva que arranca decidida y frena suave. */
     --wd-duration-sidebar: 240ms;
     --wd-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    /* Lo que aparece (un menú, un aviso, la vista previa): entra rápido y se posa. */
+    --wd-duration-enter: 260ms;
+    --wd-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
     /* --- Forma ---------------------------------------------------------------------- */
 
+    --wd-radius-sm: 6px;
     --wd-radius: 8px;
+    /* Las tarjetas y los paneles: algo más redondeados que los controles que llevan dentro. */
+    --wd-radius-lg: 12px;
+    --wd-radius-pill: 999px;
 
-    --wd-shadow-sm: 0 1px 2px rgb(15 23 42 / 4%);
+    /* La elevación: cuanto más arriba está algo, más difusa y amplia es su sombra. */
+    --wd-shadow-xs: 0 1px 2px rgb(15 23 42 / 5%);
+    --wd-shadow-sm:
+        0 1px 2px rgb(15 23 42 / 4%),
+        0 1px 3px rgb(15 23 42 / 6%);
+    --wd-shadow-md:
+        0 2px 4px -2px rgb(15 23 42 / 6%),
+        0 6px 16px -4px rgb(15 23 42 / 10%);
     --wd-shadow:
         0 1px 2px rgb(15 23 42 / 4%),
         0 8px 24px rgb(15 23 42 / 6%);
+    --wd-shadow-lg:
+        0 4px 8px -4px rgb(15 23 42 / 8%),
+        0 20px 40px -12px rgb(15 23 42 / 22%);
+
+    /* El panel de marca del inicio de sesión: dos luces suaves del azul y el cian del
+       logotipo sobre el fondo de la barra lateral. */
+    --wd-brand-glow: rgb(59 130 246 / 32%);
+    --wd-brand-glow-accent: rgb(6 182 212 / 22%);
+    --wd-on-brand-muted: #b8c4d6;
 
     --wd-font:
         Inter,
@@ -194,6 +219,23 @@
 html {
     font-family: var(--wd-font);
     color: var(--wd-text-primary);
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizelegibility;
+}
+
+/* Al pasar de una pantalla a otra, el contenido se funde en lugar de saltar (sin JavaScript;
+   un navegador que no lo sepa hacer cambia de página como siempre). La barra lateral y la
+   superior no cambian, así que se quedan quietas (layout.css les da su nombre). */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: var(--wd-duration-normal);
+    animation-timing-function: var(--wd-ease-standard);
 }
 
 body {
@@ -211,5 +253,11 @@ body {
         transition: none !important;
         animation: none !important;
         scroll-behavior: auto !important;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
     }
 }

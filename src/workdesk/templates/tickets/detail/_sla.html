@@ -4,16 +4,19 @@
    recibe ni la consulta. #}
 {% if is_staff and sla_enabled() %}
     <section
-        class="card mt-3"
+        class="card mt-4"
         aria-labelledby="sla-title"
     >
-        <div class="card-body">
+        <div class="card-header">
             <h2
-                class="h6 mb-3"
+                class="section-title"
                 id="sla-title"
             >
                 SLA
             </h2>
+        </div>
+
+        <div class="card-body">
 
             {% if sla is none %}
                 <p class="small text-secondary mb-0">
@@ -28,7 +31,25 @@
                     'PAUSADO': 'secondary',
                 }[status] %}
 
-                <p class="mb-2">{{ sla_badge(sla, show_time=False) }}</p>
+                <div class="sla-clock sla-clock--{{ bar }}">
+                    {{ sla_badge(sla, show_time=False) }}
+
+                    {# El tiempo que queda (o que se pasó), en tiempo laboral: lo primero
+                       que se quiere saber. #}
+                    {% if sla.closed %}
+                        <span class="sla-clock__time">Detenido</span>
+                    {% elif status == 'PAUSADO' %}
+                        <span class="sla-clock__time">En pausa</span>
+                    {% elif sla.overdue_seconds %}
+                        <span class="sla-clock__time">
+                            Vencido hace {{ (sla.overdue_seconds // 60)|duration }}
+                        </span>
+                    {% else %}
+                        <span class="sla-clock__time">
+                            Quedan {{ (sla.remaining_seconds // 60)|duration }}
+                        </span>
+                    {% endif %}
+                </div>
 
                 <div
                     class="progress mb-1"

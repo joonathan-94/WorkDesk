@@ -2,19 +2,21 @@
    artículos que puede leer (la lista llega ya filtrada). #}
 {% if can_link_articles or article_links %}
     <section class="card mb-4" aria-labelledby="knowledge-title">
-        <div class="card-body">
-            <h2 class="h6 mb-3" id="knowledge-title">
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+            <h2 class="section-title" id="knowledge-title">
                 Base de conocimiento
                 <span class="text-secondary fw-normal">({{ article_links|length }})</span>
-                {% if can_link_articles %}
-                    <a class="ms-2 small fw-normal" href="{{ url_for('tickets.knowledge_page', public_id=ticket.public_id) }}">Gestionar</a>
-                {% endif %}
             </h2>
+            {% if can_link_articles %}
+                <a class="small" href="{{ url_for('tickets.knowledge_page', public_id=ticket.public_id) }}">Gestionar</a>
+            {% endif %}
+        </div>
+        <div class="card-body">
             {% if article_links %}
                 <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
                     {% for link in article_links %}
                         <li class="text-break">
-                            <a href="{{ url_for('knowledge.detail', article_id=link.articulo_id) }}">{{ link.articulo.titulo }}</a>
+                            <i class="bi bi-journal-text text-secondary me-1" aria-hidden="true"></i><a class="link-quiet" href="{{ url_for('knowledge.detail', article_id=link.articulo_id) }}">{{ link.articulo.titulo }}</a>
                         </li>
                     {% endfor %}
                 </ul>

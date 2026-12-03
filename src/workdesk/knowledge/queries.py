@@ -5,6 +5,8 @@ sus contadores parten de `visible_articles_condition`, que es el equivalente en 
 `can_view_article`. Un test comprueba que coinciden.
 """
 
+import re
+
 from sqlalchemy import false, func, true
 from sqlalchemy.orm import joinedload
 
@@ -20,6 +22,8 @@ MAX_QUERY_LENGTH = 100
 FEATURED_LIMIT = 4
 RECENT_LIMIT = 5
 RELATED_LIMIT = 3
+# Cuántos artículos se sugieren al escribir un ticket (EVO-01).
+SUGGEST_LIMIT = 5
 
 # Las vistas de la pantalla de gestión (la clave viaja en la URL).
 MANAGE_ALL = "todos"
@@ -108,6 +112,56 @@ def search_articles(
 
     return db.paginate(
         statement, page=page, per_page=per_page, max_per_page=per_page, error_out=False
+    )
+
+
+# Palabras demasiado comunes para sugerir un artículo: aparecen en casi cualquier texto.
+# Las de menos de cuatro letras («la», «no», «mi») ya se descartan por su largo.
+_COMMON_WORDS = frozenset(
+    {
+        "para", "pero", "como", "esta", "este", "esto", "estos", "estas", "tiene", "tengo",
+        "tenemos", "hace", "hacer", "desde", "cuando", "donde", "sobre", "entre", "porque",
+        "mucho", "algo", "nada", "todo", "todos", "toda", "todas", "ahora", "favor", "ayuda",
+        "problema", "sigue", "puedo", "puede", "funciona",
+    }
+)
+_MAX_SUGGEST_WORDS = 8
+
+
+def suggest_articles(user, text: str, *, limit: int = SUGGEST_LIMIT) -> list[Article]:
+    """Los artículos que podrían resolver lo que alguien está escribiendo en un ticket
+    (EVO-01): publicados y legibles para `user`, los más relevantes primero.
+
+    A diferencia de la búsqueda de la portada, basta con que aparezca **una** de las
+    palabras significativas (un título libre rara vez trae todas las del artículo); el
+    orden por relevancia pone primero los que traen más. Lo escrito no se guarda.
+    """
+    words = [
+        word
+        for word in dict.fromkeys(re.findall(r"\w+", (text or "")[:MAX_QUERY_LENGTH].lower()))
+        if len(word) >= 4 and not word.isdigit() and word not in _COMMON_WORDS
+    ][:_MAX_SUGGEST_WORDS]
+
+    if not words:
+        return []
+
+    tsquery = text_search_query(" or ".join(words))
+
+    return list(
+        db.session.scalars(
+            db.select(Article)
+            .options(joinedload(Article.categoria))
+            .where(
+                published_articles_condition(user),
+                Article.vector_busqueda.op("@@")(tsquery),
+            )
+            .order_by(
+                func.ts_rank(Article.vector_busqueda, tsquery).desc(),
+                Article.fecha_publicacion.desc(),
+                Article.id.desc(),
+            )
+            .limit(limit)
+        )
     )
 
 

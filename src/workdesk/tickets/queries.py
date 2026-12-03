@@ -118,6 +118,9 @@ class TicketFilters:
     # En trabajo y sin ninguna acción del personal en los últimos días (RN-27). Solo del
     # personal, como el SLA: para un Solicitante se ignora.
     inactive: bool = False
+    # Los tickets de los que esa persona es solicitante ahora («Ver sus tickets» de la
+    # tarjeta del solicitante). Solo del personal: para un Solicitante se ignora.
+    requester_id: int | None = None
 
 
 def visible_tickets_condition(user):
@@ -401,6 +404,7 @@ def listing_params(filters: TicketFilters) -> dict:
         "resuelto_desde": _iso(filters.resolved_from),
         "resuelto_hasta": _iso(filters.resolved_to),
         "sin_actividad": "1" if filters.inactive else None,
+        "solicitante": filters.requester_id,
     }
 
 
@@ -424,7 +428,50 @@ def _assignment_conditions(user, filters: TicketFilters) -> list:
     if filters.group_id is not None:
         conditions.append(Ticket.grupo_id == filters.group_id)
 
+    if filters.requester_id is not None:
+        conditions.append(has_current_requester(filters.requester_id))
+
     return conditions
+
+
+def has_current_requester(requester_id: int):
+    """«Esa persona es solicitante del ticket ahora» (sin `fecha_retiro`)."""
+    return (
+        db.select(TicketRequester.id)
+        .where(
+            TicketRequester.ticket_id == Ticket.id,
+            TicketRequester.solicitante_id == requester_id,
+            TicketRequester.fecha_retiro.is_(None),
+        )
+        .exists()
+    )
+
+
+def requester_ticket_counts(requester_ids) -> dict[int, tuple[int, int]]:
+    """Para cada solicitante, `(tickets, abiertos)` de los que es solicitante ahora, en
+    una consulta. Es lo que cuenta el listado con `solicitante=<id>` (solo personal, que
+    ve todos los tickets): «abiertos» es lo que no está cerrado, como su pestaña."""
+    ids = sorted(set(requester_ids))
+
+    if not ids:
+        return {}
+
+    rows = db.session.execute(
+        db.select(
+            TicketRequester.solicitante_id,
+            func.count(Ticket.id),
+            func.count(Ticket.id).filter(Estado.codigo != CLOSED_STATE_CODE),
+        )
+        .join(Ticket, Ticket.id == TicketRequester.ticket_id)
+        .join(Estado, Estado.id == Ticket.estado_id)
+        .where(
+            TicketRequester.solicitante_id.in_(ids),
+            TicketRequester.fecha_retiro.is_(None),
+        )
+        .group_by(TicketRequester.solicitante_id)
+    )
+
+    return {requester: (total, open_) for requester, total, open_ in rows}
 
 
 def has_current_technician(technician_id: int | None = None):

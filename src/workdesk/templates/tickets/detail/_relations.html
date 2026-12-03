@@ -7,20 +7,23 @@
         id="relaciones"
         aria-labelledby="relations-title"
     >
-        <div class="card-body">
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
             <h2
-                class="h6 mb-3"
+                class="section-title"
                 id="relations-title"
             >
                 Relaciones
                 <span class="text-secondary fw-normal">({{ relation_views|length }})</span>
-                <a
-                    class="ms-2 small fw-normal"
-                    href="{{ url_for('tickets.relations_page', public_id=ticket.public_id) }}"
-                >
-                    {{ 'Gestionar' if can_edit_relations else 'Ver' }}
-                </a>
             </h2>
+            <a
+                class="small"
+                href="{{ url_for('tickets.relations_page', public_id=ticket.public_id) }}"
+            >
+                {{ 'Gestionar' if can_edit_relations else 'Ver' }}
+            </a>
+        </div>
+
+        <div class="card-body">
 
             {% if relation_views %}
                 <ul class="list-unstyled d-flex flex-column gap-2 mb-0">

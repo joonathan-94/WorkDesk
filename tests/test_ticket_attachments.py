@@ -170,7 +170,8 @@ def test_a_long_name_is_shortened_keeping_its_extension():
 
 @pytest.mark.parametrize(
     "name",
-    ["virus.exe", "pagina.html", "dibujo.svg", "script.js", "shell.php", "todo.zip",
+    ["virus.exe", "pagina.html", "dibujo.svg", "script.js", "shell.php", "instalador.msi",
+     "macro.ps1", "disco.iso",
      "sinextension", "doble.png.exe", ".png", "bat.cmd"],
 )
 def test_types_outside_the_whitelist_are_rejected(tmp_path, name):

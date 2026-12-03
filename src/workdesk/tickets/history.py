@@ -60,6 +60,53 @@ def described_events() -> frozenset[TicketEvent]:
     return frozenset(_DESCRIBERS)
 
 
+# --- Cómo se ve cada evento en la línea de tiempo ---------------------------------------
+
+# El icono (Bootstrap Icons), el tono de su ficha (`models/tone.py`) y el grupo del filtro
+# del historial: «conversación» (comentarios y archivos) o «cambios» (todo lo demás). Un
+# test exige que todo evento del vocabulario tenga el suyo.
+_CONVERSATION = "conversacion"
+_CHANGE = "cambios"
+
+EVENT_STYLES: dict[TicketEvent, tuple[str, str, str]] = {
+    TicketEvent.TICKET_CREADO: ("plus-circle", "blue", _CHANGE),
+    TicketEvent.TICKET_MODIFICADO: ("pencil", "gray", _CHANGE),
+    TicketEvent.CATEGORIA_CAMBIADA: ("folder2", "gray", _CHANGE),
+    TicketEvent.PRIORIDAD_CAMBIADA: ("flag", "orange", _CHANGE),
+    TicketEvent.ESTADO_CAMBIADO: ("arrow-left-right", "blue", _CHANGE),
+    TicketEvent.TECNICO_ASIGNADO: ("person-check", "slate", _CHANGE),
+    TicketEvent.TECNICO_DESASIGNADO: ("person-dash", "gray", _CHANGE),
+    TicketEvent.GRUPO_CAMBIADO: ("people", "slate", _CHANGE),
+    TicketEvent.TICKET_ESCALADO: ("arrow-up-right-circle", "purple", _CHANGE),
+    TicketEvent.SOLICITANTE_AGREGADO: ("person-plus", "slate", _CHANGE),
+    TicketEvent.SOLICITANTE_RETIRADO: ("person-dash", "gray", _CHANGE),
+    TicketEvent.COMENTARIO_AGREGADO: ("chat-left-text", "blue", _CONVERSATION),
+    TicketEvent.COMENTARIO_EDITADO: ("chat-left-dots", "gray", _CONVERSATION),
+    TicketEvent.COMENTARIO_ELIMINADO: ("chat-left", "gray", _CONVERSATION),
+    TicketEvent.ARCHIVO_ADJUNTADO: ("paperclip", "slate", _CONVERSATION),
+    TicketEvent.ARCHIVO_ELIMINADO: ("file-earmark-x", "gray", _CONVERSATION),
+    TicketEvent.TICKET_RESUELTO: ("check-circle", "green", _CHANGE),
+    TicketEvent.VALIDACION_ACEPTADA: ("hand-thumbs-up", "green", _CHANGE),
+    TicketEvent.VALIDACION_RECHAZADA: ("hand-thumbs-down", "amber", _CHANGE),
+    TicketEvent.TICKET_CERRADO: ("lock", "gray", _CHANGE),
+    TicketEvent.TICKET_REABIERTO: ("unlock", "amber", _CHANGE),
+    TicketEvent.RELACION_AGREGADA: ("link-45deg", "slate", _CHANGE),
+    TicketEvent.RELACION_ELIMINADA: ("link", "gray", _CHANGE),
+    TicketEvent.SLA_VENCIDO: ("alarm", "red", _CHANGE),
+    TicketEvent.ARTICULO_VINCULADO: ("journal-plus", "slate", _CHANGE),
+    TicketEvent.ARTICULO_DESVINCULADO: ("journal-minus", "gray", _CHANGE),
+}
+_UNKNOWN_STYLE = ("dot", "gray", _CHANGE)
+
+
+def event_style(event_type: str) -> tuple[str, str, str]:
+    """`(icono, tono, grupo)` de un tipo de evento; uno neutro si no es del vocabulario."""
+    try:
+        return EVENT_STYLES.get(TicketEvent(event_type), _UNKNOWN_STYLE)
+    except ValueError:
+        return _UNKNOWN_STYLE
+
+
 def _shown(value) -> str:
     return "—" if value is None else f"«{value}»"
 

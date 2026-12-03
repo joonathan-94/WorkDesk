@@ -46,6 +46,17 @@ def format_duration(minutes: int | None) -> str:
     return f"{hours} h {rest} min"
 
 
+# Palabras por minuto de una lectura tranquila en pantalla.
+WORDS_PER_MINUTE = 200
+
+
+def reading_time(text: str | None) -> str:
+    """«Lectura de N min» de un texto (al menos un minuto): ayuda a decidir si leerlo ahora."""
+    minutes = max(1, round(len((text or "").split()) / WORDS_PER_MINUTE))
+
+    return f"Lectura de {minutes} min"
+
+
 def format_elapsed(seconds: float | None) -> str:
     """Un tiempo corrido como lo lee una persona: «45 min», «3 h 42 min» o «2 d 19 h».
 

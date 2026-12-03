@@ -1562,7 +1562,7 @@ Aplica y precisa RN-81 a RN-84 y RF-072 a RF-076 en la implementación de `v0.4.
 
 **Validación.** Se valida antes de guardar y un archivo rechazado no queda disponible:
 
-* **Extensión** de una lista blanca: `png`, `jpg`, `jpeg`, `gif`, `pdf`, `txt`, `log`, `csv`, `docx`, `xlsx` y `pptx`. Todo lo demás (ejecutables, scripts, HTML, SVG, archivos comprimidos...) se rechaza.
+* **Extensión** de una lista blanca: `png`, `jpg`, `jpeg`, `gif`, `webp`, `pdf`, `txt`, `log`, `csv`, `docx`, `xlsx` y `pptx` y, desde `v0.9.0` (entrega 6), los comprimidos `zip`, `7z`, `rar`, `tar`, `gz`, `tgz`, `bz2`, `xz` y `zst` (un `.tar.gz` se juzga por su última extensión). Todo lo demás (ejecutables, scripts, HTML, SVG, imágenes de disco...) se rechaza. **WorkDesk nunca abre un comprimido:** lo guarda y lo entrega tal cual, así que su contenido no se analiza ni se extrae en el servidor (una «bomba zip» no le afecta); quien lo descarga lo abre en su equipo.
 * **Contenido** coherente con la extensión (firma de bytes; los de texto no pueden contener bytes nulos). No se confía en el nombre ni en el tipo MIME que declara el cliente: el MIME se deduce de la extensión validada.
 * **Tamaño** máximo por archivo (`UPLOAD_MAX_BYTES`, 10 MB), **cantidad** máxima de archivos activos por ticket (`UPLOAD_MAX_FILES_PER_TICKET`, 20) y hasta 5 archivos por envío. Una petición mayor que el total posible responde **413**. Son variables de entorno que pasarán a la configuración administrable en `v0.7.0`.
 
@@ -1572,7 +1572,11 @@ Aplica y precisa RN-81 a RN-84 y RF-072 a RF-076 en la implementación de `v0.4.
 
 **Historial y visibilidad.** `ARCHIVO_ADJUNTADO` y `ARCHIVO_ELIMINADO` registran el nombre y el comentario del que cuelga; la visibilidad del evento sigue a la del comentario (internos si cuelga de una nota). Subir o eliminar archivos no sube la versión del ticket ni cambia «Actualizado». Cada operación bloquea la fila del ticket antes de validar.
 
-**Fuera de esta entrega:** vista previa de imágenes, eliminación física y retención, y configuración desde la interfaz (`v0.7.0`).
+**Vista previa de imágenes (`v0.9.0`, entrega 6).** Las imágenes que el navegador sabe mostrar (`png`, `jpg`, `gif` y `webp`) se ven en miniatura y en un visor, desde `GET /tickets/<n>/attachments/<id>/preview`. Tiene las mismas comprobaciones que la descarga (404 si no se ve el ticket o el archivo; cualquier otro tipo, también 404) y se sirve con el tipo guardado, `nosniff`, la política `default-src 'none'; sandbox` y `Cache-Control: private, no-cache` con la huella guardada como `ETag`: el navegador la conserva pero pregunta cada vez, así que la autorización se comprueba en cada petición y revalidar cuesta un 304. Un PDF no se previsualiza: se descarga, como siempre.
+
+**Descargar todo (`v0.9.0`, entrega 6).** `GET /tickets/<n>/attachments/archive` entrega un ZIP con los adjuntos **que esa persona puede ver** (la misma consulta que la pestaña Archivos: un Solicitante nunca recibe los de una nota interna), también en un ticket cerrado. Los nombres van sin carpetas y sin repetirse («informe.pdf» e «informe (2).pdf»); solo se comprime el texto, como en los respaldos. Si los archivos suman más de 500 MB, se pide descargarlos de a uno. Un adjunto sin su archivo físico se omite y se anota en el log.
+
+**Fuera de esta entrega:** eliminación física y retención (`v0.8.0`), y configuración desde la interfaz (`v0.7.0`).
 
 ---
 
@@ -2046,6 +2050,15 @@ Precisa RN-27 y RF-036 (`v0.8.0`, entrega 11).
 * **Un ticket más nuevo que el plazo no se cuenta.** Que nadie lo haya tocado todavía ya lo dicen «Sin asignar» y el SLA.
 * **Solo informa** (como la carga alta, RN-26): no bloquea nada ni envía avisos. Es información del equipo, como el SLA: el Solicitante no la ve ni puede filtrar por ella.
 * **Cada cifra es el total de su listado** (`sin_actividad=1`), en la carga de trabajo: el total, cada técnico y cada grupo.
+
+## RN-185 — Sugerencias de la base de conocimiento al crear un ticket
+
+Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
+
+* **Qué se sugiere:** mientras alguien escribe el **título** en «Crear ticket», hasta 5 artículos **publicados y activos que esa persona puede leer** (un Solicitante, solo los públicos: la misma condición que la portada de la base de conocimiento).
+* **Cómo se buscan:** basta con que aparezca **una** de las palabras significativas del título (de cuatro letras o más, que no sea un número ni una palabra de uso común como «tengo» o «problema»), con la misma búsqueda en español de la base de conocimiento, y van primero los que traen más. Con menos de cuatro letras escritas no se pregunta nada.
+* **Nada se guarda:** lo escrito viaja en la consulta y no queda en la base, en la auditoría ni en el log. La respuesta se sirve sin caché.
+* **Nunca impide crear:** es una ayuda. Los enlaces se abren en otra pestaña, para no perder lo escrito. Sin JavaScript no aparece y el formulario funciona igual. La advertencia de posibles duplicados al enviar (RN-175) se mantiene.
 
 ---
 

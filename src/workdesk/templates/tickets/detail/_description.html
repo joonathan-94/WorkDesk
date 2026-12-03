@@ -2,13 +2,16 @@
     class="card mb-4"
     aria-labelledby="description-title"
 >
-    <div class="card-body">
+    <div class="card-header">
         <h2
-            class="h6 mb-3"
+            class="section-title"
             id="description-title"
         >
             Descripción
         </h2>
+    </div>
+
+    <div class="card-body ticket-description">
 
         <p class="ticket-text">{{ ticket.descripcion }}</p>
     </div>
@@ -21,13 +24,17 @@
         class="card mb-4"
         aria-labelledby="resolution-title"
     >
-        <div class="card-body">
+        <div class="card-header">
             <h2
-                class="h6 mb-3"
+                class="section-title"
                 id="resolution-title"
             >
+                <i class="bi bi-check-circle text-success me-1" aria-hidden="true"></i>
                 Resolución
             </h2>
+        </div>
+
+        <div class="card-body">
 
             <p class="ticket-text mb-0">{{ ticket.resolucion }}</p>
             {% if can_link_articles %}

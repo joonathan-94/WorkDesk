@@ -44,8 +44,8 @@ El modo oscuro y la evaluación de actualizaciones en tiempo real se documentan 
 
 | Ola | Tema | Ideas | Depende de (MVP) |
 | --- | --- | --- | --- |
-| 1 | Autoservicio y calidad de atención | EVO-01 a EVO-06 | Base de conocimiento (`v0.7.0`), cierre y validación del solicitante (`v0.4.0`), notificaciones (`v0.5.0`) |
-| 2 | Automatización operativa | EVO-07 a EVO-11, EVO-33 y EVO-34 | Grupos y asignación (`v0.4.0`), scheduler y calendario laboral (`v0.5.0`), carga de trabajo (`v0.6.0`), configuración (`v0.7.0`) |
+| 1 | Autoservicio y calidad de atención | EVO-01 a EVO-06 (EVO-01 ya está en el MVP, `v0.9.0`) | Base de conocimiento (`v0.7.0`), cierre y validación del solicitante (`v0.4.0`), notificaciones (`v0.5.0`) |
+| 2 | Automatización operativa | EVO-07 a EVO-11 y EVO-33 a EVO-37 | Grupos y asignación (`v0.4.0`), scheduler y calendario laboral (`v0.5.0`), carga de trabajo (`v0.6.0`), configuración (`v0.7.0`) |
 | 3 | Flujos ITSM sobre el mismo flujo de tickets | EVO-12 a EVO-14 (a evaluar: EVO-15 y EVO-16) | Relaciones entre tickets (`v0.4.0`), notificaciones (`v0.5.0`), búsqueda de texto de la ola 1 |
 | 4 | Activos tecnológicos (CMDB local mínima) | EVO-17 a EVO-19 (a evaluar: EVO-20 y EVO-21) | Usuarios, ubicaciones, exportación (`v0.8.0`), notificaciones (`v0.5.0`) |
 | 5 | Gestión de proyectos y tareas (módulo secundario, solo para el personal) | EVO-22 a EVO-29 (a evaluar: EVO-30 a EVO-32) | Grupos, comentarios y adjuntos (`v0.4.0`), calendario laboral, notificaciones y scheduler (`v0.5.0`), carga de trabajo (`v0.6.0`), configuración (`v0.7.0`), exportación (`v0.8.0`) y, de la ola 2, EVO-08 y EVO-11 (entregas 5b y 5c) |
@@ -57,6 +57,8 @@ Las olas no llevan número de versión: la numeración se definirá cuando exist
 ## 4. Ola 1 — Autoservicio y calidad de atención
 
 ### EVO-01 — Deflexión de tickets en tiempo real
+
+**Implementado en `v0.9.0` (entrega 6), por decisión del proyecto.** Se adelantó al MVP en su forma más simple: mientras se escribe el **título** en «Crear ticket», `GET /knowledge/suggest` devuelve hasta 5 artículos publicados y legibles para esa persona, en un panel `aria-live` («Esto podría ayudarte») cuyos enlaces se abren en otra pestaña para no perder lo escrito. Basta con que aparezca una palabra significativa (de cuatro letras o más y que no sea de uso común), ordenadas por relevancia. No mira la descripción, no sugiere tickets parecidos (eso sigue siendo la advertencia de duplicados al enviar, RF-061) y no mide deflexiones (EVO-02). Regla completa en `06_reglas_de_negocio.md` (RN-185). Lo que sigue describe la idea original.
 
 **Qué es.** Mientras la persona escribe el título o la descripción en «Crear ticket», un panel lateral muestra los artículos más relevantes de la Base de Conocimiento. No bloquea el envío: es una ayuda.
 
@@ -214,6 +216,40 @@ Las olas no llevan número de versión: la numeración se definirá cuando exist
 **Diseño.** Una tarea del planificador que avisa una vez al cruzar el umbral (y no de nuevo hasta bajar de él), usando el catálogo de avisos configurable (`v0.7.0`), de modo que el Administrador pueda apagarla. Nunca bloquea asignaciones (RN-26).
 
 **Dependencias.** Carga de trabajo (`v0.6.0`), notificaciones y planificador (`v0.5.0`). **Esfuerzo:** bajo.
+
+Las tres siguientes se propusieron al planificar el rediseño de `v0.9.0` (entrega 6) y quedaron fuera del MVP porque cada una es una función nueva, con tablas propias.
+
+### EVO-35 — Menciones en notas internas
+
+**Qué es.** Escribir `@usuario` en una nota interna para avisar a alguien del personal que no está asignado al ticket («@camila.rojas, ¿lo autorizas?»).
+
+**Reglas.** Solo en notas internas y solo a personal activo que pueda ver el ticket. El aviso es interno (notificaciones de `v0.5.0`) y no copia el texto de la nota, como todos los avisos. Una mención no asigna el ticket ni da permisos.
+
+**Diseño.** Una tabla de menciones (nota, usuario) escrita al guardar la nota, para no volver a analizar el texto. El autocompletado es una mejora progresiva sobre el campo de texto, sin librerías. Un evento del catálogo de avisos configurable (`v0.7.0`), para que el Administrador pueda apagarlo.
+
+**Dependencias.** Comentarios y notas internas (`v0.4.0`), notificaciones (`v0.5.0`). **Esfuerzo:** medio.
+
+### EVO-36 — Respuestas predefinidas
+
+**Qué es.** Textos que el personal inserta en el compositor con un clic («Reinicia el equipo y vuelve a intentarlo...»), con marcadores simples como el nombre del solicitante o el número del ticket.
+
+**Reglas.** Las crean el Supervisor y el Administrador; las usa el personal. Son texto plano, como los comentarios. Insertar una respuesta no la envía: la persona la revisa y la publica.
+
+**Diseño.** Una tabla de respuestas (título, texto, activa, quién y cuándo) con su pantalla de administración y su auditoría, y un menú en el compositor. Los marcadores se sustituyen en el servidor, nunca en el navegador.
+
+**Dependencias.** Comentarios (`v0.4.0`), configuración (`v0.7.0`). **Esfuerzo:** bajo a medio.
+
+### EVO-37 — Registro de tiempo dedicado
+
+**Qué es.** Que el personal anote cuánto tiempo dedicó a un ticket (por ejemplo, «45 min, diagnóstico en sitio»), para los reportes de esfuerzo.
+
+**Reglas.** Solo el personal, con una ventana de corrección como la de los comentarios. Es información del equipo: el Solicitante no la ve. No afecta al SLA, que se mide con el reloj del ticket y no con el esfuerzo.
+
+**Diseño.** Una tabla de registros (ticket, persona, minutos, fecha, nota) de solo añadir, con las correcciones como registros nuevos, y una columna en los reportes por técnico y en la exportación. Se coordina con las tareas de un ticket (EVO-10), que podrían acumular su propio tiempo.
+
+**Riesgos.** Que se use para comparar personas: los reportes no lo ordenan como ranking (UI-012).
+
+**Dependencias.** Reportes y exportación (`v0.8.0`). **Esfuerzo:** medio.
 
 ---
 
@@ -559,6 +595,7 @@ Lista para el análisis posterior; no se incorpora a `09_modelo_de_datos.md` has
 | 2026-11-15 | El Administrador ve todos los proyectos, incluidos los privados. |
 | 2026-11-15 | Un proyecto con tareas, vínculos, comentarios o adjuntos se archiva o se cancela; solo el Administrador elimina un proyecto vacío. |
 | 2026-11-15 | El Gantt es interactivo y usa una librería JavaScript local (excepción acordada a P5): el servidor es la fuente de verdad y existe una alternativa sin JavaScript (EVO-26). |
+| 2026-12-03 | EVO-01 se adelanta al MVP (`v0.9.0`, entrega 6) en su forma más simple: sugerencias de artículos según el título. Se añaden EVO-35 (menciones), EVO-36 (respuestas predefinidas) y EVO-37 (registro de tiempo) a la ola 2. |
 
 ---
 

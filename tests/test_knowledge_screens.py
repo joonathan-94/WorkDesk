@@ -691,7 +691,8 @@ def test_a_requester_can_only_use_the_reading_routes(app, client, sign_in, make_
     # leer responde 403 a un Solicitante, en GET y en POST.
     article_id = make_article()
     sign_in("SOLICITANTE")
-    reading = {"knowledge.index", "knowledge.detail"}
+    # Las sugerencias al crear un ticket (EVO-01) también son de lectura: son para él.
+    reading = {"knowledge.index", "knowledge.detail", "knowledge.suggest"}
     checked = 0
 
     for rule in app.url_map.iter_rules():

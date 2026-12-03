@@ -42,18 +42,38 @@
     white-space: nowrap;
 }
 
+/* Cada barra corre sobre un riel suave: se ve cuánto le falta para el máximo. */
 .report-hbar-track {
     display: block;
     height: 0.9rem;
+    border-radius: 4px;
+    background: var(--wd-row-hover-bg);
 }
 
+/* Al cargar, las barras crecen desde su origen (sin cambiar de color). Con «reducir
+   movimiento» aparecen ya completas (app.css). */
 .report-hbar-track .report-bar {
     height: 100%;
+    transform-origin: left center;
+    animation: report-grow-x 700ms var(--wd-ease-out) both;
 }
 
 .report-hbar-value {
     font-weight: 600;
     text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes report-grow-x {
+    from {
+        scale: 0 1;
+    }
+}
+
+@keyframes report-grow-y {
+    from {
+        scale: 1 0;
+    }
 }
 
 /* --- Columnas (estado) --- */
@@ -93,6 +113,8 @@
 .report-column-track .report-bar {
     width: 100%;
     border-radius: 4px 4px 0 0;
+    transform-origin: center bottom;
+    animation: report-grow-y 700ms var(--wd-ease-out) both;
 }
 
 .report-column-label {

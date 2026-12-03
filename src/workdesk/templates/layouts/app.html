@@ -415,8 +415,10 @@
                         'info': 'info',
                     } %}
 
-                    {% with messages = get_flashed_messages(with_categories=true) %}
-                        {% for category, message in messages %}
+                    {# Los errores y las advertencias se quedan en la página, donde se leen con
+                       calma; una confirmación es un aviso emergente (más abajo). #}
+                    {% set messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages if category != 'success' %}
                             {% set level = alert_levels.get(category, 'info') %}
 
                             <div
@@ -432,12 +434,37 @@
                                     aria-label="Cerrar aviso"
                                 ></button>
                             </div>
-                        {% endfor %}
-                    {% endwith %}
+                    {% endfor %}
 
                     {% block content %}{% endblock %}
                 </div>
             </main>
+
+            {# Las confirmaciones («Ticket #12 creado correctamente.») aparecen abajo, sin
+               empujar el contenido, y se van solas (common/toasts.js). Sin JavaScript se
+               quedan y se cierran a mano. #}
+            <div class="toast-region" aria-live="polite">
+                {% for category, message in messages if category == 'success' %}
+                    <div
+                        class="wd-toast alert alert-success alert-dismissible fade show"
+                        role="status"
+                        data-toast
+                    >
+                        <i
+                            class="bi bi-check-circle-fill wd-toast__icon"
+                            aria-hidden="true"
+                        ></i>
+                        <span class="wd-toast__text">{{ message }}</span>
+
+                        <button
+                            class="btn-close"
+                            type="button"
+                            data-bs-dismiss="alert"
+                            aria-label="Cerrar aviso"
+                        ></button>
+                    </div>
+                {% endfor %}
+            </div>
         </div>
     </div>
 
@@ -457,6 +484,14 @@
     <script
         type="module"
         src="{{ url_for('static', filename='js/common/notifications.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/toasts.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/submit-feedback.js') }}"
     ></script>
 
     {% block scripts %}{% endblock %}

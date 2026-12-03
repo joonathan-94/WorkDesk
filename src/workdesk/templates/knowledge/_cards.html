@@ -1,21 +1,49 @@
 {% from "_ui_macros.html" import empty_state %}
 {# Tarjetas y filas de artículos que comparten la portada y los relacionados. #}
 
+{# Una fila por artículo: el icono, el título (con un pin si está destacado), la categoría y
+   la fecha, y las dos primeras líneas del texto. Toda la fila es el enlace. #}
 {% macro article_list(articles, empty_text) %}
     {% if articles %}
-        <ul class="list-unstyled mb-0 article-list">
+        <ul class="article-list">
             {% for article in articles %}
-                <li class="article-list__item">
-                    <a class="fw-semibold text-decoration-none" href="{{ url_for('knowledge.detail', article_id=article.id) }}">
-                        {{ article.titulo }}
+                <li>
+                    <a
+                        class="article-item"
+                        href="{{ url_for('knowledge.detail', article_id=article.id) }}"
+                    >
+                        <span
+                            class="article-item__icon"
+                            aria-hidden="true"
+                        >
+                            <i class="bi bi-journal-text"></i>
+                        </span>
+
+                        <span class="article-item__body">
+                            <span class="article-item__title">
+                                {{ article.titulo }}
+                                {% if article.destacado %}
+                                    <span class="article-item__pin">
+                                        <i class="bi bi-pin-angle-fill" aria-hidden="true"></i>
+                                        Destacado
+                                    </span>
+                                {% endif %}
+                            </span>
+                            <span class="article-item__meta">
+                                {{ article.categoria.nombre }}
+                                {% if article.fecha_publicacion %}
+                                    · {{ article.fecha_publicacion|local_datetime }}
+                                {% endif %}
+                                · {{ article.contenido|reading_time }}
+                            </span>
+                            <span class="article-item__excerpt">{{ article.contenido|truncate(220) }}</span>
+                        </span>
+
+                        <i
+                            class="bi bi-chevron-right article-item__arrow"
+                            aria-hidden="true"
+                        ></i>
                     </a>
-                    <div class="small text-secondary">
-                        {{ article.categoria.nombre }}
-                        {% if article.fecha_publicacion %}
-                            · {{ article.fecha_publicacion|local_datetime }}
-                        {% endif %}
-                    </div>
-                    <p class="small mb-0 article-list__excerpt">{{ article.contenido|truncate(160) }}</p>
                 </li>
             {% endfor %}
         </ul>
@@ -24,6 +52,31 @@
             {{ empty_state(empty_text, icon="book") }}
         {% endif %}
     {% endif %}
+{% endmacro %}
+
+{# Los destacados, como tarjetas: lo primero que se ofrece para resolver sin esperar. #}
+{% macro article_grid(articles) %}
+    <ul class="article-grid">
+        {% for article in articles %}
+            <li>
+                <a
+                    class="article-card"
+                    href="{{ url_for('knowledge.detail', article_id=article.id) }}"
+                >
+                    <span class="article-card__category">
+                        <i class="bi bi-folder2" aria-hidden="true"></i>
+                        {{ article.categoria.nombre }}
+                    </span>
+                    <span class="article-card__title">{{ article.titulo }}</span>
+                    <span class="article-card__excerpt">{{ article.contenido|truncate(180) }}</span>
+                    <span class="article-card__more">
+                        Leer la guía
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
 {% endmacro %}
 
 {% macro article_badges(article) %}

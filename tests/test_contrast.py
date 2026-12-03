@@ -40,6 +40,7 @@ PAIRS = [
     ("--wd-code-text", "--wd-surface", TEXT, "un comando"),
     ("--wd-sidebar-text", "--wd-sidebar-bg", TEXT, "una opción de la barra lateral"),
     ("--wd-sidebar-text-strong", "--wd-sidebar-bg", TEXT, "la opción activa"),
+    ("--wd-on-brand-muted", "--wd-sidebar-bg", TEXT, "el texto del panel de marca del login"),
     ("--wd-tone-amber-text", "--wd-warning-soft", TEXT, "el texto de una tarjeta de advertencia"),
     ("--wd-tone-red-text", "--wd-danger-soft", TEXT, "el texto de una tarjeta de peligro"),
     ("--wd-border-control", "--wd-control-bg", NON_TEXT, "el borde de un campo"),
