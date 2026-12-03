@@ -596,6 +596,7 @@ Lista para el análisis posterior; no se incorpora a `09_modelo_de_datos.md` has
 | 2026-11-15 | Un proyecto con tareas, vínculos, comentarios o adjuntos se archiva o se cancela; solo el Administrador elimina un proyecto vacío. |
 | 2026-11-15 | El Gantt es interactivo y usa una librería JavaScript local (excepción acordada a P5): el servidor es la fuente de verdad y existe una alternativa sin JavaScript (EVO-26). |
 | 2026-12-03 | EVO-01 se adelanta al MVP (`v0.9.0`, entrega 6) en su forma más simple: sugerencias de artículos según el título. Se añaden EVO-35 (menciones), EVO-36 (respuestas predefinidas) y EVO-37 (registro de tiempo) a la ola 2. |
+| 2026-12-03 | Al preparar `v1.0.0` quedan fuera del MVP, con su nota de alcance en el documento de origen: la visibilidad del personal que el Administrador podría restringir (RF-011, RNF-020, RN-99), el aviso de la primera respuesta vencida, impacto y urgencia (docs/09, 11.3 y 11.4) y la excepción manual de SLA por ticket (EVO-33, CU-031). Las tres primeras quedan como ideas a evaluar, sin ola asignada. El detalle está en `15_trazabilidad_del_mvp.md`. |
 
 ---
 

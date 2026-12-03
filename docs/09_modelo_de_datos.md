@@ -707,6 +707,8 @@ usuario_modificacion_id
 
 Su ausencia no impide crear, gestionar, resolver ni cerrar un ticket.
 
+**Nota de alcance (`v1.0.0`).** Las tablas `impactos` y `urgencias` y estas dos columnas son diseño futuro: no existen en el MVP (decisión 3 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
+
 ---
 
 ## 11.5 `ubicaciones`

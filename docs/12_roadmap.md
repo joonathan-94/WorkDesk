@@ -2,8 +2,8 @@
 
 # WorkDesk — Roadmap de implementación
 
-**Versión:** 1.2  
-**Estado:** ACTUALIZADO — `v0.1.0`, `v0.2.0`, `v0.3.0` (núcleo de tickets) y `v0.4.0` (asignación, colaboración y ciclo de vida) implementados, integrados en `main` y etiquetados; la siguiente fase es `v0.5.0`  
+**Versión:** 1.3  
+**Estado:** ACTUALIZADO — `v0.1.0` a `v0.9.0` implementados, integrados en `main` y etiquetados; la fase en curso es `v1.0.0` (estabilización y release del MVP)  
 **Proyecto:** WorkDesk  
 **Horizonte objetivo del MVP:** máximo 3 meses  
 **Modalidad inicial:** desarrollo local, sin despliegue externo  
@@ -31,7 +31,7 @@ Este roadmap no reemplaza los documentos anteriores. La implementación de cada 
 
 ## 1.1. Estado actual de ejecución
 
-La primera versión técnica del proyecto está implementada, validada e integrada en `main` mediante el Pull Request #1 (rama `feature/flask-foundation`). Posteriormente se integraron la documentación de contexto (PR #2) y la identidad visual oficial con su integración inicial en el Login (PR #3, rama `feature/branding-login`). El hito `v0.1.0` todavía no tiene tag Git.
+La primera versión técnica del proyecto está implementada, validada e integrada en `main` mediante el Pull Request #1 (rama `feature/flask-foundation`). Posteriormente se integraron la documentación de contexto (PR #2) y la identidad visual oficial con su integración inicial en el Login (PR #3, rama `feature/branding-login`).
 
 El alcance ejecutado para `v0.1.0` incluye la fundación Flask, PostgreSQL, migraciones, configuración por entorno, manejo de errores, health check, logging, pruebas automatizadas y una base técnica de autenticación adelantada respecto de la planificación inicial.
 
@@ -47,7 +47,7 @@ La validación actual incluye:
 ✓ revisión técnica final completada
 ```
 
-`v0.1.0` está etiquetado. Antes de comenzar `v0.2.0` se sincronizó la documentación con las decisiones consolidadas (prioridad y SLA, grupos, contraseñas, sesiones, auditoría mínima, rutas y Bootstrap, PR #4). `v0.2.0` se completó después, mediante entregas incrementales (PR #5 a #13); ver la fase 2. `v0.3.0` (núcleo de tickets, PR #14 a #20) y `v0.4.0` (asignación, colaboración y ciclo de vida, PR #23 a #35) siguieron el mismo camino; ver las fases 3 y 4. Las cuatro versiones están etiquetadas.
+`v0.1.0` está etiquetado. Antes de comenzar `v0.2.0` se sincronizó la documentación con las decisiones consolidadas (prioridad y SLA, grupos, contraseñas, sesiones, auditoría mínima, rutas y Bootstrap, PR #4). `v0.2.0` se completó después, mediante entregas incrementales (PR #5 a #13); ver la fase 2. `v0.3.0` (núcleo de tickets, PR #14 a #20) y `v0.4.0` (asignación, colaboración y ciclo de vida, PR #23 a #35) siguieron el mismo camino; ver las fases 3 y 4, y lo mismo vale para `v0.5.0` a `v0.9.0` (fases 5 a 9, PR #36 a #86). Las nueve versiones están etiquetadas; la fase 10 (`v1.0.0`) está en curso.
 
 ---
 
@@ -564,8 +564,8 @@ v0.5.0   SLA y notificaciones
 v0.6.0   Dashboards y carga de trabajo
 v0.7.0   Administración y conocimiento
 v0.8.0   Reportes, auditoría y backups
-v0.9.0   Estabilización y UX
-v1.0.0   MVP
+v0.9.0   Calidad visual, responsive y accesibilidad
+v1.0.0   Estabilización y release del MVP
 ```
 
 Los tags deben representar hitos funcionales relevantes.
@@ -840,7 +840,7 @@ Esta es la fase central del MVP.
 - **Categoría al crear:** es obligatoria; `Sin clasificar` se ofrece siempre al final de la lista y nunca preseleccionada.
 - **Solicitantes al crear:** si crea un Solicitante, queda como su propio solicitante; Técnico, Supervisor y Administrador eligen 0..N solicitantes. Agregar o quitar solicitantes después llegó en `v0.4.0` (entrega 6).
 - **Edición:** Técnico, Supervisor y Administrador editan título, descripción, categoría y ubicación, y cambian la prioridad con motivo obligatorio. El Solicitante solo lee, y un ticket cerrado no se edita.
-- **Fuera de esta fase:** grupo, impacto y urgencia (sus catálogos llegan más adelante) y la pantalla de Estados y transiciones (UI-021), que se implementó en `v0.4.0` (entrega 12) junto con el flujo de estados.
+- **Fuera de esta fase:** grupo, impacto y urgencia (el grupo llegó en `v0.4.0`; impacto y urgencia quedaron fuera del MVP, ver `15_trazabilidad_del_mvp.md`) y la pantalla de Estados y transiciones (UI-021), que se implementó en `v0.4.0` (entrega 12) junto con el flujo de estados.
 
 ### Implementación
 
@@ -1116,6 +1116,8 @@ La última entrega no añadió una pantalla: revisó **toda** la fase, y empezó
 
 **Trazabilidad de los requisitos de la fase.** Al cerrar se comprobó, uno por uno, cada requisito de `04_requisitos_funcionales.md` (RF-077 a RF-087) y de `06_reglas_de_negocio.md` (RN-58, RN-59 y RN-85 a RN-97) contra el código y las pruebas que lo cubren. Es la forma de responder «¿está todo lo que se prometió?» sin fiarse de la memoria de nadie:
 
+_Estado al cerrar esta fase. El estado actual de cada requisito está en [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)._
+
 | Requisito | Estado | Dónde vive | Quién lo prueba |
 | --- | --- | --- | --- |
 | RF-077 configurar el SLA · RN-92 (configura el Administrador) · RN-165 | Hecho (el interruptor general queda para `v0.7.0`) | `sla/policies.py` y la pantalla «SLA» (`/admin/sla`) | `test_sla_policies.py`, `test_sla_policy_forms.py`, `test_sla_policies_routes.py` |
@@ -1197,6 +1199,8 @@ Se revisó todo lo de `v0.6.0` y se comparó cada requisito de la fase con el c�
 - **Limpieza:** un campo calculado y nunca mostrado se eliminó (`unassigned_at_risk`) y los que no se mostraban se usan; las funciones privadas que importaba otro módulo pasaron a ser públicas; y ninguna función supera la complejidad 12.
 
 #### Matriz de trazabilidad
+
+_Estado al cerrar esta fase. El estado actual de cada requisito está en [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)._
 
 | Requisito | Estado | Dónde | Pruebas |
 | --- | --- | --- | --- |
@@ -1309,9 +1313,11 @@ Se revisó toda la fase: se midió a escala, se recorrieron las pantallas en bus
 
 #### Matriz de trazabilidad
 
+_Estado al cerrar esta fase. El estado actual de cada requisito está en [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)._
+
 | Requisito | Estado | Dónde | Pruebas |
 | --- | --- | --- | --- |
-| RF-019 / RF-116 ubicación obligatoria · RN-177 | Hecho en el cierre | `LOCATION_REQUIRED`, «Creación de tickets», `tickets/service.py` (`location_required`) | `test_phase7_closing` |
+| RF-019 / RF-116 ubicación obligatoria · RN-177 | Hecho en el cierre | `LOCATION_REQUIRED`, «Creación de tickets», `tickets/service.py` (`location_required`) | `test_ticket_location_required` |
 | RF-053 validación y cierre automático | Hecho: activación, plazo y avisos; la unidad es fija (horas corridas) y no hay «condiciones de aplicación» | «Cierre y reapertura», `scheduler.py` | `test_settings_screens`, `test_scheduler` |
 | RF-061 posibles duplicados · RN-175 | Hecho | `tickets/similar.py`, «Creación de tickets» | `test_duplicate_warning` |
 | RF-087 y RF-121 configuración de notificaciones · RN-97, RN-172 | Hecho como catálogo que se apaga y enciende | `notifications/preferences.py`, `/admin/notifications` | `test_notification_settings` |
@@ -1412,6 +1418,8 @@ Se revisó la fase y, además, lo construido en las anteriores: se auditó el c�
 
 #### Matriz de trazabilidad
 
+_Estado al cerrar esta fase. El estado actual de cada requisito está en [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)._
+
 | Requisito | Estado | Dónde | Pruebas |
 | --- | --- | --- | --- |
 | RF-098 reportes operativos · RN-179 | Hecho; solo el personal, el Técnico solo con su fila | `reports/`, `/reports` | `test_report_queries`, `test_report_screen` |
@@ -1501,7 +1509,7 @@ La UI completa de restauración no es requisito prioritario de esta fase.
 **Semana:** 11  
 **Versión:** `v0.9.0`
 
-**Estado de ejecución:** en curso. Nueve entregas planificadas; las cinco primeras, hechas.
+**Estado de ejecución:** completada. Nueve entregas, ocho del plan y una mejora fuera de él (PR #78 a #86). 5447 tests automatizados.
 
 Aunque el Design System debe aplicarse durante todo el proyecto, esta fase realizará la revisión global.
 
@@ -1618,6 +1626,8 @@ Se revisó toda la fase midiendo antes de cambiar, buscando las interacciones en
 
 #### Matriz de trazabilidad
 
+_Estado al cerrar esta fase. El estado actual de cada requisito está en [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)._
+
 | Requisito | Estado | Dónde | Pruebas |
 | --- | --- | --- | --- |
 | RNF-049 diseño responsive | Hecho: cada pantalla a 375, 768 y 992 px sin desplazamiento lateral, tablas como tarjetas | `components.css`, `table-stack.js` | `test_browser` (cada pantalla, cada rol) |
@@ -1683,6 +1693,8 @@ Las pantallas principales se ven y comportan de forma consistente con `11_diseno
 **Semana:** 12  
 **Versión:** `v1.0.0`
 
+**Estado de ejecución:** en curso. Diez entregas planificadas; la primera, hecha.
+
 Esta fase no debe utilizarse para agregar grandes funcionalidades nuevas.
 
 ### Actividades
@@ -1719,6 +1731,27 @@ seguir README
 ```
 
 sin depender de conocimiento privado del autor.
+
+### Entregas de `v1.0.0`
+
+Cada una en su rama, con sus tests y su Pull Request, como en las fases anteriores. El orden no es casual: primero se entiende y se mide lo que hay, después se cambian los datos y el código, y solo con eso estable se prueba una instalación real, se sacan las capturas y se escribe el README.
+
+1. **Revisión previa y trazabilidad** ✓: la matriz de todo el MVP (`15_trazabilidad_del_mvp.md`: 316 identificadores, cada uno con su estado, su lugar en el código y sus pruebas, vigilada por un test), las siete decisiones de alcance que los documentos no cerraban y los textos desfasados. Sin migraciones ni cambios de comportamiento.
+2. **Datos de demostración**: dos nombres del equipo de demostración y que `seed-demo-tickets` cree las categorías y ubicaciones de ejemplo que le falten.
+3. **Permisos y seguridad**: la matriz de `03_roles_y_permisos.md` contra las políticas del código, los roles declarados en cada ruta, la huella de la sesión sin la cabecera `X-Forwarded-For` y un `APP_ENV` que solo acepte valores conocidos.
+4. **Migraciones, logs y dependencias**: las 30 migraciones subidas y bajadas una a una, el log con identificador de petición y de usuario (RNF-035) y la comprobación de que ningún secreto llega a él.
+5. **Código y pruebas**: los módulos de tests muy largos, partidos por tema sin cambiar ninguna aserción, y el código muerto.
+6. **Instalación limpia real**: un clon nuevo, una base nueva y cada paso cronometrado; lo que falte o sobre en las instrucciones se corrige.
+7. **Capturas**: un script que las genera y las capturas de la documentación.
+8. **README**: reescrito para quien llega por primera vez, con lo demás movido a `docs/`.
+9. **`PROJECT_CONTEXT.md` y archivos del release**: un estado actual resumido, la licencia, la política de seguridad y el número de versión visible para el Administrador.
+10. **Cierre de la fase**: revisión de todo, una última instalación limpia siguiendo el README definitivo y la etiqueta `v1.0.0`.
+
+### Decisiones de la fase
+
+- **El estado de cada requisito vive en un solo documento** (`15_trazabilidad_del_mvp.md`) y un test impide que se desfase: cada requisito nuevo obliga a decidir su estado. Al etiquetar `v1.0.0` no puede quedar ninguna fila «Pendiente de v1.0.0».
+- **Siete puntos de alcance se cerraron como decisión escrita** (visibilidad configurable del personal, aviso de la primera respuesta vencida, impacto y urgencia, búsqueda por texto en categoría, técnico y grupo, excepciones de SLA, multidioma y contexto de los logs). Seis dicen «fuera del MVP» o «acotado»; la séptima, el contexto de los logs, se completa en la entrega 4.
+- **Nada de Docker ni de servidores de producción:** WorkDesk sigue siendo una aplicación local de portafolio y no se introduce ninguna tecnología de despliegue.
 
 ---
 
@@ -2048,7 +2081,7 @@ Mientras tanto, la regla para el desarrollo de interfaz es usar siempre tokens (
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v0.8.0` están integradas en `main` y etiquetadas:
+`v0.1.0` a `v0.9.0` están integradas en `main` y etiquetadas:
 
 ```text
 main
@@ -2061,21 +2094,21 @@ main
 → v0.6.0 integrado (PR #46 a #55) y etiquetado
 → v0.7.0 integrado (PR #56 a #65) y etiquetado
 → v0.8.0 integrado (PR #66 a #77) y etiquetado
+→ v0.9.0 integrado (PR #78 a #86) y etiquetado
 ```
 
-El siguiente paso es `v0.9.0 — Calidad visual, responsive y accesibilidad` (fase 9, sección 22). Antes de escribir código conviene:
+El siguiente paso es `v1.0.0 — Estabilización y release del MVP` (fase 10, sección 23), en diez entregas pequeñas. No agrega funcionalidades grandes: corrige, completa las pruebas, revisa permisos y seguridad, comprueba una instalación limpia y publica. Antes de cambiar nada conviene:
 
 ```text
-1. empezar, como en las fases anteriores, por una revisión de lo
-   construido (medir antes de cambiar), esta vez de las pantallas:
-   capturas de cada una en escritorio y móvil, con los cuatro roles;
-2. hacer el inventario de los colores escritos a mano antes de
-   convertirlos a tokens, para comprobar que el tema claro no cambia;
+1. medir la base de partida (tests, tiempos, escala) y comprobar,
+   requisito por requisito, qué existe de verdad (la matriz de
+   `15_trazabilidad_del_mvp.md`);
+2. cerrar como decisión escrita lo que los documentos dejaban sin decir;
 3. dividir la fase en entregas pequeñas, cada una con su rama, tests y
    Pull Request.
 ```
 
-`v0.9.0` reutiliza lo que ya está validado: los tokens `--wd-*` que ya usan las pantallas nuevas, la prueba de pantallas con presupuesto de consultas y el recorrido automático de todas las pantallas con los cuatro roles.
+Lo que `v1.0.0` reutiliza es todo lo ya validado: las siete redes de seguridad de la suite, el recorrido automático de todas las pantallas con los cuatro roles y la costumbre de medir antes de cambiar.
 
 ---
 

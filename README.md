@@ -121,7 +121,7 @@ La última versión estable es **`v0.9.0 — Calidad visual, responsive y accesi
 | `v0.8.0` | Rinde cuentas y se protege: reportes con exportación a CSV y Excel, auditoría consultable con el registro de accesos, respaldos firmados con su restauración, retención y una conexión con la base que nunca se queda esperando | 5188 |
 | `v0.9.0` | Se ve y se usa como un producto terminado: contraste AA y teclado en cada pantalla, todo cabe en el celular, el detalle del ticket en pestañas, archivos con vista previa y visor, confirmaciones en un modal, sugerencias de la base de conocimiento al crear un ticket y el tema oscuro preparado | 5447 |
 
-Hoy la suite cuenta con **5447 tests automatizados**, entre ellos pruebas en un navegador de verdad que recorren cada pantalla con cada rol (sin errores de JavaScript, con contraste AA, sin desplazamiento lateral en el celular y con un ensayo del tema oscuro). El relato completo de cada versión (qué se decidió, qué errores se encontraron y cómo se corrigieron) está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md). Si vienes de una versión anterior, mira cómo [actualizar una instalación existente](#actualizar-una-instalación-existente) y el [recorrido de prueba](#recorrido-de-prueba).
+Hoy la suite cuenta con **5453 tests automatizados**, entre ellos pruebas en un navegador de verdad que recorren cada pantalla con cada rol (sin errores de JavaScript, con contraste AA, sin desplazamiento lateral en el celular y con un ensayo del tema oscuro). El relato completo de cada versión (qué se decidió, qué errores se encontraron y cómo se corrigieron) está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md). Si vienes de una versión anterior, mira cómo [actualizar una instalación existente](#actualizar-una-instalación-existente) y el [recorrido de prueba](#recorrido-de-prueba).
 
 ### Próximo hito
 
@@ -257,7 +257,8 @@ WorkDesk/
 │   ├── 11_diseno_de_pantallas.md
 │   ├── 12_roadmap.md
 │   ├── 13_evolucion_post_mvp.md
-│   └── 14_historial_de_implementacion.md
+│   ├── 14_historial_de_implementacion.md
+│   └── 15_trazabilidad_del_mvp.md
 │
 ├── instance/
 │   ├── backups/
@@ -1668,7 +1669,7 @@ WorkDesk utiliza `pytest`.
 La suite dispone actualmente de:
 
 ```text
-5447 tests
+5453 tests
 ```
 
 Los tests cubren, por área (la tabla de más abajo las lista): autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida (con las carreras entre dos personas probadas con dos hilos); SLA, calendario laboral y planificador; notificaciones internas; los comandos que cargan datos de demostración; y la plataforma.
@@ -1735,7 +1736,7 @@ Cada test lleva el marcador de su **área** (la lista de módulos de cada una es
 
 Esto acorta el ciclo de desarrollo, pero **antes de un commit o de un Pull Request se ejecuta siempre la suite completa**.
 
-**Cuánto tarda la suite completa** (medido en el equipo de desarrollo del proyecto, con 6 núcleos físicos): unos **6 min en paralelo** (`-n 6`) con sus 5447 tests, incluidas las pruebas en el navegador (el ensayo del tema oscuro en cada pantalla suma unos 35 s); varía con lo que esté haciendo el equipo a la vez. Con los 4746 tests de `v0.8.0` eran 4 min 12 s. Ha tenido dos optimizaciones medidas. La primera, con unos 3000 tests, la bajó de unos 34 minutos a unos 4 en paralelo. Después creció con las pruebas de pantallas con datos reales, de migraciones y de instalación limpia, hasta 6 min 54 s con 4728 tests. La segunda (`v0.8.0`, entrega 2) la devolvió a 4 min 12 s reutilizando las conexiones entre tests y abaratando Argon2id solo en la suite (ver [Cómo se aísla cada test](#cómo-se-aísla-cada-test)). La prueba más larga es la de instalación limpia (unos 30 s), porque lanza los comandos reales. El número de procesos de `-n` conviene que sea el de núcleos físicos de tu equipo: con más no se gana tiempo (medido al optimizar: 4 procesos: 5 min; 6: 4,3 min; 8: 4,2 min; 12: 4,5 min). Con `pytest-xdist` el reparto por defecto es el mejor (`--dist worksteal` no mejoró nada).
+**Cuánto tarda la suite completa** (medido en el equipo de desarrollo del proyecto, con 6 núcleos físicos): unos **7 min en paralelo** (`-n 6`; 6 min 48 s la última vez que se midió) con sus 5453 tests, incluidas las pruebas en el navegador (el ensayo del tema oscuro en cada pantalla suma unos 35 s); varía con lo que esté haciendo el equipo a la vez. Con los 4746 tests de `v0.8.0` eran 4 min 12 s. Ha tenido dos optimizaciones medidas. La primera, con unos 3000 tests, la bajó de unos 34 minutos a unos 4 en paralelo. Después creció con las pruebas de pantallas con datos reales, de migraciones y de instalación limpia, hasta 6 min 54 s con 4728 tests. La segunda (`v0.8.0`, entrega 2) la devolvió a 4 min 12 s reutilizando las conexiones entre tests y abaratando Argon2id solo en la suite (ver [Cómo se aísla cada test](#cómo-se-aísla-cada-test)). La prueba más larga es la de instalación limpia (unos 30 s), porque lanza los comandos reales. El número de procesos de `-n` conviene que sea el de núcleos físicos de tu equipo: con más no se gana tiempo (medido al optimizar: 4 procesos: 5 min; 6: 4,3 min; 8: 4,2 min; 12: 4,5 min). Con `pytest-xdist` el reparto por defecto es el mejor (`--dist worksteal` no mejoró nada).
 
 Un módulo de tests nuevo debe añadirse a `tests/areas.py`: si no pertenece a ningún área, la recolección de pytest falla diciéndolo (así ninguno queda fuera de las ejecuciones por área).
 
@@ -1862,6 +1863,7 @@ La documentación técnica, funcional y visual se encuentra en [`docs/`](docs/).
 12. [Roadmap](docs/12_roadmap.md)
 13. [Evolución posterior al MVP](docs/13_evolucion_post_mvp.md)
 14. [Historial de implementación](docs/14_historial_de_implementacion.md)
+15. [Trazabilidad del MVP](docs/15_trazabilidad_del_mvp.md)
 
 ---
 

@@ -12,7 +12,10 @@ Solo comprueban lo que se puede verificar sin interpretar prosa:
   el README y en `PROJECT_CONTEXT.md`;
 - cada migración figura en la lista de `PROJECT_CONTEXT.md`;
 - la lista «Rutas actuales» del README y de `PROJECT_CONTEXT.md` es el mapa de rutas real:
-  ni falta una ruta, ni sobra una que ya no existe, ni se equivoca de métodos.
+  ni falta una ruta, ni sobra una que ya no existe, ni se equivoca de métodos;
+- la matriz de trazabilidad (`docs/15_trazabilidad_del_mvp.md`) tiene exactamente una fila por
+  cada RF, RNF, CU y UI que definen los documentos, con un estado conocido, sin citar módulos
+  de tests ni archivos que no existan, y su resumen es la cuenta real de sus filas.
 
 Si una falla, no se arregla el test: se actualiza el documento (o, si la variable, el
 comando o la ruta de verdad ya no existen, se quita de ellos).
@@ -152,3 +155,133 @@ def test_every_migration_is_listed_in_the_project_context():
     missing = [slug for slug in slugs if slug not in text]
 
     assert not missing, f"PROJECT_CONTEXT.md no lista las migraciones: {missing}"
+
+
+# --- La matriz de trazabilidad (`docs/15_trazabilidad_del_mvp.md`) -------------------------
+
+TRACEABILITY = "docs/15_trazabilidad_del_mvp.md"
+
+# Dónde se define cada tipo de identificador, siempre como un encabezado «## RF-001 — Título».
+_DEFINITIONS = {
+    "RF": "docs/04_requisitos_funcionales.md",
+    "RNF": "docs/05_requisitos_no_funcionales.md",
+    "CU": "docs/07_casos_de_uso.md",
+    "UI": "docs/11_diseno_de_pantallas.md",
+}
+_STATES = ("Hecho", "Acotado", "Fuera del MVP", "Pendiente de v1.0.0")
+_ID = r"(?:RF|RNF|CU|UI)-\d{3}[A-Z]?"
+_TEST_MODULE = re.compile(r"`(test_[a-z0-9_*]+?)(?:\.py)?`")
+_SOURCE_FILE = re.compile(r"`([a-z0-9_/]+\.py)`")
+
+
+def _defined_identifiers() -> set[str]:
+    found: set[str] = set()
+
+    for kind, document in _DEFINITIONS.items():
+        pattern = rf"^#{{2,4}}\s+({kind}-\d{{3}}[A-Z]?)\s+[—-]"
+        found |= set(re.findall(pattern, _read(document), re.MULTILINE))
+
+    return found
+
+
+def _matrix_rows() -> list[list[str]]:
+    """Las filas de las tablas de la matriz: `[id, requisito, estado, dónde, pruebas]`."""
+    rows = []
+
+    for line in _read(TRACEABILITY).splitlines():
+        if re.match(rf"^\|\s*{_ID}\s*\|", line):
+            rows.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+
+    return rows
+
+
+def test_every_requirement_has_exactly_one_row_in_the_traceability_matrix():
+    defined = _defined_identifiers()
+    listed = [row[0] for row in _matrix_rows()]
+
+    # Sin este mínimo, un patrón que dejara de reconocer los encabezados o las filas haría
+    # pasar la prueba en vacío.
+    assert len(defined) >= 300, "no se reconocen los identificadores de los documentos"
+    assert len(listed) >= 300, "no se reconocen las filas de la matriz"
+
+    missing = sorted(defined - set(listed))
+    invented = sorted(set(listed) - defined)
+    repeated = sorted({ident for ident in listed if listed.count(ident) > 1})
+
+    assert not missing, f"{TRACEABILITY} no tiene fila para: {missing}"
+    assert not invented, f"{TRACEABILITY} cita identificadores que no existen: {invented}"
+    assert not repeated, f"{TRACEABILITY} repite las filas de: {repeated}"
+
+
+def test_every_row_of_the_traceability_matrix_has_a_known_state():
+    wrong = {
+        row[0]: row[2]
+        for row in _matrix_rows()
+        if row[2].replace("*", "") not in _STATES
+    }
+
+    assert not wrong, f"estados que no son uno de {_STATES}: {wrong}"
+
+
+def test_the_traceability_matrix_only_cites_tests_and_files_that_exist():
+    unknown = []
+
+    for row in _matrix_rows():
+        where, tests = row[3], row[4]
+
+        for name in _TEST_MODULE.findall(tests):
+            if not list((ROOT / "tests").glob(f"{name}.py")):
+                unknown.append((row[0], f"tests/{name}.py"))
+
+        for path in _SOURCE_FILE.findall(where):
+            if not (ROOT / "src" / "workdesk" / path).exists():
+                unknown.append((row[0], f"src/workdesk/{path}"))
+
+    assert not unknown, f"{TRACEABILITY} cita archivos que no existen: {unknown}"
+
+
+def test_the_roadmap_matrices_cite_tests_that_exist():
+    # Las matrices de cada fase se escribieron al cerrarla; un módulo de tests que se partió
+    # o cambió de nombre después las dejaba apuntando a un archivo que ya no está. Una fila
+    # puede citar un módulo (`test_exports`) o una función concreta.
+    sources = "\n".join(
+        path.read_text(encoding="utf-8") for path in (ROOT / "tests").glob("test_*.py")
+    )
+    unknown = []
+    checked = 0
+
+    for line in _read("docs/12_roadmap.md").splitlines():
+        if not re.match(r"^\|\s*(?:RF|RNF|RN)-\d{2,3}", line):
+            continue
+
+        for name in _TEST_MODULE.findall(line.strip().strip("|").split("|")[-1]):
+            checked += 1
+
+            if not list((ROOT / "tests").glob(f"{name}.py")) and f"def {name}(" not in sources:
+                unknown.append(name)
+
+    assert checked >= 50, "no se reconocen las pruebas citadas en las matrices de docs/12"
+    assert not unknown, f"docs/12_roadmap.md cita pruebas que no existen: {unknown}"
+
+
+def test_the_traceability_summary_is_the_real_count_of_the_rows():
+    rows = _matrix_rows()
+    counted: dict[str, list[int]] = {}
+
+    for kind in _DEFINITIONS:
+        kind_rows = [row for row in rows if row[0].startswith(f"{kind}-")]
+        counted[kind] = [len(kind_rows)] + [
+            sum(1 for row in kind_rows if row[2].replace("*", "") == state) for state in _STATES
+        ]
+
+    written: dict[str, list[int]] = {}
+    summary_row = re.compile(r"^\|\s*[^|]*\((RF|RNF|CU|UI)\)\s*\|((?:\s*\d+\s*\|){5})\s*$")
+
+    for line in _read(TRACEABILITY).splitlines():
+        match = summary_row.match(line)
+
+        if match:
+            written[match.group(1)] = [int(n) for n in re.findall(r"\d+", match.group(2))]
+
+    assert sorted(written) == sorted(_DEFINITIONS), "no se reconoce la tabla del resumen"
+    assert written == counted, f"el resumen de {TRACEABILITY} no es la cuenta de sus filas"
