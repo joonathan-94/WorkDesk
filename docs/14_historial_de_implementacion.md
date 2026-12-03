@@ -142,6 +142,7 @@ La fase `v0.2.0` completó:
 - la accesibilidad (entrega 4): contraste AA en cada pantalla, comprobado por una auditoría en el navegador, campos visibles, foco sólido y formularios mejor descritos; la suite pasa a 5359 tests.
 - el responsive (entrega 5): ninguna pantalla se desplaza de lado, las tablas son tarjetas en el móvil, un estado vacío común y la búsqueda en móvil; la suite pasa a 5372 tests.
 - el rediseño (entrega 6, que absorbe la 7): una pasada visual sobre todo el sistema, toasts y «Guardando…», pestañas en el detalle del ticket, archivos comprimidos con vista previa, visor de imágenes, subida con progreso y «descargar todo», la base de conocimiento rediseñada y sus sugerencias al crear un ticket (EVO-01); sin nada externo; la suite pasa a 5427 tests.
+- los modales (entrega 8): las confirmaciones se abren en un modal que muestra la pantalla de siempre, con los errores en el mismo modal; de paso se corrigió la subida con progreso de la entrega 6, que dejaba la página sin JavaScript; la suite pasa a 5442 tests.
 
 ## Implementado en `v0.8.0`
 
@@ -386,7 +387,8 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
 | — | Barra lateral (fuera del plan) | Integrada (PR #81) | 5317 |
 | 4 | Accesibilidad | Integrada (PR #82) | 5359 |
 | 5 | Responsive y estados vacíos | Integrada (PR #83) | 5372 |
-| 6 | Rediseño, archivos y sugerencias (absorbe la 7) | En revisión | 5427 |
+| 6 | Rediseño, archivos y sugerencias (absorbe la 7) | Integrada (PR #84) | 5427 |
+| 8 | Confirmaciones en un modal | En revisión | 5442 |
 
 - **Entrega 1, revisión previa.** Primero se midió.
   - **Un sondeo de casos límite** (un esquema propio de `workdesk_test` con los 108 tickets de demostración y unas 150 peticiones con valores extremos) encontró errores 500 en unas veinte pantallas. Las causas fueron tres: un número que no cabe en un `bigint` (en la ruta, en la página o en el campo oculto de la versión), el carácter nulo (en la búsqueda, en los formularios y en el inicio de sesión) y una fecha cuyo día siguiente no existe. Cada familia se arregló en un solo lugar (el conversor de las rutas, los ayudantes de `query_params.py`, el campo numérico de los formularios y un rechazo con 400 antes de leer la petición), y un test recorre todas las rutas con un número.
@@ -446,6 +448,14 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
   - **Las pruebas del doble envío** tuvieron que esperar con cuidado: un localizador de Playwright espera a que termine la navegación, así que una petición retenida a propósito dejaba la prueba colgada. La versión final envía dos veces en el mismo instante y cuenta las peticiones y los comentarios guardados: uno.
   - **Las sugerencias** buscan con una sola palabra significativa (un título libre casi nunca trae todas las palabras de una guía), descartan las de uso común y los números, y nunca muestran un borrador ni, a un Solicitante, una guía privada; un test lo comprueba por rol.
   - **Las mutaciones** (25) se detectan todas salvo una equivalente: quitar la devolución del foco del visor, que el `<dialog>` nativo ya hace en Edge (se conserva para Safari, que no da el foco a un enlace al pulsarlo). Dos sobrevivieron al principio y enseñaron algo. La del filtro por solicitante solo quitaba la capa de la ruta, y la consulta lo seguía ignorando para un Solicitante: la mutación fiel quita las dos. La del doble envío destapó una prueba que no probaba lo que decía: dos envíos en el mismo instante acaban en una sola navegación aunque nada los frene, porque el navegador descarta la primera. Ahora la prueba mira el segundo evento `submit` y exige que esté cancelado.
+- **Entrega 8, confirmaciones en un modal.** La decisión de la fase ya estaba tomada: el modal carga la misma pantalla de confirmación, para no mantener dos versiones de cada una.
+  - **Primero se inventariaron las pantallas:** dieciséis confirmaciones con la misma forma (un título y un único formulario con su aviso, su motivo y sus botones), así que bastó con marcarlas (`data-confirm` y `data-modal-dismiss`) y marcar sus treinta y un enlaces.
+  - **El problema de fondo era volver de un envío hecho por el script.** `fetch` sigue la redirección solo y la página de destino llega en segundo plano: su aviso se consume ahí y nunca se ve. La solución es pequeña y del lado del servidor: con una cabecera propia, la redirección llega como dato y el script navega a ella.
+  - **Pensándolo apareció un error real de la entrega 6:** la subida con progreso hacía exactamente eso y, además, reemplazaba el documento con `document.write`. Un módulo no se vuelve a ejecutar en ese caso (el navegador ya lo tiene por su dirección), así que después de subir un archivo las pestañas no se activaban y el aviso no se iba. Se comprobó con una prueba antes de tocar nada; ninguna lo veía porque ninguna subía un archivo con la barra.
+  - **Un caso fino al probar:** volver a la misma dirección con la misma ancla (`/tickets/41#archivos` estando ahí) no recarga la página; el navegador solo salta al ancla. Ahora se recarga.
+  - **Un riesgo que se cerró a propósito:** el «plan B» de reenviar el formulario de forma normal solo vale si nada se guardó. Si la respuesta llega de otra dirección, ya se guardó, y se navega sin reenviar; una prueba exige que el archivo subido aparezca una sola vez.
+  - **Detalles del modal:** los `id` del contenido llevan un prefijo (el detalle del ticket tiene campos propios y una etiqueta podría apuntar al equivocado), los scripts que la pantalla necesita y la página no tenía se cargan al abrirla, y soltar el ratón sobre el fondo después de seleccionar texto ya no cierra el modal.
+  - **Las mutaciones** (18) se detectan todas salvo una equivalente (quitar el `no-store` de la redirección como dato, que las cabeceras de seguridad ya ponen). Dos sobrevivieron al principio porque las pruebas miraban mal. Sin su manejador, «Cancelar» navegaba al mismo ticket: el modal «desaparecía» y la dirección era la misma, así que la prueba pasaba; ahora marca la página y exige que siga siendo la misma. La devolución del foco la hace el `<dialog>` nativo cuando el enlace sigue visible; lo que agrega el script es el caso del menú «Más acciones», que la prueba no ejercitaba y ahora sí.
 
 ## Hito completado: v0.8.0
 

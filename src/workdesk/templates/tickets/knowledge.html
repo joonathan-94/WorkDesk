@@ -37,6 +37,7 @@
                             <a
                                 class="btn btn-link btn-sm p-0"
                                 href="{{ url_for('tickets.remove_ticket_article', public_id=ticket.public_id, link_id=link.id) }}"
+                                data-confirm-modal
                                 aria-label="Desvincular {{ link.articulo.titulo }}"
                             >Desvincular</a>
                         </li>

@@ -152,6 +152,7 @@
                                         <a
                                             class="btn btn-sm btn-outline-primary ms-1"
                                             href="{{ url_for(screen.activate_endpoint, item_id=item.id) }}"
+                                            data-confirm-modal
                                         >
                                             Reactivar
                                         </a>
@@ -165,6 +166,7 @@
                                         <a
                                             class="btn btn-sm btn-outline-danger ms-1"
                                             href="{{ url_for(screen.deactivate_endpoint, item_id=item.id) }}"
+                                            data-confirm-modal
                                         >
                                             Desactivar
                                         </a>

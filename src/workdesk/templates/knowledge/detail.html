@@ -43,16 +43,16 @@
                 {% endif %}
                 {% if can_publish and article.activo %}
                     {% if article.publicado %}
-                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('knowledge.article_action', article_id=article.id, action='unfeature' if article.destacado else 'feature') }}">
+                        <a class="btn btn-outline-secondary btn-sm" data-confirm-modal href="{{ url_for('knowledge.article_action', article_id=article.id, action='unfeature' if article.destacado else 'feature') }}">
                             {{ 'Quitar destacado' if article.destacado else 'Destacar' }}
                         </a>
-                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('knowledge.article_action', article_id=article.id, action='unpublish') }}">Retirar de publicación</a>
+                        <a class="btn btn-outline-secondary btn-sm" data-confirm-modal href="{{ url_for('knowledge.article_action', article_id=article.id, action='unpublish') }}">Retirar de publicación</a>
                     {% else %}
-                        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('knowledge.article_action', article_id=article.id, action='publish') }}">Publicar</a>
+                        <a class="btn btn-outline-primary btn-sm" data-confirm-modal href="{{ url_for('knowledge.article_action', article_id=article.id, action='publish') }}">Publicar</a>
                     {% endif %}
                 {% endif %}
                 {% if can_deactivate %}
-                    <a class="btn btn-sm {{ 'btn-outline-danger' if article.activo else 'btn-outline-primary' }}" href="{{ url_for('knowledge.article_action', article_id=article.id, action='deactivate' if article.activo else 'activate') }}">
+                    <a class="btn btn-sm {{ 'btn-outline-danger' if article.activo else 'btn-outline-primary' }}" data-confirm-modal href="{{ url_for('knowledge.article_action', article_id=article.id, action='deactivate' if article.activo else 'activate') }}">
                         {{ 'Desactivar' if article.activo else 'Reactivar' }}
                     </a>
                 {% endif %}

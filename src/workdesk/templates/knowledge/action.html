@@ -14,6 +14,7 @@
     {{ page_header(spec.title ~ ': ' ~ article.titulo) }}
 
     <form
+        data-confirm
         class="card form-card"
         method="post"
         action="{{ url_for('knowledge.article_action', article_id=article.id, action=action) }}"
@@ -37,7 +38,7 @@
                 <button class="btn {{ 'btn-danger' if spec.danger else 'btn-primary' }}" type="submit">
                     {{ spec.button }}
                 </button>
-                <a class="btn btn-outline-secondary" href="{{ url_for('knowledge.detail', article_id=article.id) }}">
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ url_for('knowledge.detail', article_id=article.id) }}">
                     Cancelar
                 </a>
             </div>

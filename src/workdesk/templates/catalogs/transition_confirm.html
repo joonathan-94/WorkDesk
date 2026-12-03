@@ -16,6 +16,7 @@
     {{ page_header(heading, description) }}
 
     <form
+        data-confirm
         class="card form-card"
         method="post"
         action="{{ url_for('catalogs.transition_deactivate' if deactivating else 'catalogs.transition_activate', transition_id=transition.id) }}"
@@ -67,6 +68,7 @@
 
                 <a
                     class="btn btn-outline-secondary"
+                    data-modal-dismiss
                     href="{{ url_for('catalogs.states_page') }}"
                 >
                     Cancelar

@@ -76,6 +76,7 @@
                                     <a
                                         class="text-danger"
                                         href="{{ url_for('tickets.delete_ticket_comment', public_id=ticket.public_id, comment_id=comment.id) }}"
+                                        data-confirm-modal
                                     >
                                         Eliminar
                                     </a>

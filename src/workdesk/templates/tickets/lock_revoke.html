@@ -14,6 +14,7 @@
     {{ page_header("Liberar bloqueo de edición", '#' ~ ticket.public_id ~ ' · ' ~ ticket.titulo) }}
 
     <form
+        data-confirm
         class="card form-card"
         method="post"
         action="{{ url_for('tickets.revoke_ticket_lock', public_id=ticket.public_id) }}"
@@ -37,7 +38,7 @@
 
             <div class="d-flex gap-2 mt-3">
                 <button class="btn btn-danger" type="submit">Liberar bloqueo</button>
-                <a class="btn btn-outline-secondary" href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}">
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}">
                     Cancelar
                 </a>
             </div>

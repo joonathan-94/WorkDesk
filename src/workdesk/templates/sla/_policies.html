@@ -114,6 +114,7 @@
                                         <a
                                             class="btn btn-sm btn-outline-danger ms-1"
                                             href="{{ url_for('sla.policy_deactivate', priority_id=priority.id) }}"
+                                            data-confirm-modal
                                         >
                                             Desactivar
                                             <span class="visually-hidden">
@@ -124,6 +125,7 @@
                                         <a
                                             class="btn btn-sm btn-outline-primary ms-1"
                                             href="{{ url_for('sla.policy_activate', priority_id=priority.id) }}"
+                                            data-confirm-modal
                                         >
                                             Reactivar
                                             <span class="visually-hidden">

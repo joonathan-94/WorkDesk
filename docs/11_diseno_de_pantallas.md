@@ -1130,6 +1130,16 @@ Usar para:
 
 ---
 
+**Implementación (`v0.9.0`, entrega 8).** Las confirmaciones se abren en un modal como **mejora progresiva**: el enlace (`data-confirm-modal`) lleva a la pantalla de confirmación de siempre, y con JavaScript (`common/confirm-modal.js`) esa misma pantalla se pide al servidor y su formulario (`data-confirm`) se muestra en un `<dialog>` nativo, con el título y la descripción de la pantalla. No hay una segunda versión de cada confirmación que mantener.
+
+- **Confirmar** envía el mismo formulario: si se guarda, se navega a la página de destino, que muestra su aviso; si falta algo (un motivo obligatorio) o alguien cambió el ticket, el error se muestra en el mismo modal, con el foco en el campo. Un doble clic envía una sola vez («Procesando…», sección 33).
+- **Cerrar:** «Cancelar» (`data-modal-dismiss`), la X, Escape o un clic en el fondo (solo si empezó ahí: seleccionar texto y soltar fuera no cierra). Mientras se envía no se cierra. El foco vuelve al botón que lo abrió o, si estaba en «Más acciones», al botón del menú.
+- **Los `id` del contenido llevan el prefijo `confirm-`**, y también lo que los nombra (`for`, `aria-describedby`, el contador...): el detalle del ticket tiene campos propios y una etiqueta podría apuntar al equivocado. Los scripts de la pantalla que la página aún no cargó (el motivo de espera) se cargan al abrirla.
+- **Dónde:** las acciones de estado (también confirmar o rechazar una solución), eliminar un comentario o un archivo, quitar una relación, un solicitante o un artículo, marcar como duplicado, liberar un bloqueo y, en la administración, activar, desactivar, cambiar el rol, retirar de un grupo, las acciones de un artículo y el interruptor del SLA.
+- **Siguen siendo pantallas:** editar el ticket y cambiar la prioridad (toman el bloqueo de edición), escalar y la asignación (formularios completos), restablecer una contraseña (muestra la temporal) y la reasignación masiva (tres pasos).
+- **Sin JavaScript,** o si algo falla al cargarla, el enlace abre la pantalla de confirmación.
+- **Aspecto:** hasta 560 px de ancho, sobre un velo oscuro, con la entrada suave de los avisos (sin animación con «reducir movimiento»). En el celular ocupa casi todo el ancho y los botones van a lo ancho, con «Cancelar» abajo.
+
 ## 22.2. Offcanvas
 
 Usar para:
@@ -1913,7 +1923,7 @@ Resumen simplificado:
 **Cambios de estado (`v0.4.0`, entrega 3)** — reglas en `docs/06` (RN-156):
 
 - **Acciones:** el personal ve en la cabecera un botón primario por cada cambio de estado válido desde el estado actual (**Iniciar trabajo**, **Poner en espera** o **Reactivar**; uno o dos como máximo). El Solicitante no ve ninguno. En tickets `Resuelto` o `Cerrado` no se ofrece ninguno todavía.
-- **Pantalla separada** (no modal, como Editar y Cambiar prioridad, para que funcione sin JavaScript), con la ruta de navegación "Tickets / #N / {acción}": muestra el estado actual y el de destino, una frase que explica el efecto y el botón de la acción. Los docs prefieren modales para las acciones de alto impacto: se añadirán como mejora progresiva en la fase de pulido visual, reutilizando las mismas rutas.
+- **Pantalla separada** (no modal, como Editar y Cambiar prioridad, para que funcione sin JavaScript; desde `v0.9.0`, con JavaScript se abre en un modal, sección 22.1), con la ruta de navegación "Tickets / #N / {acción}": muestra el estado actual y el de destino, una frase que explica el efecto y el botón de la acción. Los docs prefieren modales para las acciones de alto impacto: se añadirán como mejora progresiva en la fase de pulido visual, reutilizando las mismas rutas.
 - **Poner en espera:** añade el selector "Motivo de espera" (opcional, con "Sin motivo" y los motivos activos) y una explicación libre con contador que solo se muestra, con JavaScript, al elegir un motivo que admita texto libre.
 - **Historial:** el evento "Estado cambiado" muestra `Estado: «a» → «b»` a todos los roles. El personal ve además `Motivo de espera: …` y `Motivo: …` (el texto libre).
 - **Avisos:** "El ticket #N pasó a «Estado»." y, si la acción ya no corresponde, "Esta acción no está disponible para el estado actual del ticket.".
@@ -2456,7 +2466,7 @@ No asumir un único grupo por Técnico.
 - **Navegación.** El Supervisor tiene la opción **Grupos** en su menú lateral (`/groups`). El Administrador llega desde la tarjeta **Grupos** del hub de Administración, con la ruta de navegación "Administración / Grupos".
 - **Listado** (`/groups`): tabla con nombre, descripción, número de técnicos, responsables y estado, con filtro Todos / Activos / Inactivos. El Administrador ve todos y el botón **Nuevo grupo**; el Supervisor ve solo los suyos (y, si no tiene ninguno, un aviso).
 - **Detalle** (`/groups/<id>`): cabecera con el estado y, solo para el Administrador, **Editar** y **Desactivar** o **Reactivar**. Dos tarjetas: **Supervisores responsables** (el Administrador designa y retira; un grupo sin responsable lo indica) y **Técnicos** (con su cantidad; el Administrador y el Supervisor responsable agregan desde un selector y retiran). Un grupo desactivado muestra un aviso y no ofrece cambiar ni a sus técnicos ni a sus responsables.
-- **Pantallas separadas** (no modales), como el resto de acciones: alta y edición con nombre y descripción; confirmación con motivo opcional para desactivar, reactivar y retirar a un técnico o a un responsable. Agregar y designar se resuelven con un formulario de una línea en el propio detalle.
+- **Pantallas separadas** (no modales; desde `v0.9.0`, con JavaScript las confirmaciones se abren en un modal sobre esa misma pantalla, sección 22.1), como el resto de acciones: alta y edición con nombre y descripción; confirmación con motivo opcional para desactivar, reactivar y retirar a un técnico o a un responsable. Agregar y designar se resuelven con un formulario de una línea en el propio detalle.
 
 ---
 
@@ -2543,7 +2553,7 @@ No agregar `Reabierto` como séptimo estado.
 - **Editar estado** (`/admin/states/<id>/edit`): solo el nombre visible (obligatorio, hasta 50 caracteres) y la descripción (opcional, hasta 300, con contador). Avisa de que el código no cambia y de que el historial conserva el nombre que el estado tenía en su momento. Desde `v0.9.0` también elige el **tono**: cada opción muestra la insignia del estado en ese tono, y las que ya usa otro estado se ven deshabilitadas con su nombre («en uso por «Cerrado»»); el rojo no se ofrece. El orden no se edita: es el del ciclo de vida, y la pantalla lo dice.
 - **Transiciones:** un bloque por estado de origen, en el orden del flujo, con una fila por transición: estado de destino, acción (con su nombre neutro, por ejemplo «Confirmar la solución»), **quién la ejecuta** (los roles salen del catálogo de acciones; las automáticas explican cuándo ocurren) y si está habilitada o no, más quién y cuándo la modificó por última vez si se cambió.
 - **Acciones por fila:** «Deshabilitar» (rojo, porque deja de ofrecer una acción) o «Habilitar». Las transiciones que no pueden deshabilitarse muestran la etiqueta **Protegida** con un candado; la razón va como ayuda al pasar el cursor y también en texto para lectores de pantalla. Los casos son dos: las esenciales para el flujo y las que dejarían algún estado sin entrada o sin salida.
-- **Confirmación** (`/admin/transitions/<id>/deactivate` y `/activate`): pantalla propia, no un modal, que explica el efecto con los nombres actuales de los estados («La acción … dejará de ofrecerse a los tickets que estén en …») y pide un motivo opcional que queda en la auditoría. Si una regla lo impide, se avisa y se vuelve a la lista; la regla se comprueba también al abrir la confirmación, para no ofrecer algo que no se puede hacer.
+- **Confirmación** (`/admin/transitions/<id>/deactivate` y `/activate`): pantalla propia, no un modal (desde `v0.9.0`, con JavaScript se abre en un modal sobre esa misma pantalla, sección 22.1), que explica el efecto con los nombres actuales de los estados («La acción … dejará de ofrecerse a los tickets que estén en …») y pide un motivo opcional que queda en la auditoría. Si una regla lo impide, se avisa y se vuelve a la lista; la regla se comprueba también al abrir la confirmación, para no ofrecer algo que no se puede hacer.
 - Los textos de la pantalla no escriben a mano ningún nombre de estado: siempre usan el vigente.
 
 ---
@@ -2597,7 +2607,7 @@ Estos valores son ejemplos visuales, no constantes obligatorias del sistema.
 
 **Cómo es la tabla (implementada en `v0.5.0`, entrega 3; reglas en `docs/06`, RN-165).** Es una tarjeta de la propia pantalla «SLA» con una fila por prioridad, de menor a mayor nivel, y las columnas *Prioridad*, *Primera respuesta*, *Resolución*, *Umbral de aviso*, *Pausa en «En espera»* (con el nombre vigente del estado, que el Administrador puede renombrar), *Estado* y las acciones. Una primera respuesta o un umbral sin definir se muestran como «Sin objetivo» y «Sin aviso»; una prioridad sin política, como «Sin definir» con el botón **Definir**; y una política desactivada, atenuada con el botón **Reactivar**.
 
-- **Cada acción tiene su pantalla, sin modales** (como el resto del área de administración): `/admin/sla/priorities/<id>/edit` define o edita los objetivos, y `/deactivate` y `/activate` piden una confirmación con motivo opcional. Todas son del Administrador.
+- **Cada acción tiene su pantalla, sin modales** (como el resto del área de administración; desde `v0.9.0`, con JavaScript las confirmaciones se abren en un modal sobre esa misma pantalla, sección 22.1): `/admin/sla/priorities/<id>/edit` define o edita los objetivos, y `/deactivate` y `/activate` piden una confirmación con motivo opcional. Todas son del Administrador.
 - **Las duraciones son un texto**: «30 min», «4 h» o «1 h 30 min». Son horas laborales, así que no hay días (su duración depende del calendario) ni decimales, y un número suelto se rechaza porque no dice si son minutos u horas. Todos los errores se señalan a la vez junto a su campo y el formulario conserva lo escrito.
 - **La pausa en espera es por política**, como en el modelo (`docs/09`, 20.2): una casilla en el formulario de cada prioridad en lugar del único interruptor del diseño inicial, que permite pausar el reloj en unas prioridades y en otras no.
 - **El umbral de aviso** es opcional (1 a 100 %) y se propone en 80 % al definir una política nueva.

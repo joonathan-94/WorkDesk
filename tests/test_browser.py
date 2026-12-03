@@ -1138,3 +1138,194 @@ def test_typing_a_title_suggests_readable_articles(seeded, app, live_server, bro
     page.locator("#titulo").fill("no")
     expect(panel).to_be_hidden()
     assert problems.errors == []
+
+
+# --- Confirmaciones en un modal (entrega 8) -------------------------------------------------
+
+
+def _ticket_in_state(app, code: str) -> str:
+    with app.app_context():
+        return db.session.scalar(
+            db.select(Ticket.public_id)
+            .join(Estado, Estado.id == Ticket.estado_id)
+            .where(Estado.codigo == code)
+            .order_by(Ticket.id)
+            .limit(1)
+        )
+
+
+def _confirmation_link(page, ending: str):
+    """El enlace de una acción del ticket; si está en «Más acciones», abre el menú."""
+    link = page.locator(f'a[data-confirm-modal][href$="{ending}"]').first
+
+    if not link.is_visible():
+        page.locator("details.action-menu > summary").click()
+
+    expect(link).to_be_visible()
+
+    return link
+
+
+def test_a_confirmation_opens_in_a_modal_with_its_own_scripts(seeded, app, live_server, browser):
+    number = _ticket_in_state(app, "EN_PROGRESO")
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    visit(page, f"/tickets/{number}")
+    link = _confirmation_link(page, "/status/hold")
+    link.click()
+    modal = page.locator("dialog.confirm-modal")
+
+    expect(modal).to_be_visible()
+    expect(modal.locator(".confirm-modal__title")).to_have_text("Poner en espera")
+    expect(modal.locator(".confirm-modal__subtitle")).to_contain_text(f"#{number}")
+    assert page.url.endswith(f"/tickets/{number}")
+
+    # El script del motivo de espera no estaba en el detalle: llega con la pantalla.
+    text_block = modal.locator("[data-wait-reason-text]")
+    select = modal.locator("[data-wait-reason-select]")
+
+    expect(text_block).to_be_hidden()
+    select.select_option(modal.locator('option[data-allows-text="true"]').first.get_attribute("value"))
+    expect(text_block).to_be_visible()
+
+    # Los `id` del modal no chocan con los del detalle, y las etiquetas los siguen.
+    select_id = select.get_attribute("id")
+
+    assert select_id.startswith("confirm-")
+    assert modal.locator(f'label[for="{select_id}"]').count() == 1
+
+    # Escape cierra sin cambiar nada.
+    page.keyboard.press("Escape")
+    expect(modal).to_be_hidden()
+
+    # «Cancelar» también cierra, sin salir de la página (sin el modal, navegaría al mismo
+    # ticket y la dirección no lo delataría: la marca sí).
+    page.evaluate("() => { window.__samePage = true; }")
+    _confirmation_link(page, "/status/hold").click()
+    expect(modal).to_be_visible()
+    modal.locator("[data-modal-dismiss].btn").click()
+    expect(modal).to_be_hidden()
+    assert page.evaluate("() => window.__samePage === true")
+
+    # Abierto desde «Más acciones», que se cierra al elegir: el foco vuelve al botón del menú.
+    page.locator("details.action-menu > summary").click()
+    page.locator("details.action-menu a[data-confirm-modal]").first.click()
+    expect(modal).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(modal).to_be_hidden()
+    expect(page.locator("details.action-menu > summary")).to_be_focused()
+    assert problems.errors == []
+
+
+def test_a_missing_reason_is_asked_inside_the_modal_and_saving_shows_the_notice(
+    seeded, app, live_server, browser
+):
+    number = _ticket_in_state(app, "RESUELTO")
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    visit(page, f"/tickets/{number}")
+    _confirmation_link(page, "/status/close-exceptional").click()
+    modal = page.locator("dialog.confirm-modal")
+    submit = modal.locator("button[type=submit]")
+
+    expect(modal).to_be_visible()
+    submit.click()
+
+    # El servidor devolvió la pantalla con el error: se ve en el mismo modal.
+    expect(modal.locator(".is-invalid")).to_be_visible()
+    expect(modal.locator(".is-invalid")).to_be_focused()
+    assert page.url.endswith(f"/tickets/{number}")
+
+    field = modal.locator("textarea")
+    field.fill("El solicitante dejó la empresa.")
+    expect(modal.locator("[data-counter-for]")).to_have_text(re.compile(r"^31/"))
+
+    # Un doble clic en el modal también sale una sola vez.
+    sent = []
+    page.on(
+        "request",
+        lambda request: request.method == "POST" and "close-exceptional" in request.url and sent.append(1),
+    )
+
+    with page.expect_navigation():
+        page.evaluate(
+            """() => {
+                const form = document.querySelector("dialog.confirm-modal form");
+                form.requestSubmit();
+                form.requestSubmit();
+            }"""
+        )
+
+    assert len(sent) == 1
+
+    expect(page.locator(".wd-toast")).to_be_visible()
+    expect(page.locator(".ticket-header")).to_contain_text("Cerrado")
+    assert page.url.split("#")[0].endswith(f"/tickets/{number}")
+    assert problems.errors == []
+
+
+def test_the_modal_passes_the_checks_on_a_phone(seeded, app, live_server, browser):
+    number = _ticket_in_state(app, "RESUELTO")
+    page, problems = open_page(browser, live_server)
+    page.set_viewport_size({"width": 375, "height": 800})
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    visit(page, f"/tickets/{number}")
+    _confirmation_link(page, "/status/close-exceptional").click()
+    modal = page.locator("dialog.confirm-modal")
+    expect(modal).to_be_visible()
+    page.evaluate("() => document.getAnimations().forEach((animation) => animation.finish())")
+    box = modal.bounding_box()
+
+    assert box["x"] >= 0 and box["x"] + box["width"] <= 375
+    assert page.evaluate(_OVERFLOW) == []
+    # Los botones van a lo ancho y «Cancelar» abajo.
+    buttons = [modal.locator("button[type=submit]").bounding_box(), modal.locator(".btn[data-modal-dismiss]").bounding_box()]
+
+    assert buttons[0]["width"] > 250 and buttons[1]["y"] > buttons[0]["y"]
+    assert inspect(page) == {}
+    assert problems.errors == []
+
+
+def test_without_javascript_the_link_opens_the_confirmation_screen(seeded, app, live_server, browser):
+    number = _ticket_in_state(app, "EN_PROGRESO")
+    context = browser.new_context(base_url=live_server.url, java_script_enabled=False)
+    page = context.new_page()
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    page.goto(f"/tickets/{number}")
+    link = page.locator('a[data-confirm-modal][href$="/status/hold"]').first
+
+    if not link.is_visible():
+        page.locator("details.action-menu > summary").click()
+
+    link.click()
+    page.wait_for_url(f"**/tickets/{number}/status/hold")
+
+    assert page.locator("form[data-confirm]").is_visible()
+    context.close()
+
+
+def test_after_uploading_with_progress_the_page_keeps_working(seeded, app, live_server, browser):
+    """La subida con progreso reemplazaba el documento a mano y sus scripts no volvían a
+    ejecutarse: las pestañas no se activaban y el aviso no se iba. Ahora se navega a la
+    página a la que manda el servidor."""
+    number = _ticket_numbers(app)["open"]
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    visit(page, f"/tickets/{number}#archivos")
+    form = page.locator("form.file-upload")
+    form.locator(".file-drop__input").set_input_files(
+        {"name": "captura.png", "mimeType": "image/png", "buffer": _png(10, 10)}
+    )
+
+    with page.expect_navigation():
+        form.get_by_role("button", name="Subir").click()
+
+    assert page.url.endswith("#archivos")
+    expect(page.get_by_role("tablist")).to_be_visible()
+    expect(page.locator("#tab-archivos")).to_have_attribute("aria-selected", "true")
+    # Una sola vez: el envío con progreso nunca se repite si ya se guardó.
+    expect(page.locator("#archivos .file-card", has_text="captura.png")).to_have_count(1)
+    toast = page.locator(".wd-toast")
+    expect(toast).to_be_visible()
+    expect(toast).to_be_hidden(timeout=10_000)
+    assert problems.errors == []

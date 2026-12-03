@@ -31,6 +31,7 @@ from .notifications import bp as notifications_bp
 from .query_params import IdConverter
 from .reassignment import bp as reassignment_bp
 from .reports import bp as reports_bp
+from .responses import register_fetch_redirects
 from .security import can_manage_users
 from .security.headers import register_security_headers
 from .security.request_checks import register_request_checks
@@ -98,6 +99,8 @@ def create_app(
     register_commands(app)
     register_error_handlers(app)
     register_security_headers(app)
+    # Lo que el JavaScript propio envía por su cuenta recibe la redirección como dato.
+    register_fetch_redirects(app)
     # Los estáticos llevan la huella de su contenido y se guardan un año (`static_assets.py`).
     register_static_caching(app)
 

@@ -14,6 +14,7 @@
     {{ page_header(info.label, '#' ~ ticket.public_id ~ ' · ' ~ ticket.titulo) }}
 
     <form
+        data-confirm
         class="card form-card"
         method="post"
         action="{{ url_for('tickets.change_ticket_state', public_id=ticket.public_id, action_slug=info.slug) }}"
@@ -161,6 +162,7 @@
             <div class="d-flex justify-content-end gap-2 mt-4">
                 <a
                     class="btn btn-outline-secondary"
+                    data-modal-dismiss
                     href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}"
                 >
                     Cancelar

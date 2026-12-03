@@ -16,6 +16,7 @@
     {{ page_header(heading, item.nombre) }}
 
     <form
+        data-confirm
         class="card form-card"
         method="post"
         action="{{ url_for(screen.deactivate_endpoint if deactivating else screen.activate_endpoint, item_id=item.id) }}"
@@ -52,6 +53,7 @@
 
                 <a
                     class="btn btn-outline-secondary"
+                    data-modal-dismiss
                     href="{{ url_for(screen.list_endpoint) }}"
                 >
                     Cancelar

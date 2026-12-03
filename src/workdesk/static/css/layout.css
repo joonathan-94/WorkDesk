@@ -1895,3 +1895,143 @@ a.hub-card:focus-visible {
 
     font-size: 0.8125rem;
 }
+
+/* --- Confirmaciones en un modal (common/confirm-modal.js) ------------------ */
+
+/* La pantalla de confirmación de siempre, dentro de un cuadro sobre el velo: el título de
+   la pantalla arriba y su formulario debajo, sin el marco de tarjeta. */
+.confirm-modal {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100dvh - 48px);
+    padding: 0;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+    box-shadow: var(--wd-shadow-lg);
+
+    overflow: auto;
+}
+
+.confirm-modal[open] {
+    animation: confirm-modal-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+.confirm-modal::backdrop {
+    background: var(--wd-backdrop);
+
+    opacity: 0.5;
+}
+
+@keyframes confirm-modal-in {
+    from {
+        opacity: 0;
+        translate: 0 8px;
+        scale: 0.98;
+    }
+}
+
+.confirm-modal__header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 20px 24px 12px;
+
+    background: var(--wd-surface);
+}
+
+.confirm-modal__heading {
+    min-width: 0;
+}
+
+.confirm-modal__title {
+    margin: 0;
+
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.confirm-modal__subtitle {
+    margin: 4px 0 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+
+    overflow-wrap: anywhere;
+}
+
+.confirm-modal__header .btn-close {
+    flex: none;
+
+    margin-top: 2px;
+}
+
+.confirm-modal__body {
+    padding: 0 24px 24px;
+}
+
+/* El formulario de la pantalla, sin su tarjeta: el modal ya es el cuadro. */
+.confirm-modal .form-card {
+    max-width: none;
+    margin: 0;
+
+    border: 0;
+
+    background: transparent;
+    box-shadow: none;
+}
+
+.confirm-modal .form-card > .card-body {
+    padding: 0;
+}
+
+/* Los botones, al final y a la derecha, con «Cancelar» siempre primero (las pantallas no
+   los ordenan todas igual); en el celular, a lo ancho y «Cancelar» abajo. */
+.confirm-modal .form-card .d-flex:last-child {
+    justify-content: flex-end;
+}
+
+.confirm-modal .form-card .btn[data-modal-dismiss] {
+    order: -1;
+}
+
+@media (max-width: 575.98px) {
+    .confirm-modal {
+        width: calc(100vw - 16px);
+    }
+
+    .confirm-modal__header {
+        padding: 16px 16px 10px;
+    }
+
+    .confirm-modal__body {
+        padding: 0 16px 16px;
+    }
+
+    .confirm-modal .form-card .d-flex:last-child {
+        flex-direction: column;
+    }
+
+    .confirm-modal .form-card .d-flex:last-child > .btn {
+        width: 100%;
+    }
+
+    .confirm-modal .form-card .btn[data-modal-dismiss] {
+        order: 1;
+    }
+}
+
+/* Mientras el modal carga, el enlace que lo abrió lo dice con el cursor. */
+a[data-confirm-modal][aria-busy="true"] {
+    cursor: progress;
+}

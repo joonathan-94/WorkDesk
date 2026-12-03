@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v090-design
+feature/v090-modals
 ```
 
-Entrega 6 de `v0.9.0`: rediseño visual, archivos y sugerencias de la base de conocimiento (ver «Rediseño, archivos y sugerencias»), que absorbe la antigua entrega 7. **Sin migraciones ni dependencias nuevas.** Las entregas 1 a 5 y la mejora de la barra lateral ya están integradas (PR #78 a #83).
+Entrega 8 de `v0.9.0`: confirmaciones en un modal (ver «Confirmaciones en un modal»). **Sin migraciones ni dependencias nuevas.** Las entregas 1 a 6 (la 6 absorbió la 7) y la mejora de la barra lateral ya están integradas (PR #78 a #84).
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -749,13 +749,24 @@ RNF-057 a RNF-062 y `docs/11` (secciones 32 y 33). **Sin migraciones ni dependen
 - **No se implementó**, con su motivo en `docs/12` (fase 9): editor enriquecido, menciones, respuestas predefinidas y registro de horas (EVO-35 a EVO-37), insignias que cambian el estado con un clic, reutilizar adjuntos de otros tickets, miniaturas en el servidor y vista previa de PDF.
 - **Tests:** 5427. `tests/test_ticket_files.py` (los tipos y sus firmas, la vista previa, el ZIP, la tarjeta y el filtro del solicitante y la línea de tiempo), `tests/test_knowledge_suggestions.py` (visibilidad por rol, palabras, límite, caché y consultas) y, en `test_browser`, el visor, la subida, la cámara, las pestañas, el compositor con el doble envío y el toast, el menú de acciones y las sugerencias. Las 25 mutaciones de la entrega se detectan, salvo una equivalente: quitar la devolución del foco del visor, porque el `<dialog>` nativo ya la hace en Edge (se conserva para Safari).
 
+## Confirmaciones en un modal (entrega 8 de `v0.9.0`)
+
+`docs/11` (22.1) y `docs/10` (33). **Sin migraciones ni dependencias nuevas.**
+
+- **Mejora progresiva sobre las pantallas de siempre** (`static/js/common/confirm-modal.js`): un enlace con `data-confirm-modal` abre en un `<dialog>` el formulario (`data-confirm`) de su pantalla de confirmación, pedida al servidor; no hay una segunda versión. Confirmar envía el mismo formulario: si se guarda, se navega a la página de destino con su aviso; un error (el motivo obligatorio, un conflicto de versión) se muestra en el mismo modal. Sin JavaScript, el enlace abre la pantalla.
+- **Dónde:** 16 pantallas (las acciones de estado, eliminar o quitar en el ticket, marcar duplicado, liberar un bloqueo y las de activar, desactivar, rol, grupos, artículos y el interruptor del SLA) y 31 enlaces. **Siguen siendo pantallas** editar, la prioridad, escalar, la asignación, restablecer una contraseña y la reasignación.
+- **Detalles que importan:** los `id` del modal llevan el prefijo `confirm-` (con sus referencias) para no chocar con los del detalle; los scripts de la pantalla (el motivo de espera) se cargan al abrirla y `char-counter.js` y `wait-reason.js` se preparan sobre el contenido nuevo (evento `wd:content`); Escape, la X, «Cancelar» o el fondo cierran, salvo mientras se envía; el foco vuelve a quien lo abrió.
+- **Las redirecciones como dato** (`responses.py`, `register_fetch_redirects`): con la cabecera `X-WorkDesk-Fetch: 1`, una redirección llega como `{"redirect": "..."}` (sin caché y conservando la cookie, que guarda el aviso) y el script navega a esa página. Si la respuesta llega de otra dirección, nunca se reenvía el formulario.
+- **Un error real de la entrega 6:** la subida con progreso reemplazaba el documento a mano (`document.write`) y los módulos no se vuelven a ejecutar en ese caso: tras subir un archivo, las pestañas no se activaban y el aviso no se iba. Ahora usa las redirecciones como dato y, si el destino es la misma dirección con otra ancla, recarga.
+- **Tests:** 5442. `tests/test_confirm_modals.py` (área `platform`: la redirección como dato, el error que vuelve, y que todo enlace marcado de cada rol lleve a una pantalla que el modal sabe mostrar) y, en `test_browser`, el modal con su script, sus `id`, Escape y «Cancelar»; el error y el guardado con un doble clic; el modal en el celular con la auditoría de accesibilidad; sin JavaScript; y la subida con progreso, que deja la página funcionando y no duplica nada. Las 18 mutaciones se detectan, salvo una equivalente: quitar el `no-store` de la redirección como dato, que las cabeceras de seguridad ya ponen a toda respuesta.
+
 ## Próximo hito
 
 ```text
 v0.9.0 — Calidad visual, responsive y accesibilidad
 ```
 
-En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la revisión previa, los tokens, el color de los estados, la accesibilidad, el responsive y el rediseño (que absorbió la entrega 7, las pestañas) están hechos. Quedan los modales (entrega 8) y el cierre (entrega 9). El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
+En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la revisión previa, los tokens, el color de los estados, la accesibilidad, el responsive y el rediseño (que absorbió la entrega 7, las pestañas) y los modales están hechos. Queda el cierre (entrega 9). El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
 
 Pendiente, sin fase asignada:
 
@@ -2466,6 +2477,7 @@ No mostrar al usuario:
 
 WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /notifications/unread-count`, `POST /tickets/<n>/lock/renew` y `POST /tickets/<n>/lock/release`) y el `401` de la sesión expirada son consultas que hace su propio JavaScript. `docs/10` (secciones 33 y 34) preveía un prefijo `/api/v1/` para cuando formen una interfaz reutilizable; hoy no lo usan y no se renombraron.
 
+- **Las redirecciones como dato** (`responses.py`, `register_fetch_redirects`, desde `v0.9.0`): lo que el JavaScript propio envía con `X-WorkDesk-Fetch: 1` (la subida con progreso, el modal de confirmación) recibe una redirección como `{"redirect": "..."}` y navega a ella (ver «Confirmaciones en un modal»).
 - **Una forma de error** (`responses.py`, `json_error`): `{"ok": false, "error": "<código>", "message": "<texto>"}`, con códigos estables (`session_expired`, `lock_held`, `ticket_closed`) y sin caché. Las respuestas correctas conservan su forma (`{"ok": true}`, `{"ok": true, "released": bool}`, `{"unread": N}` y la de `/health`).
 - **Cabeceras en todas las respuestas** (`security/headers.py`, un único `after_request`; `setdefault`, así que una ruta que fija la suya, como la descarga de un adjunto, manda): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Content-Security-Policy`, `Cross-Origin-Opener-Policy` y `Cross-Origin-Resource-Policy` (`same-origin`), `Permissions-Policy` (sin cámara, micrófono, ubicación, pagos ni USB), `X-Permitted-Cross-Domain-Policies: none` y `Cache-Control: no-store` en todo lo que no sea un archivo estático. `Strict-Transport-Security` solo con `SESSION_COOKIE_SECURE=true`.
 - **La política de contenido** (`default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' data:`, `frame-ancestors 'none'`...) no admite nada en línea: cada script es un archivo propio cargado como módulo y, desde la revisión previa a `v0.9.0`, ninguna plantilla tiene un `style=` (el largo de una barra es una clase de `sizes.css`). La descarga de un adjunto lleva su propia política, `default-src 'none'; sandbox`. `tests/test_frontend_conventions.py` y los tests de navegador lo vigilan.
@@ -2627,7 +2639,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5427 tests (unos 6 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5442 tests (unos 6 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

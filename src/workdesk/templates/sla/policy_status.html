@@ -16,6 +16,7 @@
     {{ page_header(heading) }}
 
     <form
+        data-confirm
         class="card form-card"
         method="post"
         action="{{ url_for('sla.policy_deactivate' if deactivating else 'sla.policy_activate', priority_id=priority.id) }}"
@@ -56,6 +57,7 @@
 
                 <a
                     class="btn btn-outline-secondary"
+                    data-modal-dismiss
                     href="{{ url_for('sla.index') }}"
                 >
                     Cancelar
