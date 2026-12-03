@@ -1087,3 +1087,108 @@
 .ticket-card:hover {
     box-shadow: var(--wd-shadow-md);
 }
+
+/* --- Sugerencias de la base de conocimiento al crear un ticket (EVO-01) -------- */
+
+.kb-suggest {
+    margin: -4px 0 1rem;
+    padding: 14px 16px;
+
+    border: 1px solid var(--wd-tone-blue-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-tone-blue-subtle);
+
+    animation: wd-toast-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+.kb-suggest[hidden] {
+    display: none;
+}
+
+.kb-suggest__title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    margin: 0;
+
+    color: var(--wd-tone-blue-text);
+
+    font-size: 0.9375rem;
+    font-weight: 650;
+}
+
+.kb-suggest__hint {
+    margin: 2px 0 10px;
+
+    color: var(--wd-tone-blue-text);
+
+    font-size: 0.8125rem;
+}
+
+.kb-suggest__list {
+    display: grid;
+    gap: 6px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.kb-suggest__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 9px 12px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+
+    text-decoration: none;
+
+    transition:
+        border-color var(--wd-duration-fast) ease,
+        box-shadow var(--wd-duration-fast) ease;
+}
+
+.kb-suggest__item:hover {
+    border-color: var(--wd-primary);
+
+    color: var(--wd-text-primary);
+    box-shadow: var(--wd-shadow-sm);
+}
+
+.kb-suggest__item > .bi:first-child {
+    color: var(--wd-primary);
+}
+
+.kb-suggest__item > span {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+
+    min-width: 0;
+}
+
+.kb-suggest__name {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.kb-suggest__meta {
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+}
+
+.kb-suggest__external {
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}

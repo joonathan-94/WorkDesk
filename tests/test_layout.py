@@ -313,6 +313,7 @@ def test_layout_loads_bootstrap_and_the_theme_from_the_local_server(
         "/static/vendor/bootstrap-icons/font/bootstrap-icons.min.css",
         "/static/css/theme.css",
         "/static/css/layout.css",
+        "/static/css/components.css",
     ):
         assert asset in content
 
@@ -355,6 +356,46 @@ def test_hub_shows_every_documented_section(
 
         for card in section.cards:
             assert card.title in content
+
+
+def test_every_hub_screen_shows_the_path_back_to_administration(
+    app,
+    client,
+    seeded_catalogs,
+    make_user,
+):
+    """Toda pantalla a la que se llega desde el hub muestra «Administración / …» (docs/11):
+    Usuarios y Auditoría no la tenían (cierre de `v0.9.0`)."""
+    login(client, make_user("ADMINISTRADOR"))
+
+    with app.test_request_context():
+        admin = url_for("admin.index")
+        urls = {
+            card.title: url_for(card.endpoint, **card.url_args)
+            for section in HUB_SECTIONS
+            for card in section.cards
+            if card.endpoint
+        }
+
+    for title, url in urls.items():
+        content = client.get(url).get_data(as_text=True)
+        nav = re.search(r'<nav aria-label="Ruta de navegación">(.*?)</nav>', content, re.DOTALL)
+
+        assert nav, title
+        assert f'href="{admin}"' in nav.group(1), title
+
+
+def test_a_path_with_only_the_current_screen_is_not_drawn(client, seeded_roles, make_user):
+    """El Supervisor llega a «Grupos» desde su menú: una ruta con solo «Grupos» encima del
+    título «Grupos» no dice nada. El Administrador, que llega desde el hub, sí la tiene."""
+    supervisor = page(client, make_user, "SUPERVISOR", "/groups")
+
+    assert 'aria-label="Ruta de navegación"' not in supervisor
+
+    client.post("/logout")
+    administrator = page(client, make_user, "ADMINISTRADOR", "/groups")
+
+    assert 'aria-label="Ruta de navegación"' in administrator
 
 
 def test_hub_links_only_the_implemented_sections(

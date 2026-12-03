@@ -1164,7 +1164,7 @@ La configuración no podrá:
 
 Los seis estados base deben permanecer.
 
-**Implementación (`v0.4.0`, entrega 12, RN-164).** La pantalla de Estados y transiciones (UI-021) cubre de esta lista el nombre visible, la descripción y las transiciones permitidas; el color y el orden visual quedan para el pulido visual (`v0.9.0`). Las transiciones se habilitan y deshabilitan una a una, con dos protecciones: no se pueden deshabilitar las **esenciales** (la asignación, la validación del solicitante, el cierre excepcional, el cierre automático y la reapertura) ni las que dejarían algún estado inalcanzable desde `Nuevo` avanzando o sin camino hasta `Cerrado`. Lo configurado se aplica de inmediato a todos los tickets, porque el motor de estados lee la tabla en cada acción; los tickets que ya están en un estado no cambian.
+**Implementación (`v0.4.0`, entrega 12, RN-164).** La pantalla de Estados y transiciones (UI-021) cubre de esta lista el nombre visible, la descripción y las transiciones permitidas; el color y el orden visual quedaban para el pulido visual: en `v0.9.0` cada estado recibió un tono que elige el Administrador (RN-164) y el orden quedó fijo, el del ciclo de vida. Las transiciones se habilitan y deshabilitan una a una, con dos protecciones: no se pueden deshabilitar las **esenciales** (la asignación, la validación del solicitante, el cierre excepcional, el cierre automático y la reapertura) ni las que dejarían algún estado inalcanzable desde `Nuevo` avanzando o sin camino hasta `Cerrado`. Lo configurado se aplica de inmediato a todos los tickets, porque el motor de estados lee la tabla en cada acción; los tickets que ya están en un estado no cambian.
 
 ---
 

@@ -1,9 +1,15 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import status_badges %}
+{% from "_ui_macros.html" import breadcrumb, status_badges %}
 
 {% block title %}{{ user.nombre }} {{ user.apellido }}{% endblock %}
 
 {% block content %}
+    {{ breadcrumb([
+        ("Administración", url_for('admin.index')),
+        ("Usuarios", url_for('users.list_users_page')),
+        (user.nombre ~ " " ~ user.apellido, None),
+    ]) }}
+
     <header class="page-header">
         <div>
             <h1 class="page-title">

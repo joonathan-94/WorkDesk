@@ -1150,6 +1150,8 @@ Usar para:
 
 Debe permitir conservar contexto de la página actual.
 
+**Decisión (`v0.9.0`): no se usa.** La asignación tiene tres formularios (asignar, quitar y el grupo) y un panel lateral los apretaría sin ganar contexto; «Más filtros» del listado ya se pliega en la misma página (`<details>`). Las acciones que sí ganan con no salir de la página son las confirmaciones, y van en un modal (sección 22.1).
+
 ---
 
 # 23. Feedback
@@ -1177,6 +1179,8 @@ Ejemplo:
 Los errores importantes pueden permanecer hasta cierre manual.
 
 Información crítica no debe depender exclusivamente de un toast.
+
+**Implementación (`v0.9.0`, entrega 6).** Solo los avisos de **éxito** son toasts (`common/toasts.js`), **abajo a la derecha** y durante **6 segundos** (si hay varios, se van uno tras otro), en una región `aria-live`, con su cruz para cerrarlos antes. Abajo, y no arriba como preveía este diseño, para no tapar la barra superior (la campana, el menú de la cuenta) ni las acciones de la cabecera de la página, que es donde la persona mira justo después de guardar. Los errores, las advertencias y la información siguen **dentro de la página**, hasta que la persona los cierre: hay que leerlos con calma. Sin JavaScript, el toast se queda hasta cerrarlo.
 
 ---
 
@@ -1229,6 +1233,8 @@ Ejemplo:
 [ ⟳ Guardando... ]
 ```
 
+**Implementación (`v0.9.0`).** Sin *skeletons*: las páginas llegan completas del servidor y no hay nada que se cargue después, así que no habría qué esperar (decisión de la fase, `12_roadmap.md`). El indicador es el del botón que se pulsó (`common/submit-feedback.js`): un spinner pequeño y su texto («Guardando…», «Publicando…», «Entrando…», o «Procesando…» si la pantalla no dice otro), que además impide el doble envío. Las subidas de archivos muestran una barra con el progreso real.
+
 ---
 
 # 26. Adjuntos
@@ -1246,6 +1252,8 @@ Adjuntar archivo
 ```
 
 Nunca depender exclusivamente de drag & drop.
+
+**Implementación (`v0.9.0`, entrega 6; sección 41.2).** Un solo componente en «Crear ticket», el compositor y la pestaña Archivos (macro `file_drop`): arrastrar y soltar o **Elegir archivos**, la lista de lo elegido con su tamaño y **Quitar**, la comprobación del tipo y el tamaño antes de enviar, el progreso real y, en pantallas táctiles, **Tomar foto**. Envuelve el campo nativo: sin JavaScript se elige como siempre.
 
 Un archivo agregado puede mostrarse:
 
@@ -1923,7 +1931,7 @@ Resumen simplificado:
 **Cambios de estado (`v0.4.0`, entrega 3)** — reglas en `docs/06` (RN-156):
 
 - **Acciones:** el personal ve en la cabecera un botón primario por cada cambio de estado válido desde el estado actual (**Iniciar trabajo**, **Poner en espera** o **Reactivar**; uno o dos como máximo). El Solicitante no ve ninguno. En tickets `Resuelto` o `Cerrado` no se ofrece ninguno todavía.
-- **Pantalla separada** (no modal, como Editar y Cambiar prioridad, para que funcione sin JavaScript; desde `v0.9.0`, con JavaScript se abre en un modal, sección 22.1), con la ruta de navegación "Tickets / #N / {acción}": muestra el estado actual y el de destino, una frase que explica el efecto y el botón de la acción. Los docs prefieren modales para las acciones de alto impacto: se añadirán como mejora progresiva en la fase de pulido visual, reutilizando las mismas rutas.
+- **Pantalla separada** (no modal, como Editar y Cambiar prioridad, para que funcione sin JavaScript; desde `v0.9.0`, con JavaScript se abre en un modal, sección 22.1), con la ruta de navegación "Tickets / #N / {acción}": muestra el estado actual y el de destino, una frase que explica el efecto y el botón de la acción. Los docs prefieren modales para las acciones de alto impacto: se añadieron en `v0.9.0` como mejora progresiva, reutilizando las mismas rutas (sección 22.1).
 - **Poner en espera:** añade el selector "Motivo de espera" (opcional, con "Sin motivo" y los motivos activos) y una explicación libre con contador que solo se muestra, con JavaScript, al elegir un motivo que admita texto libre.
 - **Historial:** el evento "Estado cambiado" muestra `Estado: «a» → «b»` a todos los roles. El personal ve además `Motivo de espera: …` y `Motivo: …` (el texto libre).
 - **Avisos:** "El ticket #N pasó a «Estado»." y, si la acción ya no corresponde, "Esta acción no está disponible para el estado actual del ticket.".
@@ -1947,7 +1955,7 @@ Resumen simplificado:
 
 **Comentarios y notas internas (`v0.4.0`, entrega 7)** — reglas en `docs/06` (RN-159):
 
-- **Tarjeta «Actividad (n)»** en el detalle, entre la descripción y el historial (las pestañas Actividad / Archivos / Historial del diseño llegarán junto con los adjuntos, para no reescribir el detalle dos veces). El número cuenta solo lo que el usuario puede ver. Cada comentario muestra un avatar con las iniciales, el nombre, el rol, la fecha, «(editado)» si corresponde y el texto (se conservan los saltos de línea y se escapa el HTML).
+- **Tarjeta «Actividad (n)»** en el detalle, entre la descripción y el historial (desde `v0.9.0` es la pestaña **Conversación**, sección 41.2). El número cuenta solo lo que el usuario puede ver. Cada comentario muestra un avatar con las iniciales, el nombre, el rol, la fecha, «(editado)» si corresponde y el texto (se conservan los saltos de línea y se escapa el HTML).
 - **Nota interna:** fondo morado muy suave, acento morado, el texto `NOTA INTERNA` con un icono y «Solo visible para soporte» (UI-21.1). Usa los tokens `--wd-purple` y `--wd-purple-soft` (nuevos en `app.css`). El Solicitante nunca la recibe.
 - **Formulario en línea** bajo la lista (los comentarios son *inline*, sección 4.2): el personal elige **Comentario público** (por defecto) o **Nota interna**, con su explicación; el Solicitante solo escribe comentarios públicos y no ve el selector. Texto obligatorio con contador de 5000 caracteres y botón **Publicar**. Si no pasa la validación se vuelve al detalle con los errores y lo escrito. En un ticket cerrado se sustituye por «Un ticket cerrado no admite comentarios nuevos.».
 - **Editar y eliminar:** enlaces bajo cada comentario, solo para quien puede (el autor dentro del plazo; Supervisor y Administrador siempre) y mientras el ticket esté abierto. **Editar** abre una pantalla con el texto actual (el tipo no cambia); **Eliminar** abre una confirmación con el texto y el aviso de que dejará de mostrarse a todas las personas.
@@ -1959,7 +1967,7 @@ Resumen simplificado:
 - **Formulario de comentarios:** añade **Adjuntar archivos (opcional)**; los archivos heredan la visibilidad del comentario (los de una nota interna no los ve el Solicitante). Si un archivo no es válido no se guarda nada y se vuelve al detalle con el texto escrito.
 - **Eliminar** abre una confirmación aparte. En un ticket cerrado la tarjeta dice «Un ticket cerrado no admite archivos nuevos.» (se pueden seguir descargando).
 - **Historial:** `Archivo adjuntado` y `Archivo eliminado` con el nombre; los de un archivo de nota interna solo los ve el personal.
-- Las pestañas Actividad / Archivos / Historial del diseño siguen pendientes (hoy son tarjetas apiladas).
+- Las pestañas del diseño llegaron en `v0.9.0` (entrega 6): **Conversación**, **Archivos** e **Historial** (sección 41.2).
 - **Resolución y cierre (`v0.4.0`, entrega 9).** La cabecera muestra los botones de estado que el usuario puede ejecutar ahora (principales: Iniciar, Poner en espera, Reactivar y Resolver; secundarios: Cerrar ticket, Cierre excepcional y Reabrir ticket). Cada uno abre su pantalla de confirmación. Una tarjeta **Resolución** muestra la explicación de la solución y el resumen indica **Resuelto** y **Cerrado** (con su motivo).
 - **Relaciones (`v0.4.0`, entrega 10).** Solo el personal ve una tarjeta **Relaciones (n)** con los tickets relacionados, sus duplicados o aquel del que el ticket es duplicado (con número enlazado, título y estado) y el enlace **Gestionar**, que abre la pantalla de relaciones: la lista con **Quitar**, el formulario para relacionar con otro ticket por su número y el acceso a **Marcar como duplicado**, una pantalla de confirmación que explica que el ticket se cerrará con el motivo «Duplicado». El Solicitante no ve ni la tarjeta ni las pantallas; solo ve que su ticket se cerró como duplicado. La pestaña Relaciones del diseño sigue pendiente (hoy es una tarjeta).
 - **Bloqueo de edición (`v0.4.0`, entrega 11).** Las pantallas de editar y de cambiar la prioridad avisan, bajo el encabezado, de que el ticket queda reservado mientras están abiertas. Si otra persona está editando, en su lugar se muestra una pantalla de solo lectura con un aviso azul («X está editando este ticket»), desde cuándo y hasta cuándo como máximo, los datos actuales y los botones «Volver a intentar» y «Volver al ticket». El detalle muestra ese mismo aviso al personal que podría editar. Si el bloqueo se pierde con la pantalla abierta, un aviso rojo explica que no podrá guardar y desactiva el botón de guardar.

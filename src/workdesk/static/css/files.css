@@ -1,0 +1,444 @@
+/*
+ * Archivos de un ticket: la subida (macro `file_drop`, common/file-drop.js) y el visor de
+ * imágenes (common/image-viewer.js). Solo la cargan las pantallas que los usan: el detalle
+ * del ticket y «Crear ticket». Solo tokens --wd-*.
+ */
+
+/* --- Subir archivos (macro file_drop) ------------------------------------ */
+
+/* Sin JavaScript: el campo de archivos nativo. Con él (`.is-enhanced`): una zona punteada
+   donde soltar, con su botón, y la lista de los elegidos. */
+.file-drop {
+    margin-bottom: 1rem;
+}
+
+.file-drop__prompt,
+.file-drop__actions {
+    display: none;
+}
+
+.file-drop.is-enhanced .file-drop__zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    padding: 20px 16px;
+
+    border: 1.5px dashed var(--wd-border-control);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
+
+    text-align: center;
+
+    transition:
+        border-color var(--wd-duration-fast) ease,
+        background-color var(--wd-duration-fast) ease;
+}
+
+.file-drop.is-enhanced .file-drop__input {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+
+    pointer-events: none;
+}
+
+.file-drop.is-enhanced .file-drop__prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+}
+
+.file-drop.is-enhanced .file-drop__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.file-drop__icon {
+    color: var(--wd-primary);
+
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+/* El campo real recibe el foco del teclado: la zona lo muestra. */
+.file-drop.is-enhanced .file-drop__zone:focus-within {
+    border-color: var(--wd-focus-ring);
+}
+
+.file-drop.is-dragover .file-drop__zone {
+    border-color: var(--wd-primary);
+
+    background: var(--wd-primary-soft);
+}
+
+/* «Tomar foto»: solo en pantallas táctiles (un celular o una tableta). */
+.file-drop__camera {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .file-drop.is-enhanced .file-drop__camera {
+        display: inline-flex;
+    }
+
+    /* En el celular no se arrastra: «elígelos» basta. */
+    .file-drop__drag-text {
+        display: none;
+    }
+}
+
+.file-drop__error {
+    margin-top: 8px;
+
+    color: var(--wd-danger-text);
+
+    font-size: 0.8125rem;
+}
+
+.file-drop__list {
+    display: grid;
+    gap: 6px;
+
+    margin: 10px 0 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.file-drop__list:empty {
+    display: none;
+}
+
+.file-drop__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 6px 6px 6px 12px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-surface);
+
+    font-size: 0.875rem;
+
+    animation: wd-toast-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+.file-drop__item-icon {
+    color: var(--wd-primary);
+}
+
+.file-drop__item-name {
+    flex: 1 1 auto;
+
+    min-width: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-drop__item-size {
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.file-drop__remove {
+    --bs-btn-color: var(--wd-danger-text);
+    --bs-btn-hover-color: var(--wd-danger-hover);
+
+    text-decoration: none;
+}
+
+.file-drop__progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 10px;
+}
+
+.file-drop__progress[hidden] {
+    display: none;
+}
+
+.file-drop__progress .progress {
+    flex: 1 1 auto;
+
+    height: 8px;
+}
+
+.file-drop__progress .progress-bar {
+    width: 0;
+
+    background: var(--wd-primary);
+
+    transition: width var(--wd-duration-fast) linear;
+}
+
+.file-drop__progress-text {
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* --- Visor de imágenes (common/image-viewer.js) -------------------------- */
+
+/* A pantalla completa, sobre el velo oscuro: la barra con el nombre y las herramientas
+   arriba, la imagen en el centro y la tira de miniaturas abajo. */
+.viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+    color: var(--wd-sidebar-text-strong);
+
+    overflow: hidden;
+}
+
+.viewer[open] {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+
+    animation: viewer-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+.viewer::backdrop {
+    background: var(--wd-sidebar-bg);
+
+    opacity: 0.94;
+}
+
+@keyframes viewer-in {
+    from {
+        opacity: 0;
+        scale: 0.98;
+    }
+}
+
+.viewer__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+
+    padding: 12px 16px;
+}
+
+.viewer__info {
+    min-width: 0;
+}
+
+.viewer__name {
+    margin: 0;
+
+    font-weight: 600;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.viewer__meta {
+    margin: 0;
+
+    color: var(--wd-on-brand-muted);
+
+    font-size: 0.8125rem;
+}
+
+.viewer__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.viewer__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    border: 1px solid var(--wd-sidebar-separator);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-sidebar-hover-bg);
+    color: var(--wd-sidebar-text-strong);
+
+    font-size: 1.05rem;
+    text-decoration: none;
+
+    transition: background-color var(--wd-duration-fast) ease;
+}
+
+.viewer__button:hover {
+    background: var(--wd-sidebar-active-bg);
+    color: var(--wd-sidebar-text-strong);
+}
+
+.viewer__button:focus-visible {
+    outline: 2px solid var(--wd-sidebar-focus);
+    outline-offset: 2px;
+}
+
+.viewer__stage {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 0;
+
+    overflow: hidden;
+
+    touch-action: none;
+    cursor: zoom-in;
+}
+
+.viewer.is-zoomed .viewer__stage {
+    cursor: grab;
+}
+
+.viewer.is-zoomed .viewer__stage:active {
+    cursor: grabbing;
+}
+
+.viewer__image {
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 16px);
+
+    border-radius: var(--wd-radius-sm);
+
+    box-shadow: var(--wd-shadow-lg);
+
+    transform-origin: center;
+
+    user-select: none;
+}
+
+.viewer__image.is-settling {
+    transition: transform var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+.viewer__nav {
+    position: absolute;
+    top: 50%;
+
+    display: none;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: 50%;
+
+    translate: 0 -50%;
+}
+
+.viewer.has-many .viewer__nav {
+    display: inline-flex;
+}
+
+.viewer__nav--previous {
+    left: 16px;
+}
+
+.viewer__nav--next {
+    right: 16px;
+}
+
+.viewer__strip {
+    display: none;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 12px 16px 16px;
+
+    overflow-x: auto;
+}
+
+.viewer.has-many .viewer__strip {
+    display: flex;
+}
+
+.viewer__thumb {
+    flex: 0 0 auto;
+
+    width: 64px;
+    height: 48px;
+    padding: 0;
+
+    border: 2px solid transparent;
+    border-radius: var(--wd-radius-sm);
+
+    background: var(--wd-sidebar-hover-bg);
+
+    overflow: hidden;
+
+    opacity: 0.6;
+
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        border-color var(--wd-duration-fast) ease;
+}
+
+.viewer__thumb img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.viewer__thumb:hover,
+.viewer__thumb[aria-current="true"] {
+    opacity: 1;
+}
+
+.viewer__thumb[aria-current="true"] {
+    border-color: var(--wd-sidebar-active-accent);
+}
+
+.viewer__thumb:focus-visible {
+    outline: 2px solid var(--wd-sidebar-focus);
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .viewer__button {
+        width: 36px;
+        height: 36px;
+    }
+
+    .viewer__nav {
+        display: none !important;
+    }
+}

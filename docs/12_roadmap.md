@@ -1012,7 +1012,7 @@ Todos los criterios se cumplen. Además de lo previsto, la fase cierra con el bl
 - **`v0.5.0`:** el cierre automático por inactividad (la transición `AUTO_CIERRE` y el motivo `INACTIVIDAD` existían desde `v0.4.0` y el planificador de la entrega 8 los usa), el SLA con su calendario laboral y las notificaciones internas, entre ellas las que avisan a los técnicos cuando el Solicitante comenta (RF-068). Mientras tanto, un ticket resuelto sin solicitante solo lo cierra el Supervisor o el Administrador (cierre excepcional).
 - **`v0.6.0`:** la reasignación masiva y la carga de trabajo (ver la fase 6).
 - **`v0.7.0`:** los parámetros que hoy son variables de entorno (plazo de edición de comentarios, plazo de reapertura, límites de los adjuntos y tiempos del bloqueo de edición) pasan a la configuración administrable.
-- **`v0.9.0`:** las pestañas del detalle (Actividad, Archivos, Historial y Relaciones; hoy son tarjetas apiladas), los modales y paneles laterales como mejora progresiva, y el color y el orden de los estados (RF-118).
+- **`v0.9.0`:** las pestañas del detalle, los modales y paneles laterales como mejora progresiva, y el color y el orden de los estados (RF-118). Hecho en la fase 9: las pestañas son Conversación, Archivos e Historial (Relaciones quedó en la columna lateral), las confirmaciones van en un modal, el panel lateral se descartó, cada estado tiene un tono y el orden quedó fijo.
 - **`v0.7.0`:** la advertencia de posibles tickets duplicados al crear uno (RF-061), junto a la base de conocimiento, que comparte la búsqueda.
 - **Sin fase asignada todavía:** los adjuntos desde el formulario de creación; las columnas de impacto y urgencia, cuando existan sus catálogos; y la liberación manual de un bloqueo de edición por el Supervisor o el Administrador.
 - **Después del MVP:** la actualización en tiempo real de quién edita un ticket (sección 32), la vista previa de imágenes y la eliminación física de archivos con sus políticas de retención.
@@ -1515,7 +1515,7 @@ Aunque el Design System debe aplicarse durante todo el proyecto, esta fase reali
 6. **Rediseño, archivos y sugerencias** ✓: una pasada visual sobre todo el sistema (superficies blancas, sombras y radios por escala, cabeceras, tablas, insignias con punto, barra lateral, login en dos columnas), los avisos de éxito como toast, «Guardando…» sin doble envío y la transición entre páginas. El detalle del ticket pasa a pestañas (Conversación, Archivos e Historial), con un compositor que se tiñe en la nota interna, la tarjeta del solicitante y la línea de tiempo. Los archivos admiten comprimidos y WebP, se suben arrastrando (y con la cámara en el celular) con progreso real, las imágenes se ven en un visor propio y se descargan todos en un ZIP. La base de conocimiento se rediseña y sus artículos se sugieren al escribir el título de un ticket (EVO-01). Absorbe la antigua entrega 7. Sin migraciones ni dependencias.
 7. ~~Pestañas del detalle del ticket~~: absorbida por la entrega 6.
 8. **Confirmaciones en un modal** ✓, como mejora progresiva: el modal muestra la pantalla de confirmación de siempre y envía su mismo formulario; los errores se ven en el mismo modal. De paso se corrigió la subida con progreso de la entrega 6, que dejaba la página sin JavaScript. Sin migraciones ni dependencias.
-9. **Cierre de la fase.**
+9. **Cierre de la fase** ✓: revisión de toda la fase (ver «Cierre de la fase»). La hoja de estilos principal partida en estructura, componentes y archivos; el CSS sin uso fuera; la ruta de navegación coherente en toda la administración; la documentación alineada con lo construido; escala con unos 20 000 tickets y 5000 artículos. Sin migraciones.
 
 ### Decisiones de la fase
 
@@ -1587,6 +1587,12 @@ Pedida antes de la entrega 4. El logotipo abierto se veía chico (el isotipo, m�
 - **Tablas:** tarjetas en el móvil, columnas secundarias ocultas entre 768 y 1199 px.
 - **Estado vacío** común y **búsqueda** en el móvil.
 
+### Rediseño, archivos y sugerencias (entrega 6)
+
+- **Pedida después de recorrer el sistema con los cuatro roles:** funcionaba bien, pero se veía básico. El encargo fue que se sintiera como un producto terminado sin dejar de ser serio, y sin nada externo (ni fuentes, ni librerías, ni descargas).
+- **Absorbió la entrega 7** (las pestañas del detalle) e incorporó **EVO-01** al MVP (RN-185, RF-135). El detalle está en `docs/11` (41.2).
+- **Lo que se decidió no hacer,** con su motivo, está en «Decisiones de la fase».
+
 ### Confirmaciones en un modal (entrega 8)
 
 - **Una sola versión de cada confirmación:** el modal pide al servidor la pantalla de siempre y muestra su formulario. Dieciséis pantallas llevan la marca `data-confirm` y treinta y un enlaces, `data-confirm-modal`; un test recorre cada enlace marcado con datos de demostración y exige que su pantalla sea una que el modal sepa mostrar.
@@ -1594,7 +1600,42 @@ Pedida antes de la entrega 4. El logotipo abierto se veía chico (el isotipo, m�
 - **Un error de la entrega 6, encontrado al diseñar esto:** la subida con progreso reemplazaba el documento a mano y los scripts (módulos) no vuelven a ejecutarse en ese caso: tras subir un archivo, las pestañas no se activaban y el aviso no se iba. Ahora usa el mismo mecanismo que el modal.
 - **Siguen siendo pantallas** editar, la prioridad, escalar, la asignación, restablecer una contraseña y la reasignación (`docs/11`, 22.1).
 
+### Cierre de la fase (entrega 9)
+
+Se revisó toda la fase midiendo antes de cambiar, buscando las interacciones entre las piezas nuevas, recorriendo las pantallas con capturas y comparando la documentación con el código.
+
+- **La hoja de estilos principal, partida:** `layout.css` (más de 2000 líneas) quedó en la estructura de la aplicación; los componentes de cualquier pantalla pasaron a `components.css` y la subida de archivos y el visor a `files.css`, que solo cargan el detalle y «Crear ticket». Las 379 reglas son idénticas antes y después, comparadas una a una.
+- **CSS sin uso:** tres restos del rediseño, quitados.
+- **La navegación, coherente:** Usuarios y Auditoría ganaron la ruta «Administración / …» de las demás pantallas del área (un test lo exige a toda pantalla del hub), y una ruta de un solo elemento ya no se dibuja.
+- **Documentación contra código:** los avisos (abajo a la derecha, 6 segundos, solo el éxito), los *skeletons* y el panel lateral descartados, y siete notas de fases anteriores que daban por pendiente lo que esta fase hizo.
+- **Escala:** con unos 20 000 tickets y 5000 artículos, 437 pantallas sin un error (mediana 11 ms, p95 137 ms). El detalle del ticket con pestañas y la tarjeta del solicitante tarda unos 28 ms; las sugerencias, de 6 a 11 ms. Nada pidió un índice.
+- **Interacciones comprobadas:**
+  - el modal con la sesión vencida lleva al inicio de sesión;
+  - una acción que ya no corresponde lleva al ticket con su aviso;
+  - un envío rechazado (también por CSRF) se repite de la forma normal, y es seguro porque no guardó nada;
+  - lo que ya se guardó nunca se reenvía;
+  - las imágenes del visor y las sugerencias pasan por los mismos permisos y límites de sesión que cualquier pantalla.
+
+#### Matriz de trazabilidad
+
+| Requisito | Estado | Dónde | Pruebas |
+| --- | --- | --- | --- |
+| RNF-049 diseño responsive | Hecho: cada pantalla a 375, 768 y 992 px sin desplazamiento lateral, tablas como tarjetas | `components.css`, `table-stack.js` | `test_browser` (cada pantalla, cada rol) |
+| RNF-050 navegadores modernos | Probado en Edge; cada función nueva revisada para Chrome, Firefox y Safari | `docs/12` (este cierre) | `test_browser` |
+| RNF-053 consistencia de interfaz | Hecho: tokens, componentes comunes, ruta de navegación en la administración | `app.css`, `theme.css`, `_ui_macros.html` | `test_frontend_conventions`, `test_layout` |
+| RNF-054 retroalimentación · RNF-056 indicadores de carga | Hecho: avisos emergentes, «Guardando…» sin doble envío, progreso de las subidas | `toasts.js`, `submit-feedback.js`, `file-drop.js` | `test_browser` |
+| RNF-055 confirmaciones | Hecho: pantallas de confirmación, en un modal con JavaScript | `confirm-modal.js`, `responses.py` | `test_confirm_modals`, `test_browser` |
+| RNF-057 a RNF-062 accesibilidad (AA, contraste, teclado, formularios, foco, mensajes) | Hecho y auditado en cada pantalla | `accessibility_audit.js` | `test_browser`, `test_contrast`, `test_form_accessibility` |
+| RF-118 configuración de estados · RN-164 | Hecho: nombre, descripción, tono y transiciones; el orden queda fijo (decisión de la fase) | `catalogs/flow.py`, `/admin/states` | `test_state_tones`, `test_states_admin` |
+| RF-072 a RF-076 archivos · RN-160 | Ampliado: tipos comprimidos y WebP, vista previa de imágenes, descargar todo | `tickets/storage.py`, `tickets/attachments.py` | `test_ticket_files`, `test_ticket_attachments` |
+| RF-135 sugerencias al crear un ticket · RN-185 (EVO-01) | Hecho | `knowledge/queries.py`, `/knowledge/suggest` | `test_knowledge_suggestions`, `test_browser` |
+| Tema oscuro preparado (`docs/11`, 41.1) | Hecho: todo color es un token, también los de Bootstrap; el tema en sí, después del MVP | `app.css`, `theme.css` | `test_frontend_conventions`, ensayo en `test_browser` |
+
+**Queda fuera de la fase,** con su destino: el tema oscuro (preparado; después del MVP), la vista previa de PDF (no funciona dentro de un marco aislado), las menciones, las respuestas predefinidas y el registro de horas (EVO-35 a EVO-37) y las pruebas automáticas en Firefox y Safari (exigirían descargar esos navegadores; se revisaron las funciones usadas).
+
 ### Revisar
+
+Todo revisado en las entregas de la fase y en su cierre (con capturas de cada pantalla en escritorio y celular):
 
 - consistencia con mockups;
 - sidebar;
@@ -1632,6 +1673,8 @@ Desde ahora, toda pantalla nueva usa tokens (`docs/11`, sección 41.1).
 ### Criterio de salida
 
 Las pantallas principales se ven y comportan de forma consistente con `11_diseno_de_pantallas.md`.
+
+**Cumplido.** Donde la implementación se aparta del diseño (los avisos abajo y no arriba, sin *skeletons* ni panel lateral, el orden fijo de los estados) quedó la decisión y su motivo en `docs/11`.
 
 ---
 

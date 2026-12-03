@@ -11,7 +11,7 @@
         ("Base de conocimiento", None),
     ]) }}
 
-    {% call page_header("Base de conocimiento del ticket", ticket.titulo) %}
+    {% call page_header("Base de conocimiento del ticket", '#' ~ ticket.public_id ~ ' · ' ~ ticket.titulo) %}
         {% if ticket.resolucion %}
             <a class="btn btn-primary" href="{{ url_for('knowledge.new_article', ticket=ticket.public_id) }}">
                 <i class="bi bi-journal-plus me-1" aria-hidden="true"></i>

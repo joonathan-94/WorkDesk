@@ -4,6 +4,18 @@
 
 {% block title %}Crear ticket{% endblock %}
 
+{# Las sugerencias de la base de conocimiento son de ticket.css; la subida, de files.css. #}
+{% block styles %}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/ticket.css') }}"
+    >
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/files.css') }}"
+    >
+{% endblock %}
+
 {% block content %}
     {{ page_header(
         "Crear ticket",

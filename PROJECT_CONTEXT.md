@@ -59,17 +59,17 @@ Esa evolución futura no debe introducir complejidad prematura en el MVP actual.
 ## Versión estable
 
 ```text
-v0.8.0 — Reportes, auditoría y backups
+v0.9.0 — Calidad visual, responsive y accesibilidad
 ```
 
-La versión `v0.8.0` está:
+La versión `v0.9.0` está:
 
 - implementada;
-- testeada (5188 tests al cerrarla);
+- testeada (5447 tests al cerrarla);
 - documentada;
-- mergeada en `main` (PR #66 a #77).
+- mergeada en `main` (PR #78 a #86).
 
-Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento` y `v0.8.0` están etiquetadas.
+Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups` y `v0.9.0` están etiquetadas.
 
 ## Rama estable
 
@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v090-modals
+feature/v090-closing
 ```
 
-Entrega 8 de `v0.9.0`: confirmaciones en un modal (ver «Confirmaciones en un modal»). **Sin migraciones ni dependencias nuevas.** Las entregas 1 a 6 (la 6 absorbió la 7) y la mejora de la barra lateral ya están integradas (PR #78 a #84).
+Entrega 9 de `v0.9.0`: el cierre de la fase (ver «Cierre de `v0.9.0`»). **Sin migraciones ni dependencias nuevas.** Las entregas 1 a 8 (la 6 absorbió la 7) y la mejora de la barra lateral ya están integradas (PR #78 a #85).
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -94,6 +94,8 @@ Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR
 `v0.7.0` se construyó en 10 entregas (PR #56 a #65): la revisión previa, la tabla `configuracion`, sus pantallas e interruptores, la configuración de notificaciones, la base de conocimiento (modelo y pantallas), el conocimiento en los tickets con la advertencia de duplicados, los adjuntos al crear y la liberación de bloqueos, la estructura y protecciones, y el cierre de la fase.
 
 De `v0.8.0` ya están integradas la revisión previa (PR #66), la velocidad de la suite (PR #67), los eventos de autenticación (PR #68), la pantalla de auditoría (PR #69), las consultas de los reportes (PR #70), su pantalla (PR #71), la exportación a CSV y XLSX (PR #72), los respaldos (PR #73), la restauración con el estado del sistema (PR #74), la retención (PR #75), los tickets «sin actividad reciente» (PR #76) y el cierre (PR #77).
+
+`v0.9.0` se construyó en 8 entregas y una mejora fuera del plan (PR #78 a #86): la revisión previa (PR #78), los tokens (PR #79), el color de los estados (PR #80), la barra lateral (PR #81), la accesibilidad (PR #82), el responsive y los estados vacíos (PR #83), el rediseño con los archivos y las sugerencias, que absorbió las pestañas de la antigua entrega 7 (PR #84), los modales (PR #85) y el cierre (PR #86).
 
 ## Identidad visual (integrada en `main`)
 
@@ -127,6 +129,7 @@ Cada versión se construyó en entregas pequeñas, con su rama, sus tests y su P
 | `v0.6.0` | Dashboards por rol, carga de trabajo del equipo y reasignación masiva | 10 | #46 a #55 | 4175 |
 | `v0.7.0` | Configuración administrable, base de conocimiento, avisos configurables y advertencia de duplicados | 10 | #56 a #65 | 4681 |
 | `v0.8.0` | Reportes con exportación, auditoría consultable con el registro de accesos, respaldos y restauración, retención y una conexión con la base sin esperas indefinidas | 12 | #66 a #77 | 5188 |
+| `v0.9.0` | Calidad visual: tokens y tema oscuro preparado, un tono por estado, contraste AA y teclado, responsive, rediseño con pestañas, archivos con vista previa y sugerencias de la base de conocimiento, y confirmaciones en un modal | 8 (+1) | #78 a #86 | 5447 |
 
 Decisiones de las fases que siguen vigentes (cada una con su detalle en las secciones de este archivo):
 
@@ -716,7 +719,7 @@ RNF-057 a RNF-062 y `docs/11` (secciones 32 y 33). **Sin migraciones ni dependen
 
 - **Se midió primero** cada pantalla a 375, 768, 992 y 1280 px con los cuatro roles. A 375 px, ocho pantallas desplazaban **toda la página** (hasta 378 px de más) y veinte tenían tablas que había que mover de lado; en 768 y 992 px, otra docena. Ahora, ninguna.
 - **El desborde de la página** tenía una sola causa: los textos solo para lectores de pantalla son `position: absolute` y se escapaban del contenedor desplazable de la tabla. `.table-responsive` es ahora `position: relative`.
-- **Tablas como tarjetas en el móvil** (`table-stack`, `static/js/common/table-stack.js` y `layout.css`): cada fila es una tarjeta y cada celda lleva el nombre de su columna, que el script copia de la cabecera (así una columna condicional no se olvida), con los roles de tabla explícitos para los lectores de pantalla. Sin JavaScript la tabla se desplaza dentro de su recuadro, sin mover la página. El listado de tickets ya tenía sus propias tarjetas.
+- **Tablas como tarjetas en el móvil** (`table-stack`, `static/js/common/table-stack.js` y, desde el cierre de la fase, `components.css`): cada fila es una tarjeta y cada celda lleva el nombre de su columna, que el script copia de la cabecera (así una columna condicional no se olvida), con los roles de tabla explícitos para los lectores de pantalla. Sin JavaScript la tabla se desplaza dentro de su recuadro, sin mover la página. El listado de tickets ya tenía sus propias tarjetas.
 - **Entre el móvil y el escritorio** (768 a 1199 px) las celdas van algo más apretadas y las columnas secundarias se ocultan y vuelven desde 1200 px: categoría y grupo en el listado, pausa en las políticas de SLA, técnicos y fecha en los dashboards y la barra de distribución de la carga de trabajo (que en el móvil sí se ve).
 - **Estado vacío común** (`empty_state` en `_ui_macros.html`): icono, título, explicación y acción. Lo usan el listado de tickets, usuarios, grupos, catálogos, notificaciones, base de conocimiento, auditoría, reasignación y el dashboard del solicitante. Los avisos breves dentro de un formulario siguen como texto.
 - **Búsqueda en el móvil:** un botón de lupa en la barra superior abre el buscador (es un `<details>`: funciona sin JavaScript; con él, el cursor va al campo).
@@ -760,13 +763,28 @@ RNF-057 a RNF-062 y `docs/11` (secciones 32 y 33). **Sin migraciones ni dependen
 - **Un error real de la entrega 6:** la subida con progreso reemplazaba el documento a mano (`document.write`) y los módulos no se vuelven a ejecutar en ese caso: tras subir un archivo, las pestañas no se activaban y el aviso no se iba. Ahora usa las redirecciones como dato y, si el destino es la misma dirección con otra ancla, recarga.
 - **Tests:** 5442. `tests/test_confirm_modals.py` (área `platform`: la redirección como dato, el error que vuelve, y que todo enlace marcado de cada rol lleve a una pantalla que el modal sabe mostrar) y, en `test_browser`, el modal con su script, sus `id`, Escape y «Cancelar»; el error y el guardado con un doble clic; el modal en el celular con la auditoría de accesibilidad; sin JavaScript; y la subida con progreso, que deja la página funcionando y no duplica nada. Las 18 mutaciones se detectan, salvo una equivalente: quitar el `no-store` de la redirección como dato, que las cabeceras de seguridad ya ponen a toda respuesta.
 
+## Cierre de `v0.9.0`
+
+La entrega 9 revisó toda la fase: se midió antes de cambiar, se buscaron las interacciones entre las piezas nuevas, se recorrieron las pantallas con capturas y se comparó la documentación con el código. **Sin migraciones ni dependencias nuevas.**
+
+- **La hoja de estilos principal, partida.** `layout.css` había crecido a más de 2000 líneas con la estructura de la aplicación y todos los componentes nuevos. Ahora `layout.css` es la estructura, `components.css` los componentes de cualquier pantalla (avisos, chips, menús, el modal...) y `files.css` la subida de archivos y el visor, que solo cargan el detalle y «Crear ticket»; las sugerencias pasaron a `ticket.css`. Se movieron tal cual: las 379 reglas son idénticas antes y después, comparadas una a una.
+- **CSS sin uso:** un recorrido de todas las clases de las hojas propias contra plantillas, scripts y Python encontró tres restos del rediseño (`card-link-lift`, la regla de `modal-content` de Bootstrap, que WorkDesk no usa, y un margen de botón sin usar). El modal de confirmación entró en la lista de superficies con su propio gris secundario.
+- **La navegación, coherente.** Usuarios (sus nueve pantallas) y Auditoría no tenían la ruta «Administración / …» que tienen las demás pantallas del área; ahora sí, y un test exige que toda pantalla del hub la muestre. Una ruta con un solo elemento (el Supervisor en «Grupos») ya no se dibuja, y la pantalla de artículos de un ticket muestra «#N · título» como las demás.
+- **Documentación contra código:** `docs/11` decía que los avisos van arriba a la derecha por 5 segundos (van abajo, 6 segundos, y solo los de éxito), pedía *skeletons* y un panel lateral (la fase decidió no usarlos) y siete notas de fases anteriores daban las pestañas, los modales o el color de los estados como pendientes. Todo quedó con su nota de implementación.
+- **Escala:** con unos 20 000 tickets y 5000 artículos, 437 pantallas con los cuatro roles sin un error del servidor (mediana 11 ms, p95 137 ms). Lo nuevo de la fase: el detalle del ticket con pestañas, línea de tiempo y la tarjeta del solicitante (también la de una persona con cientos de tickets) tarda unos 28 ms con 22 consultas, las sugerencias de 6 a 11 ms y el listado filtrado por solicitante 34 ms. Nada pidió un índice.
+- **Auditoría estática** con reglas adicionales de Ruff sobre los 43 archivos de Python que cambió la fase: solo falsos positivos ya conocidos. Los scripts pasan el análisis de sintaxis de Node, sin restos de depuración.
+- **Navegadores (RNF-050):** las pruebas corren en Edge; para Chrome, Firefox y Safari se revisó cada función que usa la fase (`<dialog>`, `:has()`, `color-mix()`, `dvh`, las transiciones entre páginas, que se ignoran donde no existen): todas están en sus versiones actuales.
+- **Tests:** 5447, cinco más: dos en `test_layout` (la ruta de cada pantalla del hub y la de un solo elemento), uno en `test_ticket_files` (las pantallas con archivos cargan sus hojas) y dos del guardián de tokens, que se aplicó solo a las dos hojas nuevas. Las 6 mutaciones del cierre se detectan: quitar la ruta de Usuarios o de Auditoría, dibujar una ruta de un solo elemento, o que el layout, el detalle o «Crear ticket» pierdan su hoja.
+
 ## Próximo hito
 
 ```text
-v0.9.0 — Calidad visual, responsive y accesibilidad
+v1.0.0 — Estabilización y release del MVP
 ```
 
-En curso: la revisión global de las pantallas contra `docs/11` (consistencia, responsive, teclado, contraste, estados vacíos y mensajes) y la preparación del tema oscuro, en nueve entregas; la revisión previa, los tokens, el color de los estados, la accesibilidad, el responsive y el rediseño (que absorbió la entrega 7, las pestañas) y los modales están hechos. Queda el cierre (entrega 9). El plan y las decisiones de la fase (contraste AA, el color de los estados como tono, el orden de los estados fijo, los modales como mejora progresiva) están en `docs/12_roadmap.md` (fase 9).
+La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda.
+
+Lo que `v0.9.0` deja para después, con su destino, está en `docs/12_roadmap.md` (fase 9, «Cierre de la fase»): el tema oscuro (preparado, después del MVP), la vista previa de PDF, y las menciones, respuestas predefinidas y registro de horas (EVO-35 a EVO-37).
 
 Pendiente, sin fase asignada:
 
@@ -1661,7 +1679,7 @@ Reglas completas en `docs/06` (RN-160), `docs/09` (18.1) y `docs/10` (secciones 
 - `GET /tickets/<n>/attachments/<id>/download`: descarga autenticada, siempre `attachment`, `X-Content-Type-Options: nosniff` y sin caché; funciona también en un ticket cerrado. Un archivo físico que falta responde 404.
 - `GET, POST /tickets/<n>/attachments/<id>/delete`: confirmación.
 
-**Detalle:** tarjeta «Archivos (n)» bajo «Actividad» (lista, formulario y límites) y los adjuntos de cada comentario bajo él (macro `file_list`). Las pestañas siguen pendientes.
+**Detalle:** tarjeta «Archivos (n)» bajo «Actividad» (lista, formulario y límites) y los adjuntos de cada comentario bajo él (macro `file_list`). Desde `v0.9.0` es la pestaña **Archivos**, con todos los que la persona puede ver (ver «Rediseño, archivos y sugerencias»).
 
 **Seed demo:** `DemoAdjustment.adjunto = (nombre, texto)` con dos tickets nuevos (65 en total).
 
@@ -1694,7 +1712,7 @@ Reglas completas en `docs/06` (RN-159) y `docs/09` (17.1). Las reglas están en 
 - `GET, POST /tickets/<n>/comments/<id>/delete`: confirmación.
 - Formularios (`tickets/forms.py`): `CommentEditForm` (contenido) y `CommentForm` (añade `tipo`, validado contra el vocabulario).
 
-**Detalle:** tarjeta «Actividad (n)» entre la descripción y el historial (las pestañas Actividad / Archivos / Historial de `docs/11` llegarán con los adjuntos), con el formulario en línea; el personal elige «Comentario público» o «Nota interna» y el Solicitante no ve el selector. La nota interna tiene fondo y acento morados (`--wd-purple` y `--wd-purple-soft`, tokens nuevos en `app.css`), `NOTA INTERNA` y «Solo visible para soporte». Los enlaces Editar y Eliminar son solo presentación (cada ruta comprueba la autorización). El filtro de plantilla `initials` (iniciales del avatar) reutiliza `user_initials`.
+**Detalle:** tarjeta «Actividad (n)» entre la descripción y el historial (desde `v0.9.0`, la pestaña **Conversación**), con el formulario en línea; el personal elige «Comentario público» o «Nota interna» y el Solicitante no ve el selector. La nota interna tiene fondo y acento morados (`--wd-purple` y `--wd-purple-soft`, tokens nuevos en `app.css`), `NOTA INTERNA` y «Solo visible para soporte». Los enlaces Editar y Eliminar son solo presentación (cada ruta comprueba la autorización). El filtro de plantilla `initials` (iniciales del avatar) reutiliza `user_initials`.
 
 **Seed demo:** `DemoAdjustment` admite `comentario` y `nota_interna` (ver "22. CLI"), con cinco tickets nuevos (63 en total).
 
@@ -2373,8 +2391,11 @@ Se define en `src/workdesk/navigation.py` (`MAIN_NAVIGATION` y `ACCOUNT_NAVIGATI
 
 - `static/css/app.css`: tokens del Design System (`--wd-*`) y base. Es el único archivo que escribe colores.
 - `static/css/theme.css`: mapea los tokens a las variables de Bootstrap (colores, radio, tipografía, botones, tarjetas, tablas, badges suaves), sin ningún color propio. No se modifican los archivos de `static/vendor/`.
-- `static/css/layout.css`: sidebar, topbar y hub.
-- `static/css/auth.css`: login y cambio de contraseña (con sus estilos de formulario propios).
+- `static/css/layout.css`: la estructura de la aplicación: sidebar, topbar, encabezados de página, hub y formularios.
+- `static/css/components.css`: los componentes de cualquier pantalla: estados vacíos, búsqueda en el móvil, tablas apiladas, avisos emergentes, el botón que trabaja, chips, el menú de acciones, copiar y el modal de confirmación (`v0.9.0`, cierre: antes vivían en `layout.css`, que pasaba de 2000 líneas).
+- `static/css/sizes.css`: los largos de las barras dibujadas en el servidor (sin estilos en línea).
+- Hojas de una pantalla o un módulo, que solo cargan quienes las usan: `ticket.css` (detalle, listado y «Crear ticket»), `files.css` (la subida de archivos y el visor de imágenes: detalle y «Crear ticket»), `knowledge.css`, `dashboard.css`, `reports.css`, `workload.css`, `audit.css` y `system.css`.
+- `static/css/auth.css` y `errors.css`: login, cambio de contraseña y páginas de error (con sus estilos de formulario propios).
 
 ---
 
@@ -2639,7 +2660,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5442 tests (unos 6 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5447 tests (unos 6 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
@@ -3006,15 +3027,16 @@ Nunca presentar como implementada una funcionalidad futura únicamente porque ap
 
 # 30. Fases completadas y siguiente fase
 
-`v0.1.0`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento` y `v0.8.0 — Reportes, auditoría y backups` están completas. Lo que dejó cada una está en «Historial de versiones» y con detalle en `docs/14_historial_de_implementacion.md`; la siguiente fase es `v0.9.0 — Calidad visual, responsive y accesibilidad` (ver "Próximo hito").
+`v0.1.0`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups` y `v0.9.0 — Calidad visual, responsive y accesibilidad` están completas. Lo que dejó cada una está en «Historial de versiones» y con detalle en `docs/14_historial_de_implementacion.md`; la siguiente fase es `v1.0.0 — Estabilización y release del MVP` (ver "Próximo hito").
 
 ## Pendiente para la siguiente fase
 
-Nada de `v0.2.0` a `v0.8.0`. Lo que falta pertenece a las fases posteriores (lo que `v0.8.0` deja preparado o pendiente está en "Próximo hito"):
+Nada de `v0.2.0` a `v0.9.0`. Lo que falta pertenece a las fases posteriores (lo que `v0.9.0` deja preparado o pendiente está en "Próximo hito"):
 
 - las opciones de navegación y del hub de administración se añaden cuando existan sus pantallas (`navigation.py` y `admin/hub.py`);
 - las políticas de autorización adicionales se incorporan con cada módulo;
-- `v0.9.0`: la preparación para el tema oscuro está hecha (todo color sale de un token, también los de Bootstrap, y un test lo comprueba en cada pantalla);
+- `v1.0.0`: estabilización sin funcionalidades grandes nuevas: corregir, revisar permisos y seguridad, una instalación limpia siguiendo el README, capturas y la publicación (`docs/12`, fase 10);
+- el tema oscuro queda preparado desde `v0.9.0`: todo color sale de un token, también los de Bootstrap, y un test lo comprueba en cada pantalla;
 - después del MVP: modo oscuro, evaluación de actualizaciones en tiempo real (`docs/12`, sección 32) y las mejoras evaluadas en `docs/13_evolucion_post_mvp.md` (autoservicio y calidad, automatización operativa, flujos ITSM, activos y un módulo secundario de gestión de proyectos y tareas, solo para el personal); ninguna interfiere con el MVP.
 
 El orden propuesto de entregas está en `docs/12_roadmap.md`.

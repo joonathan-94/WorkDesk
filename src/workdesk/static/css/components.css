@@ -1,0 +1,579 @@
+/*
+ * Componentes que usa cualquier pantalla de la aplicación (docs/11, secciones 21 a 34):
+ * estados vacíos, búsqueda en el móvil, tablas apiladas, avisos emergentes, el botón que
+ * trabaja, chips, el menú de acciones, copiar y las confirmaciones en un modal.
+ * La estructura de la aplicación (barra lateral, barra superior, encabezados) está en
+ * layout.css. Solo tokens --wd-*: ningún color escrito a mano.
+ */
+
+/* --- Estados vacíos (docs/11, sección 34) --------------------------- */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    padding: 28px 16px;
+
+    color: var(--wd-text-muted);
+
+    text-align: center;
+}
+
+/* Cuando el vacío ocupa una pantalla entera, lleva su marco. */
+.empty-state--boxed {
+    border: 1px dashed var(--wd-border-strong);
+    border-radius: var(--wd-radius);
+}
+
+.empty-state__icon {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.empty-state__title {
+    margin: 0;
+
+    color: var(--wd-text-primary);
+
+    font-weight: 600;
+}
+
+.empty-state__text {
+    max-width: 34rem;
+    margin: 0;
+
+    font-size: 0.875rem;
+}
+
+.empty-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+
+    margin-top: 8px;
+}
+
+/* --- Búsqueda en el móvil ------------------------------------------- */
+
+.topbar-search > summary {
+    list-style: none;
+}
+
+.topbar-search > summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Sin el despliegue suave de los demás <details> (theme.css): mientras dura, el contenido aún
+   no se pinta y el foco que se manda al campo se pierde. */
+.topbar-search::details-content {
+    transition: none;
+}
+
+.topbar-search__panel {
+    position: absolute;
+    top: 64px;
+    right: 0;
+    left: 0;
+    z-index: 1030;
+
+    display: flex;
+    gap: 8px;
+
+    padding: 12px 16px;
+
+    border-bottom: 1px solid var(--wd-border);
+
+    background: var(--wd-surface);
+    box-shadow: var(--wd-shadow);
+}
+
+.app-topbar {
+    position: relative;
+}
+
+/* --- Tablas apiladas en el móvil ------------------------------------ */
+
+/* Cada fila es una tarjeta y cada celda lleva delante el nombre de su columna
+   (`data-label`, que escribe common/table-stack.js). Sin JavaScript, la tabla se
+   desplaza de lado. */
+@media (max-width: 767.98px) {
+    .table-stack.is-labelled,
+    .table-stack.is-labelled > tbody,
+    .table-stack.is-labelled > tbody > tr,
+    .table-stack.is-labelled > tbody > tr > td,
+    .table-stack.is-labelled > tbody > tr > th {
+        display: block;
+
+        width: 100%;
+    }
+
+    /* La cabecera sigue ahí para los lectores de pantalla. */
+    .table-stack.is-labelled > thead {
+        position: absolute;
+
+        width: 1px;
+        height: 1px;
+
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .table-stack.is-labelled > tbody > tr {
+        padding: 10px 16px;
+
+        border-bottom: 1px solid var(--wd-border);
+    }
+
+    .table-stack.is-labelled > tbody > tr:last-child {
+        border-bottom: 0;
+    }
+
+    .table-stack.is-labelled > tbody > tr > td,
+    .table-stack.is-labelled > tbody > tr > th {
+        position: relative;
+
+        padding: 3px 0;
+
+        border: 0;
+
+        text-align: left !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    .table-stack.is-labelled > tbody > tr > [data-label] {
+        min-height: 1.8em;
+        padding-left: 42%;
+    }
+
+    .table-stack.is-labelled > tbody > tr > [data-label]::before {
+        content: attr(data-label);
+
+        position: absolute;
+        left: 0;
+
+        width: 40%;
+
+        color: var(--wd-text-muted);
+
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+
+    /* Una celda vacía (una columna sin contenido) no ocupa una línea. */
+    .table-stack.is-labelled > tbody > tr > td:empty {
+        display: none;
+    }
+
+    /* La barra de distribución de la carga de trabajo ocupa lo que haya. */
+    .table-stack.is-labelled .distribution-cell {
+        min-width: 0;
+    }
+}
+
+/* --- Avisos emergentes ----------------------------------------------- */
+
+/* Abajo a la derecha (en el móvil, abajo y a lo ancho). No bloquean lo que hay debajo: solo
+   su cruz recibe el ratón. */
+.toast-region {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    z-index: 1080;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+
+    pointer-events: none;
+}
+
+@media (min-width: 576px) {
+    .toast-region {
+        left: auto;
+
+        width: min(400px, calc(100vw - 32px));
+    }
+}
+
+.wd-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin: 0;
+    padding: 12px 44px 12px 14px;
+
+    border-color: var(--wd-tone-green-border);
+    border-left-color: var(--wd-success-strong);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+    box-shadow: var(--wd-shadow-lg);
+
+    font-size: 0.875rem;
+    font-weight: 500;
+
+    animation: wd-toast-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+.wd-toast .btn-close {
+    top: 4px;
+
+    padding: 0.85rem;
+
+    pointer-events: auto;
+}
+
+.wd-toast__icon {
+    color: var(--wd-success-strong);
+
+    font-size: 1.125rem;
+    line-height: 1.2;
+}
+
+@keyframes wd-toast-in {
+    from {
+        opacity: 0;
+        translate: 0 12px;
+    }
+}
+
+/* --- Un botón que está trabajando («Guardando…») ---------------------- */
+
+.btn.is-busy {
+    cursor: progress;
+
+    opacity: 0.85;
+}
+
+.btn.is-busy .spinner-border-sm {
+    --bs-spinner-width: 0.9rem;
+    --bs-spinner-height: 0.9rem;
+    --bs-spinner-border-width: 0.15em;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+/* --- Chips (filtros rápidos) ------------------------------------------- */
+
+.chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip-group[hidden] {
+    display: none;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 5px 12px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-pill);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
+
+    transition:
+        background-color var(--wd-duration-fast) ease,
+        border-color var(--wd-duration-fast) ease,
+        color var(--wd-duration-fast) ease;
+}
+
+.chip:hover {
+    border-color: var(--wd-border-strong);
+
+    background: var(--wd-control-hover-bg);
+    color: var(--wd-text-primary);
+}
+
+.chip:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}
+
+.chip.is-active,
+.chip[aria-current="true"] {
+    border-color: var(--wd-primary);
+
+    background: var(--wd-primary);
+    color: var(--wd-on-primary);
+}
+
+.chip__count {
+    color: inherit;
+
+    opacity: 0.75;
+}
+
+/* --- Menú de acciones («Más acciones») ---------------------------------- */
+
+.action-menu {
+    position: relative;
+}
+
+.action-menu > summary {
+    list-style: none;
+}
+
+.action-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+/* El menú se abre sin animar su alto (el `<details>` general sí lo hace). */
+.action-menu::details-content {
+    transition: none;
+}
+
+.action-menu__list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 1030;
+
+    min-width: 220px;
+    margin: 0;
+    padding: 6px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-surface);
+    box-shadow: var(--wd-shadow-lg);
+
+    list-style: none;
+
+    animation: wd-menu-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+.action-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 8px 10px;
+
+    border-radius: var(--wd-radius-sm);
+
+    color: var(--wd-text-primary);
+
+    font-size: 0.875rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.action-menu__item:hover {
+    background: var(--wd-control-hover-bg);
+    color: var(--wd-text-primary);
+}
+
+.action-menu__item .bi {
+    color: var(--wd-text-muted);
+}
+
+.action-menu__separator {
+    margin: 6px 4px;
+
+    border-top: 1px solid var(--wd-border);
+}
+
+@media (max-width: 575.98px) {
+    .action-menu__list {
+        right: auto;
+        left: 0;
+    }
+}
+
+/* --- Copiar -------------------------------------------------------------- */
+
+.copy-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+    padding: 0;
+
+    border: 1px solid transparent;
+    border-radius: var(--wd-radius-sm);
+
+    background: transparent;
+    color: var(--wd-text-muted);
+
+    transition:
+        background-color var(--wd-duration-fast) ease,
+        color var(--wd-duration-fast) ease;
+}
+
+.copy-button:hover {
+    background: var(--wd-control-hover-bg);
+    color: var(--wd-text-primary);
+}
+
+.copy-button:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 1px;
+}
+
+.copy-button.is-copied {
+    color: var(--wd-success-strong);
+}
+
+/* --- Confirmaciones en un modal (common/confirm-modal.js) ------------------ */
+
+/* La pantalla de confirmación de siempre, dentro de un cuadro sobre el velo: el título de
+   la pantalla arriba y su formulario debajo, sin el marco de tarjeta. */
+.confirm-modal {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100dvh - 48px);
+    padding: 0;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+    box-shadow: var(--wd-shadow-lg);
+
+    overflow: auto;
+}
+
+.confirm-modal[open] {
+    animation: confirm-modal-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+.confirm-modal::backdrop {
+    background: var(--wd-backdrop);
+
+    opacity: 0.5;
+}
+
+@keyframes confirm-modal-in {
+    from {
+        opacity: 0;
+        translate: 0 8px;
+        scale: 0.98;
+    }
+}
+
+.confirm-modal__header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 20px 24px 12px;
+
+    background: var(--wd-surface);
+}
+
+.confirm-modal__heading {
+    min-width: 0;
+}
+
+.confirm-modal__title {
+    margin: 0;
+
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.confirm-modal__subtitle {
+    margin: 4px 0 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+
+    overflow-wrap: anywhere;
+}
+
+.confirm-modal__header .btn-close {
+    flex: none;
+
+    margin-top: 2px;
+}
+
+.confirm-modal__body {
+    padding: 0 24px 24px;
+}
+
+/* El formulario de la pantalla, sin su tarjeta: el modal ya es el cuadro. */
+.confirm-modal .form-card {
+    max-width: none;
+    margin: 0;
+
+    border: 0;
+
+    background: transparent;
+    box-shadow: none;
+}
+
+.confirm-modal .form-card > .card-body {
+    padding: 0;
+}
+
+/* Los botones, al final y a la derecha, con «Cancelar» siempre primero (las pantallas no
+   los ordenan todas igual); en el celular, a lo ancho y «Cancelar» abajo. */
+.confirm-modal .form-card .d-flex:last-child {
+    justify-content: flex-end;
+}
+
+.confirm-modal .form-card .btn[data-modal-dismiss] {
+    order: -1;
+}
+
+@media (max-width: 575.98px) {
+    .confirm-modal {
+        width: calc(100vw - 16px);
+    }
+
+    .confirm-modal__header {
+        padding: 16px 16px 10px;
+    }
+
+    .confirm-modal__body {
+        padding: 0 16px 16px;
+    }
+
+    .confirm-modal .form-card .d-flex:last-child {
+        flex-direction: column;
+    }
+
+    .confirm-modal .form-card .d-flex:last-child > .btn {
+        width: 100%;
+    }
+
+    .confirm-modal .form-card .btn[data-modal-dismiss] {
+        order: 1;
+    }
+}
+
+/* Mientras el modal carga, el enlace que lo abrió lo dice con el cursor. */
+a[data-confirm-modal][aria-busy="true"] {
+    cursor: progress;
+}
