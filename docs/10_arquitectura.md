@@ -1215,6 +1215,8 @@ Ejemplos:
 
 La existencia de estos endpoints internos no implica que WorkDesk disponga todavía de una API pública externa.
 
+**Formularios que el JavaScript envía por su cuenta (`v0.9.0`, entrega 8).** La subida con progreso y las confirmaciones en un modal envían el mismo formulario de siempre, pero desde el script. Para que la respuesta sea la de un envío normal, piden con la cabecera `X-WorkDesk-Fetch: 1` y el servidor (`responses.py`, `register_fetch_redirects`) contesta una redirección como `{"redirect": "/tickets/12"}` en lugar de seguirla; el script navega a esa página. Así el aviso de la página de destino no se consume en segundo plano y sus scripts arrancan como en cualquier navegación. No es una ruta nueva ni una API: es la misma respuesta con otra forma, y lo que hizo el servidor no cambia. Si la respuesta no es una redirección (un error del formulario), el script la muestra o envía el formulario de la forma normal, lo que es seguro porque un envío rechazado no guardó nada.
+
 ---
 
 # 34. Versionado de API

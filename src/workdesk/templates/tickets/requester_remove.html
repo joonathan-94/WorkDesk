@@ -15,6 +15,7 @@
     {{ page_header('Retirar solicitante', link.solicitante.nombre ~ ' ' ~ link.solicitante.apellido ~ ' · #' ~ ticket.public_id) }}
 
     <form
+        data-confirm
         class="card form-card"
         method="post"
         action="{{ url_for('tickets.remove_ticket_requester', public_id=ticket.public_id, participation_id=link.id) }}"
@@ -52,6 +53,7 @@
 
                 <a
                     class="btn btn-outline-secondary"
+                    data-modal-dismiss
                     href="{{ url_for('tickets.requesters_page', public_id=ticket.public_id) }}"
                 >
                     Cancelar

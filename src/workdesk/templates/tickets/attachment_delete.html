@@ -13,6 +13,7 @@
     {{ page_header('Eliminar archivo', '#' ~ ticket.public_id ~ ' · ' ~ ticket.titulo) }}
 
     <form
+        data-confirm
         class="card form-card"
         method="post"
         action="{{ url_for('tickets.delete_ticket_attachment', public_id=ticket.public_id, attachment_id=attachment.id) }}"
@@ -48,6 +49,7 @@
 
                 <a
                     class="btn btn-outline-secondary"
+                    data-modal-dismiss
                     href="{{ url_for('tickets.detail', public_id=ticket.public_id, _anchor='archivos') }}"
                 >
                     Cancelar

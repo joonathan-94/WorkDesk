@@ -16,6 +16,7 @@
     {{ page_header(heading) }}
 
     <form
+        data-confirm
         class="card form-card"
         method="post"
         action="{{ url_for('sla.switch_on' if enabling else 'sla.switch_off') }}"
@@ -52,7 +53,7 @@
                     {{ 'Activar' if enabling else 'Desactivar' }}
                 </button>
 
-                <a class="btn btn-outline-secondary" href="{{ url_for('sla.index') }}">
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ url_for('sla.index') }}">
                     Cancelar
                 </a>
             </div>

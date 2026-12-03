@@ -13,6 +13,7 @@
     {{ page_header("Desvincular artículo") }}
 
     <form
+        data-confirm
         class="card form-card"
         method="post"
         action="{{ url_for('tickets.remove_ticket_article', public_id=ticket.public_id, link_id=link.id) }}"
@@ -27,7 +28,7 @@
 
             <div class="d-flex gap-2">
                 <button class="btn btn-danger" type="submit">Desvincular</button>
-                <a class="btn btn-outline-secondary" href="{{ url_for('tickets.knowledge_page', public_id=ticket.public_id) }}">Cancelar</a>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ url_for('tickets.knowledge_page', public_id=ticket.public_id) }}">Cancelar</a>
             </div>
         </div>
     </form>

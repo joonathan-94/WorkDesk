@@ -99,6 +99,7 @@
                         <a
                             class="btn btn-outline-secondary"
                             href="{{ url_for('users.change_user_role', user_id=user.id) }}"
+                            data-confirm-modal
                         >
                             Cambiar rol
                         </a>
@@ -125,6 +126,7 @@
                             <a
                                 class="btn btn-danger"
                                 href="{{ url_for('users.deactivate', user_id=user.id) }}"
+                                data-confirm-modal
                             >
                                 Desactivar cuenta
                             </a>
@@ -136,6 +138,7 @@
                             <a
                                 class="btn btn-primary"
                                 href="{{ url_for('users.activate', user_id=user.id) }}"
+                                data-confirm-modal
                             >
                                 Reactivar cuenta
                             </a>

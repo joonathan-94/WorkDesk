@@ -75,6 +75,7 @@
                 <a
                     class="btn btn-sm btn-outline-danger"
                     href="{{ url_for('tickets.delete_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                    data-confirm-modal
                     aria-label="Eliminar {{ file.nombre_original }}"
                     title="Eliminar"
                 >
@@ -127,6 +128,7 @@
                             <a
                                 class="comment-file__delete"
                                 href="{{ url_for('tickets.delete_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                                data-confirm-modal
                                 aria-label="Eliminar {{ file.nombre_original }}"
                             >
                                 Eliminar

@@ -6,8 +6,9 @@
 //   comprobarlo todo: esto solo ahorra una espera.
 // - La lista de los elegidos permite quitar uno sin empezar de nuevo.
 // - Al enviar, una barra muestra el progreso real de la subida (XMLHttpRequest, que lo
-//   informa; fetch no). Cuando termina, la página que respondió el servidor reemplaza a
-//   esta, igual que en un envío normal (con sus avisos y errores).
+//   informa; fetch no). Cuando termina, se navega a la página a la que manda el servidor,
+//   igual que en un envío normal; si el servidor lo rechaza, se repite de la forma normal,
+//   que muestra el error.
 //
 // Mejora progresiva: sin JavaScript queda el campo de archivos nativo y el envío normal.
 
@@ -37,6 +38,36 @@ const formatSize = (bytes) => {
     if (bytes < 1024 * 1024) return `${Math.max(1, Math.ceil(bytes / 1024))} KB`;
 
     return `${(Math.floor((bytes / (1024 * 1024)) * 10) / 10).toLocaleString("es")} MB`;
+};
+
+// La dirección a la que el servidor mandaría después de guardar, si respondió con ella y es
+// de WorkDesk; si no, `null`.
+const redirectTarget = (request) => {
+    if (request.status !== 200 || !request.getResponseHeader("Content-Type")?.includes("application/json")) {
+        return null;
+    }
+
+    try {
+        const target = new URL(JSON.parse(request.responseText).redirect, window.location.href);
+
+        return target.origin === window.location.origin ? target : null;
+    } catch {
+        return null;
+    }
+};
+
+// Va a la página de destino. Si solo cambia el ancla (`/tickets/12#archivos` estando ya en
+// esa dirección), el navegador no recargaría: se fija la dirección y se recarga, para que
+// la página muestre lo nuevo y su aviso.
+const navigate = (href) => {
+    const sameDocument = href.split("#")[0] === window.location.href.split("#")[0];
+
+    if (sameDocument && href.includes("#")) {
+        history.replaceState(null, "", href);
+        window.location.reload();
+    } else {
+        window.location.assign(href);
+    }
 };
 
 const sameFile = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
@@ -204,22 +235,37 @@ const setUp = (root) => {
             progressText.textContent = percent < 100 ? `Subiendo… ${percent} %` : "Procesando…";
         });
 
-        // La respuesta es la página a la que el servidor habría llevado: se muestra tal cual,
-        // con la dirección y la sección a la que vuelve el formulario.
-        request.addEventListener("load", () => {
-            history.replaceState(null, "", request.responseURL + (form.dataset.returnHash ?? ""));
-            document.open();
-            document.write(request.responseText);
-            document.close();
-        });
-
-        // Sin conexión o cortado a medias: se envía de la forma normal, que dirá qué pasó.
-        request.addEventListener("error", () => {
+        // Sin conexión, cortado a medias o rechazado: se envía de la forma normal, que muestra
+        // qué pasó. Es seguro repetirlo: un envío rechazado no guardó nada (si se guarda, el
+        // servidor siempre responde con una redirección).
+        const submitNormally = () => {
             delete form.dataset.submitting;
             HTMLFormElement.prototype.submit.call(form);
+        };
+
+        // Guardado: el servidor dice adónde ir (`responses.py`, `register_fetch_redirects`) y
+        // se navega de verdad, así esa página muestra su aviso y sus scripts arrancan.
+        request.addEventListener("load", () => {
+            // Si la respuesta llegó de otra dirección, el servidor ya guardó y la petición
+            // siguió la redirección por su cuenta (no debería: se pide como dato). Nunca se
+            // reenvía: se va a esa página.
+            const followed = request.responseURL.split("#")[0] !== new URL(form.action, window.location.href).href;
+            const target = redirectTarget(request) ?? (followed ? new URL(request.responseURL) : null);
+
+            if (!target) {
+                submitNormally();
+                return;
+            }
+
+            if (!target.hash && form.dataset.returnHash) target.hash = form.dataset.returnHash;
+
+            navigate(target.href);
         });
 
+        request.addEventListener("error", submitNormally);
+
         request.open("POST", form.action);
+        request.setRequestHeader("X-WorkDesk-Fetch", "1");
         request.send(new FormData(form, button instanceof HTMLButtonElement ? button : null));
     });
 };

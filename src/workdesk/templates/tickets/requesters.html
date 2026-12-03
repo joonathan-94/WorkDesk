@@ -45,6 +45,7 @@
                                     <a
                                         class="btn btn-sm btn-outline-danger flex-shrink-0"
                                         href="{{ url_for('tickets.remove_ticket_requester', public_id=ticket.public_id, participation_id=link.id) }}"
+                                        data-confirm-modal
                                     >
                                         Retirar
                                     </a>

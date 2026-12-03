@@ -69,6 +69,7 @@
                                         <a
                                             class="btn btn-sm btn-outline-danger flex-shrink-0"
                                             href="{{ url_for('tickets.remove_ticket_relation', public_id=ticket.public_id, relation_id=view.relation.id) }}"
+                                            data-confirm-modal
                                         >
                                             Quitar
                                         </a>
@@ -161,6 +162,7 @@
                         <a
                             class="btn btn-outline-secondary"
                             href="{{ url_for('tickets.mark_ticket_duplicate', public_id=ticket.public_id) }}"
+                            data-confirm-modal
                         >
                             Marcar como duplicado
                         </a>

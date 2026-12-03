@@ -27,6 +27,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_route_protection",
         "test_route_authorization",
         "test_security_headers",
+        "test_confirm_modals",
         "test_error_pages",
         "test_startup_safety",
         "test_data_integrity",

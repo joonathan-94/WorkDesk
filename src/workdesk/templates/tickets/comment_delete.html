@@ -16,6 +16,7 @@
     ) }}
 
     <form
+        data-confirm
         class="card form-card"
         method="post"
         action="{{ url_for('tickets.delete_ticket_comment', public_id=ticket.public_id, comment_id=comment.id) }}"
@@ -49,6 +50,7 @@
 
                 <a
                     class="btn btn-outline-secondary"
+                    data-modal-dismiss
                     href="{{ url_for('tickets.detail', public_id=ticket.public_id, _anchor='comentario-' ~ comment.id) }}"
                 >
                     Cancelar

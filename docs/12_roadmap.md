@@ -1514,7 +1514,7 @@ Aunque el Design System debe aplicarse durante todo el proyecto, esta fase reali
 5. **Responsive y estados vacíos** ✓: cada pantalla a 375, 768 y 992 px sin desplazamiento horizontal (antes, ocho desplazaban toda la página en el móvil), las tablas como tarjetas, un componente común de estado vacío y la búsqueda en móvil. Sin migraciones.
 6. **Rediseño, archivos y sugerencias** ✓: una pasada visual sobre todo el sistema (superficies blancas, sombras y radios por escala, cabeceras, tablas, insignias con punto, barra lateral, login en dos columnas), los avisos de éxito como toast, «Guardando…» sin doble envío y la transición entre páginas. El detalle del ticket pasa a pestañas (Conversación, Archivos e Historial), con un compositor que se tiñe en la nota interna, la tarjeta del solicitante y la línea de tiempo. Los archivos admiten comprimidos y WebP, se suben arrastrando (y con la cámara en el celular) con progreso real, las imágenes se ven en un visor propio y se descargan todos en un ZIP. La base de conocimiento se rediseña y sus artículos se sugieren al escribir el título de un ticket (EVO-01). Absorbe la antigua entrega 7. Sin migraciones ni dependencias.
 7. ~~Pestañas del detalle del ticket~~: absorbida por la entrega 6.
-8. **Confirmaciones en un modal**, como mejora progresiva sobre las pantallas de confirmación de siempre.
+8. **Confirmaciones en un modal** ✓, como mejora progresiva: el modal muestra la pantalla de confirmación de siempre y envía su mismo formulario; los errores se ven en el mismo modal. De paso se corrigió la subida con progreso de la entrega 6, que dejaba la página sin JavaScript. Sin migraciones ni dependencias.
 9. **Cierre de la fase.**
 
 ### Decisiones de la fase
@@ -1586,6 +1586,13 @@ Pedida antes de la entrega 4. El logotipo abierto se veía chico (el isotipo, m�
 - **El desborde** era un texto para lectores de pantalla que se escapaba del contenedor de su tabla.
 - **Tablas:** tarjetas en el móvil, columnas secundarias ocultas entre 768 y 1199 px.
 - **Estado vacío** común y **búsqueda** en el móvil.
+
+### Confirmaciones en un modal (entrega 8)
+
+- **Una sola versión de cada confirmación:** el modal pide al servidor la pantalla de siempre y muestra su formulario. Dieciséis pantallas llevan la marca `data-confirm` y treinta y un enlaces, `data-confirm-modal`; un test recorre cada enlace marcado con datos de demostración y exige que su pantalla sea una que el modal sepa mostrar.
+- **Las redirecciones como dato** (`X-WorkDesk-Fetch`): el script navega a la página de destino en lugar de recibirla en segundo plano, así su aviso y sus scripts funcionan.
+- **Un error de la entrega 6, encontrado al diseñar esto:** la subida con progreso reemplazaba el documento a mano y los scripts (módulos) no vuelven a ejecutarse en ese caso: tras subir un archivo, las pestañas no se activaban y el aviso no se iba. Ahora usa el mismo mecanismo que el modal.
+- **Siguen siendo pantallas** editar, la prioridad, escalar, la asignación, restablecer una contraseña y la reasignación (`docs/11`, 22.1).
 
 ### Revisar
 

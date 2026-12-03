@@ -35,11 +35,11 @@
             </div>
 
             {% if sla_enabled() %}
-                <a class="btn btn-outline-danger" href="{{ url_for('sla.switch_off') }}">
+                <a class="btn btn-outline-danger" data-confirm-modal href="{{ url_for('sla.switch_off') }}">
                     Desactivar SLA
                 </a>
             {% else %}
-                <a class="btn btn-primary" href="{{ url_for('sla.switch_on') }}">
+                <a class="btn btn-primary" data-confirm-modal href="{{ url_for('sla.switch_on') }}">
                     Activar SLA
                 </a>
             {% endif %}

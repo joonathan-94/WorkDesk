@@ -48,6 +48,7 @@
                 <a
                     class="btn {{ 'btn-primary' if option.info.primary else 'btn-outline-secondary' }}"
                     href="{{ url_for('tickets.change_ticket_state', public_id=ticket.public_id, action_slug=option.info.slug) }}"
+                    data-confirm-modal
                     title="{{ option.info.description }}"
                 >
                     <i class="bi bi-{{ option.info.icon }}" aria-hidden="true"></i>
@@ -92,6 +93,7 @@
                                 <a
                                     class="action-menu__item"
                                     href="{{ url_for('tickets.change_ticket_state', public_id=ticket.public_id, action_slug=option.info.slug) }}"
+                                    data-confirm-modal
                                 >
                                     <i class="bi bi-{{ option.info.icon }}" aria-hidden="true"></i>
                                     {{ option.info.label }}
@@ -166,7 +168,7 @@
         editando este ticket. Puedes consultarlo, pero no editarlo hasta
         que termine.
         {% if can_revoke_lock %}
-            <a class="alert-link ms-2" href="{{ url_for('tickets.revoke_ticket_lock', public_id=ticket.public_id) }}">Liberar bloqueo</a>
+            <a class="alert-link ms-2" data-confirm-modal href="{{ url_for('tickets.revoke_ticket_lock', public_id=ticket.public_id) }}">Liberar bloqueo</a>
         {% endif %}
     </div>
 {% endif %}
@@ -194,6 +196,7 @@
                 <a
                     class="btn {{ 'btn-success' if option.info.slug == 'confirm' else 'btn-outline-secondary' }}"
                     href="{{ url_for('tickets.change_ticket_state', public_id=ticket.public_id, action_slug=option.info.slug) }}"
+                    data-confirm-modal
                 >
                     <i
                         class="bi bi-{{ option.info.icon }} me-1"
