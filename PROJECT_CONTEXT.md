@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v100-code-quality
+chore/v100-clean-install
 ```
 
-Entrega 5 de `v1.0.0`: código y pruebas (ver «Código y pruebas (entrega 5 de `v1.0.0`)»). Ya están integradas la entrega 1, la revisión previa y la matriz de trazabilidad (PR #87), la entrega 2, los datos de demostración (PR #88), la entrega 3, permisos y seguridad (PR #89), y la entrega 4, migraciones, logs y dependencias (PR #90). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
+Entrega 6 de `v1.0.0`: instalación limpia real (ver «Instalación limpia real (entrega 6 de `v1.0.0`)»). Ya están integradas la entrega 1, la revisión previa y la matriz de trazabilidad (PR #87), la entrega 2, los datos de demostración (PR #88), la entrega 3, permisos y seguridad (PR #89), la entrega 4, migraciones, logs y dependencias (PR #90), y la entrega 5, código y pruebas (PR #91). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -792,7 +792,7 @@ Primera entrega de la fase 10: antes de estabilizar nada, saber con evidencia qu
 
 Segunda entrega de la fase 10. **Sin migraciones ni dependencias nuevas.** Cambia lo que ve quien carga la demostración.
 
-- **Dos personas del equipo de demostración cambiaron de nombre:** la analista contable de Finanzas (Solicitante) es ahora Lorena Torres (`lorena.torres`) y la jefa de soporte (Supervisora), Marcela Rojas (`marcela.rojas`). Los apellidos se conservaron: el orden alfabético que usan algunos tests no cambia. El Administrador de demostración para la instalación limpia y las capturas será Ricardo Salinas (`ricardo.salinas`); `seed-demo` no crea Administradores (RN-151).
+- **Dos personas del equipo de demostración cambiaron de nombre:** la analista contable de Finanzas (Solicitante) es ahora Lorena Torres (`lorena.torres`) y la jefa de soporte (Supervisora), Marcela Rojas (`marcela.rojas`). Los apellidos se conservaron: el orden alfabético que usan algunos tests no cambia. El Administrador de demostración para la instalación limpia y las capturas será Elliot Alderson (`elliot.alderson`; se eligió en la entrega 6, el primer nombre propuesto se descartó); `seed-demo` no crea Administradores (RN-151).
 - **`seed-demo-tickets` crea las categorías y ubicaciones que necesita** (`create_missing_demo_catalogs`, `seeds/demo_tickets/catalogs.py`): `Redes`, `Hardware`, `Correo`, `Impresoras`, `Suc Lo Marcoleta` y `Suc Manuel Antonio Matta`, solo las que faltan por nombre (activas o no: una desactivada se respeta y se avisa), sin creador y con la auditoría `CATALOGO_CREADO` como acción del sistema. Se confirma, o se revierte, junto con los tickets. Informa `Categorías y ubicaciones creadas: N.`. Ya no hay un paso manual previo.
 - **Revisión y equilibrio de la historia de los 108 tickets.** Una carga nueva los mostraba casi todos vencidos (81 de 98 activos, 70 «sin actividad reciente»): los viejos nunca se resolvían. Se dio historia completa (asignación, respuesta, solución y confirmación o cierre directo) a veinte de ellos, se terminó la de otros ocho y se acercó la fecha de creación a veintinueve. Resultado, a las 15:00 de un día laborable: 63 activos (34 Nuevo, 6 Asignado, 16 En progreso, 7 En espera), 13 Resueltos y 32 Cerrados; entre los activos, 27 vencidos, 24 dentro de plazo, 9 próximos y 3 pausados; «sin actividad reciente» baja a 15. Como el SLA corre en horas laborales, esas cifras varían con la hora de la carga. La carga alta de Valentina Pizarro (10 tickets activos) se conservó. El detalle del proceso y de los errores está en `docs/14`.
 - **Tests:** 5458 (cinco más). Las seis mutaciones de la entrega se detectan. La suite completa: 5457 pasan y uno se salta, en 6 min 24 s.
@@ -832,13 +832,23 @@ Quinta entrega de la fase 10. **Sin migraciones ni dependencias nuevas.** Cambia
 - **`scripts/measure_scale.py`:** repite con un comando las mediciones de rendimiento (`python scripts/measure_scale.py`, con `--tickets` y `--repeats`). Crea un esquema desechable en `workdesk_test` (con la protección de las pruebas; nunca toca `workdesk_dev`), carga la demostración, multiplica los tickets con SQL hasta 20 000 y recorre 24 pantallas con un usuario de cada rol. Con 20 088 tickets y 94 116 eventos: mediana de 80 ms, p95 de 484 ms, la más lenta 647 ms (reportes de un año) y como mucho 23 consultas por pantalla. Es la aplicación en el mismo proceso, sin red ni navegador. `tests/test_measure_scale.py` lo ejecuta con 300 tickets.
 - **Tests:** 5550 (2 más). Para citar un módulo de los nuevos en `docs/15` basta su nombre sin extensión.
 
+## Instalación limpia real (entrega 6 de `v1.0.0`)
+
+Sexta entrega de la fase 10. **Sin migraciones ni dependencias nuevas.** Se siguió el README en un clon nuevo de GitHub, con un entorno virtual y una base nuevos, y se corrigió lo que fallaba o faltaba.
+
+- **Funcionó de punta a punta:** clon 18 s, entorno 8 s, dependencias 33 s, migraciones y datos iniciales, la demostración (108 tickets, 11 artículos, avisos), el servidor con `/health` en `ok`, el planificador, un respaldo creado y verificado, el flujo principal en un navegador (crear, asignar, iniciar, resolver y confirmar, 4,3 s) y la suite completa dentro del clon: 5549 pasan y 1 se salta, en 7 min 11 s.
+- **Tres correcciones:** en Git Bash la contraseña de `create-admin` y `seed-demo` no se oculta (el README manda usar PowerShell o CMD); la confirmación de la contraseña salía en inglés (ahora «Repite la contraseña», con un test); y el README prometía Python 3.11 o superior sin haberlo probado (dice 3.14). También avisa de que el primer `run-scheduler` sobre la demostración cierra los tickets Resueltos de más de 24 horas.
+- **`scripts/check_main_flow.py`** repite el flujo principal contra cualquier instalación de demostración (`--base` y `--password`), con Playwright y el Edge del equipo. Crea un ticket de prueba.
+- **El Administrador de demostración es Elliot Alderson** (`elliot.alderson`), el que se usará en las capturas.
+- **Tests:** 5551 (uno más).
+
 ## Próximo hito
 
 ```text
 v1.0.0 — Estabilización y release del MVP
 ```
 
-La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (las cinco primeras, hechas: la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, las migraciones, los logs y las dependencias, y el código y las pruebas; la lista completa está en `docs/12`, fase 10).
+La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (las seis primeras, hechas: la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, las migraciones, los logs y las dependencias, el código y las pruebas, y la instalación limpia real; la lista completa está en `docs/12`, fase 10).
 
 Lo que `v0.9.0` deja para después, con su destino, está en `docs/12_roadmap.md` (fase 9, «Cierre de la fase»): el tema oscuro (preparado, después del MVP), la vista previa de PDF, y las menciones, respuestas predefinidas y registro de horas (EVO-35 a EVO-37).
 
@@ -1050,7 +1060,8 @@ WorkDesk/
 ├── PROJECT_CONTEXT.md
 ├── README.md
 ├── scripts/
-│   └── measure_scale.py      # mide el rendimiento con muchos datos (esquema desechable de workdesk_test)
+│   ├── measure_scale.py      # mide el rendimiento con muchos datos (esquema desechable de workdesk_test)
+│   └── check_main_flow.py    # recorre el flujo principal en un navegador contra una instalación de demostración
 ├── pytest.ini
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -2719,7 +2730,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5550 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5551 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

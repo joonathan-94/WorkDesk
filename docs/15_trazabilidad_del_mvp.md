@@ -377,7 +377,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RNF-074 | Pruebas automatizadas | Hecho | pytest, con `pytest-xdist` y marcadores por área | `test_suite_infrastructure` |
 | RNF-075 | Pruebas reproducibles | Hecho | `workdesk_test` protegida, un esquema por proceso y `-n 6` | `test_suite_infrastructure` |
 | RNF-076 | Cobertura de funcionalidades críticas | Hecho | siete redes de seguridad que no dependen de recordar nada | `test_route_protection`, `test_route_authorization`, `test_pages_smoke`, `test_migrations`, `test_docs_coherence`, `test_data_integrity`, `test_browser` |
-| RNF-077 | Validación final del MVP | **Pendiente de v1.0.0** | el ciclo completo se prueba en `test_browser` y en el seed de demostración. Falta recorrerlo en una instalación limpia real (entregas 6 y 10) | `test_browser`, `test_seed_demo_tickets_lifecycle` |
+| RNF-077 | Validación final del MVP | **Pendiente de v1.0.0** | el ciclo completo se prueba en `test_browser` y en el seed de demostración, y en la entrega 6 se recorrió en una instalación limpia real (el script scripts/check_main_flow.py: crear, asignar, iniciar, resolver y confirmar). Falta repetirlo con el README definitivo en el cierre (entrega 10) | `test_browser`, `test_seed_demo_tickets_lifecycle` |
 
 ### Idioma y localización
 
@@ -402,7 +402,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RNF-084 | Ejecución local | Hecho | sin servicios externos: todo corre en el equipo o la intranet | `test_security_headers` |
 | RNF-085 | Funcionamiento sin Internet | Hecho | Bootstrap e iconos servidos localmente (`static/vendor/`) y política de contenido `default-src 'self'` | `test_security_headers`, `test_browser` |
 | RNF-086 | Separación de entornos | Hecho | `APP_ENV`, bases `workdesk_dev` y `workdesk_test` separadas y protegidas | `test_suite_infrastructure`, `test_startup_safety` |
-| RNF-087 | Instalación documentada | **Pendiente de v1.0.0** | hay un README paso a paso, pero nunca se probó una instalación externa real. Se verifica en la entrega 6 y se reescribe en la 8 | — |
+| RNF-087 | Instalación documentada | **Pendiente de v1.0.0** | el README se siguió paso a paso en una instalación limpia real (entrega 6: clon de GitHub, entorno nuevo, base nueva): funciona, con tres correcciones. Se reescribe en la entrega 8 y se repite la prueba con él en la 10 | — |
 | RNF-088 | Stack base | Hecho | Python, Flask, PostgreSQL, SQLAlchemy y Alembic (`requirements.txt`) | `test_migrations` |
 | RNF-089 | Tecnologías adicionales | Hecho | una sola dependencia adicional, aprobada: `openpyxl` | `test_exports` |
 | RNF-090 | Frontend | Hecho | HTML renderizado en el servidor, CSS propio sobre Bootstrap y JavaScript en módulos | `test_frontend_conventions`, `test_browser` |

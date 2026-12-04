@@ -47,7 +47,7 @@ def _register_seed_demo(app: Flask) -> None:
         password = os.getenv(DEMO_PASSWORD_ENV) or click.prompt(
             "Contraseña para los usuarios demo",
             hide_input=True,
-            confirmation_prompt=True,
+            confirmation_prompt="Repite la contraseña",
         )
 
         try:

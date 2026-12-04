@@ -121,7 +121,7 @@ La última versión estable es **`v0.9.0 — Calidad visual, responsive y accesi
 | `v0.8.0` | Rinde cuentas y se protege: reportes con exportación a CSV y Excel, auditoría consultable con el registro de accesos, respaldos firmados con su restauración, retención y una conexión con la base que nunca se queda esperando | 5188 |
 | `v0.9.0` | Se ve y se usa como un producto terminado: contraste AA y teclado en cada pantalla, todo cabe en el celular, el detalle del ticket en pestañas, archivos con vista previa y visor, confirmaciones en un modal, sugerencias de la base de conocimiento al crear un ticket y el tema oscuro preparado | 5447 |
 
-Hoy la suite cuenta con **5550 tests automatizados**, entre ellos pruebas en un navegador de verdad que recorren cada pantalla con cada rol (sin errores de JavaScript, con contraste AA, sin desplazamiento lateral en el celular y con un ensayo del tema oscuro). El relato completo de cada versión (qué se decidió, qué errores se encontraron y cómo se corrigieron) está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md). Si vienes de una versión anterior, mira cómo [actualizar una instalación existente](#actualizar-una-instalación-existente) y el [recorrido de prueba](#recorrido-de-prueba).
+Hoy la suite cuenta con **5551 tests automatizados**, entre ellos pruebas en un navegador de verdad que recorren cada pantalla con cada rol (sin errores de JavaScript, con contraste AA, sin desplazamiento lateral en el celular y con un ensayo del tema oscuro). El relato completo de cada versión (qué se decidió, qué errores se encontraron y cómo se corrigieron) está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md). Si vienes de una versión anterior, mira cómo [actualizar una instalación existente](#actualizar-una-instalación-existente) y el [recorrido de prueba](#recorrido-de-prueba).
 
 ### Próximo hito
 
@@ -374,7 +374,7 @@ Para ejecutar WorkDesk localmente se requiere:
 
 | Requisito | Versión | Notas |
 | --- | --- | --- |
-| Python | 3.11 o superior | WorkDesk se desarrolla y se prueba con Python 3.14. En Windows, marca "Add python.exe to PATH" al instalarlo. |
+| Python | 3.14 | Es la versión con la que se desarrolla y se prueba WorkDesk (instalación limpia incluida); no se ha probado con otras. En Windows, marca "Add python.exe to PATH" al instalarlo. |
 | PostgreSQL | Una versión reciente | WorkDesk se desarrolla con PostgreSQL 18. Debe estar **instalado y en ejecución**. |
 | Git | Cualquier versión reciente | Para clonar el repositorio. |
 
@@ -708,6 +708,8 @@ El comando solicita:
 - email, con forma de dirección (`algo@dominio.tld`);
 - contraseña (no se muestra al escribirla y se pide dos veces).
 
+> **Contraseña oculta en Windows:** ejecuta este comando (y `seed-demo`, que también la pide) en **PowerShell** o **CMD**. En **Git Bash** (MINGW64) la contraseña no se oculta y el comando parece quedarse colgado. En PowerShell no hace falta activar el entorno virtual: `.\.venv\Scripts\python.exe -m flask --app src.workdesk create-admin`.
+
 Son las mismas reglas que aplica la pantalla de alta de usuarios: el comando usa el mismo servicio. La contraseña debe cumplir la longitud mínima configurada (`PASSWORD_MIN_LENGTH`, 12 caracteres por defecto) y se almacena con Argon2id. Al terminar, el comando responde `Administrador '...' creado correctamente.` y la creación queda en la auditoría como acción del sistema. Si un dato no cumple una regla, el comando dice cuál (por ejemplo, `Username: Usa solo letras minúsculas...`) y no crea nada.
 
 El comando impide crear más de un Administrador inicial: si ya existe uno, responde `Ya existe un usuario con rol ADMINISTRADOR.` Los demás usuarios se crean desde la interfaz, en **Administración → Usuarios**.
@@ -814,6 +816,7 @@ python -m flask --app src.workdesk run-scheduler
 Cada 60 segundos (`SCHEDULER_INTERVAL_SECONDS`) revisa la base de datos y escribe una línea solo cuando hizo algo. Para detenerlo, `Ctrl+C`. Su registro técnico va a `instance/logs/scheduler.log`, separado del de la aplicación web (ver [Logging](#logging)).
 
 - **Una sola pasada:** `python -m flask --app src.workdesk run-scheduler --once` revisa una vez y termina. Es lo que se programa en el Programador de tareas de Windows o en `cron` si prefieres no dejar una terminal abierta (por ejemplo, cada 5 minutos).
+- **La primera pasada tras cargar la demostración hace mucho:** los tickets de demostración ya vienen vencidos y resueltos desde hace días, así que el primer `run-scheduler` avisa de todo lo atrasado y cierra los Resueltos de más de 24 horas (en una instalación limpia de prueba: 17 avisos de «próximo a vencer», 35 de «vencido» y 11 tickets cerrados). Es lo esperado; si quieres ver los tickets Resueltos de la demostración sin cerrar, no lo ejecutes todavía.
 - **Se puede repetir sin riesgo:** un aviso se envía una sola vez y un ticket se cierra una sola vez, aunque ejecutes el comando varias veces o tengas dos planificadores a la vez.
 - **Qué avisa:** cuando un SLA alcanza su umbral, a los técnicos asignados (o a los Supervisores, si no hay técnicos); cuando vence, a los técnicos y a los Supervisores. Los solicitantes nunca reciben avisos de SLA.
 - **Qué cierra:** un ticket Resuelto que lleva más de `AUTO_CLOSE_HOURS` horas (24 por defecto) sin que el solicitante lo confirme ni lo rechace. Queda Cerrado con el motivo «Inactividad», el historial lo atribuye al Sistema y avisa al solicitante y a los técnicos. Se puede reabrir como cualquier otro.
@@ -1669,7 +1672,7 @@ WorkDesk utiliza `pytest`.
 La suite dispone actualmente de:
 
 ```text
-5550 tests
+5551 tests
 ```
 
 Los tests cubren, por área (la tabla de más abajo las lista): autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida (con las carreras entre dos personas probadas con dos hilos); SLA, calendario laboral y planificador; notificaciones internas; los comandos que cargan datos de demostración; y la plataforma.

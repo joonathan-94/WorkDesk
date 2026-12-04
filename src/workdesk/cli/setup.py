@@ -73,7 +73,7 @@ def register(app: Flask) -> None:
         password = click.prompt(
             "Contraseña",
             hide_input=True,
-            confirmation_prompt=True,
+            confirmation_prompt="Repite la contraseña",
         )
 
         # Las reglas son las de cualquier alta (`users/service.py`): forma del username y
