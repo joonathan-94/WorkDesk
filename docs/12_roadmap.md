@@ -1693,7 +1693,7 @@ Las pantallas principales se ven y comportan de forma consistente con `11_diseno
 **Semana:** 12  
 **Versión:** `v1.0.0`
 
-**Estado de ejecución:** en curso. Diez entregas planificadas; las seis primeras, hechas.
+**Estado de ejecución:** en curso. Diez entregas planificadas; las siete primeras, hechas.
 
 Esta fase no debe utilizarse para agregar grandes funcionalidades nuevas.
 
@@ -1742,7 +1742,7 @@ Cada una en su rama, con sus tests y su Pull Request, como en las fases anterior
 4. **Migraciones, logs y dependencias** ✓: las 30 migraciones subidas, bajadas y vueltas a subir una a una (y las dos que reescriben períodos de SLA, probadas con datos), el log con identificador de petición y de cuenta (RNF-035) con la comprobación de que ningún secreto llega a él y de que una excepción deja su traza (RNF-032), la prueba de que el código no usa Internet y `playwright` al día.
 5. **Código y pruebas** ✓: los tres módulos de tests más largos (casi 5000 líneas) partidos por tema sin cambiar ninguna aserción (comprobado por AST y por los 312 identificadores de test), la carga de catálogos del seed de demostración y los comandos `seed-demo*` reducidos a piezas con nombre, una constante sin uso eliminada y `scripts/measure_scale.py`, que repite las mediciones de rendimiento con un comando.
 6. **Instalación limpia real** ✓: un clon nuevo, una base nueva y cada paso cronometrado; lo que falte o sobre en las instrucciones se corrige.
-7. **Capturas**: un script que las genera y las capturas de la documentación.
+7. **Capturas** ✓: `scripts/capture_screenshots.py` y 17 capturas en `docs/assets/screenshots/` (portada, 15 pantallas en un marco de navegador y tres de celular, 2,7 MB), con momentos de uso reales y revisadas una por una.
 8. **README**: reescrito para quien llega por primera vez, con lo demás movido a `docs/`.
 9. **`PROJECT_CONTEXT.md` y archivos del release**: un estado actual resumido, la licencia, la política de seguridad y el número de versión visible para el Administrador.
 10. **Cierre de la fase**: revisión de todo, una última instalación limpia siguiendo el README definitivo y la etiqueta `v1.0.0`.
