@@ -57,6 +57,17 @@ def test_create_admin_creates_the_initial_administrator(app):
     assert admin.debe_cambiar_password is False
 
 
+def test_the_password_confirmation_is_asked_in_spanish(app):
+    # El texto por defecto de click para repetir la contraseña está en inglés
+    # («Repeat for confirmation»); se vio al probar una instalación limpia.
+    seed_admin_role(app)
+
+    result = run_create_admin(app, VALID_PASSWORD)
+
+    assert "Repite la contraseña" in result.output
+    assert "Repeat for confirmation" not in result.output
+
+
 def test_create_admin_holds_no_transaction_while_the_person_types(app, monkeypatch):
     """Mientras la persona escribe, la conexión no queda en una transacción abierta: la
     retendría sin hacer nada y PostgreSQL la cortaría pasado el tiempo máximo de inactividad
