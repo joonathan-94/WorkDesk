@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime
 
 from flask import current_app, g, request, session
@@ -78,6 +79,22 @@ def note_session_protected(sender, **extra) -> None:
         request.remote_addr,
         request.user_agent.string[:255],
     )
+
+
+def session_identifier() -> str:
+    """La huella de la sesión (`session_protection = "strong"`): la IP de la conexión y el
+    navegador con los que se inició sesión.
+
+    Sustituye a la de Flask-Login, que toma la IP de la cabecera `X-Forwarded-For` si
+    viene: la escribe cualquiera, así que quien robara una cookie podía imitar la huella
+    de la víctima con solo copiar su IP en esa cabecera. WorkDesk no se sirve detrás de un
+    proxy (es local o de intranet): la dirección fiable es la de la conexión, la misma que
+    guarda el registro de accesos (`auth/events.py`). Nunca se guarda en claro: la cookie
+    lleva solo el resumen."""
+    address = request.remote_addr or ""
+    browser = request.headers.get("User-Agent", "")
+
+    return hashlib.sha512(f"{address}|{browser}".encode()).hexdigest()
 
 
 def login_message(message: str) -> str:

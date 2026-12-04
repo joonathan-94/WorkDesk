@@ -267,7 +267,7 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Ver tickets propios                       |        ✅       |    ✅    |      ✅     |       ✅       |
 | Ver otros tickets                         |        ❌       |    ✅    |      ✅     |       ✅       |
 | Participar en ticket                      |        ❌       |    ✅    |      ✅     |       ✅       |
-| Asignarse un ticket                       |        ❌       |    ✅    |      ✅     |       ✅       |
+| Asignarse un ticket (solo un Técnico figura como técnico) |  ❌  |    ✅    |      ❌     |       ❌       |
 | Asignar técnicos                          |        ❌       |    ❌    |      ✅     |       ✅       |
 | Reasignar técnicos                        |        ❌       |    ❌    |      ✅     |       ✅       |
 | Asignar múltiples técnicos                |        ❌       |    ❌    |      ✅     |       ✅       |

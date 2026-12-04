@@ -29,6 +29,13 @@ class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
 
+    # El token CSRF vale mientras viva la sesión (Flask-WTF: `None`), no una hora. Va atado a
+    # la sesión (se guarda su secreto en la cookie firmada), así que uno ajeno nunca sirve, y
+    # la sesión ya muere por inactividad (30 minutos) o a las 8 horas. Con el límite de una
+    # hora, quien dejaba abierta una pantalla de edición (su latido mantiene viva la sesión)
+    # veía un 400 al guardar y perdía lo escrito.
+    WTF_CSRF_TIME_LIMIT = None
+
     # La conexión con PostgreSQL: la reserva de conexiones y los tiempos máximos de cada
     # consulta, espera de bloqueo y transacción inactiva (`database.py`). Solo se leen al
     # iniciar; se validan con `settings.engine_settings_problems`.

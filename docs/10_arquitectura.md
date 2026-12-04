@@ -1679,6 +1679,8 @@ Las peticiones JavaScript que modifiquen información deberán enviar igualmente
 
 Las operaciones `GET` no deberán modificar información.
 
+**Implementación (`v1.0.0`, entrega 3).** El token no caduca por su cuenta (`WTF_CSRF_TIME_LIMIT = None` en `config.py`): vale lo que vive la sesión. Con el límite por defecto de Flask-WTF (una hora), quien dejaba abierta una pantalla de edición —su latido mantiene viva la sesión— recibía un 400 al guardar y perdía lo escrito. No se pierde protección: el secreto del token vive en la cookie de sesión firmada, así que el token de otra sesión nunca sirve, y la sesión caduca por inactividad (30 minutos) o a las 8 horas. `tests/test_csrf_lifetime.py` lo comprueba con un token «de hace ocho horas», con el de otra sesión y con uno alterado.
+
 ---
 
 # 54. Autorización RBAC
@@ -1834,6 +1836,13 @@ Un login exitoso podrá reiniciar los intentos fallidos de acuerdo con la polít
 **Concurrencia (`v0.8.0`).** El contador se lee, se compara y se escribe. Si dos intentos llegan a la vez y ninguno bloquea la fila, los dos leen el mismo valor y el contador pierde actualizaciones: medido, 20 intentos simultáneos lo dejaban en 2, sin bloquear la cuenta. Por eso el login y el cambio de contraseña leen al usuario con `SELECT ... FOR UPDATE` antes de mirar el bloqueo y verificar la contraseña (`auth/security.py`). Los intentos sobre una misma cuenta se atienden de uno en uno, y los de cuentas distintas no se esperan entre sí. Es el mismo principio que el resto del sistema: bloquear la fila antes de decidir.
 
 **Límite por equipo (`v0.8.0`, RN-178).** El bloqueo por cuenta no ve a quien prueba pocas contraseñas en muchas cuentas. Con `eventos_autenticacion` se puede contar: si desde una IP hubo `LOGIN_MAX_FAILED_PER_IP` fallos dentro del tiempo de bloqueo, los siguientes intentos desde ella se rechazan **antes** de buscar la cuenta. El recuento usa el índice `(ip_origen, fecha_hora)` y se serializa con un bloqueo consultivo por IP (`pg_advisory_xact_lock` sobre un hash de la IP), igual que la cuenta se serializa con su fila. Así, doce intentos simultáneos con un límite de tres dejan exactamente tres que llegan a mirar una cuenta. La IP es `request.remote_addr`; WorkDesk no confía en `X-Forwarded-For` porque esa cabecera la puede inventar cualquiera. Si todas las personas usan el mismo equipo y comparten la IP, el límite puede desactivarse con 0.
+
+**Límites conocidos de la sesión y del servidor (`v1.0.0`, entrega 3).** Lo que WorkDesk no promete, dicho de frente:
+
+- **La huella de la sesión** (`session_protection = "strong"`) es la IP de la conexión y el navegador con los que se inició sesión, y nada más (`auth/session.py`, `session_identifier`). La versión anterior dejaba que Flask-Login la tomara de `X-Forwarded-For`, una cabecera que escribe cualquiera: quien robara una cookie y supiera la IP de la víctima podía copiarla en la cabecera y pasar. Una persona cuya IP cambia a mitad de la jornada (DHCP, una VPN) debe iniciar sesión otra vez. El gancho que se sustituye (`login_manager._session_identifier_generator`) no es API pública: la versión de Flask-Login está fijada y un test falla si desaparece.
+- **La cookie es una sesión firmada, sin estado en el servidor.** Cerrar sesión la borra del navegador, pero una copia hecha antes de cerrar seguiría valiendo hasta que caduque (30 minutos de inactividad, 8 horas en total) o hasta que cambie `token_version`, cosa que ocurre al cambiar la contraseña, el rol o desactivar la cuenta. Guardar las sesiones en la base permitiría revocarlas una a una; para una aplicación local, la combinación de `HttpOnly`, `SameSite=Lax`, la huella y los límites de tiempo se consideró suficiente.
+- **`APP_ENV` solo admite `development`, `testing` y `production`** (`security/startup.py`). Las guardas de producción —clave larga, sin depuración, aviso de cookie sin `Secure`— cuelgan de que valga exactamente `production`; un valor mal escrito («prod», «Production») las apagaría todas sin avisar, así que impide arrancar.
+- **El servidor que se usa es el de Flask**, por decisión del proyecto (aplicación local o de intranet, sin tecnología de despliegue). Sirve para una persona o un equipo pequeño en una red de confianza; no está endurecido para recibir tráfico de Internet. Si se abre a otros equipos de la red local, hay que hacerlo con `SESSION_COOKIE_SECURE=false` sabiendo que la contraseña y la cookie viajan sin cifrar por esa red, o poner delante un servidor HTTPS propio.
 
 ---
 

@@ -6,7 +6,12 @@ from flask_login.signals import session_protected
 from .account import bp as account_bp
 from .admin import bp as admin_bp
 from .auth import bp as auth_bp
-from .auth.session import load_user, login_message, note_session_protected
+from .auth.session import (
+    load_user,
+    login_message,
+    note_session_protected,
+    session_identifier,
+)
 from .catalogs import bp as catalogs_bp
 from .cli import register_commands
 from .config import Config
@@ -89,6 +94,9 @@ def create_app(
     csrf.init_app(app)
 
     login_manager.session_protection = "strong"
+    # Flask-Login no ofrece una forma pública de cambiar la huella; el atributo existe desde
+    # la 0.6 y `tests/test_session_fingerprint.py` falla si una versión nueva lo quita.
+    login_manager._session_identifier_generator = session_identifier
     login_manager.user_loader(load_user)
     login_manager.login_view = "auth.login"
     login_manager.login_message = "Debes iniciar sesión para acceder."
