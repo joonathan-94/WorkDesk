@@ -24,6 +24,12 @@ DEMO_PASSWORD_ENV = "WORKDESK_DEMO_PASSWORD"
 
 
 def register(app: Flask) -> None:
+    _register_seed_demo(app)
+    _register_seed_demo_tickets(app)
+    _register_seed_demo_notifications(app)
+
+
+def _register_seed_demo(app: Flask) -> None:
     @app.cli.command("seed-demo")
     def seed_demo_command() -> None:
         """Carga usuarios y grupos de demostración (equipo de soporte ficticio).
@@ -70,6 +76,8 @@ def register(app: Flask) -> None:
             "el tuyo."
         )
 
+
+def _register_seed_demo_tickets(app: Flask) -> None:
     @app.cli.command("seed-demo-tickets")
     def seed_demo_tickets_command() -> None:
         """Carga tickets de demostración (requiere seed-demo y seed-catalogs).
@@ -102,6 +110,8 @@ def register(app: Flask) -> None:
         for warning in result.warnings:
             click.echo(f"Aviso: {warning}")
 
+
+def _register_seed_demo_notifications(app: Flask) -> None:
     @app.cli.command("seed-demo-notifications")
     @click.option(
         "--username",

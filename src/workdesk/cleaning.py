@@ -16,7 +16,6 @@ MAX_REASON_LENGTH = 500
 # con la que se compara no es un dato válido: PostgreSQL rechazaría la consulta («bigint fuera
 # de rango») y la persona vería un error 500. Los ids son `bigint`; las versiones, los órdenes
 # y los parámetros, `integer`.
-INTEGER_MIN = -(2**31)
 INTEGER_MAX = 2**31 - 1
 BIGINT_MAX = 2**63 - 1
 

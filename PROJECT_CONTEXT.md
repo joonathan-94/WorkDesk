@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v100-migrations-logs
+chore/v100-code-quality
 ```
 
-Entrega 4 de `v1.0.0`: migraciones, logs y dependencias (ver «Migraciones, logs y dependencias (entrega 4 de `v1.0.0`)»). Ya están integradas la entrega 1, la revisión previa y la matriz de trazabilidad (PR #87), la entrega 2, los datos de demostración (PR #88), y la entrega 3, permisos y seguridad (PR #89). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
+Entrega 5 de `v1.0.0`: código y pruebas (ver «Código y pruebas (entrega 5 de `v1.0.0`)»). Ya están integradas la entrega 1, la revisión previa y la matriz de trazabilidad (PR #87), la entrega 2, los datos de demostración (PR #88), la entrega 3, permisos y seguridad (PR #89), y la entrega 4, migraciones, logs y dependencias (PR #90). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -822,13 +822,23 @@ Cuarta entrega de la fase 10. **Sin migraciones nuevas.** Una dependencia de des
 - **Un error mío al medir:** el primer script de prueba se conectó por error a `workdesk_dev` (importó la configuración antes de fijar `DATABASE_URL`). PostgreSQL deshizo la bajada entera al fallar y se verificó en solo lectura que la base quedó intacta; el script se rehízo con una comprobación previa del destino.
 - **Tests:** 5548 (13 más). Las 10 mutaciones de la entrega se detectan.
 
+## Código y pruebas (entrega 5 de `v1.0.0`)
+
+Quinta entrega de la fase 10. **Sin migraciones ni dependencias nuevas.** Cambia la organización de los tests y dos funciones del seed; la aplicación se comporta igual.
+
+- **Los tres módulos de tests más largos, partidos por tema** (`test_ticket_resolution`, `test_groups` y `test_ticket_relations`, casi 5000 líneas): doce módulos de 240 a 690 líneas (`test_ticket_resolve_and_close`, `test_ticket_confirmation_and_rejection`, `test_ticket_reopen`, `test_ticket_resolution_rules` y `_screens`, `test_groups_model_and_policies`, `_service` y `_screens`, `test_ticket_relations_rules`, `_service` y `_screens`, `test_ticket_duplicates`) y un módulo de ayudantes por original (`tests/resolution_helpers.py`, `group_helpers.py` y `relation_helpers.py`). Ninguna aserción cambió: se comprobó por AST (las 280 definiciones, iguales) y por los 312 identificadores de test, idénticos antes y después. Los fixtures compartidos se enlazan por nombre con una asignación (`tech = resolution_helpers.tech`), no con un `import`, para no apagar el `F811` de Ruff, que detecta dos tests con el mismo nombre.
+- **`Catalogs.load`** (seed de demostración) pasó de 143 a 27 líneas, en siete piezas con nombre que conservan el orden de las comprobaciones y sus mensajes, y **`register` de `cli/demo.py`** se separó en una función por comando. Las otras tres funciones de complejidad 11 se leyeron y se dejaron: son lineales.
+- **Código muerto:** de las 2079 definiciones de `src`, solo sobraba una constante (`INTEGER_MIN`). No hay `TODO` ni `FIXME`. El estado «Próximamente» del hub de administración no lo usa ninguna tarjeta, pero tiene su prueba y su lugar en el diseño: se dejó.
+- **`scripts/measure_scale.py`:** repite con un comando las mediciones de rendimiento (`python scripts/measure_scale.py`, con `--tickets` y `--repeats`). Crea un esquema desechable en `workdesk_test` (con la protección de las pruebas; nunca toca `workdesk_dev`), carga la demostración, multiplica los tickets con SQL hasta 20 000 y recorre 24 pantallas con un usuario de cada rol. Con 20 088 tickets y 94 116 eventos: mediana de 80 ms, p95 de 484 ms, la más lenta 647 ms (reportes de un año) y como mucho 23 consultas por pantalla. Es la aplicación en el mismo proceso, sin red ni navegador. `tests/test_measure_scale.py` lo ejecuta con 300 tickets.
+- **Tests:** 5550 (2 más). Para citar un módulo de los nuevos en `docs/15` basta su nombre sin extensión.
+
 ## Próximo hito
 
 ```text
 v1.0.0 — Estabilización y release del MVP
 ```
 
-La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (las cuatro primeras, hechas: la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, y las migraciones, los logs y las dependencias; la lista completa está en `docs/12`, fase 10).
+La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (las cinco primeras, hechas: la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, las migraciones, los logs y las dependencias, y el código y las pruebas; la lista completa está en `docs/12`, fase 10).
 
 Lo que `v0.9.0` deja para después, con su destino, está en `docs/12_roadmap.md` (fase 9, «Cierre de la fase»): el tema oscuro (preparado, después del MVP), la vista previa de PDF, y las menciones, respuestas predefinidas y registro de horas (EVO-35 a EVO-37).
 
@@ -1026,6 +1036,7 @@ WorkDesk/
 │   ├── areas.py               # qué módulo de tests pertenece a qué área (marcadores de pytest)
 │   ├── demo_data.py           # los 108 tickets de demostración compartidos por los tests
 │   ├── seed_helpers.py, sla_helpers.py, ticket_helpers.py   # ayudantes compartidos
+│   ├── resolution_helpers.py, group_helpers.py, relation_helpers.py   # ayudantes de los módulos partidos por tema
 │   ├── test_browser.py        # WorkDesk en un navegador de verdad (Playwright y el Edge del equipo)
 │   └── test_*.py              # un módulo por tema (autenticación, tickets, SLA, notificaciones, seeds...)
 │
@@ -1038,6 +1049,8 @@ WorkDesk/
 ├── CLAUDE.md
 ├── PROJECT_CONTEXT.md
 ├── README.md
+├── scripts/
+│   └── measure_scale.py      # mide el rendimiento con muchos datos (esquema desechable de workdesk_test)
 ├── pytest.ini
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -2706,7 +2719,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5548 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5550 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

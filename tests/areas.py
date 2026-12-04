@@ -49,6 +49,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_input_limits",
         "test_static_assets",
         "test_local_only",
+        "test_measure_scale",
     ),
     # Autenticación, sesiones, contraseñas, roles y «Mi cuenta».
     "auth": (
@@ -79,7 +80,11 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_ticket_knowledge",
         "test_duplicate_warning",
     ),
-    "groups": ("test_groups",),
+    "groups": (
+        "test_groups_model_and_policies",
+        "test_groups_service",
+        "test_groups_screens",
+    ),
     # Los dashboards por rol y la carga de trabajo (v0.6.0).
     "dashboards": (
         "test_dashboard_requester",
@@ -116,11 +121,18 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_ticket_history_visibility",
         "test_ticket_model",
         "test_ticket_policies",
-        "test_ticket_relations",
+        "test_ticket_relations_rules",
+        "test_ticket_relations_service",
+        "test_ticket_duplicates",
+        "test_ticket_relations_screens",
         "test_ticket_reassignment",
         "test_reassignment_screen",
         "test_ticket_requesters",
-        "test_ticket_resolution",
+        "test_ticket_resolution_rules",
+        "test_ticket_resolve_and_close",
+        "test_ticket_confirmation_and_rejection",
+        "test_ticket_reopen",
+        "test_ticket_resolution_screens",
         "test_ticket_state_transitions",
         "test_tickets_edit_routes",
         "test_tickets_edit_service",

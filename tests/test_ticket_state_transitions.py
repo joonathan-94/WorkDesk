@@ -2,8 +2,8 @@
 
 Cubre la tabla de transiciones y su seed, el servicio de cambios de estado
 operativos (iniciar, poner en espera y reactivar) y sus pantallas. La
-resolución, el cierre y la reapertura tienen su propio archivo
-(`test_ticket_resolution.py`).
+resolución, el cierre y la reapertura tienen sus propios archivos
+(`test_ticket_resolution_rules.py` y sus hermanos).
 """
 
 import pytest

@@ -84,14 +84,14 @@ OBJECT_ROWS = {
     "Agregar comentario público": "tests/test_ticket_comments.py",
     "Editar o eliminar un comentario propio": "tests/test_ticket_comments.py",
     "Editar o eliminar un comentario de otra persona": "tests/test_ticket_comments.py",
-    "Confirmar o rechazar la solución": "tests/test_ticket_resolution.py",
-    "Reabrir ticket": "tests/test_ticket_resolution.py",
+    "Confirmar o rechazar la solución": "tests/test_ticket_confirmation_and_rejection.py",
+    "Reabrir ticket": "tests/test_ticket_reopen.py",
     "Adjuntar archivos": "tests/test_ticket_attachments.py",
     "Eliminar un archivo propio": "tests/test_ticket_attachments.py",
     "Eliminar un archivo de otra persona": "tests/test_ticket_attachments.py",
     "Cambiar la contraseña propia": "tests/test_account_password.py",
     "Editar datos de contacto propios": "tests/test_account_profile.py",
-    "Gestionar membresías de grupos propios": "tests/test_groups.py",
+    "Gestionar membresías de grupos propios": "tests/test_groups_service.py",
 }
 
 
