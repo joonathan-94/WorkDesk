@@ -434,3 +434,143 @@ def test_the_tone_migration_keeps_the_colours_people_saw_and_can_be_undone():
             "SELECT count(*) FROM information_schema.columns "
             f"WHERE table_schema = '{schema}' AND column_name = 'tono'",
         ) == 0
+
+
+# Se ejecuta en un subproceso con el entorno del esquema desechable: recorre las migraciones
+# de una en una (sube a una, la baja y la vuelve a subir) y se niega a empezar si no está
+# conectado al esquema desechable de `workdesk_test` (un descuido aquí tocaría otra base).
+WALK_ONE_BY_ONE = """
+import os, sys
+sys.path.insert(0, ".")
+from alembic.script import ScriptDirectory
+from flask_migrate import downgrade, upgrade
+from sqlalchemy import text
+from src.workdesk import create_app
+from src.workdesk.extensions import db
+
+app = create_app()
+
+with app.app_context():
+    database, schema = db.session.execute(
+        text("SELECT current_database(), current_schema()")
+    ).one()
+    db.session.rollback()
+    assert database == "workdesk_test" and schema == os.environ["SCRATCH_SCHEMA"], (database, schema)
+
+    revisions = [r.revision for r in reversed(list(ScriptDirectory("migrations").walk_revisions()))]
+    previous = "base"
+
+    for revision in revisions:
+        upgrade(revision=revision)
+        downgrade(revision=previous)
+        upgrade(revision=revision)
+        print("ok", revision, flush=True)
+        previous = revision
+"""
+
+
+def test_each_migration_can_be_undone_and_redone_on_its_own():
+    """Subir hasta el final y bajar hasta el principio (el primer test) no detecta una
+    `downgrade` que olvide deshacer algo que una migración anterior borra después: la
+    siguiente subida chocaría con lo que quedó. Aquí cada migración se sube, se baja y se
+    vuelve a subir, una por una, en una base vacía."""
+    with _scratch_schema("walk") as (_engine, schema, env):
+        result = subprocess.run(
+            [sys.executable, "-c", WALK_ONE_BY_ONE],
+            cwd=ROOT,
+            env={**env, "SCRATCH_SCHEMA": schema},
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=180,
+            check=False,
+        )
+        done = [line for line in result.stdout.splitlines() if line.startswith("ok ")]
+
+        assert result.returncode == 0, f"{result.stdout[-600:]}\n{result.stderr[-1500:]}"
+        assert len(done) == len(list((ROOT / "migrations" / "versions").glob("*.py")))
+
+
+# Las dos migraciones de v0.5.0 que reescriben filas que ya existían (períodos de SLA).
+BEFORE_SLA_MARKS = "40eea073ad31"
+AFTER_SLA_MARKS = "8938da73a2c7"
+
+
+def test_the_sla_migrations_fill_in_the_periods_that_already_existed():
+    """Una base con períodos de SLA anteriores a los avisos recibe el umbral de su política
+    y la marca de «ya avisado» solo en lo que estaba en marcha y ya vencido: sin esto, la
+    primera pasada del planificador avisaría de golpe de todo lo atrasado."""
+    with _scratch_schema("slamarks") as (engine, schema, env):
+        _ok(_flask(env, "db", "upgrade", BEFORE_SLA_MARKS), "db upgrade (antes de los avisos)")
+
+        with engine.begin() as connection:
+            connection.execute(text(f'SET search_path TO "{schema}"'))
+            run = connection.execute
+            run(text("INSERT INTO roles (codigo, nombre) VALUES ('SOLICITANTE', 'Solicitante')"))
+            run(text(
+                "INSERT INTO usuarios (nombre, apellido, username, email, password_hash, rol_id) "
+                "SELECT 'Ana', 'Prueba', 'ana', 'ana@workdesk.local', 'x', id FROM roles"
+            ))
+            run(text("INSERT INTO estados (codigo, nombre_visible, orden) VALUES ('NUEVO', 'Nuevo', 1)"))
+            run(text("INSERT INTO prioridades (nombre, nivel) VALUES ('Media', 2)"))
+            run(text("INSERT INTO categorias (nombre) VALUES ('Redes')"))
+            run(text(
+                "INSERT INTO politicas_sla (prioridad_id, tiempo_objetivo_resolucion_minutos, "
+                "umbral_aviso_consumo_porcentaje) SELECT id, 720, 75 FROM prioridades"
+            ))
+
+            for number in (1, 2, 3):
+                run(text(
+                    "INSERT INTO tickets (public_id, titulo, descripcion, creado_por_usuario_id, "
+                    "categoria_id, prioridad_id, estado_id) "
+                    "SELECT CAST(:n AS varchar), 'Ticket ' || CAST(:n AS varchar), 'x', u.id, c.id, p.id, e.id "
+                    "FROM usuarios u, categorias c, prioridades p, estados e"
+                ), {"n": str(number)})
+
+            def period(ticket, *, ends, due, policy=True):
+                run(text(
+                    "INSERT INTO tickets_sla_periodos (ticket_id, politica_sla_id, prioridad_id, "
+                    "tiempo_objetivo_resolucion_minutos, pausa_en_espera, fecha_inicio, fecha_fin, "
+                    "fecha_vencimiento_resolucion) "
+                    "SELECT t.id, CASE WHEN :policy THEN (SELECT id FROM politicas_sla) END, "
+                    "t.prioridad_id, 720, true, now() - interval '10 days', "
+                    "CASE WHEN :ends THEN now() - interval '5 days' END, "
+                    "CASE WHEN :due = 'past' THEN now() - interval '1 day' "
+                    "WHEN :due = 'future' THEN now() + interval '1 day' END "
+                    "FROM tickets t WHERE t.titulo = :title"
+                ), {"title": f"Ticket {ticket}", "ends": ends, "due": due, "policy": policy})
+
+            period(1, ends=False, due="past")  # en marcha y vencido
+            period(2, ends=True, due="past")  # ya cerrado: no se toca
+            period(2, ends=False, due="future", policy=False)  # en marcha, sin política
+            period(3, ends=False, due="none")  # en pausa: sin vencimiento
+
+        _ok(_flask(env, "db", "upgrade", AFTER_SLA_MARKS), "db upgrade (con los avisos)")
+
+        with engine.connect() as connection:
+            connection.execute(text(f'SET search_path TO "{schema}"'))
+            rows = connection.execute(text(
+                "SELECT t.titulo, p.fecha_fin IS NOT NULL, p.umbral_aviso_porcentaje, "
+                "p.fecha_aviso_vencimiento_enviado IS NOT NULL, p.fecha_aviso_umbral_enviado IS NOT NULL "
+                "FROM tickets_sla_periodos p JOIN tickets t ON t.id = p.ticket_id "
+                "ORDER BY p.id"
+            )).all()
+
+        assert rows == [
+            ("Ticket 1", False, 75, True, False),  # copia el umbral y no se avisará de nuevo
+            ("Ticket 2", True, 75, False, False),  # cerrado: copia el umbral, sin marca
+            ("Ticket 2", False, None, False, False),  # sin política: sin umbral
+            ("Ticket 3", False, 75, False, False),  # en pausa: sin marca
+        ]
+
+        _ok(_flask(env, "db", "downgrade", BEFORE_SLA_MARKS), "db downgrade (sin los avisos)")
+
+        assert _scalar(engine, schema, "SELECT count(*) FROM tickets_sla_periodos") == 4
+        assert _scalar(
+            engine,
+            schema,
+            "SELECT count(*) FROM information_schema.columns "
+            f"WHERE table_schema = '{schema}' AND column_name IN "
+            "('umbral_aviso_porcentaje', 'fecha_aviso_vencimiento_enviado')",
+        ) == 0

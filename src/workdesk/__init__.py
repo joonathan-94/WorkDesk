@@ -29,7 +29,7 @@ from .formatting import (
 )
 from .groups import bp as groups_bp
 from .knowledge import bp as knowledge_bp
-from .logging_config import configure_logging
+from .logging_config import assign_request_id, configure_logging
 from .main import bp as main_bp
 from .navigation import layout_context, user_initials
 from .notifications import bp as notifications_bp
@@ -81,6 +81,8 @@ def create_app(
     configure_database(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
+    # El primer gancho: todo lo que cualquier otro escriba en el log ya lleva el identificador.
+    app.before_request(assign_request_id)
     # Cada petición empieza sin lo que otra leyó de la configuración. Con un app context por
     # petición (producción) no haría falta, pero `g` pertenece al app context: si hay uno
     # abierto durante varias peticiones (los tests, un proceso largo), la caché sobreviviría.

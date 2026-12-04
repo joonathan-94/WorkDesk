@@ -18,6 +18,7 @@ AREAS: dict[str, tuple[str, ...]] = {
     "platform": (
         "test_app",
         "test_logging",
+        "test_log_context",
         "test_system",
         "test_layout",
         "test_formatting",
@@ -47,6 +48,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_database_limits",
         "test_input_limits",
         "test_static_assets",
+        "test_local_only",
     ),
     # Autenticación, sesiones, contraseñas, roles y «Mi cuenta».
     "auth": (
