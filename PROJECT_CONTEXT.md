@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v100-security
+chore/v100-migrations-logs
 ```
 
-Entrega 3 de `v1.0.0`: permisos y seguridad (ver «Permisos y seguridad (entrega 3 de `v1.0.0`)»). Ya están integradas la entrega 1, la revisión previa y la matriz de trazabilidad (PR #87), y la entrega 2, los datos de demostración (PR #88). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
+Entrega 4 de `v1.0.0`: migraciones, logs y dependencias (ver «Migraciones, logs y dependencias (entrega 4 de `v1.0.0`)»). Ya están integradas la entrega 1, la revisión previa y la matriz de trazabilidad (PR #87), la entrega 2, los datos de demostración (PR #88), y la entrega 3, permisos y seguridad (PR #89). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -809,13 +809,26 @@ Tercera entrega de la fase 10. **Sin migraciones ni dependencias nuevas.** Cambi
 - **Documentado, no cambiado** (`docs/10`, sección 60): cerrar sesión no invalida una copia previa de la cookie hasta que caduque o cambie `token_version`; el servidor de Flask no está pensado para recibir tráfico de Internet. `.claude/` está en `.gitignore`.
 - **Tests:** 5535 (77 más). Las 12 mutaciones de la entrega se detectan.
 
+## Migraciones, logs y dependencias (entrega 4 de `v1.0.0`)
+
+Cuarta entrega de la fase 10. **Sin migraciones nuevas.** Una dependencia de desarrollo actualizada (`playwright` 1.65.3). Cambia el formato de cada línea del log.
+
+- **Cada migración se sube, se baja y se vuelve a subir por separado** (`test_each_migration_can_be_undone_and_redone_on_its_own`, 3,4 s las 30): el test anterior (todas arriba, todas abajo) no detecta una `downgrade` que olvide deshacer algo que otra migración anterior borra después. Se comprobó con una mutación que el nuevo la detecta y el antiguo no. Se niega a empezar si no está conectado al esquema desechable de `workdesk_test`.
+- **Las dos migraciones de SLA que reescriben filas** (el umbral de aviso y las marcas de «ya avisado») tienen su prueba con datos (`test_the_sla_migrations_fill_in_the_periods_that_already_existed`); la de los tonos ya la tenía. Son las tres únicas que tocan datos existentes.
+- **Bajar migraciones sirve en desarrollo, con una base vacía.** En una base con historial, bajar «add visibility to ticket history and drop event type check» falla a propósito (recrear el `CHECK` antiguo choca con los eventos posteriores): para deshacer una versión con datos están los respaldos.
+- **El log lleva `req=` y `user=` en cada línea** (`logging_config.py`, RNF-035): un identificador de 12 caracteres generado al empezar la petición (nunca tomado de una cabecera) y el número de la cuenta, leído de la cookie sin consultar la base. Fuera de una petición valen `-`. Sin nombres, correos ni IP en cada línea. Una prueba comprueba que un fallo del servidor deja su traza en el archivo y nada técnico en la pantalla (RNF-032) y que ninguna contraseña, token CSRF, cookie, `SECRET_KEY` ni hash llega al log (`tests/test_log_context.py`).
+- **Solo local, vigilado** (`tests/test_local_only.py`): el código de `src/workdesk` no importa ningún módulo de red y `requirements.txt` no trae un cliente de servicios externos. Ya no había ninguna URL remota en el código, las plantillas ni los estilos.
+- **Dependencias:** `pip check` sin conflictos; `playwright` es el único pin directo desactualizado y se subió (los 38 tests de navegador pasan). Las dependencias transitivas no se fijan.
+- **Un error mío al medir:** el primer script de prueba se conectó por error a `workdesk_dev` (importó la configuración antes de fijar `DATABASE_URL`). PostgreSQL deshizo la bajada entera al fallar y se verificó en solo lectura que la base quedó intacta; el script se rehízo con una comprobación previa del destino.
+- **Tests:** 5548 (13 más). Las 10 mutaciones de la entrega se detectan.
+
 ## Próximo hito
 
 ```text
 v1.0.0 — Estabilización y release del MVP
 ```
 
-La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (las tres primeras, hechas: la revisión previa y la matriz de trazabilidad, los datos de demostración y los permisos y la seguridad; la lista completa está en `docs/12`, fase 10).
+La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (las cuatro primeras, hechas: la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, y las migraciones, los logs y las dependencias; la lista completa está en `docs/12`, fase 10).
 
 Lo que `v0.9.0` deja para después, con su destino, está en `docs/12_roadmap.md` (fase 9, «Cierre de la fase»): el tema oscuro (preparado, después del MVP), la vista previa de PDF, y las menciones, respuestas predefinidas y registro de horas (EVO-35 a EVO-37).
 
@@ -2555,6 +2568,8 @@ instance/logs/workdesk.log     (servidor web y comandos)
 instance/logs/scheduler.log    (run-scheduler)
 ```
 
+Cada línea lleva el identificador de la petición y el número de la cuenta (`req=... user=...`; `-` fuera de una petición o sin sesión, `v1.0.0`, entrega 4).
+
 Si el servidor web y el planificador escribieran el mismo archivo, en Windows la rotación fallaría (`PermissionError`: otro proceso lo tiene abierto) y el log crecería sin límite. El archivo se abre al escribir y no al arrancar (`delay=True`), para que un comando de un momento no lo retenga mientras el servidor web rota.
 
 Configuración predeterminada:
@@ -2691,7 +2706,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5535 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5548 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

@@ -2623,6 +2623,20 @@ log técnico
 
 sin mostrar stack traces.
 
+**Implementación (`v1.0.0`, entrega 4).** Cada línea del log lleva `req=` y `user=` (`logging_config.py`):
+
+```text
+2026-12-04 10:15:32,114 | WARNING | src.workdesk | req=9f3a1c07d2be user=14 | Acceso denegado: usuario_id=14 endpoint=admin.index
+```
+
+- **`req=`** es un identificador de 12 caracteres que genera `assign_request_id`, el primer gancho de `before_request`. Todo lo que una misma petición escribe lo comparte: el aviso previo y la traza del error se agrupan. Se genera siempre en el servidor: uno que llegara en una cabecera lo escribe cualquiera y permitiría hacerse pasar por otra petición.
+- **`user=`** es el número de la cuenta, leído de la cookie de sesión **sin consultar la base de datos** (un log no puede consultar nada: si lo que anota es justo un fallo de la base, la consulta volvería a fallar dentro del propio registro). Sin sesión vale `-`. No se guardan nombres, correos ni IP en cada línea: son datos personales que el log no necesita (los accesos y su IP ya tienen su propia tabla, `eventos_autenticacion`).
+- **Fuera de una petición** (el planificador, un comando) ambos valen `-`.
+- **Registrar nunca falla por el contexto:** si el filtro no puede leer la sesión, deja `-`.
+- **No se muestra al usuario.** La pantalla de error sigue sin decir nada técnico; el identificador es para quien lee el log. Mostrar uno en la página de error para que quien la vea lo cite al pedir ayuda queda para después.
+
+`tests/test_log_context.py` comprueba el formato, que un fallo del servidor deja su traza en el archivo y nada técnico en la pantalla (RNF-032 y RNF-033), que un identificador de la cabecera nunca se usa y que ninguna contraseña, token CSRF, cookie, clave ni hash llega al archivo tras un inicio de sesión fallido y uno correcto, un cambio de contraseña equivocado, un acceso denegado y un error con la contraseña en el cuerpo de la petición.
+
 ---
 
 # 101. Manejo de errores

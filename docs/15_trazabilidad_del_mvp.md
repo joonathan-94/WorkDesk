@@ -33,7 +33,7 @@ En «Pruebas» se citan módulos de `tests/` sin la extensión (`test_ticket_res
 | Tipo | Total | Hecho | Acotado | Fuera del MVP | Pendiente de v1.0.0 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Requisitos funcionales (RF) | 135 | 129 | 6 | 0 | 0 |
-| Requisitos no funcionales (RNF) | 102 | 93 | 3 | 2 | 4 |
+| Requisitos no funcionales (RNF) | 102 | 95 | 3 | 2 | 2 |
 | Casos de uso (CU) | 49 | 43 | 5 | 1 | 0 |
 | Pantallas (UI) | 30 | 30 | 0 | 0 | 0 |
 
@@ -51,7 +51,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | 4 | Búsqueda por texto en categoría, técnico y grupo | RF-089 | Texto libre sobre número, título, descripción y solicitantes; categoría, técnico y grupo se filtran con un selector. | **Acotado.** El selector es más exacto que un texto y el requisito pide esos campos «cuando corresponda». |
 | 5 | Excepciones manuales de SLA | CU-031, RF-083 | RF-083 ya se acota a lo que existe (políticas, tiempos, horarios, interruptor general y registro de las acciones manuales). La acción de excepción por ticket que describe CU-031 no existe. | **CU-031 queda fuera del MVP** y pasa a EVO-33; RF-083 queda **Acotado**. |
 | 6 | Multidioma | RNF-079 | Interfaz en español, con los textos en las plantillas y sin catálogo de traducción. | **Acotado.** El propio requisito dice que la internacionalización completa no es obligatoria. |
-| 7 | Contexto de los logs | RNF-035 | El log guarda fecha, nivel, módulo y mensaje. | **Se completa en `v1.0.0`** (entrega 4): identificador de petición e identificador de usuario, sin nombres ni datos personales. El requisito solo dice «podrán incluir». |
+| 7 | Contexto de los logs | RNF-035 | El log guardaba fecha, nivel, módulo y mensaje. | **Completado en `v1.0.0`** (entrega 4): identificador de petición e identificador de usuario, sin nombres ni datos personales. El requisito solo dice «podrán incluir». |
 
 ## 5. Requisitos funcionales
 
@@ -317,10 +317,10 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | --- | --- | --- | --- | --- |
 | RNF-030 | Manejo controlado de errores | Hecho | `errors.py`: una página de WorkDesk para cualquier código HTTP | `test_error_pages` |
 | RNF-031 | Mensajes comprensibles | Hecho | mensajes en español, sin términos técnicos | `test_error_pages` |
-| RNF-032 | Registro de excepciones | **Pendiente de v1.0.0** | Flask escribe la traza de una excepción no controlada en el log de la aplicación, pero ninguna prueba lo comprueba. Se añade en la entrega 4 | `test_logging` |
+| RNF-032 | Registro de excepciones | Hecho | Flask escribe la traza de una excepción no controlada en el log de la aplicación y la pantalla no dice nada técnico; una prueba provoca el error y lee el archivo | `test_log_context`, `test_error_pages` |
 | RNF-033 | Errores críticos | Hecho | 503 con `Retry-After`; la página de error no consulta la base | `test_database_limits`, `test_error_pages` |
 | RNF-034 | Logging técnico | Hecho | `logging_config.py`: `RotatingFileHandler`, nivel configurable | `test_logging` |
-| RNF-035 | Contexto de logs | **Pendiente de v1.0.0** | el log guarda fecha, nivel, módulo y mensaje, sin usuario ni identificador de petición. Se añaden en la entrega 4 (decisión 7) | `test_logging` |
+| RNF-035 | Contexto de logs | Hecho | cada línea lleva `req=` (un identificador generado al empezar la petición) y `user=` (el número de la cuenta, leído de la sesión sin consultar la base); sin nombres ni correos. Una prueba comprueba además que ninguna contraseña, cookie ni token llega al archivo | `test_log_context` |
 | RNF-036 | Rotación y retención de logs | Hecho | un archivo por proceso, 5 MB y 5 copias (`LOG_MAX_BYTES`, `LOG_BACKUP_COUNT`) | `test_logging` |
 | RNF-037 | Health check | Hecho | `/health` y «Estado del sistema» | `test_app`, `test_system`, `test_system_status` |
 
