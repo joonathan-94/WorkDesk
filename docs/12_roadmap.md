@@ -1326,7 +1326,7 @@ _Estado al cerrar esta fase. El estado actual de cada requisito está en [`15_tr
 | RF-104 vínculo con tickets · RN-174 | Hecho | `tickets/knowledge_links.py` | `test_ticket_knowledge` |
 | RF-105 solución convertida en conocimiento | Hecho (borrador desde la resolución) | `/knowledge/new?ticket=<n>` | `test_ticket_knowledge` |
 | RF-113 área de configuración | Hecho | hub de administración y `/admin/settings/<grupo>` | `test_layout`, `test_settings_screens` |
-| RF-114, RF-115 y RF-117 categorías, prioridades y grupos | Hecho en fases anteriores; nivel y tono de las prioridades, fijos por diseño | `/admin/...`, `/groups` | `test_catalogs*`, `test_groups` |
+| RF-114, RF-115 y RF-117 categorías, prioridades y grupos | Hecho en fases anteriores; nivel y tono de las prioridades, fijos por diseño | `/admin/...`, `/groups` | `test_catalogs*`, `test_groups*` |
 | RF-118 estados y transiciones | Hecho; el tono de los estados llegó en `v0.9.0` y el orden quedó fijo por decisión | `/admin/states` | `test_states_admin`, `test_state_tones` |
 | RF-119 configuración de SLA · RN-165 | Hecho, con el interruptor general | `/admin/sla` | `test_sla_switch` |
 | RF-120 cierre y reapertura | Hecho | «Cierre y reapertura» | `test_settings_screens` |
@@ -1693,7 +1693,7 @@ Las pantallas principales se ven y comportan de forma consistente con `11_diseno
 **Semana:** 12  
 **Versión:** `v1.0.0`
 
-**Estado de ejecución:** en curso. Diez entregas planificadas; las cuatro primeras, hechas.
+**Estado de ejecución:** en curso. Diez entregas planificadas; las cinco primeras, hechas.
 
 Esta fase no debe utilizarse para agregar grandes funcionalidades nuevas.
 
@@ -1740,7 +1740,7 @@ Cada una en su rama, con sus tests y su Pull Request, como en las fases anterior
 2. **Datos de demostración** ✓: el nombre de dos personas del equipo de demostración cambió (ahora Lorena Torres, Solicitante, y Marcela Rojas, Supervisora) en seeds, tests y documentación, y `seed-demo-tickets` crea las cuatro categorías y las dos ubicaciones de ejemplo que le falten (solo demostración, idempotente y auditado como acción del sistema). Con ello desaparece el paso manual de crearlas. La revisión de la historia de los 108 tickets encontró que una carga nueva los mostraba casi todos vencidos (81 de 98 activos) y se equilibró: ahora hay 63 activos (27 vencidos, 24 dentro de plazo, 9 próximos y 3 pausados), 13 resueltos y 32 cerrados.
 3. **Permisos y seguridad** ✓: la matriz de `03_roles_y_permisos.md` comparada con las políticas del código por un test (que destapó una fila que decía lo contrario del código), los roles que declara cada ruta, la huella de la sesión sin la cabecera `X-Forwarded-For`, un `APP_ENV` que solo acepta valores conocidos y un token CSRF que dura lo que la sesión.
 4. **Migraciones, logs y dependencias** ✓: las 30 migraciones subidas, bajadas y vueltas a subir una a una (y las dos que reescriben períodos de SLA, probadas con datos), el log con identificador de petición y de cuenta (RNF-035) con la comprobación de que ningún secreto llega a él y de que una excepción deja su traza (RNF-032), la prueba de que el código no usa Internet y `playwright` al día.
-5. **Código y pruebas**: los módulos de tests muy largos, partidos por tema sin cambiar ninguna aserción, y el código muerto.
+5. **Código y pruebas** ✓: los tres módulos de tests más largos (casi 5000 líneas) partidos por tema sin cambiar ninguna aserción (comprobado por AST y por los 312 identificadores de test), la carga de catálogos del seed de demostración y los comandos `seed-demo*` reducidos a piezas con nombre, una constante sin uso eliminada y `scripts/measure_scale.py`, que repite las mediciones de rendimiento con un comando.
 6. **Instalación limpia real**: un clon nuevo, una base nueva y cada paso cronometrado; lo que falte o sobre en las instrucciones se corrige.
 7. **Capturas**: un script que las genera y las capturas de la documentación.
 8. **README**: reescrito para quien llega por primera vez, con lo demás movido a `docs/`.

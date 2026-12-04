@@ -58,137 +58,20 @@ class Catalogs:
 
     @classmethod
     def load(cls, tickets) -> "Catalogs":
-        initial_state = db.session.scalar(
-            db.select(Estado.id).where(Estado.codigo == INITIAL_STATE_CODE)
-        )
-        if initial_state is None:
-            raise DemoTicketsError(
-                "Faltan los catálogos iniciales. Ejecuta primero seed-catalogs."
-            )
+        """Busca todo lo que la carga necesita y se detiene, antes de crear nada, con un
+        mensaje que dice qué ejecutar si falta algo.
 
-        needed = {demo_ticket.creado_por for demo_ticket in tickets}
-        for demo_ticket in tickets:
-            needed.update(demo_ticket.solicitantes)
-            needed.update(step.actor for step in demo_ticket.ajustes)
-            needed.update(
-                step.asignar for step in demo_ticket.ajustes if step.asignar
-            )
-            needed.update(
-                step.agregar_solicitante
-                for step in demo_ticket.ajustes
-                if step.agregar_solicitante
-            )
-            needed.update(
-                step.retirar_solicitante
-                for step in demo_ticket.ajustes
-                if step.retirar_solicitante
-            )
-
-        users = {
-            user.username: user
-            for user in db.session.scalars(
-                db.select(User).where(User.username.in_(needed))
-            )
-        }
-        missing = sorted(needed - set(users))
-        if missing:
-            raise DemoTicketsError(
-                "Faltan usuarios de demostración "
-                f"({', '.join(missing[:4])}{'...' if len(missing) > 4 else ''}). "
-                "Ejecuta primero seed-demo."
-            )
-
-        priorities = {
-            priority.codigo: priority
-            for priority in db.session.scalars(
-                db.select(Prioridad).where(Prioridad.activo.is_(True))
-            )
-        }
-        missing_priorities = [code for code in PRIORITY_CODES if code not in priorities]
-        if missing_priorities:
-            raise DemoTicketsError(
-                "Faltan prioridades activas "
-                f"({', '.join(missing_priorities)}). Ejecuta primero seed-catalogs."
-            )
-
-        wait_reasons = {
-            reason.codigo: reason
-            for reason in db.session.scalars(
-                db.select(MotivoEspera).where(
-                    MotivoEspera.activo.is_(True),
-                    MotivoEspera.codigo.is_not(None),
-                )
-            )
-        }
-
-        uses_states = any(step.estado for demo in tickets for step in demo.ajustes)
-        has_transitions = (
-            db.session.scalar(db.select(db.func.count(TransicionEstado.id))) > 0
-        )
-
-        if uses_states and not has_transitions:
-            raise DemoTicketsError(
-                "Faltan las transiciones de estado. Ejecuta primero seed-catalogs."
-            )
-
-        # La demostración recorre todo el flujo: si el Administrador deshabilitó
-        # alguna transición, el ticket que la necesita fallaría a mitad de la
-        # carga. Mejor avisar antes, y con las transiciones a la vista.
-        disabled = disabled_transitions() if uses_states else []
-
-        if disabled:
-            raise DemoTicketsError(
-                "Hay transiciones deshabilitadas que la demostración necesita: "
-                + "; ".join(disabled)
-                + ". Habilítalas en Administración, «Estados y transiciones», y "
-                "vuelve a ejecutar el comando."
-            )
-
-        uses_relations = any(
-            step.relacionar or step.duplicado_de
-            for demo in tickets
-            for step in demo.ajustes
-        )
-        has_relation_types = (
-            db.session.scalar(db.select(db.func.count(TipoRelacionTicket.id))) >= 2
-        )
-
-        if uses_relations and not has_relation_types:
-            raise DemoTicketsError(
-                "Faltan los tipos de relación entre tickets. Ejecuta primero "
-                "seed-catalogs."
-            )
-
-        groups = {
-            group.nombre.casefold(): group
-            for group in db.session.scalars(
-                db.select(Grupo).where(Grupo.activo.is_(True))
-            )
-        }
-
-        # Al final, con todo lo demás ya comprobado: así un error de arriba no
-        # deja categorías o ubicaciones a medio crear en la sesión.
-        created = create_missing_demo_catalogs(tickets)
-
-        active_categories = list(
-            db.session.scalars(db.select(Categoria).where(Categoria.activo.is_(True)))
-        )
-        fallback = next(
-            (c for c in active_categories if c.codigo == FALLBACK_CATEGORY_CODE),
-            None,
-        )
-        if fallback is None:
-            raise DemoTicketsError(
-                "Falta la categoría de respaldo. Ejecuta primero seed-catalogs."
-            )
-
-        categories = {c.nombre.casefold(): c for c in active_categories}
-        locations = {
-            location.nombre.casefold(): location
-            for location in db.session.scalars(
-                db.select(Ubicacion).where(Ubicacion.activo.is_(True))
-            )
-        }
+        El orden importa: la creación de las categorías y ubicaciones que faltan va al
+        final (`_load_categories_and_locations`), con todo lo demás ya comprobado, para que
+        un error anterior no deje catálogos a medio crear en la sesión."""
+        _check_initial_catalogs()
+        users = _load_users(tickets)
+        priorities = _load_priorities()
+        wait_reasons = _load_wait_reasons()
+        _check_state_transitions(tickets)
+        _check_relation_types(tickets)
+        groups = _load_groups()
+        created, fallback, categories, locations = _load_categories_and_locations(tickets)
 
         return cls(
             users,
@@ -263,6 +146,168 @@ class Catalogs:
                 "quedaron sin ubicación."
             )
         return found
+
+
+def _check_initial_catalogs() -> None:
+    initial_state = db.session.scalar(
+        db.select(Estado.id).where(Estado.codigo == INITIAL_STATE_CODE)
+    )
+    if initial_state is None:
+        raise DemoTicketsError(
+            "Faltan los catálogos iniciales. Ejecuta primero seed-catalogs."
+        )
+
+
+def _usernames_needed(tickets) -> set[str]:
+    """Todas las personas que intervienen en alguno de los tickets."""
+    needed = {demo_ticket.creado_por for demo_ticket in tickets}
+
+    for demo_ticket in tickets:
+        needed.update(demo_ticket.solicitantes)
+        needed.update(step.actor for step in demo_ticket.ajustes)
+        needed.update(step.asignar for step in demo_ticket.ajustes if step.asignar)
+        needed.update(
+            step.agregar_solicitante
+            for step in demo_ticket.ajustes
+            if step.agregar_solicitante
+        )
+        needed.update(
+            step.retirar_solicitante
+            for step in demo_ticket.ajustes
+            if step.retirar_solicitante
+        )
+
+    return needed
+
+
+def _load_users(tickets) -> dict[str, User]:
+    needed = _usernames_needed(tickets)
+    users = {
+        user.username: user
+        for user in db.session.scalars(
+            db.select(User).where(User.username.in_(needed))
+        )
+    }
+    missing = sorted(needed - set(users))
+    if missing:
+        raise DemoTicketsError(
+            "Faltan usuarios de demostración "
+            f"({', '.join(missing[:4])}{'...' if len(missing) > 4 else ''}). "
+            "Ejecuta primero seed-demo."
+        )
+
+    return users
+
+
+def _load_priorities() -> dict[str, Prioridad]:
+    priorities = {
+        priority.codigo: priority
+        for priority in db.session.scalars(
+            db.select(Prioridad).where(Prioridad.activo.is_(True))
+        )
+    }
+    missing = [code for code in PRIORITY_CODES if code not in priorities]
+    if missing:
+        raise DemoTicketsError(
+            "Faltan prioridades activas "
+            f"({', '.join(missing)}). Ejecuta primero seed-catalogs."
+        )
+
+    return priorities
+
+
+def _load_wait_reasons() -> dict[str, MotivoEspera]:
+    return {
+        reason.codigo: reason
+        for reason in db.session.scalars(
+            db.select(MotivoEspera).where(
+                MotivoEspera.activo.is_(True),
+                MotivoEspera.codigo.is_not(None),
+            )
+        )
+    }
+
+
+def _check_state_transitions(tickets) -> None:
+    """Si algún ticket cambia de estado, el flujo tiene que existir y estar habilitado."""
+    uses_states = any(step.estado for demo in tickets for step in demo.ajustes)
+    if not uses_states:
+        return
+
+    has_transitions = (
+        db.session.scalar(db.select(db.func.count(TransicionEstado.id))) > 0
+    )
+    if not has_transitions:
+        raise DemoTicketsError(
+            "Faltan las transiciones de estado. Ejecuta primero seed-catalogs."
+        )
+
+    # La demostración recorre todo el flujo: si el Administrador deshabilitó
+    # alguna transición, el ticket que la necesita fallaría a mitad de la
+    # carga. Mejor avisar antes, y con las transiciones a la vista.
+    disabled = disabled_transitions()
+    if disabled:
+        raise DemoTicketsError(
+            "Hay transiciones deshabilitadas que la demostración necesita: "
+            + "; ".join(disabled)
+            + ". Habilítalas en Administración, «Estados y transiciones», y "
+            "vuelve a ejecutar el comando."
+        )
+
+
+def _check_relation_types(tickets) -> None:
+    uses_relations = any(
+        step.relacionar or step.duplicado_de
+        for demo in tickets
+        for step in demo.ajustes
+    )
+    if not uses_relations:
+        return
+
+    has_relation_types = (
+        db.session.scalar(db.select(db.func.count(TipoRelacionTicket.id))) >= 2
+    )
+    if not has_relation_types:
+        raise DemoTicketsError(
+            "Faltan los tipos de relación entre tickets. Ejecuta primero "
+            "seed-catalogs."
+        )
+
+
+def _load_groups() -> dict[str, Grupo]:
+    return {
+        group.nombre.casefold(): group
+        for group in db.session.scalars(db.select(Grupo).where(Grupo.activo.is_(True)))
+    }
+
+
+def _load_categories_and_locations(tickets):
+    """Crea las categorías y ubicaciones de la demostración que falten y devuelve cuántas
+    creó, la categoría de respaldo, las categorías y las ubicaciones activas por nombre."""
+    created = create_missing_demo_catalogs(tickets)
+
+    active_categories = list(
+        db.session.scalars(db.select(Categoria).where(Categoria.activo.is_(True)))
+    )
+    fallback = next(
+        (c for c in active_categories if c.codigo == FALLBACK_CATEGORY_CODE),
+        None,
+    )
+    if fallback is None:
+        raise DemoTicketsError(
+            "Falta la categoría de respaldo. Ejecuta primero seed-catalogs."
+        )
+
+    categories = {c.nombre.casefold(): c for c in active_categories}
+    locations = {
+        location.nombre.casefold(): location
+        for location in db.session.scalars(
+            db.select(Ubicacion).where(Ubicacion.activo.is_(True))
+        )
+    }
+
+    return created, fallback, categories, locations
+
 
 
 def create_missing_demo_catalogs(tickets) -> int:

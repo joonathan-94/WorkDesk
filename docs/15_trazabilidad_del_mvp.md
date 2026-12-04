@@ -26,7 +26,7 @@ Cada fila es un identificador de los documentos de arriba. El **Estado** es uno 
 | **Fuera del MVP** | No existe y no se hará en el MVP, por una decisión documentada. |
 | **Pendiente de v1.0.0** | Lo cierra una entrega de la fase 10 (la nota dice cuál). Al etiquetar `v1.0.0` no debe quedar ninguna fila con este estado. |
 
-En «Pruebas» se citan módulos de `tests/` sin la extensión (`test_ticket_resolution` es `tests/test_ticket_resolution.py`). Todas las pantallas, además, pasan por `test_pages_smoke` y por el recorrido con cada rol de `test_browser`, y no se repiten en cada fila. Un «—» quiere decir que el requisito no se defiende con una prueba propia (por ejemplo, una convención de trabajo o una ausencia deliberada).
+En «Pruebas» se citan módulos de `tests/` sin la extensión (`test_ticket_reopen` es `tests/test_ticket_reopen.py`). Todas las pantallas, además, pasan por `test_pages_smoke` y por el recorrido con cada rol de `test_browser`, y no se repiten en cada fila. Un «—» quiere decir que el requisito no se defiende con una prueba propia (por ejemplo, una convención de trabajo o una ausencia deliberada).
 
 ## 3. Resumen
 
@@ -75,8 +75,8 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RF-005 | Gestión de usuarios | Hecho | `users/` (`/users`): alta, listado, detalle y edición | `test_users_service`, `test_users_routes`, `test_users_manage_service` |
 | RF-006 | Modificación de roles | Hecho | `users/service.py` (`change_role`), `/users/<id>/role`; sube `token_version` | `test_users_manage_service`, `test_users_manage_routes` |
 | RF-007 | Gestión del estado de usuario | Hecho | `/users/<id>/deactivate` y `/activate`; un usuario nunca se borra | `test_users_manage_service`, `test_users_manage_routes` |
-| RF-008 | Gestión de grupos | Hecho | `groups/` (`/groups`) | `test_groups` |
-| RF-009 | Asociación de técnicos a grupos | Hecho | `groups/service.py` (`add_member`, `remove_member`) | `test_groups` |
+| RF-008 | Gestión de grupos | Hecho | `groups/` (`/groups`) | `test_groups_service`, `test_groups_screens` |
+| RF-009 | Asociación de técnicos a grupos | Hecho | `groups/service.py` (`add_member`, `remove_member`) | `test_groups_service` |
 | RF-010 | Asociación de tickets a grupos | Hecho | `tickets/assignment.py` (`set_group`) | `test_ticket_assignment` |
 
 ### Creación y datos del ticket
@@ -133,31 +133,31 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RF-043 | Estado En espera | Hecho | acción `PONER_EN_ESPERA`; pausa el SLA si la política lo pide | `test_ticket_state_transitions`, `test_sla_periods` |
 | RF-044 | Motivo de espera | Hecho | catálogo de motivos de espera (`/admin/wait-reasons`), motivo opcional | `test_wait_reasons`, `test_ticket_state_transitions` |
 | RF-045 | Reactivación de ticket en espera | Hecho | acción `REACTIVAR` | `test_ticket_state_transitions` |
-| RF-046 | Marcar ticket como resuelto | Hecho | acción `RESOLVER` | `test_ticket_resolution` |
-| RF-047 | Resolución sin comentario obligatorio | Hecho | la explicación de la solución es opcional | `test_ticket_resolution` |
-| RF-048 | Resolución con validación del solicitante | Hecho | `CONFIRMAR` y `RECHAZAR` por un solicitante vigente (`validaciones`) | `test_ticket_resolution` |
-| RF-049 | Resolución con cierre directo | Hecho | acción `CIERRE_DIRECTO` (motivo «Cierre directo» o «Cancelación») | `test_ticket_resolution` |
-| RF-050 | Confirmación de cierre por solicitante | Hecho | acción `CONFIRMAR`; cierra con motivo `RESOLUCION_VALIDADA` | `test_ticket_resolution` |
-| RF-051 | Rechazo de resolución | Hecho | acción `RECHAZAR`, con motivo obligatorio y público | `test_ticket_resolution` |
+| RF-046 | Marcar ticket como resuelto | Hecho | acción `RESOLVER` | `test_ticket_resolve_and_close` |
+| RF-047 | Resolución sin comentario obligatorio | Hecho | la explicación de la solución es opcional | `test_ticket_resolve_and_close` |
+| RF-048 | Resolución con validación del solicitante | Hecho | `CONFIRMAR` y `RECHAZAR` por un solicitante vigente (`validaciones`) | `test_ticket_confirmation_and_rejection` |
+| RF-049 | Resolución con cierre directo | Hecho | acción `CIERRE_DIRECTO` (motivo «Cierre directo» o «Cancelación») | `test_ticket_resolve_and_close` |
+| RF-050 | Confirmación de cierre por solicitante | Hecho | acción `CONFIRMAR`; cierra con motivo `RESOLUCION_VALIDADA` | `test_ticket_confirmation_and_rejection` |
+| RF-051 | Rechazo de resolución | Hecho | acción `RECHAZAR`, con motivo obligatorio y público | `test_ticket_confirmation_and_rejection` |
 | RF-052 | Cierre automático por inactividad | Hecho | `scheduler.py` (`run_auto_close`), `tickets/lifecycle.py` (`close_automatically`) | `test_scheduler` |
 | RF-053 | Configuración de validación y cierre automático | Hecho | «Cierre y reapertura»: activación, plazo y avisos. La unidad es fija (horas corridas) y no hay «condiciones de aplicación» | `test_settings_screens`, `test_scheduler` |
-| RF-054 | Cierre excepcional | Hecho | acción `CIERRE_EXCEPCIONAL`, solo Supervisor y Administrador, con motivo | `test_ticket_resolution` |
-| RF-055 | Reapertura de tickets | Hecho | acción `REABRIR` | `test_ticket_resolution` |
-| RF-056 | Estado posterior a reapertura | Hecho | un ticket reabierto vuelve a En progreso | `test_ticket_resolution` |
-| RF-057 | Reapertura por solicitante | Hecho | un solicitante reabre un ticket Cerrado dentro del plazo (`can_reopen_ticket`) | `test_ticket_resolution`, `test_ticket_policies` |
-| RF-058 | Conservación de técnicos tras reapertura | Hecho | la reapertura conserva los técnicos asignados | `test_ticket_resolution` |
+| RF-054 | Cierre excepcional | Hecho | acción `CIERRE_EXCEPCIONAL`, solo Supervisor y Administrador, con motivo | `test_ticket_confirmation_and_rejection` |
+| RF-055 | Reapertura de tickets | Hecho | acción `REABRIR` | `test_ticket_reopen` |
+| RF-056 | Estado posterior a reapertura | Hecho | un ticket reabierto vuelve a En progreso | `test_ticket_reopen` |
+| RF-057 | Reapertura por solicitante | Hecho | un solicitante reabre un ticket Cerrado dentro del plazo (`can_reopen_ticket`) | `test_ticket_reopen`, `test_ticket_policies` |
+| RF-058 | Conservación de técnicos tras reapertura | Hecho | la reapertura conserva los técnicos asignados | `test_ticket_reopen` |
 | RF-059 | Notificación de reapertura | Hecho | `notify_state_change`: aviso obligatorio a los técnicos (RN-96) | `test_notification_events` |
-| RF-060 | Configuración del período de reapertura | Hecho | `REOPEN_WINDOW_DAYS`, editable desde «Cierre y reapertura» | `test_settings_screens`, `test_ticket_resolution` |
+| RF-060 | Configuración del período de reapertura | Hecho | `REOPEN_WINDOW_DAYS`, editable desde «Cierre y reapertura» | `test_settings_screens`, `test_ticket_resolution_rules` |
 
 ### Duplicados y relaciones
 
 | Id | Requisito | Estado | Dónde está y notas | Pruebas |
 | --- | --- | --- | --- | --- |
 | RF-061 | Detección de posibles duplicados | Hecho | `tickets/similar.py`, «Creación de tickets»; nunca impide crear | `test_duplicate_warning` |
-| RF-062 | Vinculación entre tickets | Hecho | `tickets/relations.py`, `/tickets/<n>/relations` | `test_ticket_relations` |
-| RF-063 | Navegación entre tickets relacionados | Hecho | la tarjeta «Relaciones» enlaza con el otro ticket | `test_ticket_relations` |
-| RF-064 | Cierre por duplicidad | Hecho | `mark_duplicate`: cierra el ticket con motivo `DUPLICADO` | `test_ticket_relations` |
-| RF-065 | Historial de duplicidad | Hecho | eventos `RELACION_AGREGADA` y `TICKET_CERRADO` con `contexto.duplicado_de` | `test_ticket_relations`, `test_ticket_history` |
+| RF-062 | Vinculación entre tickets | Hecho | `tickets/relations.py`, `/tickets/<n>/relations` | `test_ticket_relations_service`, `test_ticket_relations_screens` |
+| RF-063 | Navegación entre tickets relacionados | Hecho | la tarjeta «Relaciones» enlaza con el otro ticket | `test_ticket_relations_screens` |
+| RF-064 | Cierre por duplicidad | Hecho | `mark_duplicate`: cierra el ticket con motivo `DUPLICADO` | `test_ticket_duplicates` |
+| RF-065 | Historial de duplicidad | Hecho | eventos `RELACION_AGREGADA` y `TICKET_CERRADO` con `contexto.duplicado_de` | `test_ticket_duplicates`, `test_ticket_history` |
 
 ### Comentarios y archivos
 
@@ -165,7 +165,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | --- | --- | --- | --- | --- |
 | RF-066 | Comentarios públicos | Hecho | `tickets/comments.py`, `POST /tickets/<n>/comments` | `test_ticket_comments` |
 | RF-067 | Comentarios del solicitante | Hecho | el Solicitante comenta los tickets que ve | `test_ticket_comments` |
-| RF-068 | Comentario posterior a reapertura | Hecho | un ticket cerrado no admite comentarios: se reabre y se comenta | `test_ticket_comments`, `test_ticket_resolution` |
+| RF-068 | Comentario posterior a reapertura | Hecho | un ticket cerrado no admite comentarios: se reabre y se comenta | `test_ticket_comments`, `test_ticket_reopen` |
 | RF-069 | Notas internas | Hecho | nota interna (`CommentType.INTERNO`), solo del personal | `test_ticket_comments` |
 | RF-070 | Visibilidad según permisos | Hecho | `visible_comments_condition`: el filtro está en la consulta, no en la plantilla | `test_ticket_comments`, `test_ticket_history_visibility` |
 | RF-071 | Historial de comentarios y notas | Hecho | eventos `COMENTARIO_AGREGADO`, `COMENTARIO_EDITADO` y `COMENTARIO_ELIMINADO` | `test_ticket_comments`, `test_ticket_history` |
@@ -245,7 +245,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RF-114 | Configuración de categorías | Hecho | `/admin/categories` | `test_catalogs_routes`, `test_catalogs_service` |
 | RF-115 | Configuración de prioridades | Hecho | `/admin/priorities`; nivel y tono fijos por diseño | `test_catalogs_routes`, `test_catalogs_service` |
 | RF-116 | Configuración de ubicaciones | Hecho | `/admin/locations` y la obligatoriedad (RF-019) | `test_catalogs_routes`, `test_ticket_location_required` |
-| RF-117 | Configuración de grupos | Hecho | `/groups` | `test_groups` |
+| RF-117 | Configuración de grupos | Hecho | `/groups` | `test_groups_screens` |
 | RF-118 | Configuración controlada de estados y transiciones | Hecho | `catalogs/flow.py`, `/admin/states`: nombre, descripción, tono y transiciones; el orden queda fijo | `test_states_admin`, `test_state_tones` |
 | RF-119 | Configuración de SLA | Hecho | `/admin/sla`, con el interruptor general del SLA | `test_sla_switch`, `test_sla_policies_routes` |
 | RF-120 | Configuración de cierre y reapertura | Hecho | «Cierre y reapertura» (`/admin/settings/cierre`) | `test_settings_screens` |
@@ -434,7 +434,7 @@ La columna «Dónde» dice la pantalla o el comando y los requisitos funcionales
 | CU-002 | Cerrar sesión | Hecho | `POST /logout`. Requisitos: RF-002, RF-003 | `test_auth`, `test_session_limits`, `test_settings_screens` |
 | CU-003 | Gestionar expiración e invalidación de sesión | Hecho | `auth/session.py` (expiración) y `token_version` (invalidación). Requisitos: RF-003 | `test_session_limits`, `test_settings_screens` |
 | CU-004 | Gestionar usuarios | Hecho | `/users`. Requisitos: RF-005 a RF-007 | `test_users_service`, `test_users_routes`, `test_users_manage_service`, `test_users_manage_routes` |
-| CU-005 | Gestionar grupos | Hecho | `/groups`. Requisitos: RF-008, RF-009, RF-117 | `test_groups` |
+| CU-005 | Gestionar grupos | Hecho | `/groups`. Requisitos: RF-008, RF-009, RF-117 | `test_groups_service`, `test_groups_screens` |
 | CU-006 | Gestionar categorías | Hecho | `/admin/categories`. Requisitos: RF-020, RF-021, RF-114 | `test_catalogs_routes`, `test_catalogs_service`, `test_tickets_service` |
 | CU-007 | Gestionar ubicaciones | Hecho | `/admin/locations`. Requisitos: RF-018, RF-019, RF-116 | `test_catalogs_routes`, `test_catalogs_service`, `test_ticket_location_required` |
 | CU-008 | Crear ticket | Hecho | `/tickets/new`. Requisitos: RF-012 a RF-022 | `test_tickets_routes`, `test_tickets_service`, `test_ticket_requesters`, `test_ticket_model` |
@@ -447,16 +447,16 @@ La columna «Dónde» dice la pantalla o el comando y los requisitos funcionales
 | CU-015 | Escalar ticket manualmente | Hecho | `/tickets/<n>/escalate`. Requisitos: RF-039, RF-040 | `test_ticket_assignment`, `test_ticket_history` |
 | CU-016 | Cambiar estado de un ticket | Hecho | `/tickets/<n>/status/<acción>`. Requisitos: RF-041, RF-042 | `test_catalogs_service`, `test_states_admin`, `test_ticket_state_transitions` |
 | CU-017 | Poner ticket en espera | Hecho | `/tickets/<n>/status/hold`. Requisitos: RF-043 a RF-045 | `test_ticket_state_transitions`, `test_sla_periods`, `test_wait_reasons` |
-| CU-018 | Marcar ticket como Resuelto | Hecho | `/tickets/<n>/status/resolve`. Requisitos: RF-046 a RF-048, RF-052, RF-053 | `test_ticket_resolution`, `test_scheduler`, `test_settings_screens` |
-| CU-019 | Cerrar ticket directamente | Hecho | `/tickets/<n>/status/close`. Requisitos: RF-049, RF-054 | `test_ticket_resolution` |
-| CU-020 | Confirmar resolución | Hecho | `/tickets/<n>/status/confirm`. Requisitos: RF-050 | `test_ticket_resolution` |
+| CU-018 | Marcar ticket como Resuelto | Hecho | `/tickets/<n>/status/resolve`. Requisitos: RF-046 a RF-048, RF-052, RF-053 | `test_ticket_resolve_and_close`, `test_scheduler`, `test_settings_screens` |
+| CU-019 | Cerrar ticket directamente | Hecho | `/tickets/<n>/status/close`. Requisitos: RF-049, RF-054 | `test_ticket_resolve_and_close` |
+| CU-020 | Confirmar resolución | Hecho | `/tickets/<n>/status/confirm`. Requisitos: RF-050 | `test_ticket_confirmation_and_rejection` |
 | CU-021 | Cerrar automáticamente un ticket Resuelto | Hecho | `run-scheduler` (cierre automático). Requisitos: RF-052, RF-053 | `test_scheduler`, `test_settings_screens` |
-| CU-022 | Rechazar resolución y reabrir ticket | Hecho | `/tickets/<n>/status/reject`. Requisitos: RF-051, RF-055 a RF-059 | `test_ticket_resolution`, `test_ticket_policies`, `test_notification_events` |
-| CU-023 | Reabrir ticket cerrado | Hecho | `/tickets/<n>/status/reopen`. Requisitos: RF-055 a RF-060 | `test_ticket_resolution`, `test_ticket_policies`, `test_notification_events`, `test_settings_screens` |
-| CU-024 | Gestionar tickets duplicados y relacionados | Hecho | `/tickets/<n>/relations` y `/tickets/<n>/duplicate`. Requisitos: RF-061 a RF-065 | `test_duplicate_warning`, `test_ticket_relations`, `test_ticket_history` |
+| CU-022 | Rechazar resolución y reabrir ticket | Hecho | `/tickets/<n>/status/reject`. Requisitos: RF-051, RF-055 a RF-059 | `test_ticket_confirmation_and_rejection`, `test_ticket_reopen`, `test_ticket_policies`, `test_notification_events` |
+| CU-023 | Reabrir ticket cerrado | Hecho | `/tickets/<n>/status/reopen`. Requisitos: RF-055 a RF-060 | `test_ticket_reopen`, `test_ticket_policies`, `test_notification_events`, `test_settings_screens` |
+| CU-024 | Gestionar tickets duplicados y relacionados | Hecho | `/tickets/<n>/relations` y `/tickets/<n>/duplicate`. Requisitos: RF-061 a RF-065 | `test_duplicate_warning`, `test_ticket_relations_service`, `test_ticket_duplicates`, `test_ticket_relations_screens`, `test_ticket_history` |
 | CU-025 | Agregar comentario público | Hecho | `POST /tickets/<n>/comments`. Requisitos: RF-066, RF-067 | `test_ticket_comments` |
 | CU-026 | Registrar nota interna | Hecho | `POST /tickets/<n>/comments` (nota interna). Requisitos: RF-069 a RF-071 | `test_ticket_comments`, `test_ticket_history_visibility`, `test_ticket_history` |
-| CU-027 | Agregar comentario posterior a reapertura | Hecho | `POST /tickets/<n>/comments` tras reabrir. Requisitos: RF-057, RF-068 | `test_ticket_resolution`, `test_ticket_policies`, `test_ticket_comments` |
+| CU-027 | Agregar comentario posterior a reapertura | Hecho | `POST /tickets/<n>/comments` tras reabrir. Requisitos: RF-057, RF-068 | `test_ticket_reopen`, `test_ticket_policies`, `test_ticket_comments` |
 | CU-028 | Adjuntar archivo | Hecho | `POST /tickets/<n>/attachments`. Requisitos: RF-072 a RF-075 | `test_ticket_attachments`, `test_ticket_create_uploads`, `test_ticket_files`, `test_settings_screens` |
 | CU-029 | Consultar o descargar archivo | Hecho | `/tickets/<n>/attachments/<id>/download` y `/preview`. Requisitos: RF-076 | `test_ticket_attachments`, `test_ticket_files` |
 | CU-030 | Calcular y consultar SLA | Hecho | `/admin/sla`, tarjeta «SLA» del detalle y `run-scheduler`. Requisitos: RF-077 a RF-082 | `test_sla_policies`, `test_sla_policy_forms`, `test_sla_policies_routes`, `test_sla_periods` |
@@ -472,7 +472,7 @@ La columna «Dónde» dice la pantalla o el comando y los requisitos funcionales
 | CU-040 | Configurar política de retención | **Acotado** | `/admin/settings/retencion`. Requisitos: RF-110 a RF-112, RF-123. Acotado por RF-111 | `test_retention`, `test_settings_screens` |
 | CU-041 | Ejecutar política de retención | **Acotado** | `run-scheduler` (retención). Requisitos: RF-110 a RF-112. Acotado por RF-111 | `test_retention` |
 | CU-042 | Administrar configuración del sistema | Hecho | `/admin` y `/admin/settings/<grupo>`. Requisitos: RF-113 a RF-123 | `test_layout`, `test_settings_screens`, `test_catalogs_routes`, `test_catalogs_service` |
-| CU-043 | Configurar políticas de cierre y reapertura | Hecho | `/admin/settings/cierre`. Requisitos: RF-053, RF-056, RF-060, RF-120 | `test_settings_screens`, `test_scheduler`, `test_ticket_resolution` |
+| CU-043 | Configurar políticas de cierre y reapertura | Hecho | `/admin/settings/cierre`. Requisitos: RF-053, RF-056, RF-060, RF-120 | `test_settings_screens`, `test_scheduler`, `test_ticket_resolution_rules` |
 | CU-044 | Inicializar WorkDesk | Hecho | `create-admin`, `seed-roles`, `seed-catalogs`. Requisitos: RF-124 a RF-126 | `test_cli`, `test_users_service`, `test_migrations` |
 | CU-045 | Generar respaldo | Hecho | `backup-create`. Requisitos: RF-127 | `test_backups` |
 | CU-046 | Restaurar respaldo | Hecho | `backup-restore`. Requisitos: RF-128 | `test_restore` |
@@ -489,7 +489,7 @@ La columna «Dónde» dice la pantalla o el comando y los requisitos funcionales
 | UI-003 | Listado de tickets | Hecho | `/tickets`: tabla en escritorio y tarjetas en el móvil | `test_tickets_list_routes`, `test_tickets_list_service` |
 | UI-004 | Crear ticket | Hecho | `/tickets/new`, con adjuntos, posibles duplicados y sugerencias | `test_tickets_routes`, `test_ticket_create_uploads`, `test_duplicate_warning` |
 | UI-005 | Detalle y gestión de ticket | Hecho | `/tickets/<n>`: pestañas Conversación, Archivos e Historial | `test_ticket_files`, `test_ticket_history`, `test_browser` |
-| UI-005A | Resuelto pendiente de validación | Hecho | aviso de revisión en el detalle, solo para quien puede confirmar o rechazar | `test_ticket_resolution`, `test_browser` |
+| UI-005A | Resuelto pendiente de validación | Hecho | aviso de revisión en el detalle, solo para quien puede confirmar o rechazar | `test_ticket_resolution_screens`, `test_browser` |
 | UI-006 | Carga de trabajo | Hecho | `/workload` | `test_workload_screen` |
 | UI-007 | Reasignación masiva | Hecho | `/reassign`, `/reassign/review` y `/reassign/confirm` | `test_reassignment_screen` |
 | UI-008 | Centro de notificaciones | Hecho | `/notifications` y la campana | `test_notifications_routes`, `test_browser` |
@@ -501,7 +501,7 @@ La columna «Dónde» dice la pantalla o el comando y los requisitos funcionales
 | UI-014 | Administración | Hecho | `/admin` (hub de administración) | `test_layout` |
 | UI-015 | Gestión de usuarios | Hecho | `/users` | `test_users_routes` |
 | UI-016 | Crear / editar usuario | Hecho | `/users/new` y `/users/<id>/edit` | `test_users_routes`, `test_users_manage_routes` |
-| UI-017 | Grupos | Hecho | `/groups` y `/groups/<id>` | `test_groups` |
+| UI-017 | Grupos | Hecho | `/groups` y `/groups/<id>` | `test_groups_screens` |
 | UI-018 | Categorías | Hecho | `/admin/categories` | `test_catalogs_routes` |
 | UI-019 | Prioridades | Hecho | `/admin/priorities`; nivel y tono fijos, solo se edita el nombre y la descripción | `test_catalogs_routes` |
 | UI-020 | Ubicaciones | Hecho | `/admin/locations` | `test_catalogs_routes` |
