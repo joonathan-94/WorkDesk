@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v100-demo-data
+chore/v100-security
 ```
 
-Entrega 2 de `v1.0.0`: los datos de demostración (ver «Datos de demostración (entrega 2 de `v1.0.0`)»). La entrega 1, la revisión previa y la matriz de trazabilidad, está integrada (PR #87). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
+Entrega 3 de `v1.0.0`: permisos y seguridad (ver «Permisos y seguridad (entrega 3 de `v1.0.0`)»). Ya están integradas la entrega 1, la revisión previa y la matriz de trazabilidad (PR #87), y la entrega 2, los datos de demostración (PR #88). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -797,13 +797,25 @@ Segunda entrega de la fase 10. **Sin migraciones ni dependencias nuevas.** Cambi
 - **Revisión y equilibrio de la historia de los 108 tickets.** Una carga nueva los mostraba casi todos vencidos (81 de 98 activos, 70 «sin actividad reciente»): los viejos nunca se resolvían. Se dio historia completa (asignación, respuesta, solución y confirmación o cierre directo) a veinte de ellos, se terminó la de otros ocho y se acercó la fecha de creación a veintinueve. Resultado, a las 15:00 de un día laborable: 63 activos (34 Nuevo, 6 Asignado, 16 En progreso, 7 En espera), 13 Resueltos y 32 Cerrados; entre los activos, 27 vencidos, 24 dentro de plazo, 9 próximos y 3 pausados; «sin actividad reciente» baja a 15. Como el SLA corre en horas laborales, esas cifras varían con la hora de la carga. La carga alta de Valentina Pizarro (10 tickets activos) se conservó. El detalle del proceso y de los errores está en `docs/14`.
 - **Tests:** 5458 (cinco más). Las seis mutaciones de la entrega se detectan. La suite completa: 5457 pasan y uno se salta, en 6 min 24 s.
 
+## Permisos y seguridad (entrega 3 de `v1.0.0`)
+
+Tercera entrega de la fase 10. **Sin migraciones ni dependencias nuevas.** Cambian la huella de la sesión (cada persona inicia sesión una vez más), los valores admitidos de `APP_ENV` y la duración del token CSRF.
+
+- **La matriz de `docs/03` y las políticas del código se comparan en un test** (`tests/test_permission_matrix.py`): cada fila de la sección 5 es una política de rol (se compara cada ✅ y cada ❌ para los cuatro roles), unas rutas (se comparan con los roles de sus decoradores) o una regla que depende del objeto (se exige su módulo de pruebas). Una fila sin clasificar hace fallar la suite. Destapó que «Asignarse un ticket» figuraba también para el Supervisor y el Administrador: el código (solo un Técnico figura como técnico) era lo correcto y se corrigió el documento.
+- **Cada ruta declara quién puede usarla** (`tests/test_route_roles.py`): `roles_required` deja los roles en `required_roles`, y toda ruta es pública, de cualquier persona con sesión, de un ticket (con su rol mínimo en una tabla; se comprueba con sesiones reales que un Técnico recibe 403 en las rutas de Supervisión y un Supervisor en las de «solo Técnico») o restringida por rol con los de su área. Una ruta nueva sin clasificar hace fallar el test.
+- **La huella de la sesión no usa `X-Forwarded-For`** (`auth/session.py`, `session_identifier`): es un resumen de la IP de la conexión y el navegador. Flask-Login la tomaba de esa cabecera, que escribe cualquiera. El gancho (`_session_identifier_generator`) no es API pública, así que la versión de Flask-Login está fijada y un test falla si desaparece.
+- **`APP_ENV` solo admite `development`, `testing` y `production`** (`security/startup.py`, `KNOWN_ENVIRONMENTS`): con un valor mal escrito («prod», «Production») se apagaban en silencio todas las guardas de producción. Sin la variable sigue valiendo `development`.
+- **El token CSRF dura lo que la sesión** (`WTF_CSRF_TIME_LIMIT = None`, en `config.py`): con la hora por defecto, una pantalla de edición abierta más tiempo fallaba con un 400 al guardar. El secreto del token vive en la cookie firmada, así que el de otra sesión nunca sirve.
+- **Documentado, no cambiado** (`docs/10`, sección 60): cerrar sesión no invalida una copia previa de la cookie hasta que caduque o cambie `token_version`; el servidor de Flask no está pensado para recibir tráfico de Internet. `.claude/` está en `.gitignore`.
+- **Tests:** 5535 (77 más). Las 12 mutaciones de la entrega se detectan.
+
 ## Próximo hito
 
 ```text
 v1.0.0 — Estabilización y release del MVP
 ```
 
-La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (la primera, hecha: la revisión previa y la matriz de trazabilidad; la lista completa está en `docs/12`, fase 10).
+La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (las tres primeras, hechas: la revisión previa y la matriz de trazabilidad, los datos de demostración y los permisos y la seguridad; la lista completa está en `docs/12`, fase 10).
 
 Lo que `v0.9.0` deja para después, con su destino, está en `docs/12_roadmap.md` (fase 9, «Cierre de la fase»): el tema oscuro (preparado, después del MVP), la vista previa de PDF, y las menciones, respuestas predefinidas y registro de horas (EVO-35 a EVO-37).
 
@@ -2679,7 +2691,7 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5453 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5535 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

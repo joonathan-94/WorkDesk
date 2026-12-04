@@ -1693,7 +1693,7 @@ Las pantallas principales se ven y comportan de forma consistente con `11_diseno
 **Semana:** 12  
 **Versión:** `v1.0.0`
 
-**Estado de ejecución:** en curso. Diez entregas planificadas; las dos primeras, hechas.
+**Estado de ejecución:** en curso. Diez entregas planificadas; las tres primeras, hechas.
 
 Esta fase no debe utilizarse para agregar grandes funcionalidades nuevas.
 
@@ -1738,7 +1738,7 @@ Cada una en su rama, con sus tests y su Pull Request, como en las fases anterior
 
 1. **Revisión previa y trazabilidad** ✓: la matriz de todo el MVP (`15_trazabilidad_del_mvp.md`: 316 identificadores, cada uno con su estado, su lugar en el código y sus pruebas, vigilada por un test), las siete decisiones de alcance que los documentos no cerraban y los textos desfasados. Sin migraciones ni cambios de comportamiento.
 2. **Datos de demostración** ✓: el nombre de dos personas del equipo de demostración cambió (ahora Lorena Torres, Solicitante, y Marcela Rojas, Supervisora) en seeds, tests y documentación, y `seed-demo-tickets` crea las cuatro categorías y las dos ubicaciones de ejemplo que le falten (solo demostración, idempotente y auditado como acción del sistema). Con ello desaparece el paso manual de crearlas. La revisión de la historia de los 108 tickets encontró que una carga nueva los mostraba casi todos vencidos (81 de 98 activos) y se equilibró: ahora hay 63 activos (27 vencidos, 24 dentro de plazo, 9 próximos y 3 pausados), 13 resueltos y 32 cerrados.
-3. **Permisos y seguridad**: la matriz de `03_roles_y_permisos.md` contra las políticas del código, los roles declarados en cada ruta, la huella de la sesión sin la cabecera `X-Forwarded-For` y un `APP_ENV` que solo acepte valores conocidos.
+3. **Permisos y seguridad** ✓: la matriz de `03_roles_y_permisos.md` comparada con las políticas del código por un test (que destapó una fila que decía lo contrario del código), los roles que declara cada ruta, la huella de la sesión sin la cabecera `X-Forwarded-For`, un `APP_ENV` que solo acepta valores conocidos y un token CSRF que dura lo que la sesión.
 4. **Migraciones, logs y dependencias**: las 30 migraciones subidas y bajadas una a una, el log con identificador de petición y de usuario (RNF-035) y la comprobación de que ningún secreto llega a él.
 5. **Código y pruebas**: los módulos de tests muy largos, partidos por tema sin cambiar ninguna aserción, y el código muerto.
 6. **Instalación limpia real**: un clon nuevo, una base nueva y cada paso cronometrado; lo que falte o sobre en las instrucciones se corrige.

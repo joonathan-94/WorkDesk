@@ -69,3 +69,9 @@ Thumbs.db
 # ==============================
 
 *.log
+
+# ==============================
+# Archivos locales de asistentes de programacion
+# ==============================
+
+.claude/

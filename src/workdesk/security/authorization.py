@@ -535,6 +535,10 @@ def roles_required(*role_codes: RoleCode):
 
             return view(*args, **kwargs)
 
+        # Los roles que la vista admite, a la vista de quien recorra el mapa de rutas: el test
+        # de `test_route_roles` exige que toda ruta restringida por rol los declare así.
+        wrapped_view.required_roles = frozenset(role_codes)
+
         return wrapped_view
 
     return decorator

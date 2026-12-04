@@ -4,6 +4,7 @@ import pytest
 
 from src.workdesk import create_app
 from src.workdesk.security.startup import (
+    KNOWN_ENVIRONMENTS,
     MIN_SECRET_KEY_LENGTH,
     SECURE_SESSION_COOKIE,
     SESSION_COOKIE,
@@ -87,3 +88,24 @@ def test_the_login_sets_the_workdesk_cookie(client, admin_user):
     assert any(c.startswith(f"{SESSION_COOKIE}=") for c in cookies)
     assert not any(c.startswith("session=") for c in cookies)
     assert all("HttpOnly" in c and "SameSite=Lax" in c for c in cookies)
+
+
+@pytest.mark.parametrize("environment", ["prod", "Production", "PRODUCTION", "produccion", "", "stagging"])
+def test_an_unknown_environment_does_not_start(environment):
+    # Todas las guardas de producción cuelgan de que `APP_ENV` valga exactamente
+    # `production`: con «prod» o «Production» se apagarían sin avisar.
+    with pytest.raises(RuntimeError, match="no es un entorno conocido"):
+        _build(APP_ENV=environment, SECRET_KEY="corta")
+
+
+@pytest.mark.parametrize("environment", ["development", "testing", "production"])
+def test_the_known_environments_start(environment):
+    assert _build(APP_ENV=environment, SESSION_COOKIE_SECURE=True).config["APP_ENV"] == environment
+
+
+def test_the_message_for_an_unknown_environment_says_which_ones_exist():
+    with pytest.raises(RuntimeError) as error:
+        _build(APP_ENV="prod")
+
+    for known in KNOWN_ENVIRONMENTS:
+        assert known in str(error.value)

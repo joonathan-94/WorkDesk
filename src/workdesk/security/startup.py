@@ -21,6 +21,11 @@ from pathlib import Path
 
 MIN_SECRET_KEY_LENGTH = 32
 
+# Los únicos valores de `APP_ENV`. Todas las guardas de producción cuelgan de que valga
+# exactamente `production`: con un valor mal escrito («prod», «Production») se apagarían
+# todas sin avisar, así que cualquier otro valor impide arrancar.
+KNOWN_ENVIRONMENTS = ("development", "testing", "production")
+
 # El texto que el README pone de ejemplo: si llegó tal cual al `.env`, no hay clave.
 PLACEHOLDER_SECRET_KEYS = frozenset({"pega-aqui-la-clave-generada", "change-me", "changeme"})
 
@@ -43,6 +48,13 @@ def startup_problems(config, *, debug: bool) -> list[str]:
     """Lo que impide arrancar (lista vacía si nada)."""
     problems = []
     secret_key = config.get("SECRET_KEY") or ""
+
+    if config.get("APP_ENV") not in KNOWN_ENVIRONMENTS:
+        problems.append(
+            f"APP_ENV={config.get('APP_ENV')!r} no es un entorno conocido: usa "
+            f"{', '.join(KNOWN_ENVIRONMENTS)} (en minúsculas). Con un valor desconocido "
+            "las comprobaciones de producción no se aplicarían."
+        )
 
     if secret_key.strip().lower() in PLACEHOLDER_SECRET_KEYS:
         problems.append(f"SECRET_KEY tiene el valor de ejemplo. {GENERATE_HINT}")
