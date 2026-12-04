@@ -519,7 +519,7 @@ def test_two_supervisors_reassigning_the_same_tickets_do_not_block_or_duplicate(
 
 def test_emptying_a_demonstration_technician_leaves_a_consistent_workload(seeded, app):
     with app.app_context():
-        staff = db.session.scalar(db.select(User).where(User.username == "camila.rojas"))
+        staff = db.session.scalar(db.select(User).where(User.username == "marcela.rojas"))
         origin = db.session.scalar(db.select(User).where(User.username == "valentina.pizarro"))
         destinations = [
             db.session.scalar(db.select(User.id).where(User.username == name))
@@ -566,7 +566,7 @@ def list_tickets_ids(staff, technician_id):
 
 def test_the_listing_follows_the_reassignment(seeded, app):
     with app.app_context():
-        staff = db.session.scalar(db.select(User).where(User.username == "camila.rojas"))
+        staff = db.session.scalar(db.select(User).where(User.username == "marcela.rojas"))
         origin = db.session.scalar(db.select(User).where(User.username == "valentina.pizarro"))
         destination = db.session.scalar(db.select(User).where(User.username == "diego.soto"))
         mine = list(db.session.scalars(list_tickets_ids(staff, origin.id)))

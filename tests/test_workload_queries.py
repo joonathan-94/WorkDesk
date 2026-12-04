@@ -25,13 +25,13 @@ def user(username):
 
 
 def overview(**filters):
-    return workload_overview(user("camila.rojas"), WorkloadFilters(**filters), now=NOW)
+    return workload_overview(user("marcela.rojas"), WorkloadFilters(**filters), now=NOW)
 
 
 def total(**filters):
     """El total del listado (todas las pestañas) que ve el personal con esos filtros."""
     return list_tickets(
-        user("camila.rojas"), TicketFilters(**filters), tab=TAB_ALL, now=NOW
+        user("marcela.rojas"), TicketFilters(**filters), tab=TAB_ALL, now=NOW
     ).total
 
 
@@ -347,7 +347,7 @@ def test_a_requester_cannot_see_the_workload(seeded, app, username):
         workload_overview(user(username), now=NOW)
 
 
-@pytest.mark.parametrize("username", ["diego.soto", "camila.rojas"])
+@pytest.mark.parametrize("username", ["diego.soto", "marcela.rojas"])
 def test_a_technician_sees_the_whole_team(seeded, app, username):
     with app.app_context():
         data = workload_overview(user(username), now=NOW)
@@ -358,7 +358,7 @@ def test_a_technician_sees_the_whole_team(seeded, app, username):
 
 def test_an_inactive_user_cannot_see_the_workload(seeded, app):
     with app.app_context():
-        who = user("camila.rojas")
+        who = user("marcela.rojas")
         who.activo = False
 
         with pytest.raises(PermissionError):
@@ -391,7 +391,7 @@ def test_the_number_of_queries_does_not_depend_on_the_size_of_the_team(
     seeded, app, make_user
 ):
     def run():
-        workload_overview(user("camila.rojas"), now=NOW)
+        workload_overview(user("marcela.rojas"), now=NOW)
 
     before = count_queries(app, run)
 

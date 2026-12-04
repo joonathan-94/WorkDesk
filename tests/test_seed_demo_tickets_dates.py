@@ -244,7 +244,7 @@ def save_calendar(*, franjas, holidays=(), zone="America/Santiago"):
     persona activa del equipo demo.
     """
     save_work_calendar(
-        actor=user("camila.rojas"),
+        actor=user("marcela.rojas"),
         base_version=0,
         zone_name=zone,
         franjas=franjas,

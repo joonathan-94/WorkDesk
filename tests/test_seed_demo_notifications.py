@@ -34,7 +34,7 @@ from tests.ticket_helpers import login
 PASSWORD = "ClaveDemoSegura2026"
 NOW = datetime(2026, 11, 18, 15, 0, tzinfo=UTC)
 STAFF = "diego.soto"
-REQUESTER = "javiera.torres"
+REQUESTER = "lorena.torres"
 
 
 def prepare(app, *, tickets=True):

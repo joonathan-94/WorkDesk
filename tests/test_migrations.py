@@ -306,11 +306,15 @@ def test_a_fresh_install_built_only_from_the_migrations_works(tmp_path):
         assert "Usuarios demo creados: 12" in demo
         assert "Grupos demo creados: 3" in demo
 
-        # Sin categorías ni ubicaciones hechas a mano (como recién instalado) los tickets
-        # usan «Sin clasificar»: el comando avisa y sigue.
+        # Sin categorías ni ubicaciones hechas a mano (como recién instalado) el comando
+        # crea las de la demostración (cuatro categorías y dos ubicaciones) y las usa.
         tickets = run("seed-demo-tickets", "seed-demo-tickets")
 
         assert f"Tickets demo creados: {len(DEMO_TICKETS)}" in tickets
+        assert "Categorías y ubicaciones creadas: 6." in tickets
+        assert "Aviso" not in tickets
+        assert scalar("SELECT count(*) FROM categorias WHERE codigo IS NULL") == 4
+        assert scalar("SELECT count(*) FROM ubicaciones") == 2
 
         notifications = run("seed-demo-notifications", "seed-demo-notifications")
 

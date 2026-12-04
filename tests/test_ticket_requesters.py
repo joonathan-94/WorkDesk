@@ -50,11 +50,11 @@ STAFF = ("tec", "sup", "admin")
 def team(make_user, catalog):
     """Tres Solicitantes y una persona de cada rol del personal."""
     return {
-        "req": make_user("SOLICITANTE", username="req1", nombre="Javiera", apellido="Torres"),
+        "req": make_user("SOLICITANTE", username="req1", nombre="Lorena", apellido="Torres"),
         "other": make_user("SOLICITANTE", username="req2", nombre="Paula", apellido="Contreras"),
         "third": make_user("SOLICITANTE", username="req3", nombre="Matías", apellido="Fuentes"),
         "tec": make_user("TECNICO", username="tec1", nombre="Diego", apellido="Soto"),
-        "sup": make_user("SUPERVISOR", username="sup1", nombre="Camila", apellido="Rojas"),
+        "sup": make_user("SUPERVISOR", username="sup1", nombre="Marcela", apellido="Rojas"),
         "admin": make_user("ADMINISTRADOR", username="admin1", nombre="Ana", apellido="Admin"),
     }
 
@@ -401,11 +401,11 @@ def test_removing_closes_the_participation_and_keeps_it(app, catalog, team):
         (event,) = events(ticket.id, TicketEvent.SOLICITANTE_RETIRADO)
 
         assert event.visibilidad == "INTERNO"
-        assert event.detalle == "Solicitante retirado: Javiera Torres."
+        assert event.detalle == "Solicitante retirado: Lorena Torres."
         assert event.valor_anterior == {
             "usuario_id": team["req"]["id"],
             "username": "req1",
-            "nombre": "Javiera Torres",
+            "nombre": "Lorena Torres",
         }
         assert event.valor_nuevo is None
         assert event.contexto == {
@@ -818,12 +818,12 @@ def test_staff_open_the_requesters_screen(client, app, catalog, team, key):
     page = plain_text(client.get(f"/tickets/{public_id}/requesters"))
 
     assert "Solicitantes actuales" in page
-    assert "Javiera Torres (req1)" in page
+    assert "Lorena Torres (req1)" in page
     # El creador original se muestra y no cambia.
     assert "Diego Soto" in page
     # Quien ya es solicitante no se ofrece para agregar; las demás personas
     # con el rol Solicitante, sí; el personal, nunca.
-    assert "Torres, Javiera (req1)" not in page
+    assert "Torres, Lorena (req1)" not in page
     assert "Contreras, Paula (req2)" in page
     assert "Fuentes, Matías (req3)" in page
     assert "Soto, Diego" not in page
@@ -846,7 +846,7 @@ def test_an_inactive_requester_is_marked_and_can_still_be_removed(
     page = plain_text(client.get(f"/tickets/{public_id}/requesters"))
 
     # Sigue siendo solicitante vigente y se marca; no se ofrece para agregar.
-    assert "Javiera Torres (req1) (inactivo)" in page
+    assert "Lorena Torres (req1) (inactivo)" in page
 
     response = client.post(
         f"/tickets/{public_id}/requesters/{link_id}/remove",
@@ -854,7 +854,7 @@ def test_an_inactive_requester_is_marked_and_can_still_be_removed(
         follow_redirects=True,
     )
 
-    assert "Javiera Torres dejó de ser solicitante del ticket." in plain_text(response)
+    assert "Lorena Torres dejó de ser solicitante del ticket." in plain_text(response)
 
     with app.app_context():
         assert current_ids(public_id) == []
@@ -899,7 +899,7 @@ def test_staff_add_a_requester_from_the_screen(client, app, catalog, team):
     detail = plain_text(client.get(f"/tickets/{public_id}"))
 
     assert "Solicitantes Gestionar" in detail
-    assert "Javiera Torres" in detail and "Paula Contreras" in detail
+    assert "Lorena Torres" in detail and "Paula Contreras" in detail
     assert "Solicitante agregado: «Paula Contreras»" in detail
 
 
@@ -940,7 +940,7 @@ def test_removing_asks_for_confirmation_and_then_removes(client, app, catalog, t
 
     assert "Retirar solicitante" in page
     assert (
-        "Javiera Torres dejará de ser solicitante del ticket y dejará de verlo."
+        "Lorena Torres dejará de ser solicitante del ticket y dejará de verlo."
         in page
     )
     assert "Opcional." in page
@@ -952,12 +952,12 @@ def test_removing_asks_for_confirmation_and_then_removes(client, app, catalog, t
     response = client.post(url, data={"motivo": "Ya no lo necesita"}, follow_redirects=True)
     content = plain_text(response)
 
-    assert "Javiera Torres dejó de ser solicitante del ticket." in content
+    assert "Lorena Torres dejó de ser solicitante del ticket." in content
     assert "Este ticket no tiene solicitantes." in content
 
     detail = plain_text(client.get(f"/tickets/{public_id}"))
 
-    assert "Solicitante retirado: «Javiera Torres»" in detail
+    assert "Solicitante retirado: «Lorena Torres»" in detail
     assert "Motivo: Ya no lo necesita" in detail
     assert "Sin solicitante" in detail
 

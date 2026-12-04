@@ -136,6 +136,7 @@ def seed_demo_tickets(
     return DemoTicketsResult(
         created=created,
         refreshed=refreshed,
+        catalogs_created=catalogs.created,
         warnings=tuple(catalogs.warnings),
     )
 

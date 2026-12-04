@@ -35,9 +35,9 @@ from tests.demo_data import DEMO_PASSWORD
 from tests.ticket_helpers import login
 
 ROLE_USERS = {
-    "SOLICITANTE": "javiera.torres",
+    "SOLICITANTE": "lorena.torres",
     "TECNICO": "diego.soto",
-    "SUPERVISOR": "camila.rojas",
+    "SUPERVISOR": "marcela.rojas",
 }
 
 # Techos de consultas por petición (ver el docstring del módulo).

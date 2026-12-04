@@ -63,14 +63,14 @@ def last_days(days=30):
     return preset_period(days, TODAY)
 
 
-def staff_report(username="camila.rojas", **filters):
+def staff_report(username="marcela.rojas", **filters):
     filters.setdefault("period", last_days())
     return build_report(user(username), ReportFilters(**filters), now=NOW)
 
 
 def listing_total(listing: TicketFilters) -> int:
     """El total del listado (todas las pestañas) que ve el personal con esos filtros."""
-    return list_tickets(user("camila.rojas"), listing, tab=TAB_ALL, now=NOW).total
+    return list_tickets(user("marcela.rojas"), listing, tab=TAB_ALL, now=NOW).total
 
 
 def every_count(report) -> list[tuple[str, Count]]:
@@ -210,7 +210,7 @@ def test_the_resolution_time_is_the_mean_and_median_of_the_resolved(seeded, app)
     with app.app_context():
         report = staff_report(period=last_days(90))
         tickets = list_tickets(
-            user("camila.rojas"),
+            user("marcela.rojas"),
             report.resolved.current.listing,
             tab=TAB_ALL,
             now=NOW,
@@ -457,15 +457,15 @@ def test_a_requester_never_sees_the_reports(seeded, app, username):
 
 def test_an_inactive_user_cannot_see_the_reports(seeded, app):
     with app.app_context():
-        boss = user("camila.rojas")
+        boss = user("marcela.rojas")
         boss.activo = False
         db.session.commit()
 
         with pytest.raises(PermissionError):
-            staff_report("camila.rojas")
+            staff_report("marcela.rojas")
 
 
-@pytest.mark.parametrize("username", ["camila.rojas"])
+@pytest.mark.parametrize("username", ["marcela.rojas"])
 def test_the_supervisor_sees_every_technician_and_the_unassigned(seeded, app, username):
     with app.app_context():
         report = staff_report(username)
@@ -478,7 +478,7 @@ def test_the_supervisor_sees_every_technician_and_the_unassigned(seeded, app, us
 def test_a_technician_sees_the_team_figures_but_only_their_own_row(seeded, app):
     with app.app_context():
         own = staff_report("diego.soto")
-        team = staff_report("camila.rojas")
+        team = staff_report("marcela.rojas")
 
     assert not own.every_technician
     assert [row.user.username for row in own.technicians] == ["diego.soto"]
@@ -492,7 +492,7 @@ def test_a_technician_cannot_filter_by_someone_else(seeded, app):
     with app.app_context():
         other = user("valentina.pizarro").id
         report = staff_report("diego.soto", technician_id=other)
-        team = staff_report("camila.rojas")
+        team = staff_report("marcela.rojas")
 
     assert report.filters.technician_id is None
     assert report.created.current.value == team.created.current.value
@@ -549,7 +549,7 @@ def test_with_the_sla_switched_off_there_are_no_sla_figures(seeded, app, make_us
 
 
 def test_the_list_filters_by_resolution_date_and_shows_the_fields(seeded, app, client):
-    login(client, {"username": "camila.rojas", "password": DEMO_PASSWORD})
+    login(client, {"username": "marcela.rojas", "password": DEMO_PASSWORD})
 
     with app.app_context():
         report = staff_report(period=last_days(90))

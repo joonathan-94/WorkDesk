@@ -28,7 +28,7 @@ from ..tickets.knowledge_links import link_article
 from .demo_articles_data import DEMO_ARTICLES
 
 # Quién publica (el personal que escribe solo crea borradores).
-PUBLISHER = "camila.rojas"
+PUBLISHER = "marcela.rojas"
 
 
 class DemoArticlesError(RuntimeError):

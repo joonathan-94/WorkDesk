@@ -62,11 +62,11 @@ STAFF = ("tec", "sup", "admin")
 def team(make_user, catalog):
     """Dos Solicitantes y una persona de cada rol del personal (dos técnicos)."""
     return {
-        "req": make_user("SOLICITANTE", username="req1", nombre="Javiera", apellido="Torres"),
+        "req": make_user("SOLICITANTE", username="req1", nombre="Lorena", apellido="Torres"),
         "other": make_user("SOLICITANTE", username="req2", nombre="Paula", apellido="Contreras"),
         "tec": make_user("TECNICO", username="tec1", nombre="Diego", apellido="Soto"),
         "tec2": make_user("TECNICO", username="tec2", nombre="Valentina", apellido="Pizarro"),
-        "sup": make_user("SUPERVISOR", username="sup1", nombre="Camila", apellido="Rojas"),
+        "sup": make_user("SUPERVISOR", username="sup1", nombre="Marcela", apellido="Rojas"),
         "admin": make_user("ADMINISTRADOR", username="admin1", nombre="Ana", apellido="Admin"),
     }
 
@@ -767,7 +767,7 @@ def test_a_requester_publishes_a_comment_on_their_ticket(client, app, catalog, t
 
     assert "Conversación (1)" in page
     assert "Sigue sin funcionar" in page
-    assert "Javiera Torres" in page
+    assert "Lorena Torres" in page
     assert "Solicitante" in page
     assert "Comentario agregado" in page
 

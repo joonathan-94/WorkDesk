@@ -2,6 +2,8 @@
 
 
 
+from ...audit.service import AuditAction, record_admin_event
+from ...catalogs.service import ENTITY_TYPES
 from ...extensions import db
 from ...models import (
     Categoria,
@@ -15,10 +17,13 @@ from ...models import (
     User,
 )
 from ...models.categoria import FALLBACK_CATEGORY_CODE
+from ...models.ubicacion import LocationType
 from ...tickets.service import (
     INITIAL_STATE_CODE,
 )
 from ..demo_tickets_data import (
+    DEMO_CATEGORIES,
+    DEMO_LOCATIONS,
     FALLBACK_CATEGORY,
     PRIORITY_CODES,
 )
@@ -39,7 +44,9 @@ class Catalogs:
         locations,
         wait_reasons,
         groups,
+        created: int = 0,
     ):
+        self.created: int = created
         self.users: dict[str, User] = users
         self.groups: dict[str, Grupo] = groups
         self.wait_reasons: dict[str, MotivoEspera] = wait_reasons
@@ -104,26 +111,6 @@ class Catalogs:
                 f"({', '.join(missing_priorities)}). Ejecuta primero seed-catalogs."
             )
 
-        active_categories = list(
-            db.session.scalars(db.select(Categoria).where(Categoria.activo.is_(True)))
-        )
-        fallback = next(
-            (c for c in active_categories if c.codigo == FALLBACK_CATEGORY_CODE),
-            None,
-        )
-        if fallback is None:
-            raise DemoTicketsError(
-                "Falta la categoría de respaldo. Ejecuta primero seed-catalogs."
-            )
-
-        categories = {c.nombre.casefold(): c for c in active_categories}
-        locations = {
-            location.nombre.casefold(): location
-            for location in db.session.scalars(
-                db.select(Ubicacion).where(Ubicacion.activo.is_(True))
-            )
-        }
-
         wait_reasons = {
             reason.codigo: reason
             for reason in db.session.scalars(
@@ -179,6 +166,30 @@ class Catalogs:
             )
         }
 
+        # Al final, con todo lo demás ya comprobado: así un error de arriba no
+        # deja categorías o ubicaciones a medio crear en la sesión.
+        created = create_missing_demo_catalogs(tickets)
+
+        active_categories = list(
+            db.session.scalars(db.select(Categoria).where(Categoria.activo.is_(True)))
+        )
+        fallback = next(
+            (c for c in active_categories if c.codigo == FALLBACK_CATEGORY_CODE),
+            None,
+        )
+        if fallback is None:
+            raise DemoTicketsError(
+                "Falta la categoría de respaldo. Ejecuta primero seed-catalogs."
+            )
+
+        categories = {c.nombre.casefold(): c for c in active_categories}
+        locations = {
+            location.nombre.casefold(): location
+            for location in db.session.scalars(
+                db.select(Ubicacion).where(Ubicacion.activo.is_(True))
+            )
+        }
+
         return cls(
             users,
             priorities,
@@ -187,6 +198,7 @@ class Catalogs:
             locations,
             wait_reasons,
             groups,
+            created,
         )
 
     def warn(self, message: str) -> None:
@@ -251,6 +263,67 @@ class Catalogs:
                 "quedaron sin ubicación."
             )
         return found
+
+
+def create_missing_demo_catalogs(tickets) -> int:
+    """Crea las categorías y ubicaciones de la demostración que faltan.
+
+    Solo las que usan los tickets que se van a cargar y que no existen todavía
+    con ese nombre. Una que ya existe no se toca, esté activa o no (el nombre
+    es único sin distinguir mayúsculas, y si el Administrador desactivó una,
+    se respeta). Quedan como las de cualquier seed: sin creador y con una
+    auditoría de la acción del sistema. No hace commit: se confirma, o se
+    revierte, junto con los tickets. Devuelve cuántas creó.
+    """
+    used_categories = {demo.categoria for demo in tickets}
+    used_categories.update(
+        step.categoria for demo in tickets for step in demo.ajustes if step.categoria
+    )
+    used_locations = {demo.ubicacion for demo in tickets if demo.ubicacion}
+
+    existing_categories = {
+        name.casefold()
+        for name in db.session.scalars(db.select(Categoria.nombre))
+    }
+    existing_locations = {
+        name.casefold()
+        for name in db.session.scalars(db.select(Ubicacion.nombre))
+    }
+
+    created = 0
+
+    for name in DEMO_CATEGORIES:
+        if (
+            name != FALLBACK_CATEGORY
+            and name in used_categories
+            and name.casefold() not in existing_categories
+        ):
+            _add_demo_catalog(Categoria(nombre=name, activo=True))
+            created += 1
+
+    for name in DEMO_LOCATIONS:
+        if name in used_locations and name.casefold() not in existing_locations:
+            _add_demo_catalog(
+                Ubicacion(nombre=name, tipo=LocationType.SUCURSAL.value, activo=True)
+            )
+            created += 1
+
+    return created
+
+
+def _add_demo_catalog(item) -> None:
+    db.session.add(item)
+    db.session.flush()
+
+    record_admin_event(
+        AuditAction.CATALOGO_CREADO,
+        actor=None,
+        entity_type=ENTITY_TYPES[type(item)],
+        entity_id=item.id,
+        detail=item.nombre,
+        new_value={"nombre": item.nombre, "activo": True},
+        reason="Datos de demostración.",
+    )
 
 
 def disabled_transitions() -> list[str]:
