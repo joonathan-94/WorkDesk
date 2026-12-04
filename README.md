@@ -121,7 +121,7 @@ La última versión estable es **`v0.9.0 — Calidad visual, responsive y accesi
 | `v0.8.0` | Rinde cuentas y se protege: reportes con exportación a CSV y Excel, auditoría consultable con el registro de accesos, respaldos firmados con su restauración, retención y una conexión con la base que nunca se queda esperando | 5188 |
 | `v0.9.0` | Se ve y se usa como un producto terminado: contraste AA y teclado en cada pantalla, todo cabe en el celular, el detalle del ticket en pestañas, archivos con vista previa y visor, confirmaciones en un modal, sugerencias de la base de conocimiento al crear un ticket y el tema oscuro preparado | 5447 |
 
-Hoy la suite cuenta con **5551 tests automatizados**, entre ellos pruebas en un navegador de verdad que recorren cada pantalla con cada rol (sin errores de JavaScript, con contraste AA, sin desplazamiento lateral en el celular y con un ensayo del tema oscuro). El relato completo de cada versión (qué se decidió, qué errores se encontraron y cómo se corrigieron) está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md). Si vienes de una versión anterior, mira cómo [actualizar una instalación existente](#actualizar-una-instalación-existente) y el [recorrido de prueba](#recorrido-de-prueba).
+Hoy la suite cuenta con **5561 tests automatizados**, entre ellos pruebas en un navegador de verdad que recorren cada pantalla con cada rol (sin errores de JavaScript, con contraste AA, sin desplazamiento lateral en el celular y con un ensayo del tema oscuro). El relato completo de cada versión (qué se decidió, qué errores se encontraron y cómo se corrigieron) está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md). Si vienes de una versión anterior, mira cómo [actualizar una instalación existente](#actualizar-una-instalación-existente) y el [recorrido de prueba](#recorrido-de-prueba).
 
 ### Próximo hito
 
@@ -1672,7 +1672,7 @@ WorkDesk utiliza `pytest`.
 La suite dispone actualmente de:
 
 ```text
-5551 tests
+5561 tests
 ```
 
 Los tests cubren, por área (la tabla de más abajo las lista): autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida (con las carreras entre dos personas probadas con dos hilos); SLA, calendario laboral y planificador; notificaciones internas; los comandos que cargan datos de demostración; y la plataforma.

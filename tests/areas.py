@@ -50,6 +50,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_static_assets",
         "test_local_only",
         "test_measure_scale",
+        "test_screenshots",
     ),
     # Autenticación, sesiones, contraseñas, roles y «Mi cuenta».
     "auth": (

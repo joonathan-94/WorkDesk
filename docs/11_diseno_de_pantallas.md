@@ -172,6 +172,7 @@ icon-192x192.png
 icon-512x512.png
 icon-maskable-512x512.png
 workdesk-social-preview.png
+workdesk-social-preview-v2.png
 ```
 
 Estos recursos constituyen la identidad visual oficial y no deben rediseñarse, sustituirse ni recrearse de forma arbitraria durante la implementación.
@@ -188,7 +189,7 @@ El branding debe utilizarse de forma proporcional al contexto:
 - Sidebar o cabeceras oscuras futuras: variantes inversas cuando corresponda.
 - Presentación general: `workdesk-logo.svg`.
 - Favicon: micro-isotipo optimizado para tamaños reducidos.
-- Material de presentación: `workdesk-social-preview.png`.
+- Material de presentación: `workdesk-social-preview.png` (la original) y `workdesk-social-preview-v2.png`, la misma imagen con el logotipo oficial y el dashboard real de la aplicación en la pantalla del portátil (`v1.0.0`, entrega 7, aprobada por el autor). La original se conserva.
 
 No deben introducirse isotipos, símbolos, colores de marca o variantes de logotipo adicionales sin una decisión explícita de diseño.
 

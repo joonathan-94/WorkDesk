@@ -314,6 +314,7 @@ icon-192x192.png
 icon-512x512.png
 icon-maskable-512x512.png
 workdesk-social-preview.png
+workdesk-social-preview-v2.png
 ```
 
 Reglas obligatorias:
@@ -327,7 +328,7 @@ Reglas obligatorias:
 - mantener la combinación azul/cian y la semántica visual aprobada;
 - no sustituir el favicon oficial por iconos genéricos;
 - reutilizar `workdesk-login-brand.svg` en el Login mientras no exista una decisión de diseño distinta;
-- preservar `workdesk-social-preview.png` como recurso de presentación aprobado;
+- preservar `workdesk-social-preview.png` como recurso de presentación aprobado, junto con `workdesk-social-preview-v2.png` (la misma imagen con el logotipo oficial y el dashboard real);
 - no asumir que los iconos 192/512/maskable implican que WorkDesk sea una PWA;
 - no crear `manifest.webmanifest` ni funcionalidades PWA sin una necesidad explícita.
 
