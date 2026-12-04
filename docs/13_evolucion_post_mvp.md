@@ -221,7 +221,7 @@ Las tres siguientes se propusieron al planificar el rediseño de `v0.9.0` (entre
 
 ### EVO-35 — Menciones en notas internas
 
-**Qué es.** Escribir `@usuario` en una nota interna para avisar a alguien del personal que no está asignado al ticket («@camila.rojas, ¿lo autorizas?»).
+**Qué es.** Escribir `@usuario` en una nota interna para avisar a alguien del personal que no está asignado al ticket («@marcela.rojas, ¿lo autorizas?»).
 
 **Reglas.** Solo en notas internas y solo a personal activo que pueda ver el ticket. El aviso es interno (notificaciones de `v0.5.0`) y no copia el texto de la nota, como todos los avisos. Una mención no asigna el ticket ni da permisos.
 

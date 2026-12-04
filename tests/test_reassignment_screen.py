@@ -462,7 +462,7 @@ def test_the_requester_is_told_the_technician_changed_but_not_why(app, client, c
 
 
 def test_the_workload_links_to_the_reassignment_only_for_those_who_can_use_it(seeded, client):
-    login(client, {"username": "camila.rojas", "password": DEMO_PASSWORD})
+    login(client, {"username": "marcela.rojas", "password": DEMO_PASSWORD})
     supervisor = client.get("/workload").get_data(as_text=True)
 
     assert "Ir a reasignación" in supervisor and "/reassign?origen=" in supervisor
@@ -483,7 +483,7 @@ def test_emptying_a_demonstration_technician_through_the_screens(seeded, client,
             for name in ("diego.soto", "felipe.araya")
         ]
 
-    login(client, {"username": "camila.rojas", "password": DEMO_PASSWORD})
+    login(client, {"username": "marcela.rojas", "password": DEMO_PASSWORD})
     page = client.get(f"/reassign?origen={origin_id}").get_data(as_text=True)
     tickets = re.findall(r'name="tickets"\s+value="(\d+)"', page)
 

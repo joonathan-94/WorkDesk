@@ -71,7 +71,7 @@ def test_a_supervisor_can_escalate_a_priority_with_a_reason(app, seeded):
 
         assert ticket.prioridad.codigo == "CRITICA"
         assert change.tipo_evento == "PRIORIDAD_CAMBIADA"
-        assert db.session.get(User, change.actor_usuario_id).username == "camila.rojas"
+        assert db.session.get(User, change.actor_usuario_id).username == "marcela.rojas"
 
 
 def test_the_history_is_still_immutable_after_loading_the_demo(app, seeded):
@@ -225,7 +225,7 @@ def test_validation_simulates_the_assignment_before_the_state_action():
     # iniciar; sin la asignación, iniciar también es válido desde Nuevo, pero
     # poner en espera no.
     steps = (
-        DemoAdjustment(actor="camila.rojas", despues_horas=1, asignar="diego.soto"),
+        DemoAdjustment(actor="marcela.rojas", despues_horas=1, asignar="diego.soto"),
         DemoAdjustment(actor="diego.soto", despues_horas=1, estado="INICIAR"),
     )
 
@@ -233,7 +233,7 @@ def test_validation_simulates_the_assignment_before_the_state_action():
 
     invalid = (
         DemoAdjustment(
-            actor="camila.rojas",
+            actor="marcela.rojas",
             despues_horas=1,
             asignar="diego.soto",
             estado="PONER_EN_ESPERA",
@@ -281,7 +281,7 @@ def test_groups_and_assignments_leave_the_same_history_as_the_application(
 
         assert ticket.grupo.nombre == "Soporte Redes"
         assert assignment.tecnico.username == "valentina.pizarro"
-        assert assignment.asignado_por_usuario_id == user("camila.rojas").id
+        assert assignment.asignado_por_usuario_id == user("marcela.rojas").id
         assert assignment.fecha_desasignacion is None
         assert ticket.estado.codigo == "ASIGNADO"
         # Creación, grupo, técnico y el cambio de estado que provoca asignar.
@@ -361,7 +361,7 @@ def test_the_requester_sees_who_attends_but_not_the_group(app, seeded):
     assert "Diego Soto" in plain
     assert "Técnico asignado: «Diego Soto»" in plain
 
-    other = log_in(app, "javiera.torres")
+    other = log_in(app, "lorena.torres")
 
     with app.app_context():
         grouped = by_clave("sistema-contable-lento").public_id
@@ -374,7 +374,7 @@ def test_the_requester_sees_who_attends_but_not_the_group(app, seeded):
 
 
 def test_staff_sees_the_group_and_the_technicians(app, seeded):
-    client = log_in(app, "camila.rojas")
+    client = log_in(app, "marcela.rojas")
 
     with app.app_context():
         public_id = by_clave("sistema-contable-lento").public_id
@@ -461,7 +461,7 @@ def test_an_assignment_closed_by_a_hand_made_escalation_follows_the_refresh(
         first = assignments_of(ticket)[0]
         escalate_ticket(
             ticket,
-            actor=user("camila.rojas"),
+            actor=user("marcela.rojas"),
             expected_version=ticket.version,
             group_id=None,
             technician_id=user("diego.soto").id,

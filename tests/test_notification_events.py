@@ -38,11 +38,11 @@ A = StateAction
 @pytest.fixture()
 def team(make_user, catalog):
     return {
-        "req": make_user("SOLICITANTE", username="req1", nombre="Javiera", apellido="Torres"),
+        "req": make_user("SOLICITANTE", username="req1", nombre="Lorena", apellido="Torres"),
         "other": make_user("SOLICITANTE", username="req2", nombre="Paula", apellido="Contreras"),
         "stranger": make_user("SOLICITANTE", username="req3", nombre="Matías", apellido="Fuentes"),
         "tec": make_user("TECNICO", username="tec", nombre="Diego", apellido="Soto"),
-        "tec2": make_user("TECNICO", username="tec2", nombre="Camila", apellido="Rojas"),
+        "tec2": make_user("TECNICO", username="tec2", nombre="Marcela", apellido="Rojas"),
         "sup": make_user("SUPERVISOR", username="sup", nombre="Nora", apellido="Vega"),
     }
 
@@ -363,7 +363,7 @@ def test_a_comment_from_a_requester_notifies_the_assigned_technicians(app, team,
 
     assert events_of(app, team, "tec") == [E.COMENTARIO_PUBLICO]
     assert events_of(app, team, "tec2") == [E.COMENTARIO_PUBLICO]
-    assert "Javiera Torres" in inbox(app, team, "tec")[0][2]
+    assert "Lorena Torres" in inbox(app, team, "tec")[0][2]
     # Los demás solicitantes no se enteran de lo que escribe un compañero.
     assert everyone_empty(app, team, except_for=("tec", "tec2"))
 

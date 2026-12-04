@@ -29,7 +29,7 @@ from tests.demo_data import DEMO_PASSWORD, NOW, SOLICITANTES
 from tests.test_workload_screen import KPI, filters_of
 from tests.ticket_helpers import login, make_ticket, text
 
-STAFF = {"TECNICO": "diego.soto", "SUPERVISOR": "camila.rojas"}
+STAFF = {"TECNICO": "diego.soto", "SUPERVISOR": "marcela.rojas"}
 
 
 def sign_in(client, username):
@@ -47,7 +47,7 @@ def total_of(app, href):
 
     with app.app_context():
         return list_tickets(
-            user("camila.rojas"),
+            user("marcela.rojas"),
             filters_of(href, app),
             tab=TAB_ALL if tab == "todos" else TAB_OPEN,
         ).total
@@ -77,7 +77,7 @@ def test_every_counter_equals_the_total_of_the_list_it_links_to(seeded, client, 
 
 def test_the_counters_match_the_workload_screen(seeded, client, app):
     """El dashboard y la carga de trabajo usan las mismas definiciones y cifras."""
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     dashboard = {
         label: int(value)
         for _, label, value in KPI.findall(client.get("/dashboard").get_data(as_text=True))
@@ -94,7 +94,7 @@ def test_the_counters_match_the_workload_screen(seeded, client, app):
 
 def test_the_demonstration_shows_every_counter_with_something(seeded, app):
     with app.app_context():
-        summary = staff_dashboard(user("camila.rojas"), now=NOW).overview.summary
+        summary = staff_dashboard(user("marcela.rojas"), now=NOW).overview.summary
 
         assert summary.unassigned > 0 and summary.critical > 0
         assert summary.overdue > 0 and summary.on_hold > 0
@@ -108,7 +108,7 @@ def test_only_the_technician_sees_my_work(seeded, client):
     assert "Mi trabajo" in text(client.get("/dashboard"))
 
     client.post("/logout")
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     assert "Mi trabajo" not in text(client.get("/dashboard"))
 
 
@@ -202,7 +202,7 @@ def test_the_count_by_priority_equals_the_list_of_each_priority(seeded, client, 
 
 def test_the_count_by_priority_adds_up_to_the_active_tickets(seeded, app):
     with app.app_context():
-        data = staff_dashboard(user("camila.rojas"), now=NOW)
+        data = staff_dashboard(user("marcela.rojas"), now=NOW)
 
         assert sum(total for _, total in data.by_priority) == data.overview.summary.active
         levels = [priority.nivel for priority, _ in data.by_priority]
@@ -214,7 +214,7 @@ def test_the_count_by_priority_adds_up_to_the_active_tickets(seeded, app):
 
 def test_the_priority_tickets_are_active_and_ordered_by_priority(seeded, app):
     with app.app_context():
-        data = staff_dashboard(user("camila.rojas"), now=NOW)
+        data = staff_dashboard(user("marcela.rojas"), now=NOW)
         tickets = data.priority_tickets
         levels = [ticket.prioridad.nivel for ticket in tickets]
 
@@ -248,7 +248,7 @@ def test_the_priority_tickets_are_active_and_ordered_by_priority(seeded, app):
 
 
 def test_the_priority_order_is_not_offered_in_the_list(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     assert client.get("/tickets?orden=prioritarios").status_code == 200
     assert 'value="prioritarios"' not in client.get("/tickets").get_data(as_text=True)
@@ -259,7 +259,7 @@ def test_the_priority_order_is_not_offered_in_the_list(seeded, client):
 
 def test_the_activity_is_the_latest_events_newest_first(seeded, app):
     with app.app_context():
-        items = staff_dashboard(user("camila.rojas"), now=NOW).activity
+        items = staff_dashboard(user("marcela.rojas"), now=NOW).activity
         newest = db.session.scalars(
             db.select(TicketHistory.id)
             .order_by(TicketHistory.fecha_hora.desc(), TicketHistory.id.desc())
@@ -308,10 +308,10 @@ def test_an_empty_system_shows_zeros_and_empty_states(client, make_user, catalog
 
 
 def test_the_alert_names_the_unassigned_critical_tickets(seeded, client, app):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     with app.app_context():
-        expected = staff_dashboard(user("camila.rojas")).overview.summary.unassigned_critical
+        expected = staff_dashboard(user("marcela.rojas")).overview.summary.unassigned_critical
 
     content = text(client.get("/dashboard"))
 
@@ -322,7 +322,7 @@ def test_the_alert_names_the_unassigned_critical_tickets(seeded, client, app):
 def test_the_dashboard_costs_a_fixed_number_of_queries(seeded, client, app, make_user):
     from tests.test_pages_smoke import QueryCounter
 
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     with app.app_context(), QueryCounter() as few:
         assert client.get("/dashboard").status_code == 200
@@ -340,6 +340,6 @@ def test_the_dashboard_costs_a_fixed_number_of_queries(seeded, client, app, make
 def test_a_ticket_closed_is_not_active_work(seeded, app):
     with app.app_context():
         closed = db.session.scalar(db.select(Estado.id).where(Estado.codigo == "CERRADO"))
-        data = staff_dashboard(user("camila.rojas"), now=NOW)
+        data = staff_dashboard(user("marcela.rojas"), now=NOW)
 
         assert all(t.estado_id != closed for t in data.priority_tickets)

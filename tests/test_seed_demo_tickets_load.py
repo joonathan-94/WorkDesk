@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 
 from src.workdesk.extensions import db
 from src.workdesk.models import (
+    AdminAuditLog,
     Categoria,
     Notificacion,
     PeriodoSla,
@@ -13,6 +14,7 @@ from src.workdesk.models import (
     Ticket,
     TicketEvent,
     TicketHistory,
+    Ubicacion,
     User,
 )
 from src.workdesk.seeds import (
@@ -436,20 +438,132 @@ def test_it_never_touches_tickets_created_by_hand(app, prepared):
 # --- Catálogos que faltan -----------------------------------------------
 
 
-def test_missing_categories_and_locations_fall_back_and_are_reported(app):
+def test_missing_demo_categories_and_locations_are_created(app):
     prepare(app, categories=("Hardware", "Correo", "Impresoras"), locations=(MARCOLETA,))
 
     result = run_command(app)
 
     assert result.exit_code == 0, result.output
+    assert "Categorías y ubicaciones creadas: 2." in result.output
+    assert "Aviso" not in result.output
+
+    with app.app_context():
+        # Lo que faltaba ahora existe, y los tickets lo usan en lugar de caer en
+        # la categoría de respaldo o quedar sin ubicación.
+        redes = db.session.scalar(db.select(Categoria).where(Categoria.nombre == "Redes"))
+        matta = db.session.scalar(db.select(Ubicacion).where(Ubicacion.nombre == MATTA))
+
+        assert redes.activo is True
+        assert redes.usuario_creacion_id is None
+        assert matta.tipo == "SUCURSAL"
+        assert by_clave("wifi-sala-reuniones").categoria == redes
+        assert by_clave("impresora-segundo-piso").ubicacion == matta
+        assert count(Ticket) == len(DEMO_TICKETS)
+
+
+def test_creating_the_missing_catalogs_is_audited_as_a_system_action(app):
+    prepare(app, categories=("Hardware", "Correo", "Impresoras"), locations=(MARCOLETA,))
+    run_command(app)
+
+    with app.app_context():
+        entries = list(
+            db.session.scalars(
+                db.select(AdminAuditLog)
+                .where(AdminAuditLog.accion == "CATALOGO_CREADO")
+                .order_by(AdminAuditLog.id)
+            )
+        )
+
+        # Las de `seed-catalogs` no se auditan; estas dos sí.
+        assert [(e.entidad_tipo, e.detalle) for e in entries] == [
+            ("categoria", "Redes"),
+            ("ubicacion", MATTA),
+        ]
+        assert all(e.actor_tipo == "SISTEMA" and e.actor_usuario_id is None for e in entries)
+
+
+def test_demo_catalogs_are_created_only_once(app):
+    prepare(app, categories=("Hardware", "Correo", "Impresoras"), locations=(MARCOLETA,))
+    run_command(app)
+
+    result = run_command(app)
+
+    assert result.exit_code == 0, result.output
+    assert "Categorías y ubicaciones creadas: 0." in result.output
+
+    with app.app_context():
+        assert count(Categoria) == 1 + 4  # la de respaldo y las cuatro de la demostración
+        assert count(Ubicacion) == 2
+        assert (
+            db.session.scalar(
+                db.select(db.func.count(AdminAuditLog.id)).where(
+                    AdminAuditLog.accion == "CATALOGO_CREADO"
+                )
+            )
+            == 2
+        )
+
+
+def test_existing_demo_catalogs_are_not_touched(app):
+    prepare(app)
+
+    result = run_command(app)
+
+    assert "Categorías y ubicaciones creadas: 0." in result.output
+
+    with app.app_context():
+        # `prepare` las deja como una persona las crearía a mano (con orden y
+        # tipo "Oficina"): el seed no las reescribe.
+        assert [c.orden for c in db.session.scalars(
+            db.select(Categoria).where(Categoria.nombre == "Redes")
+        )] == [1]
+        assert {u.tipo for u in db.session.scalars(db.select(Ubicacion))} == {"OFICINA"}
+
+
+def test_deactivated_demo_catalogs_are_respected_and_reported(app):
+    prepare(app)
+
+    with app.app_context():
+        db.session.execute(
+            db.update(Categoria).where(Categoria.nombre == "Redes").values(activo=False)
+        )
+        db.session.execute(
+            db.update(Ubicacion).where(Ubicacion.nombre == MATTA).values(activo=False)
+        )
+        db.session.commit()
+
+    result = run_command(app)
+
+    assert result.exit_code == 0, result.output
+    assert "Categorías y ubicaciones creadas: 0." in result.output
     assert "Aviso: Categoría «Redes» no encontrada" in result.output
     assert f"Aviso: Ubicación «{MATTA}» no encontrada" in result.output
 
     with app.app_context():
-        # Un ticket que iba a "Redes" quedó en la categoría de respaldo...
-        ticket = by_clave("wifi-sala-reuniones")
-        assert ticket.categoria.codigo == "SIN_CLASIFICAR"
-
-        # ...y uno de la sucursal que falta quedó sin ubicación.
+        # El Administrador las desactivó: no se crea otra con el mismo nombre
+        # y los tickets caen en la categoría de respaldo o quedan sin ubicación.
+        assert by_clave("wifi-sala-reuniones").categoria.codigo == "SIN_CLASIFICAR"
         assert by_clave("impresora-segundo-piso").ubicacion is None
         assert count(Ticket) == len(DEMO_TICKETS)
+
+
+def test_a_failed_load_does_not_leave_the_demo_catalogs_behind(app, monkeypatch):
+    prepare(app, categories=("Hardware", "Correo", "Impresoras"), locations=(MARCOLETA,))
+
+    def fail(ticket):
+        raise RuntimeError("fallo a mitad de la carga")
+
+    monkeypatch.setattr("src.workdesk.seeds.demo_tickets.loader.rebuild_ticket_periods", fail)
+
+    with app.app_context():
+        try:
+            seed_demo_tickets(now=NOW)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("la carga debía fallar")
+
+        # Se revierte todo junto: ni tickets ni las categorías recién creadas.
+        assert count(Ticket) == 0
+        assert db.session.scalar(db.select(Categoria).where(Categoria.nombre == "Redes")) is None
+        assert db.session.scalar(db.select(Ubicacion).where(Ubicacion.nombre == MATTA)) is None

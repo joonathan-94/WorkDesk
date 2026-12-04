@@ -30,8 +30,8 @@ Cómo leerla:
   hablar con la persona). `despues_horas` son horas LABORALES desde el paso
   anterior: el reloj salta las noches, los fines de semana y los feriados.
   Se hacen con los servicios reales, así que dejan su rastro en el historial.
-- Categorías y ubicaciones se buscan por su nombre exacto entre las que ya
-  existen (el seed no las crea).
+- Categorías y ubicaciones se buscan por su nombre exacto. Las de la demostración
+  (`DEMO_CATEGORIES` y `DEMO_LOCATIONS`) que no existan, el seed las crea.
 
 Los textos imitan a personas reales y poco técnicas: títulos vagos, prisa,
 faltas de tilde, el problema equivocado ("no tengo internet" cuando era un
@@ -45,8 +45,11 @@ adjuntos, resolución, validación, cierre y reapertura, y relaciones y
 duplicados. Cuando una fase nueva añada algo al ticket se suma un campo
 opcional más, y los tickets ya escritos siguen siendo válidos.
 
-Los tickets cuya historia va más allá de la creación están al final de la
-lista, agrupados por tema. Al volver a ejecutar el comando solo se crean los
+Los tickets cuya historia va más allá de la creación están, en su mayoría, al
+final de la lista, agrupados por tema; además, desde `v1.0.0`, buena parte de
+los tickets antiguos de la primera parte de la lista ya se atendieron, se
+resolvieron y se confirmaron (o se cerraron), para que la demostración no
+muestre un soporte donde nada se resuelve y casi todo está vencido. Al volver a ejecutar el comando solo se crean los
 que faltan y un ticket ya cargado no cambia de contenido (para ver esos
 cambios en tickets antiguos hay que recrear la base de desarrollo).
 """
@@ -177,7 +180,7 @@ class DemoTicket:
 
 
 DEMO_TICKETS = (
-    # --- Javiera Torres (Finanzas) -----------------------------------------
+    # --- Lorena Torres (Finanzas) -----------------------------------------
     DemoTicket(
         clave="excel-bloqueado",
         titulo="no puedo abrir el excel",
@@ -189,7 +192,7 @@ DEMO_TICKETS = (
         ),
         categoria="Sin clasificar",
         prioridad="ALTA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         ubicacion=MATTA,
         hace_dias=3,
         hora="09:12",
@@ -221,10 +224,31 @@ DEMO_TICKETS = (
         ),
         categoria="Hardware",
         prioridad="MEDIA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         ubicacion=MATTA,
         hace_dias=13,
         hora="15:40",
+        ajustes=(
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=2,
+                asignar="francisca.munoz",
+                comentario="Hola Lorena, revisamos tu equipo a distancia: el disco está casi lleno y parten muchos programas al encender. Te lo dejamos en orden hoy.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=6,
+                estado="RESOLVER",
+                texto="Se liberó espacio en el disco, se quitaron los programas que arrancaban solos y se actualizó el sistema. El equipo enciende en un par de minutos.",
+            ),
+            DemoAdjustment(
+                actor="lorena.torres",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Ahora enciende rápido, gracias.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="sin-internet-finanzas",
@@ -237,10 +261,10 @@ DEMO_TICKETS = (
         ),
         categoria="Redes",
         prioridad="CRITICA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         ubicacion=MATTA,
-        hace_dias=1,
-        hora="09:20",
+        hace_dias=0,
+        hora="10:05",
         ajustes=(
             DemoAdjustment(
                 actor="valentina.pizarro",
@@ -248,7 +272,7 @@ DEMO_TICKETS = (
                 titulo="Finanzas: un solo equipo sin red (cable desconectado)",
                 prioridad="ALTA",
                 motivo=(
-                    "Solo afecta al equipo de Javiera: el resto de la oficina "
+                    "Solo afecta al equipo de Lorena: el resto de la oficina "
                     "tiene red. Se atiende en el día."
                 ),
             ),
@@ -263,9 +287,9 @@ DEMO_TICKETS = (
         ),
         categoria="Sin clasificar",
         prioridad="MEDIA",
-        creado_por="javiera.torres",
-        hace_dias=6,
-        hora="11:05",
+        creado_por="lorena.torres",
+        hace_dias=1,
+        hora="16:20",
     ),
     DemoTicket(
         clave="impresora-no-imprime",
@@ -278,9 +302,9 @@ DEMO_TICKETS = (
         ),
         categoria="Impresoras",
         prioridad="MEDIA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         ubicacion=MATTA,
-        hace_dias=2,
+        hace_dias=1,
         hora="16:25",
     ),
     # --- Sebastián Vargas (Ventas) -----------------------------------------
@@ -298,8 +322,8 @@ DEMO_TICKETS = (
         prioridad="ALTA",
         creado_por="sebastian.vargas",
         ubicacion=MARCOLETA,
-        hace_dias=4,
-        hora="09:48",
+        hace_dias=0,
+        hora="09:30",
         ajustes=(
             DemoAdjustment(
                 actor="felipe.araya",
@@ -336,6 +360,27 @@ DEMO_TICKETS = (
         creado_por="sebastian.vargas",
         hace_dias=8,
         hora="17:10",
+        ajustes=(
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=2,
+                asignar="diego.soto",
+                comentario="Hola Sebastián, al cambiar la clave el celular quedó con la anterior guardada. Te ayudamos a configurar la cuenta de nuevo.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=3,
+                estado="RESOLVER",
+                texto="Se eliminó la cuenta del celular y se volvió a configurar con la clave nueva. Ya llega el correo de la empresa.",
+            ),
+            DemoAdjustment(
+                actor="sebastian.vargas",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Ya me llega todo, gracias.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="mouse-malo",
@@ -369,8 +414,23 @@ DEMO_TICKETS = (
         prioridad="ALTA",
         creado_por="sebastian.vargas",
         ubicacion=MARCOLETA,
-        hace_dias=5,
+        hace_dias=2,
         hora="14:05",
+        ajustes=(
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=1,
+                asignar="francisca.munoz",
+                comentario="Hola Sebastián, estamos revisando el equipo. Lo que tenías abierto no se perdió.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=3,
+                estado="RESOLVER",
+                texto="La pantalla azul la causaba un controlador de video desactualizado. Se actualizó y una prueba de estrés no produjo nuevos reinicios.",
+            ),
+        ),
     ),
     # --- Constanza Herrera (Administración) --------------------------------
     DemoTicket(
@@ -384,7 +444,7 @@ DEMO_TICKETS = (
         prioridad="ALTA",
         creado_por="constanza.herrera",
         ubicacion=MATTA,
-        hace_dias=2,
+        hace_dias=0,
         hora="09:30",
     ),
     DemoTicket(
@@ -408,6 +468,25 @@ DEMO_TICKETS = (
                 titulo="Teléfono IP sin conexión (cable de red suelto en el puesto)",
                 categoria="Redes",
             ),
+            DemoAdjustment(
+                actor="valentina.pizarro",
+                despues_horas=1,
+                asignar="valentina.pizarro",
+                comentario="Hola Constanza, parece un cable de red suelto en tu puesto. Pasamos a revisarlo.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="valentina.pizarro",
+                despues_horas=2,
+                estado="RESOLVER",
+                texto="Se conectó bien el cable del teléfono y se comprobó que registra en la central. Ya tiene tono.",
+            ),
+            DemoAdjustment(
+                actor="constanza.herrera",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Funciona, gracias.",
+            ),
         ),
     ),
     DemoTicket(
@@ -416,8 +495,8 @@ DEMO_TICKETS = (
         descripcion=(
             "buenos dias, la proxima semana parte una practicante nueva en "
             "administracion y necesita un correo y acceso a la carpeta "
-            "compartida. se llama Camila Reyes (ojo, no confundir con la "
-            "jefa de soporte, que tambien se llama Camila). gracias de "
+            "compartida. se llama Marcela Reyes (ojo, no confundir con la "
+            "jefa de soporte, que tambien se llama Marcela). gracias de "
             "antemano"
         ),
         categoria="Correo",
@@ -425,6 +504,27 @@ DEMO_TICKETS = (
         creado_por="constanza.herrera",
         hace_dias=16,
         hora="09:00",
+        ajustes=(
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=2,
+                asignar="diego.soto",
+                comentario="Hola Constanza, estamos creando el correo de la practicante y el acceso a la carpeta compartida.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=4,
+                estado="RESOLVER",
+                texto="Se creó la casilla de correo, se agregó a la carpeta compartida de Administración y se dejó una clave temporal para su primer día.",
+            ),
+            DemoAdjustment(
+                actor="constanza.herrera",
+                despues_horas=3,
+                estado="CONFIRMAR",
+                texto="Perfecto, la espero el lunes con todo listo.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="archivo-borrado",
@@ -481,7 +581,7 @@ DEMO_TICKETS = (
         creado_por="ignacio.molina",
         ubicacion=MARCOLETA,
         hace_dias=1,
-        hora="09:05",
+        hora="16:30",
         ajustes=(
             DemoAdjustment(
                 actor="felipe.araya",
@@ -508,7 +608,7 @@ DEMO_TICKETS = (
         prioridad="ALTA",
         creado_por="ignacio.molina",
         ubicacion=MARCOLETA,
-        hace_dias=6,
+        hace_dias=0,
         hora="09:40",
     ),
     DemoTicket(
@@ -571,6 +671,27 @@ DEMO_TICKETS = (
         ubicacion=MARCOLETA,
         hace_dias=24,
         hora="15:15",
+        ajustes=(
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=2,
+                asignar="felipe.araya",
+                comentario="Hola Ignacio, estamos revisando el enlace de la bodega: parece un problema del equipo de red.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=16,
+                estado="RESOLVER",
+                texto="Se reemplazó el cable que une la bodega con el switch y se ajustó la configuración del enlace. No se volvieron a ver cortes.",
+            ),
+            DemoAdjustment(
+                actor="ignacio.molina",
+                despues_horas=4,
+                estado="CONFIRMAR",
+                texto="Llevo dos días sin cortes, gracias.",
+            ),
+        ),
     ),
     # --- Paula Contreras (Recursos humanos) --------------------------------
     DemoTicket(
@@ -591,8 +712,23 @@ DEMO_TICKETS = (
         prioridad="ALTA",
         creado_por="paula.contreras",
         ubicacion=MATTA,
-        hace_dias=3,
-        hora="14:40",
+        hace_dias=1,
+        hora="10:20",
+        ajustes=(
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=1,
+                asignar="felipe.araya",
+                comentario="Hola Paula, parece un problema del controlador de la impresora.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=2,
+                estado="RESOLVER",
+                texto="Se instaló el controlador correcto de la impresora de Recursos Humanos. Los contratos imprimen con normalidad.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="video-sin-sonido",
@@ -608,6 +744,27 @@ DEMO_TICKETS = (
         ubicacion=MATTA,
         hace_dias=9,
         hora="11:35",
+        ajustes=(
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=3,
+                asignar="francisca.munoz",
+                comentario="Hola Paula, estamos revisando la configuración de audio de tu equipo.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=4,
+                estado="RESOLVER",
+                texto="La salida de audio estaba apuntando a otro dispositivo. Se seleccionaron los parlantes del equipo y se probó el video de la capacitación.",
+            ),
+            DemoAdjustment(
+                actor="paula.contreras",
+                despues_horas=3,
+                estado="CONFIRMAR",
+                texto="Ya se escucha, gracias.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="correo-sospechoso",
@@ -625,7 +782,7 @@ DEMO_TICKETS = (
         hora="12:05",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=2,
                 prioridad="CRITICA",
                 motivo=(
@@ -650,6 +807,27 @@ DEMO_TICKETS = (
         ubicacion=MATTA,
         hace_dias=18,
         hora="10:05",
+        ajustes=(
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=3,
+                asignar="felipe.araya",
+                comentario="Hola Paula, vamos a revisar la carpeta de destino del scanner.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=14,
+                estado="RESOLVER",
+                texto="La carpeta de destino había cambiado de nombre en el servidor. Se corrigió la ruta en el scanner y se probó con un documento.",
+            ),
+            DemoAdjustment(
+                actor="paula.contreras",
+                despues_horas=3,
+                estado="CONFIRMAR",
+                texto="Escanea de nuevo, gracias.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="teclado-defectuoso",
@@ -665,6 +843,27 @@ DEMO_TICKETS = (
         ubicacion=MATTA,
         hace_dias=22,
         hora="17:20",
+        ajustes=(
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=6,
+                asignar="diego.soto",
+                comentario="Hola Paula, tenemos teclados de repuesto: te lo cambiamos esta semana.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=30,
+                estado="RESOLVER",
+                texto="Se cambió el teclado por uno nuevo y se retiró el antiguo.",
+            ),
+            DemoAdjustment(
+                actor="paula.contreras",
+                despues_horas=4,
+                estado="CONFIRMAR",
+                texto="Listo, el teclado nuevo funciona bien.",
+            ),
+        ),
     ),
     # --- Andrés Silva (Proyectos) ------------------------------------------
     DemoTicket(
@@ -679,8 +878,23 @@ DEMO_TICKETS = (
         categoria="Redes",
         prioridad="ALTA",
         creado_por="andres.silva",
-        hace_dias=2,
+        hace_dias=1,
         hora="17:55",
+        ajustes=(
+            DemoAdjustment(
+                actor="valentina.pizarro",
+                despues_horas=1,
+                asignar="valentina.pizarro",
+                comentario="Hola Andrés, estamos revisando tu acceso a la VPN.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="valentina.pizarro",
+                despues_horas=2,
+                estado="RESOLVER",
+                texto="El certificado de la VPN estaba vencido. Se emitió uno nuevo y se probó la conexión desde fuera de la oficina.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="notebook-sobrecalentamiento",
@@ -695,6 +909,27 @@ DEMO_TICKETS = (
         creado_por="andres.silva",
         hace_dias=14,
         hora="13:10",
+        ajustes=(
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=2,
+                asignar="francisca.munoz",
+                comentario="Hola Andrés, vamos a revisar el notebook: puede ser polvo en el ventilador.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=6,
+                estado="RESOLVER",
+                texto="Se limpió el ventilador y se cambió la pasta térmica. La temperatura bajó y no se volvió a apagar durante las pruebas.",
+            ),
+            DemoAdjustment(
+                actor="andres.silva",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Ya no se calienta, gracias.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="instalar-programa-planos",
@@ -726,7 +961,7 @@ DEMO_TICKETS = (
         creado_por="diego.soto",
         solicitantes=("sebastian.vargas",),
         ubicacion=MARCOLETA,
-        hace_dias=6,
+        hace_dias=1,
         hora="15:30",
     ),
     DemoTicket(
@@ -744,6 +979,27 @@ DEMO_TICKETS = (
         solicitantes=("andres.silva",),
         hace_dias=12,
         hora="11:00",
+        ajustes=(
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=1,
+                asignar="diego.soto",
+                comentario="Hola Andrés, ya lo estamos viendo, disculpa la demora en responder.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=5,
+                estado="RESOLVER",
+                texto="Se desactivaron programas de inicio y se actualizaron los controladores gráficos. Además se coordinó la evaluación de un equipo con más capacidad.",
+            ),
+            DemoAdjustment(
+                actor="andres.silva",
+                despues_horas=3,
+                estado="CONFIRMAR",
+                texto="Mejoró bastante, gracias.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="restablecer-clave-correo",
@@ -760,6 +1016,27 @@ DEMO_TICKETS = (
         ubicacion=MATTA,
         hace_dias=15,
         hora="12:15",
+        ajustes=(
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=1,
+                asignar="diego.soto",
+                comentario="Hola Constanza, te llamo para entregarte una clave temporal.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=1,
+                estado="RESOLVER",
+                texto="Se entregó una clave temporal por teléfono y se pidió cambiarla al ingresar.",
+            ),
+            DemoAdjustment(
+                actor="constanza.herrera",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Ya entré y la cambié, gracias.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="switch-intermitencia",
@@ -776,12 +1053,27 @@ DEMO_TICKETS = (
         ubicacion=MARCOLETA,
         hace_dias=9,
         hora="09:45",
+        ajustes=(
+            DemoAdjustment(
+                actor="valentina.pizarro",
+                despues_horas=1,
+                asignar="valentina.pizarro",
+                comentario="Revisando los puertos del switch de la sucursal.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="valentina.pizarro",
+                despues_horas=3,
+                estado="CIERRE_DIRECTO",
+                texto="Se reemplazó un puerto con fallas y se actualizó el firmware del switch. Se monitoreó la red toda la mañana sin caídas.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="internet-lento-matta",
         titulo="Varios reclamos por internet lento",
         descripcion=(
-            "Constanza y Javiera avisaron por separado que el internet va "
+            "Constanza y Lorena avisaron por separado que el internet va "
             "muy lento en la oficina Manuel Antonio Matta, sobre todo en la "
             "mañana. Se agrupan en un solo ticket para revisar el enlace y "
             "el wifi."
@@ -789,10 +1081,10 @@ DEMO_TICKETS = (
         categoria="Redes",
         prioridad="ALTA",
         creado_por="valentina.pizarro",
-        solicitantes=("constanza.herrera", "javiera.torres"),
+        solicitantes=("constanza.herrera", "lorena.torres"),
         ubicacion=MATTA,
-        hace_dias=3,
-        hora="10:20",
+        hace_dias=0,
+        hora="09:50",
     ),
     DemoTicket(
         clave="monitor-sin-imagen",
@@ -810,6 +1102,27 @@ DEMO_TICKETS = (
         ubicacion=MATTA,
         hace_dias=19,
         hora="12:45",
+        ajustes=(
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=1,
+                asignar="felipe.araya",
+                comentario="Hola Paula, estamos revisando el cable de video de tu monitor.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=3,
+                estado="RESOLVER",
+                texto="El cable HDMI estaba dañado. Se cambió por uno nuevo y el monitor muestra imagen.",
+            ),
+            DemoAdjustment(
+                actor="paula.contreras",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Ya se ve, gracias.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="impresora-nueva-administracion",
@@ -825,6 +1138,21 @@ DEMO_TICKETS = (
         ubicacion=MATTA,
         hace_dias=26,
         hora="09:20",
+        ajustes=(
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=2,
+                asignar="felipe.araya",
+                comentario="Instalando la impresora nueva de Administración.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=8,
+                estado="CIERRE_DIRECTO",
+                texto="Se instaló la impresora multifuncional, se configuró el escaneo a carpeta y se retiró la antigua.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="reposicion-toner-sucursal",
@@ -855,6 +1183,27 @@ DEMO_TICKETS = (
         ubicacion=MARCOLETA,
         hace_dias=17,
         hora="14:30",
+        ajustes=(
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=1,
+                asignar="francisca.munoz",
+                comentario="Hola Ignacio, te ampliamos el espacio mientras archivas los mensajes antiguos.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=4,
+                estado="RESOLVER",
+                texto="Se aumentó el tamaño del buzón y se archivaron los mensajes de más de dos años. Ya envía y recibe con normalidad.",
+            ),
+            DemoAdjustment(
+                actor="ignacio.molina",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Funciona, gracias.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="mantencion-preventiva",
@@ -867,7 +1216,7 @@ DEMO_TICKETS = (
         ),
         categoria="Hardware",
         prioridad="BAJA",
-        creado_por="camila.rojas",
+        creado_por="marcela.rojas",
         ubicacion=MARCOLETA,
         hace_dias=44,
         hora="09:00",
@@ -882,10 +1231,31 @@ DEMO_TICKETS = (
         ),
         categoria="Hardware",
         prioridad="MEDIA",
-        creado_por="camila.rojas",
+        creado_por="marcela.rojas",
         solicitantes=("andres.silva",),
         hace_dias=11,
         hora="16:00",
+        ajustes=(
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=4,
+                asignar="francisca.munoz",
+                comentario="Hola Andrés, estamos cotizando el equipo y te avisamos apenas llegue.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=20,
+                estado="RESOLVER",
+                texto="Se entregó un notebook nuevo con mayor capacidad y se migraron sus archivos y programas de planos.",
+            ),
+            DemoAdjustment(
+                actor="andres.silva",
+                despues_horas=6,
+                estado="CONFIRMAR",
+                texto="Gracias, el equipo nuevo es mucho más rápido.",
+            ),
+        ),
     ),
     DemoTicket(
         clave="respaldo-semanal-fallido",
@@ -903,6 +1273,21 @@ DEMO_TICKETS = (
         creado_por="matias.fuentes",
         hace_dias=7,
         hora="09:50",
+        ajustes=(
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=1,
+                asignar="diego.soto",
+                comentario="Revisando el registro del último respaldo.",
+                estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=3,
+                estado="CIERRE_DIRECTO",
+                texto="El respaldo falló por espacio insuficiente en el disco de destino. Se liberó espacio, se repitió el respaldo y terminó sin errores.",
+            ),
+        ),
     ),
     # --- Tickets con cambios de estado ---------------------------------------
     # Van al final a propósito: al volver a ejecutar el comando solo se crean
@@ -927,6 +1312,18 @@ DEMO_TICKETS = (
                 actor="valentina.pizarro",
                 despues_horas=2,
                 estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="valentina.pizarro",
+                despues_horas=2,
+                estado="RESOLVER",
+                texto="Se restableciÃ³ la clave de la VPN y se verificÃ³ el acceso desde fuera de la oficina.",
+            ),
+            DemoAdjustment(
+                actor="paula.contreras",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Ya puedo conectarme, gracias.",
             ),
         ),
     ),
@@ -971,7 +1368,7 @@ DEMO_TICKETS = (
         ),
         categoria="Sin clasificar",
         prioridad="ALTA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         ubicacion=MATTA,
         hace_dias=6,
         hora="12:10",
@@ -1005,12 +1402,12 @@ DEMO_TICKETS = (
         hora="15:25",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=3,
                 estado="INICIAR",
             ),
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=4,
                 estado="PONER_EN_ESPERA",
                 motivo_espera="APROBACION_PENDIENTE",
@@ -1109,14 +1506,14 @@ DEMO_TICKETS = (
         clave="impresora-finanzas-atascada",
         titulo="Impresora de Finanzas se atasca al imprimir en doble cara",
         descripcion=(
-            "Javiera informa que la impresora de Finanzas se atasca cada "
+            "Lorena informa que la impresora de Finanzas se atasca cada "
             "vez que imprime en doble cara. Ya se limpiaron los rodillos y "
             "se cambió el papel, sin resultado. Se revisa el modo dúplex."
         ),
         categoria="Impresoras",
         prioridad="MEDIA",
         creado_por="felipe.araya",
-        solicitantes=("javiera.torres",),
+        solicitantes=("lorena.torres",),
         ubicacion=MATTA,
         hace_dias=4,
         hora="10:50",
@@ -1125,6 +1522,18 @@ DEMO_TICKETS = (
                 actor="felipe.araya",
                 despues_horas=2,
                 estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=3,
+                estado="RESOLVER",
+                texto="Se limpiÃ³ el rodillo de arrastre y se retirÃ³ el papel atascado. La impresora de Finanzas imprime sin problemas.",
+            ),
+            DemoAdjustment(
+                actor="lorena.torres",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Imprime bien, gracias.",
             ),
         ),
     ),
@@ -1141,11 +1550,11 @@ DEMO_TICKETS = (
         categoria="Sin clasificar",
         prioridad="MEDIA",
         creado_por="matias.fuentes",
-        hace_dias=10,
-        hora="11:30",
+        hace_dias=1,
+        hora="15:00",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=2,
                 grupo="Soporte Redes",
                 asignar="valentina.pizarro",
@@ -1163,8 +1572,8 @@ DEMO_TICKETS = (
         categoria="Redes",
         prioridad="ALTA",
         creado_por="sebastian.vargas",
-        hace_dias=3,
-        hora="12:40",
+        hace_dias=1,
+        hora="13:00",
         ajustes=(
             DemoAdjustment(
                 actor="diego.soto",
@@ -1189,8 +1598,8 @@ DEMO_TICKETS = (
         categoria="Hardware",
         prioridad="BAJA",
         creado_por="paula.contreras",
-        hace_dias=16,
-        hora="10:25",
+        hace_dias=2,
+        hora="15:00",
         ajustes=(
             DemoAdjustment(
                 actor="matias.fuentes",
@@ -1215,13 +1624,13 @@ DEMO_TICKETS = (
         ),
         categoria="Sin clasificar",
         prioridad="ALTA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         ubicacion=MATTA,
         hace_dias=7,
         hora="14:15",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 grupo="Aplicaciones",
             ),
@@ -1249,14 +1658,14 @@ DEMO_TICKETS = (
         ),
         categoria="Redes",
         prioridad="MEDIA",
-        creado_por="camila.rojas",
+        creado_por="marcela.rojas",
         solicitantes=("andres.silva",),
         ubicacion=MARCOLETA,
-        hace_dias=5,
-        hora="15:10",
+        hace_dias=1,
+        hora="15:00",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 grupo="Soporte Redes",
             ),
@@ -1274,11 +1683,11 @@ DEMO_TICKETS = (
         prioridad="MEDIA",
         creado_por="ignacio.molina",
         ubicacion=MARCOLETA,
-        hace_dias=4,
-        hora="09:45",
+        hace_dias=1,
+        hora="14:30",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=2,
                 asignar="valentina.pizarro",
             ),
@@ -1304,8 +1713,8 @@ DEMO_TICKETS = (
         creado_por="felipe.araya",
         solicitantes=("constanza.herrera",),
         ubicacion=MARCOLETA,
-        hace_dias=6,
-        hora="10:05",
+        hace_dias=1,
+        hora="15:30",
         ajustes=(
             # Se asoció a la persona equivocada: se corrige.
             DemoAdjustment(
@@ -1333,8 +1742,8 @@ DEMO_TICKETS = (
         prioridad="BAJA",
         creado_por="valentina.pizarro",
         ubicacion=MARCOLETA,
-        hace_dias=9,
-        hora="09:30",
+        hace_dias=2,
+        hora="15:00",
         ajustes=(
             # El jefe de bodega pide que lo mantengan informado.
             DemoAdjustment(
@@ -1356,8 +1765,8 @@ DEMO_TICKETS = (
         prioridad="ALTA",
         creado_por="matias.fuentes",
         solicitantes=("sebastian.vargas",),
-        hace_dias=5,
-        hora="11:20",
+        hace_dias=0,
+        hora="09:20",
         ajustes=(
             # Otra persona reporta lo mismo y se suma al ticket...
             DemoAdjustment(
@@ -1416,7 +1825,7 @@ DEMO_TICKETS = (
         categoria="Sin clasificar",
         prioridad="ALTA",
         creado_por="sebastian.vargas",
-        hace_dias=4,
+        hace_dias=1,
         hora="10:15",
         ajustes=(
             DemoAdjustment(
@@ -1464,7 +1873,7 @@ DEMO_TICKETS = (
         categoria="Hardware",
         prioridad="BAJA",
         creado_por="paula.contreras",
-        hace_dias=6,
+        hace_dias=2,
         hora="15:30",
         ajustes=(
             # Una respuesta pública y una nota que el solicitante no ve.
@@ -1477,12 +1886,12 @@ DEMO_TICKETS = (
                 ),
                 nota_interna=(
                     "Tercer teclado de RRHH este trimestre. Sacar uno del stock "
-                    "de reserva y avisar a Camila para ver si conviene comprar "
+                    "de reserva y avisar a Marcela para ver si conviene comprar "
                     "teclados lavables."
                 ),
             ),
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=3,
                 nota_interna=(
                     "Anotado. Con la compra de diciembre pedimos teclados "
@@ -1529,6 +1938,12 @@ DEMO_TICKETS = (
                     "activa sola al abrir Excel."
                 ),
             ),
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=2,
+                estado="RESOLVER",
+                texto="Se asignÃ³ una licencia de Office a la cuenta de Constanza y se activÃ³ el programa en su equipo.",
+            ),
         ),
     ),
     DemoTicket(
@@ -1544,8 +1959,8 @@ DEMO_TICKETS = (
         creado_por="diego.soto",
         solicitantes=("ignacio.molina",),
         ubicacion=MARCOLETA,
-        hace_dias=2,
-        hora="09:40",
+        hace_dias=0,
+        hora="09:00",
         ajustes=(
             # Dos notas del equipo y un solo comentario público: Ignacio ve
             # únicamente el último.
@@ -1585,7 +2000,7 @@ DEMO_TICKETS = (
         ),
         categoria="Redes",
         prioridad="MEDIA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         ubicacion=MATTA,
         hace_dias=1,
         hora="16:20",
@@ -1594,12 +2009,12 @@ DEMO_TICKETS = (
                 actor="felipe.araya",
                 despues_horas=1,
                 comentario=(
-                    "Hola Javiera, la clave de visitas cambia cada mes. Te la "
+                    "Hola Lorena, la clave de visitas cambia cada mes. Te la "
                     "paso en un rato, ¿cuántas personas van a conectarse?"
                 ),
             ),
             DemoAdjustment(
-                actor="javiera.torres",
+                actor="lorena.torres",
                 despues_horas=1,
                 comentario="Serían cuatro personas, desde las 9 del jueves.",
             ),
@@ -1627,14 +2042,14 @@ DEMO_TICKETS = (
         ),
         categoria="Sin clasificar",
         prioridad="ALTA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         ubicacion=MATTA,
-        hace_dias=3,
-        hora="11:40",
+        hace_dias=1,
+        hora="13:00",
         ajustes=(
             # Un Solicitante adjunta un archivo a su comentario.
             DemoAdjustment(
-                actor="javiera.torres",
+                actor="lorena.torres",
                 despues_horas=1,
                 comentario="Adjunto el archivo de errores que genera el programa.",
                 adjunto=(
@@ -1655,9 +2070,9 @@ DEMO_TICKETS = (
                 nota_interna="Es un permiso: la carpeta compartida cambió de servidor. Dejo el diagnóstico.",
                 adjunto=(
                     "diagnostico-permisos.txt",
-                    "Usuario: javiera.torres\nCarpeta: \\\\srv-archivos\\contabilidad\nPermiso actual: solo lectura\nPermiso esperado: modificar\n",
+                    "Usuario: lorena.torres\nCarpeta: \\\\srv-archivos\\contabilidad\nPermiso actual: solo lectura\nPermiso esperado: modificar\n",
                 ),
-                comentario="Javiera, ya encontramos la causa: te faltaba un permiso en la carpeta. Prueba de nuevo y me cuentas.",
+                comentario="Lorena, ya encontramos la causa: te faltaba un permiso en la carpeta. Prueba de nuevo y me cuentas.",
             ),
         ),
     ),
@@ -1672,7 +2087,7 @@ DEMO_TICKETS = (
         prioridad="BAJA",
         creado_por="matias.fuentes",
         solicitantes=("sebastian.vargas",),
-        hace_dias=5,
+        hace_dias=2,
         hora="14:10",
         ajustes=(
             # Un archivo del ticket, sin comentario.
@@ -1888,7 +2303,7 @@ DEMO_TICKETS = (
                 texto="Antivirus actualizado en los 8 notebooks.",
             ),
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=9,
                 estado="CIERRE_EXCEPCIONAL",
                 texto="Sin solicitante que valide; se cierra por el equipo.",
@@ -2008,7 +2423,7 @@ DEMO_TICKETS = (
         prioridad="MEDIA",
         creado_por="andres.silva",
         hace_dias=1,
-        hora="10:30",
+        hora="15:30",
         ajustes=(
             DemoAdjustment(
                 actor="francisca.munoz",
@@ -2034,7 +2449,7 @@ DEMO_TICKETS = (
         prioridad="MEDIA",
         creado_por="sebastian.vargas",
         ubicacion=MATTA,
-        hace_dias=2,
+        hace_dias=1,
         hora="16:10",
         ajustes=(
             DemoAdjustment(
@@ -2058,7 +2473,7 @@ DEMO_TICKETS = (
         ),
         categoria="Correo",
         prioridad="MEDIA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         hace_dias=2,
         hora="09:30",
         ajustes=(
@@ -2214,7 +2629,7 @@ DEMO_TICKETS = (
         ),
         categoria="Impresoras",
         prioridad="MEDIA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         hace_dias=4,
         hora="09:10",
         ajustes=(
@@ -2231,7 +2646,7 @@ DEMO_TICKETS = (
                 texto="Cambié la dirección de destino del escáner y probé con tu correo; ya debería llegar.",
             ),
             DemoAdjustment(
-                actor="javiera.torres",
+                actor="lorena.torres",
                 despues_horas=2,
                 estado="CONFIRMAR",
                 texto="Perfecto, ya me llegan los escaneos. Gracias!",
@@ -2320,6 +2735,18 @@ DEMO_TICKETS = (
                 asignar="felipe.araya",
                 estado="INICIAR",
             ),
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=2,
+                estado="RESOLVER",
+                texto="Se ampliÃ³ la casilla y se activÃ³ el archivado automÃ¡tico de los mensajes antiguos.",
+            ),
+            DemoAdjustment(
+                actor="ignacio.molina",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Funciona, gracias.",
+            ),
         ),
     ),
     DemoTicket(
@@ -2356,7 +2783,7 @@ DEMO_TICKETS = (
         hora="09:30",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 grupo="Soporte Redes",
                 asignar="valentina.pizarro",
@@ -2381,7 +2808,7 @@ DEMO_TICKETS = (
         hora="14:20",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 grupo="Soporte Redes",
                 asignar="valentina.pizarro",
@@ -2408,11 +2835,11 @@ DEMO_TICKETS = (
         categoria="Redes",
         prioridad="MEDIA",
         creado_por="paula.contreras",
-        hace_dias=2,
-        hora="10:15",
+        hace_dias=1,
+        hora="16:00",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 grupo="Soporte Redes",
                 asignar="valentina.pizarro",
@@ -2437,7 +2864,7 @@ DEMO_TICKETS = (
         hora="16:00",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 grupo="Soporte Redes",
                 asignar="valentina.pizarro",
@@ -2457,12 +2884,12 @@ DEMO_TICKETS = (
         ),
         categoria="Redes",
         prioridad="CRITICA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         hace_dias=1,
         hora="11:00",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 grupo="Soporte Redes",
                 asignar="valentina.pizarro",
@@ -2483,11 +2910,11 @@ DEMO_TICKETS = (
         categoria="Redes",
         prioridad="MEDIA",
         creado_por="ignacio.molina",
-        hace_dias=3,
-        hora="12:30",
+        hace_dias=1,
+        hora="16:30",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 grupo="Soporte Redes",
                 asignar="valentina.pizarro",
@@ -2517,6 +2944,18 @@ DEMO_TICKETS = (
                 despues_horas=2,
                 estado="INICIAR",
             ),
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=3,
+                estado="RESOLVER",
+                texto="La cola del servicio de correo estaba saturada por un envÃ­o masivo. Se vaciÃ³ la cola, se limitÃ³ el envÃ­o y se comprobÃ³ que los mensajes llegan en minutos.",
+            ),
+            DemoAdjustment(
+                actor="sebastian.vargas",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Ya llega rÃ¡pido, gracias.",
+            ),
         ),
     ),
     DemoTicket(
@@ -2541,6 +2980,18 @@ DEMO_TICKETS = (
                 actor="diego.soto",
                 despues_horas=2,
                 estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="diego.soto",
+                despues_horas=4,
+                estado="RESOLVER",
+                texto="Se configuraron y entregaron los notebooks nuevos con los programas del Ã¡rea.",
+            ),
+            DemoAdjustment(
+                actor="andres.silva",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Recibidos, gracias.",
             ),
         ),
     ),
@@ -2573,8 +3024,8 @@ DEMO_TICKETS = (
         categoria="Impresoras",
         prioridad="ALTA",
         creado_por="constanza.herrera",
-        hace_dias=1,
-        hora="13:15",
+        hace_dias=0,
+        hora="09:15",
         ajustes=(
             DemoAdjustment(
                 actor="matias.fuentes",
@@ -2612,6 +3063,18 @@ DEMO_TICKETS = (
                 despues_horas=2,
                 estado="INICIAR",
             ),
+            DemoAdjustment(
+                actor="felipe.araya",
+                despues_horas=2,
+                estado="RESOLVER",
+                texto="Se dieron permisos de lectura y escritura sobre el correo compartido a las personas del Ã¡rea.",
+            ),
+            DemoAdjustment(
+                actor="ignacio.molina",
+                despues_horas=2,
+                estado="CONFIRMAR",
+                texto="Ya tenemos acceso, gracias.",
+            ),
         ),
     ),
     DemoTicket(
@@ -2622,7 +3085,7 @@ DEMO_TICKETS = (
         ),
         categoria="Hardware",
         prioridad="ALTA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         hace_dias=3,
         hora="09:05",
         ajustes=(
@@ -2678,7 +3141,7 @@ DEMO_TICKETS = (
         hora="10:00",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 grupo="Aplicaciones",
                 asignar="francisca.munoz",
@@ -2703,7 +3166,7 @@ DEMO_TICKETS = (
         hora="11:35",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 grupo="Aplicaciones",
                 asignar="francisca.munoz",
@@ -2712,6 +3175,12 @@ DEMO_TICKETS = (
                 actor="francisca.munoz",
                 despues_horas=2,
                 estado="INICIAR",
+            ),
+            DemoAdjustment(
+                actor="francisca.munoz",
+                despues_horas=3,
+                estado="RESOLVER",
+                texto="El reporte fallaba por una consulta lenta que superaba el tiempo mÃ¡ximo. Se optimizÃ³ y ahora se genera en pocos segundos.",
             ),
         ),
     ),
@@ -2728,7 +3197,7 @@ DEMO_TICKETS = (
         hora="15:20",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 grupo="Aplicaciones",
                 asignar="francisca.munoz",
@@ -2748,7 +3217,7 @@ DEMO_TICKETS = (
         hora="16:30",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=2,
                 grupo="Soporte Redes",
             ),
@@ -2763,8 +3232,8 @@ DEMO_TICKETS = (
         categoria="Redes",
         prioridad="ALTA",
         creado_por="andres.silva",
-        hace_dias=2,
-        hora="09:40",
+        hace_dias=0,
+        hora="09:55",
         ajustes=(
         ),
     ),
@@ -2778,7 +3247,7 @@ DEMO_TICKETS = (
         prioridad="MEDIA",
         creado_por="paula.contreras",
         hace_dias=1,
-        hora="10:25",
+        hora="16:10",
         ajustes=(
         ),
     ),
@@ -2790,7 +3259,7 @@ DEMO_TICKETS = (
         ),
         categoria="Hardware",
         prioridad="BAJA",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         hace_dias=1,
         hora="14:05",
         ajustes=(
@@ -2814,13 +3283,13 @@ DEMO_TICKETS = (
         hora="15:00",
         ajustes=(
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=2,
                 grupo="Soporte Redes",
                 asignar="valentina.pizarro",
             ),
             DemoAdjustment(
-                actor="camila.rojas",
+                actor="marcela.rojas",
                 despues_horas=1,
                 asignar="diego.soto",
             ),

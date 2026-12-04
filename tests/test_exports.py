@@ -209,17 +209,17 @@ def _listing_numbers(app, username, filters, tab, sort="recientes"):
     ],
 )
 def test_the_listing_export_has_the_rows_of_the_listing_in_its_order(seeded, app, client, query, filters, tab, sort):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     rows = read_csv(client.get(f"/tickets/export?formato=csv&{query}"))
 
-    assert [int(row[0]) for row in rows[1:]] == _listing_numbers(app, "camila.rojas", filters, tab, sort)
+    assert [int(row[0]) for row in rows[1:]] == _listing_numbers(app, "marcela.rojas", filters, tab, sort)
 
 
 def test_the_listing_export_follows_the_listing_filters(seeded, app, client):
     with app.app_context():
         critical = db.session.scalar(db.select(Prioridad.id).where(Prioridad.codigo == "CRITICA"))
 
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     rows = read_csv(client.get(f"/tickets/export?formato=csv&vista=todos&prioridad={critical}"))
 
     assert len(rows) > 2
@@ -263,7 +263,7 @@ def test_a_title_written_as_a_formula_arrives_as_text(app, client, make_user, ca
 
 
 def test_the_file_is_a_private_download(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     response = client.get("/tickets/export?formato=xlsx&vista=todos")
 
     assert response.status_code == 200
@@ -277,7 +277,7 @@ def test_the_file_is_a_private_download(seeded, client):
 
 
 def test_an_unknown_format_is_not_found(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     assert client.get("/tickets/export?formato=pdf").status_code == 404
     assert client.get("/tickets/export").status_code == 404
@@ -292,7 +292,7 @@ def test_without_a_session_nothing_is_exported(client):
 
 def test_too_many_rows_asks_to_narrow_the_filters(seeded, client, monkeypatch):
     monkeypatch.setattr("src.workdesk.tickets.routes.listing.MAX_EXPORT_ROWS", 10)
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     response = client.get("/tickets/export?formato=csv&vista=todos&q=a", follow_redirects=True)
 
@@ -309,14 +309,14 @@ def _exports_in_audit():
 
 
 def test_every_export_is_recorded_with_who_what_and_how(seeded, app, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     rows = read_csv(client.get("/tickets/export?formato=csv&vista=abiertos&q=impresora"))
 
     with app.app_context():
         (entry,) = _exports_in_audit()
         actor = db.session.get(User, entry.actor_usuario_id)
 
-        assert actor.username == "camila.rojas"
+        assert actor.username == "marcela.rojas"
         assert entry.entidad_tipo == "exportacion"
         assert entry.valor_nuevo == {
             "exportacion": "tickets",
@@ -328,7 +328,7 @@ def test_every_export_is_recorded_with_who_what_and_how(seeded, app, client):
 
 def test_a_refused_export_is_not_recorded(seeded, app, client, monkeypatch):
     monkeypatch.setattr("src.workdesk.tickets.routes.listing.MAX_EXPORT_ROWS", 1)
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     client.get("/tickets/export?formato=csv&vista=todos")
 
     with app.app_context():
@@ -356,11 +356,11 @@ def test_the_listing_export_reads_in_chunks_without_losing_or_repeating_rows(
 ):
     """Con tramos de 7 tickets, los 108 de demostración cruzan muchos tramos."""
     monkeypatch.setattr("src.workdesk.tickets.export.CHUNK", 7)
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     rows = read_csv(client.get("/tickets/export?formato=csv&vista=todos&orden=prioridad"))
 
     assert [int(row[0]) for row in rows[1:]] == _listing_numbers(
-        app, "camila.rojas", TicketFilters(), TAB_ALL, "prioridad"
+        app, "marcela.rojas", TicketFilters(), TAB_ALL, "prioridad"
     )
 
 
@@ -368,7 +368,7 @@ def test_the_exported_sla_is_the_one_python_computes(seeded, app, client, monkey
     """La columna sale de SQL; aquí se compara, ticket a ticket, con la evaluación en
     Python en el mismo instante."""
     monkeypatch.setattr(sla_periods, "current_time", lambda: NOW)
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     rows = read_csv(client.get("/tickets/export?formato=csv&vista=todos"))
     column = rows[0].index("SLA")
     exported = {int(row[0]): row[column] for row in rows[1:]}
@@ -392,14 +392,14 @@ def test_with_the_sla_off_the_listing_export_has_no_sla_column(seeded, app, clie
         save_setting(settings.SLA_ENABLED, False, actor=person(admin["id"]))
         db.session.commit()
 
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     headers = read_csv(client.get("/tickets/export?formato=csv&vista=todos"))[0]
 
     assert "Grupo" in headers and "SLA" not in headers
 
 
 def test_the_listing_export_does_not_cost_a_query_per_row(seeded, app, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     few = _queries(app, client, "/tickets/export?formato=csv&vista=todos&q=impresora")
     many = _queries(app, client, "/tickets/export?formato=csv&vista=todos")
 
@@ -417,11 +417,11 @@ def test_a_requester_cannot_export_the_reports(seeded, client, fmt):
 
 
 def test_the_report_export_has_the_figures_of_the_screen(seeded, app, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     workbook = read_xlsx(client.get("/reports/export?formato=xlsx&periodo=90"))
 
     with app.app_context():
-        user = db.session.scalar(db.select(User).where(User.username == "camila.rojas"))
+        user = db.session.scalar(db.select(User).where(User.username == "marcela.rojas"))
         report = build_report(user, ReportFilters(preset_period(90, datetime.now(UTC).astimezone(NOW.tzinfo).date())))
 
     summary = {row[0]: row[1] for row in workbook["Resumen"].iter_rows(min_row=2, values_only=True)}
@@ -436,7 +436,7 @@ def test_the_report_export_has_the_figures_of_the_screen(seeded, app, client):
 
 
 def test_the_report_csv_is_one_long_table(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     rows = read_csv(client.get("/reports/export?formato=csv&periodo=90"))
 
     assert rows[0] == ["Sección", "Elemento", "Medida", "Valor", "Período anterior"]
@@ -456,7 +456,7 @@ def test_the_report_export_names_the_filters(seeded, app, client):
     with app.app_context():
         high = db.session.scalar(db.select(Prioridad.id).where(Prioridad.codigo == "ALTA"))
 
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     summary = read_xlsx(client.get(f"/reports/export?formato=xlsx&prioridad={high}"))["Resumen"]
 
     assert ("Prioridad", "Alta", None) in list(summary.iter_rows(min_row=2, values_only=True))
@@ -469,7 +469,7 @@ def test_with_the_sla_off_the_report_export_says_nothing_about_it(seeded, app, c
         save_setting(settings.SLA_ENABLED, False, actor=person(admin["id"]))
         db.session.commit()
 
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     text = client.get("/reports/export?formato=csv&periodo=90").data.decode("utf-8-sig")
 
     assert "SLA" not in text
@@ -478,7 +478,7 @@ def test_with_the_sla_off_the_report_export_says_nothing_about_it(seeded, app, c
 # --- Auditoría ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("username", ["camila.rojas", "diego.soto", SOLICITANTES[0]])
+@pytest.mark.parametrize("username", ["marcela.rojas", "diego.soto", SOLICITANTES[0]])
 def test_only_the_administrator_exports_the_audit(seeded, client, username):
     sign_in(client, username)
 
@@ -540,7 +540,7 @@ def test_exporting_the_audit_is_recorded_too(seeded, app, client, make_user):
 def _create_ticket_elsewhere(app, title="Llega durante la exportación"):
     """Crea y confirma un ticket desde otra sesión (otra conexión), como otra persona."""
     with app.app_context():
-        actor = db.session.scalar(db.select(User).where(User.username == "camila.rojas"))
+        actor = db.session.scalar(db.select(User).where(User.username == "marcela.rojas"))
         sample = db.session.scalars(db.select(Ticket).order_by(Ticket.id).limit(1)).one()
         create_ticket(
             actor=actor,
@@ -574,10 +574,10 @@ def test_a_ticket_created_during_the_export_does_not_repeat_or_drop_a_row(
 ):
     """Se lee por tramos: sin una sola foto, el ticket nuevo desplazaría las filas entre un
     tramo y el siguiente y una saldría dos veces."""
-    expected = _listing_numbers(app, "camila.rojas", TicketFilters(), TAB_ALL)
+    expected = _listing_numbers(app, "marcela.rojas", TicketFilters(), TAB_ALL)
     monkeypatch.setattr("src.workdesk.tickets.export.CHUNK", 7)
     _arriving_after_the_first_row(app, monkeypatch, ticket_export, "_row")
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     rows = read_csv(client.get("/tickets/export?formato=csv&vista=todos"))
 
@@ -616,7 +616,7 @@ def test_an_event_recorded_during_the_audit_export_does_not_repeat_or_drop_a_row
 def test_while_the_export_slots_are_taken_an_export_asks_to_retry_and_is_not_recorded(
     seeded, app, client
 ):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     taken = [exports._EXPORT_SLOTS.acquire(blocking=False) for _ in range(exports.MAX_CONCURRENT_EXPORTS)]
 
     try:
@@ -656,7 +656,7 @@ def test_the_audit_export_asks_to_retry_too(seeded, client, make_user):
 
 def test_an_export_gives_back_its_slot_also_when_it_is_refused(seeded, client, monkeypatch):
     monkeypatch.setattr("src.workdesk.tickets.routes.listing.MAX_EXPORT_ROWS", 1)
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     client.get("/tickets/export?formato=csv&vista=todos")
     monkeypatch.undo()
     client.get("/reports/export?formato=csv&periodo=90")

@@ -689,11 +689,11 @@ def test_the_requester_list_can_be_searched(seeded, live_server, browser):
 
     assert search.is_visible()
 
-    search.fill("javiera")
+    search.fill("lorena")
     visible = [items.nth(i) for i in range(items.count()) if items.nth(i).is_visible()]
 
     assert len(visible) == 1
-    assert "Javiera" in visible[0].inner_text()
+    assert "Lorena" in visible[0].inner_text()
 
     search.fill("nadie se llama así")
 

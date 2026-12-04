@@ -75,8 +75,9 @@ def register(app: Flask) -> None:
         """Carga tickets de demostración (requiere seed-demo y seed-catalogs).
 
         Crea decenas de tickets con textos realistas, repartidos en el tiempo
-        y a nombre del equipo ficticio de seed-demo. No crea categorías ni
-        ubicaciones: las busca por nombre entre las que ya existen. Al volver
+        y a nombre del equipo ficticio de seed-demo. Crea las categorías y
+        ubicaciones de la demostración que falten y no toca las que ya
+        existen. Al volver
         a ejecutarlo no duplica nada: refresca las fechas de los tickets ya
         cargados para que queden relativas al día de la ejecución. No se
         ejecuta con APP_ENV=production.
@@ -94,7 +95,8 @@ def register(app: Flask) -> None:
 
         click.echo(
             f"Tickets demo creados: {result.created}. "
-            f"Actualizados (ya existían): {result.refreshed}."
+            f"Actualizados (ya existían): {result.refreshed}. "
+            f"Categorías y ubicaciones creadas: {result.catalogs_created}."
         )
 
         for warning in result.warnings:

@@ -22,7 +22,7 @@ from src.workdesk.workload.queries import workload_overview
 from tests.demo_data import DEMO_PASSWORD
 from tests.ticket_helpers import audit_entries, login, make_ticket, plain_text
 
-DEMO_SUPERVISOR = {"username": "camila.rojas", "password": DEMO_PASSWORD}
+DEMO_SUPERVISOR = {"username": "marcela.rojas", "password": DEMO_PASSWORD}
 
 
 def _set(app, setting, value):
@@ -293,7 +293,7 @@ def test_the_loop_survives_an_interval_that_cannot_be_read(app):
 
 
 def _supervisor():
-    return db.session.scalar(db.select(User).where(User.username == "camila.rojas"))
+    return db.session.scalar(db.select(User).where(User.username == "marcela.rojas"))
 
 
 def test_the_listing_service_ignores_the_sla_filter_while_off(app, staff):

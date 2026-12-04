@@ -32,7 +32,7 @@ class DemoUser:
 DEMO_USERS = (
     # Supervisores
     DemoUser(
-        "Camila", "Rojas", "camila.rojas", "SUPERVISOR",
+        "Marcela", "Rojas", "marcela.rojas", "SUPERVISOR",
         "Jefa de soporte", "Soporte TI", "+56 9 5555 0101",
     ),
     DemoUser(
@@ -58,7 +58,7 @@ DEMO_USERS = (
     ),
     # Solicitantes
     DemoUser(
-        "Javiera", "Torres", "javiera.torres", "SOLICITANTE",
+        "Lorena", "Torres", "lorena.torres", "SOLICITANTE",
         "Analista contable", "Finanzas", "+56 9 5555 0107",
     ),
     DemoUser(
@@ -165,7 +165,7 @@ DEMO_GROUPS = (
     DemoGroup(
         "Soporte Redes",
         "Redes, VPN y conectividad.",
-        ("camila.rojas",),
+        ("marcela.rojas",),
         ("valentina.pizarro", "diego.soto"),
     ),
     DemoGroup(
@@ -177,7 +177,7 @@ DEMO_GROUPS = (
     DemoGroup(
         "Aplicaciones",
         "Sistemas internos y aplicaciones de negocio.",
-        ("camila.rojas", "matias.fuentes"),
+        ("marcela.rojas", "matias.fuentes"),
         ("francisca.munoz",),
     ),
 )

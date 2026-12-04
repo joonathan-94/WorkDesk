@@ -31,6 +31,7 @@ class DemoTicketsError(Exception):
 class DemoTicketsResult:
     created: int
     refreshed: int
+    catalogs_created: int = 0
     warnings: tuple[str, ...] = ()
 
 

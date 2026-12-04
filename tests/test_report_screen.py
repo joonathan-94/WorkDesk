@@ -79,7 +79,7 @@ def ids(model, **criteria):
 # --- Quién entra -------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("username", ["diego.soto", "camila.rojas"])
+@pytest.mark.parametrize("username", ["diego.soto", "marcela.rojas"])
 def test_the_staff_sees_the_reports(seeded, client, username):
     sign_in(client, username)
     page = client.get("/reports")
@@ -112,7 +112,7 @@ def test_without_a_session_it_asks_to_log_in(client):
 
 
 def test_the_screen_only_reads(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     assert client.post("/reports").status_code in (400, 405)
 
@@ -135,7 +135,7 @@ def _check_every_figure(client, url):
     ["", "periodo=90", "periodo=personalizado&desde=2026-10-01&hasta=2026-11-18"],
 )
 def test_every_figure_leads_to_a_list_with_that_total(seeded, client, query):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     _check_every_figure(client, f"/reports?{query}")
 
@@ -146,7 +146,7 @@ def test_every_figure_also_matches_with_filters(seeded, app, client):
         high = ids(Prioridad, codigo="ALTA")
         networks = ids(Categoria, nombre="Redes")
 
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     _check_every_figure(client, f"/reports?periodo=90&grupo={group}&prioridad={high}")
     _check_every_figure(client, f"/reports?periodo=365&categoria={networks}")
@@ -185,7 +185,7 @@ def _period_text(client, query):
     ],
 )
 def test_the_period_comes_from_the_presets(seeded, client, query, days):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     _first, last, length = _period_text(client, query)
 
@@ -194,7 +194,7 @@ def test_the_period_comes_from_the_presets(seeded, client, query, days):
 
 
 def test_a_custom_period_uses_the_dates(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     assert _period_text(
         client, "periodo=personalizado&desde=2026-10-01&hasta=2026-10-07"
@@ -202,7 +202,7 @@ def test_a_custom_period_uses_the_dates(seeded, client):
 
 
 def test_a_custom_period_without_valid_dates_falls_back(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     _first, last, length = _period_text(client, "periodo=personalizado&desde=no&hasta=2099-01-01")
 
@@ -213,7 +213,7 @@ def test_a_custom_period_without_valid_dates_falls_back(seeded, client):
     "query", ["grupo=abc", "tecnico=99999", "categoria=-1", "prioridad=1.5"]
 )
 def test_an_invalid_filter_is_ignored(seeded, client, query):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     plain = figures(client.get("/reports").get_data(as_text=True))
     filtered = client.get(f"/reports?{query}")
 
@@ -241,7 +241,7 @@ def test_a_technician_sees_only_their_own_row_and_can_only_pick_themselves(seede
 
 
 def test_the_supervisor_sees_every_technician_and_the_unassigned(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     table = client.get("/reports?periodo=90").get_data(as_text=True).split('id="por-tecnico"', 1)[1]
 
     for name in ("Felipe Araya", "Francisca Muñoz", "Valentina Pizarro", "Diego Soto", "Sin asignar"):
@@ -259,7 +259,7 @@ def test_with_the_sla_switched_off_nothing_about_it_is_shown(seeded, app, client
         save_setting(settings.SLA_ENABLED, False, actor=person(admin["id"]))
         db.session.commit()
 
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     page = text(client.get("/reports?periodo=90"))
 
     assert "Fuera de SLA" not in page
@@ -294,7 +294,7 @@ def test_without_resolved_tickets_the_chart_says_so_and_keeps_its_table(app, cli
 
 
 def test_the_weekly_chart_has_an_equivalent_table(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     page = client.get("/reports?periodo=90").get_data(as_text=True)
     chart = page.split('id="por-semana"', 1)[1].split("</section>", 1)[0]
 

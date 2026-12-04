@@ -53,7 +53,7 @@ def link_for(ticket, username):
 @pytest.mark.parametrize(
     ("adjustment", "message"),
     [
-        # `excel-bloqueado` (el primero) lo crea Javiera, que es su solicitante.
+        # `excel-bloqueado` (el primero) lo crea Lorena, que es su solicitante.
         (DemoAdjustment(actor="diego.soto", despues_horas=1,
                         agregar_solicitante="felipe.araya"),
          "no es un Solicitante demo"),
@@ -64,22 +64,22 @@ def link_for(ticket, username):
                         retirar_solicitante="andres.silva"),
          "no es solicitante en ese momento"),
         (DemoAdjustment(actor="diego.soto", despues_horas=1,
-                        agregar_solicitante="javiera.torres"),
+                        agregar_solicitante="lorena.torres"),
          "ya es solicitante en ese momento"),
         (DemoAdjustment(actor="diego.soto", despues_horas=1,
-                        retirar_solicitante="javiera.torres",
-                        agregar_solicitante="javiera.torres"),
+                        retirar_solicitante="lorena.torres",
+                        agregar_solicitante="lorena.torres"),
          "retirar y agregar a la misma persona"),
         (DemoAdjustment(actor="diego.soto", despues_horas=1,
                         agregar_solicitante="andres.silva",
                         motivo_retiro="Sin sentido"),
          "motivo_retiro solo va con retirar_solicitante"),
         (DemoAdjustment(actor="diego.soto", despues_horas=1,
-                        retirar_solicitante="javiera.torres",
+                        retirar_solicitante="lorena.torres",
                         motivo_retiro="x" * 501),
          "motivo de retiro supera los 500"),
         (DemoAdjustment(actor="diego.soto", despues_horas=1,
-                        retirar_solicitante="javiera.torres",
+                        retirar_solicitante="lorena.torres",
                         motivo_retiro=" con espacios "),
          "motivo de retiro está vacío o tiene espacios"),
         (DemoAdjustment(actor="paula.contreras", despues_horas=1,
@@ -98,9 +98,9 @@ def test_validation_follows_the_requesters_step_by_step():
     # Retirar a alguien y volver a agregarlo más tarde es válido...
     steps = (
         DemoAdjustment(actor="diego.soto", despues_horas=1,
-                       retirar_solicitante="javiera.torres"),
+                       retirar_solicitante="lorena.torres"),
         DemoAdjustment(actor="diego.soto", despues_horas=1,
-                       agregar_solicitante="javiera.torres"),
+                       agregar_solicitante="lorena.torres"),
     )
 
     validate_demo_tickets((replace(DEMO_TICKETS[0], ajustes=steps),))
@@ -108,7 +108,7 @@ def test_validation_follows_the_requesters_step_by_step():
     # ...y cambiar a una persona por otra en un mismo paso también.
     swap = (
         DemoAdjustment(actor="diego.soto", despues_horas=1,
-                       retirar_solicitante="javiera.torres",
+                       retirar_solicitante="lorena.torres",
                        agregar_solicitante="andres.silva"),
     )
 
@@ -316,8 +316,8 @@ def test_a_hand_made_requester_change_follows_the_refresh(app, seeded):
         ticket = by_clave("proyector-sala-chica")
         diego = user("diego.soto")
 
-        # A mano: se suma a Javiera y después se retira a Paula.
-        added = add_requester(ticket, user("javiera.torres").id, actor=diego)
+        # A mano: se suma a Lorena y después se retira a Paula.
+        added = add_requester(ticket, user("lorena.torres").id, actor=diego)
         db.session.commit()
         remove_requester(
             ticket,
@@ -353,13 +353,13 @@ def test_a_hand_made_requester_change_follows_the_refresh(app, seeded):
 @pytest.mark.parametrize(
     ("adjustment", "message"),
     [
-        # `excel-bloqueado` (el primero) lo crea Javiera, que es su solicitante.
+        # `excel-bloqueado` (el primero) lo crea Lorena, que es su solicitante.
         (DemoAdjustment(actor="paula.contreras", despues_horas=1, comentario="Hola"),
          "no es solicitante ni creó el ticket"),
-        (DemoAdjustment(actor="javiera.torres", despues_horas=1, comentario="Hola",
+        (DemoAdjustment(actor="lorena.torres", despues_horas=1, comentario="Hola",
                         titulo="Otro título"),
          "no es personal"),
-        (DemoAdjustment(actor="javiera.torres", despues_horas=1, nota_interna="Secreto"),
+        (DemoAdjustment(actor="lorena.torres", despues_horas=1, nota_interna="Secreto"),
          "no es personal"),
         (DemoAdjustment(actor="diego.soto", despues_horas=1, comentario="x" * 5001),
          "comentario supera los 5000"),
@@ -377,10 +377,10 @@ def test_validation_rejects_inconsistent_comment_steps(adjustment, message):
 
 
 def test_validation_accepts_the_creator_and_a_current_requester_commenting():
-    # Javiera crea `excel-bloqueado`; en el ticket comenta quien es solicitante
+    # Lorena crea `excel-bloqueado`; en el ticket comenta quien es solicitante
     # en ese momento, aunque se haya agregado después.
     creator = (
-        DemoAdjustment(actor="javiera.torres", despues_horas=1, comentario="Gracias"),
+        DemoAdjustment(actor="lorena.torres", despues_horas=1, comentario="Gracias"),
     )
     added = (
         DemoAdjustment(actor="diego.soto", despues_horas=1, agregar_solicitante="andres.silva"),
@@ -502,7 +502,7 @@ def test_a_requester_sees_one_comment_where_staff_wrote_two_notes(app, seeded):
 
 
 def test_staff_sees_the_notes_marked_as_internal(app, seeded):
-    client = log_in(app, "camila.rojas")
+    client = log_in(app, "marcela.rojas")
 
     with app.app_context():
         public_id = by_clave("switch-bodega-puertos").public_id
@@ -543,12 +543,12 @@ def test_a_hand_made_edit_and_deletion_follow_the_refresh_in_order(app, seeded):
     with app.app_context():
         ticket = by_clave("wifi-visitas-clave")
         first, second, *_ = comments_of(ticket)
-        camila = user("camila.rojas")
+        marcela = user("marcela.rojas")
 
         # A mano: se corrige un comentario y se elimina otro.
-        edit_comment(ticket, first.id, actor=camila, content="Texto corregido a mano")
+        edit_comment(ticket, first.id, actor=marcela, content="Texto corregido a mano")
         db.session.commit()
-        delete_comment(ticket, second.id, actor=camila)
+        delete_comment(ticket, second.id, actor=marcela)
         db.session.commit()
 
         seed_demo_tickets(now=later)
@@ -595,7 +595,7 @@ def test_refresh_keeps_the_comments(app, seeded):
         (DemoAdjustment(actor="diego.soto", despues_horas=1, adjunto=("vacio.txt", "  ")),
          "está vacío"),
         # Un Solicitante solo adjunta a su propio comentario.
-        (DemoAdjustment(actor="javiera.torres", despues_horas=1, adjunto=("a.txt", "x")),
+        (DemoAdjustment(actor="lorena.torres", despues_horas=1, adjunto=("a.txt", "x")),
          "no es personal"),
     ],
 )
@@ -608,7 +608,7 @@ def test_validation_rejects_inconsistent_attachment_steps(adjustment, message):
 
 def test_a_requester_can_attach_a_file_to_their_comment():
     step = DemoAdjustment(
-        actor="javiera.torres",
+        actor="lorena.torres",
         despues_horas=1,
         comentario="Adjunto el log",
         adjunto=("log.log", "contenido"),
@@ -641,7 +641,7 @@ def test_the_files_hang_from_the_right_comment_and_exist_on_disk(app, seeded):
 
 
 def test_a_requester_downloads_their_ticket_files(app, seeded):
-    client = log_in(app, "javiera.torres")
+    client = log_in(app, "lorena.torres")
 
     with app.app_context():
         ticket = by_clave("error-sistema-contable-log")
@@ -714,7 +714,7 @@ def test_a_hand_made_file_deletion_follows_the_refresh(app, seeded):
         ticket = by_clave("inventario-notebooks-csv")
         item = attachments_of(ticket)[0]
 
-        delete_attachment(ticket, item.id, actor=user("camila.rojas"))
+        delete_attachment(ticket, item.id, actor=user("marcela.rojas"))
         db.session.commit()
 
         seed_demo_tickets(now=later)

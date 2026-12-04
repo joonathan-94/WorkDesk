@@ -108,7 +108,7 @@ def test_seed_demo_users_are_active_and_can_login_directly(app):
 
     response = client.post(
         "/login",
-        data={"username": "camila.rojas", "password": DEMO_PASSWORD},
+        data={"username": "marcela.rojas", "password": DEMO_PASSWORD},
     )
 
     assert response.status_code == 302

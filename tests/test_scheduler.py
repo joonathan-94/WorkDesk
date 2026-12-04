@@ -59,9 +59,9 @@ E = NotificationEvent
 @pytest.fixture()
 def team(make_user):
     return {
-        "req": make_user("SOLICITANTE", username="req1", nombre="Javiera", apellido="Torres"),
+        "req": make_user("SOLICITANTE", username="req1", nombre="Lorena", apellido="Torres"),
         "tec": make_user("TECNICO", username="tec", nombre="Diego", apellido="Soto"),
-        "tec2": make_user("TECNICO", username="tec2", nombre="Camila", apellido="Rojas"),
+        "tec2": make_user("TECNICO", username="tec2", nombre="Marcela", apellido="Rojas"),
         "sup": make_user("SUPERVISOR", username="sup", nombre="Nora", apellido="Vega"),
         "sup2": make_user("SUPERVISOR", username="sup2", nombre="Raúl", apellido="Mena"),
     }

@@ -50,7 +50,7 @@ def filters_of(href, app):
 
 def total_of(app, href):
     with app.app_context():
-        staff = db.session.scalar(db.select(User).where(User.username == "camila.rojas"))
+        staff = db.session.scalar(db.select(User).where(User.username == "marcela.rojas"))
 
         return list_tickets(staff, filters_of(href, app), tab=TAB_ALL).total
 
@@ -58,7 +58,7 @@ def total_of(app, href):
 # --- Quién entra -------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("username", ["diego.soto", "camila.rojas"])
+@pytest.mark.parametrize("username", ["diego.soto", "marcela.rojas"])
 def test_the_staff_sees_the_workload(seeded, client, username):
     sign_in(client, username)
     page = client.get("/workload")
@@ -101,7 +101,7 @@ def test_the_menu_shows_the_entry_only_to_the_staff(seeded, client):
 
 
 def test_every_linked_number_equals_the_total_of_its_list(seeded, client, app):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     html = client.get("/workload").get_data(as_text=True)
 
     cards = KPI.findall(html)
@@ -125,7 +125,7 @@ def test_the_filters_are_carried_into_the_links_and_the_numbers_still_match(
         group = db.session.scalar(db.select(Grupo).where(Grupo.nombre == "Soporte Redes"))
         group_id = group.id
 
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     html = client.get(f"/workload?grupo={group_id}").get_data(as_text=True)
     cards = KPI.findall(html)
 
@@ -139,7 +139,7 @@ def test_the_filters_are_carried_into_the_links_and_the_numbers_still_match(
 
 
 def test_a_link_opens_the_list_it_explains(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     html = client.get("/workload").get_data(as_text=True)
 
     for href, _, _ in KPI.findall(html):
@@ -150,7 +150,7 @@ def test_a_link_opens_the_list_it_explains(seeded, client):
 
 
 def test_the_page_shows_every_section_and_the_demo_team(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     content = text(client.get("/workload"))
 
     for expected in (
@@ -175,7 +175,7 @@ def test_the_page_shows_every_section_and_the_demo_team(seeded, client):
 
 def test_a_high_load_is_shown_with_text_and_does_not_block(seeded, client, app):
     app.config["WORKLOAD_HIGH_ACTIVE_TICKETS"] = 1
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     content = text(client.get("/workload"))
 
     assert "Carga alta" in content
@@ -188,7 +188,7 @@ def test_a_high_load_is_shown_with_text_and_does_not_block(seeded, client, app):
 
 
 def test_the_distribution_bars_have_a_text_equivalent(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     html = client.get("/workload").get_data(as_text=True)
 
     bars = re.findall(r'class="distribution(?: [^"]*)?"[^>]*aria-label="([^"]*)"', html)
@@ -204,7 +204,7 @@ def technician_names(html):
 
 
 def test_the_technician_filter_and_the_search_restrict_only_the_table(seeded, client, app):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     with app.app_context():
         diego = db.session.scalar(db.select(User).where(User.username == "diego.soto"))
@@ -222,7 +222,7 @@ def test_the_technician_filter_and_the_search_restrict_only_the_table(seeded, cl
 
 
 def test_the_order_changes_the_table(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
     by_name = technician_names(client.get("/workload?orden=nombre").get_data(as_text=True))
     by_load = technician_names(client.get("/workload?orden=activos").get_data(as_text=True))
 
@@ -231,7 +231,7 @@ def test_the_order_changes_the_table(seeded, client):
 
 
 def test_invalid_parameters_are_ignored(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     for query in ("grupo=abc", "grupo=999999", "prioridad=-1", "estado=x", "orden=zzz",
                   "tecnico=999999", "q=" + "x" * 500):
@@ -239,7 +239,7 @@ def test_invalid_parameters_are_ignored(seeded, client):
 
 
 def test_a_search_without_matches_says_so(seeded, client):
-    sign_in(client, "camila.rojas")
+    sign_in(client, "marcela.rojas")
 
     assert "Ningún técnico coincide" in text(client.get("/workload?q=zzzzzz"))
 

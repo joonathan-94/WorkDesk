@@ -41,14 +41,14 @@ WorkDesk ordena ese ida y vuelta. Cada pedido de ayuda es un **ticket**: tiene u
 
 ### Un ticket, de principio a fin
 
-1. **Javiera no puede imprimir.** Entra a WorkDesk y busca «impresora» en la base de conocimiento. No encuentra nada que le sirva, así que crea un ticket. Si ella ya tuviera otro abierto parecido, WorkDesk se lo mostraría antes de crearlo, por si es el mismo problema.
+1. **Lorena no puede imprimir.** Entra a WorkDesk y busca «impresora» en la base de conocimiento. No encuentra nada que le sirva, así que crea un ticket. Si ella ya tuviera otro abierto parecido, WorkDesk se lo mostraría antes de crearlo, por si es el mismo problema.
 2. **El ticket entra con prioridad Media.** Su plazo de resolución (el SLA) empieza a correr, pero solo en horario laboral: las noches, los fines de semana y los feriados no cuentan.
-3. **Diego, técnico, se lo asigna.** Le pregunta a Javiera el modelo de la impresora y deja una nota interna para su equipo, que Javiera no ve. Mientras espera la respuesta pone el ticket «En espera», y el reloj del plazo se pausa.
-4. **Diego lo resuelve** y escribe la solución. A Javiera le llega un aviso para que confirme si funcionó.
-5. **Javiera confirma** y el ticket se cierra. Si no hubiera respondido, se habría cerrado solo pasado un día; si el problema vuelve, puede reabrirlo.
-6. **La solución se convierte en conocimiento.** Diego crea desde el ticket un borrador de artículo con la solución, y Camila, su supervisora, lo publica. La próxima persona con el mismo problema lo encontrará antes de crear un ticket.
+3. **Diego, técnico, se lo asigna.** Le pregunta a Lorena el modelo de la impresora y deja una nota interna para su equipo, que Lorena no ve. Mientras espera la respuesta pone el ticket «En espera», y el reloj del plazo se pausa.
+4. **Diego lo resuelve** y escribe la solución. A Lorena le llega un aviso para que confirme si funcionó.
+5. **Lorena confirma** y el ticket se cierra. Si no hubiera respondido, se habría cerrado solo pasado un día; si el problema vuelve, puede reabrirlo.
+6. **La solución se convierte en conocimiento.** Diego crea desde el ticket un borrador de artículo con la solución, y Marcela, su supervisora, lo publica. La próxima persona con el mismo problema lo encontrará antes de crear un ticket.
 
-Cada paso queda en el historial del ticket con su fecha y su autor. Si el plazo hubiera estado por vencer, Diego habría recibido un aviso, y el dashboard de Camila lo habría mostrado entre los urgentes.
+Cada paso queda en el historial del ticket con su fecha y su autor. Si el plazo hubiera estado por vencer, Diego habría recibido un aviso, y el dashboard de Marcela lo habría mostrado entre los urgentes.
 
 ### ¿Por dónde empiezo a leer?
 
@@ -608,7 +608,7 @@ Con las bases de datos creadas y el archivo `.env` configurado (secciones anteri
 | 5 | `seed-demo` (opcional) | Carga un equipo de soporte ficticio para probar el sistema. |
 | 6 | `run` | Arranca WorkDesk. |
 | 7 | Desde la interfaz | Crea las categorías y ubicaciones de tu organización. |
-| 8 | `seed-demo-tickets` (opcional) | Carga 108 tickets de ejemplo, escritos como los escribiría gente real. Necesita los pasos 3, 5 y 7 (ver [Tickets de demostración](#tener-tickets-con-los-que-probar)). |
+| 8 | `seed-demo-tickets` (opcional) | Carga 108 tickets de ejemplo, escritos como los escribiría gente real. Necesita los pasos 3 y 5; crea él mismo las categorías y ubicaciones de la demostración (ver [Tickets de demostración](#tener-tickets-con-los-que-probar)). |
 | 8 bis | `seed-demo-articles` (opcional) | Carga 11 artículos de ejemplo en la base de conocimiento y vincula cinco con sus tickets (ver [Artículos de demostración](#artículos-de-demostración)). |
 | 9 | Desde la interfaz | Crea tu primer ticket. |
 
@@ -690,7 +690,7 @@ Motivos de espera   Información pendiente, Espera de un tercero,
 
 El comando puede volver a ejecutarse sin duplicar nada y sin pisar lo que un Administrador haya renombrado o desactivado.
 
-**No carga categorías de ejemplo ni ubicaciones.** Dependen de cada organización, así que ningún seed las incluye: una instalación real no debe arrancar con datos ficticios. Se crean desde la interfaz, como se explica en [Configurar categorías y ubicaciones](#configurar-categorías-y-ubicaciones).
+**Estos comandos no cargan categorías de ejemplo ni ubicaciones.** Dependen de cada organización: una instalación real no debe arrancar con datos ficticios. Se crean desde la interfaz, como se explica en [Configurar categorías y ubicaciones](#configurar-categorías-y-ubicaciones). La única excepción es `seed-demo-tickets`, que crea las pocas que necesita la demostración (ver [Tener tickets con los que probar](#tener-tickets-con-los-que-probar)).
 
 ---
 
@@ -919,7 +919,7 @@ Reglas que conviene conocer:
 
 Si solo quieres probar el sistema, bastan tres o cuatro categorías y una o dos ubicaciones.
 
-Si además vas a cargar los [tickets de demostración](#tener-tickets-con-los-que-probar), crea exactamente estas, con estos nombres: categorías `Redes`, `Hardware`, `Correo` e `Impresoras`, y ubicaciones `Suc Lo Marcoleta` (Sucursal) y `Suc Manuel Antonio Matta` (Oficina).
+Si cargas los [tickets de demostración](#tener-tickets-con-los-que-probar) no necesitas crear nada de esto antes: el comando crea las categorías `Redes`, `Hardware`, `Correo` e `Impresoras` y las ubicaciones `Suc Lo Marcoleta` y `Suc Manuel Antonio Matta` si faltan.
 
 ---
 
@@ -1152,13 +1152,13 @@ python -m flask --app src.workdesk seed-demo-tickets
 
 **Antes de ejecutarlo** necesitas:
 
-- los catálogos iniciales (`seed-catalogs`, paso 3) y los usuarios de demostración (`seed-demo`, paso 5), porque los tickets se crean a nombre de ese equipo;
-- las categorías y ubicaciones de la demostración, creadas desde **Administración** (paso 7) con estos nombres exactos: categorías `Redes`, `Hardware`, `Correo` e `Impresoras`; ubicaciones `Suc Lo Marcoleta` y `Suc Manuel Antonio Matta`.
+- los catálogos iniciales (`seed-catalogs`, paso 3) y los usuarios de demostración (`seed-demo`, paso 5), porque los tickets se crean a nombre de ese equipo.
 
 **Qué crea**
 
 - Tickets escritos como los escribiría gente real y poco técnica: títulos vagos («no puedo abrir el excel», «el wifi!!!!»), prisa, faltas de tilde, prioridades exageradas y, a veces, el problema equivocado (alguien dice «no tengo internet» y era un cable suelto). Otros los registra el personal a nombre de alguien, con un tono más ordenado.
 - Un reparto realista: cerca de un 70 % lo crean Solicitantes y el resto el personal (con 0, 1 o 2 solicitantes); hay tickets en las cuatro categorías y en `Sin clasificar` (el usuario no siempre sabe elegir), en las cuatro prioridades, en ambas ubicaciones y algunos sin ubicación.
+- Una cola creíble: lo viejo ya se atendió (32 tickets cerrados y 13 resueltos a la espera de confirmación) y lo abierto es en su mayoría reciente. De los 63 tickets activos, a media jornada unos 24 están dentro de plazo, 9 próximos a vencer y 27 vencidos; el SLA corre en horas laborales, así que esas cifras cambian con la hora a la que cargues la demostración. Quedan a propósito unos pocos tickets viejos que nadie atendió, para ver cómo se ve eso en los dashboards.
 - Ocho tickets tienen además una historia posterior hecha por el personal: reclasificaciones, cambios de prioridad con motivo y títulos corregidos tras hablar con la persona. Quedan en el historial como en la aplicación real (el Solicitante ve qué cambió, pero no el motivo).
 - Otros catorce, al final de la lista, ya han avanzado en el flujo (seis de ellos con grupo y técnicos asignados, uno solo con grupo y otro con dos técnicos). Los ocho primeros de ese bloque: quedan **En progreso** o **En espera**, con los cinco motivos de espera (uno con un texto libre) y un ticket que completó el ciclo iniciar, esperar y reactivar. El Solicitante ve que el ticket está en espera, pero no el motivo.
 - Otros cuatro, también al final, muestran cambios de solicitantes después de crear el ticket: uno en el que el personal se equivocó de persona y la cambia por la correcta (con el motivo del retiro), uno que nació sin solicitante y al que después se agrega el jefe de bodega, uno al que se suma una segunda persona que luego se retira, y uno que creó un Solicitante a nombre de un colega: se le retira como solicitante pero, como lo creó, lo sigue viendo. Estos cambios son eventos internos del historial: el Solicitante no los ve.
@@ -1172,7 +1172,7 @@ python -m flask --app src.workdesk seed-demo-tickets
 
 - **Puedes ejecutarlo de nuevo cuando quieras y no duplica nada.** Cada ticket de la lista tiene una `clave` estable, así que los que ya existen no se vuelven a crear: se **refrescan**. Sus fechas (creación, historial, solicitantes y última modificación) se recalculan respecto del día en que lo ejecutas, de modo que la demostración siempre parece reciente. Responde `Tickets demo creados: 0. Actualizados (ya existían): 108.`
 - Un ticket demo se reconoce aunque después le cambien el título. Si lo editaste a mano mientras probabas, esa edición se desplaza junto con el ticket para que el historial siga en orden y nada quede en el futuro. El contenido (título, descripción, categoría, prioridad...) no se sobrescribe, y los tickets que creaste a mano no se tocan nunca.
-- No crea categorías ni ubicaciones. Si falta alguna, usa `Sin clasificar` o deja el ticket sin ubicación, y te avisa con un mensaje `Aviso:`.
+- Crea las categorías (`Redes`, `Hardware`, `Correo` e `Impresoras`) y las ubicaciones (`Suc Lo Marcoleta` y `Suc Manuel Antonio Matta`) de la demostración que falten, y dice cuántas creó. Una que ya existe no se toca; si la desactivaste, la respeta: los tickets que la usan quedan en `Sin clasificar` o sin ubicación y el comando te avisa con un mensaje `Aviso:`.
 - Si falta `seed-demo` o `seed-catalogs`, se detiene con un mensaje que dice qué ejecutar primero y no carga nada. Si algo falla a mitad de la carga, se revierte todo.
 - Se niega a ejecutarse con `APP_ENV=production`.
 - Los tickets que no avanzaron en el flujo quedan en `Nuevo`. Los de la resolución y el cierre quedan Resueltos o Cerrados, así que la pestaña **Cerrados** tiene contenido. El comando necesita que `seed-catalogs` haya cargado las transiciones entre estados y los tipos de relación: si cargaste los catálogos antes de esta versión, ejecútalo de nuevo (no duplica nada).
@@ -1202,9 +1202,9 @@ Carga 11 artículos de ejemplo con los servicios reales: publicados y borradores
 
 | Rol | Usernames |
 | --- | --- |
-| Supervisor | `camila.rojas`, `matias.fuentes` |
+| Supervisor | `marcela.rojas`, `matias.fuentes` |
 | Técnico | `diego.soto`, `valentina.pizarro`, `felipe.araya`, `francisca.munoz` |
-| Solicitante | `javiera.torres`, `sebastian.vargas`, `constanza.herrera`, `ignacio.molina`, `paula.contreras`, `andres.silva` |
+| Solicitante | `lorena.torres`, `sebastian.vargas`, `constanza.herrera`, `ignacio.molina`, `paula.contreras`, `andres.silva` |
 
 Tu cuenta de Administrador es la que creaste con `create-admin`. Para cambiar de usuario, cierra la sesión desde el menú del avatar (arriba a la derecha).
 
@@ -1256,7 +1256,7 @@ Tu cuenta de Administrador es la que creaste con `create-admin`. Para cambiar de
        Responden `UPDATE 3` y `UPDATE 2` (menos si tu demostración tiene menos casos de cada tipo).
     2. En otra terminal (carpeta del proyecto, entorno virtual activado) ejecuta `python -m flask --app src.workdesk run-scheduler --once`. Imprime una línea como `SLA próximo a vencer: 2. SLA vencido: 3. Tickets cerrados automáticamente: 0. Errores: 0.` (los números son los de los dos `UPDATE`).
     3. Ejecútalo otra vez: todo `0`, porque ya avisó y no repite.
-    4. Entra como `camila.rojas` (Supervisor) y abre **Notificaciones**: están los avisos «SLA vencido» y «SLA próximo a vencer» con el nombre de cada ticket. Abre uno de los vencidos: en su historial aparece **SLA vencido**, hecho por **Sistema** (el incumplimiento queda registrado; solo lo ve el personal). Entra como el técnico asignado a uno de esos tickets (por ejemplo `diego.soto`): solo ve el de su ticket. Un Solicitante no recibe ninguno.
+    4. Entra como `marcela.rojas` (Supervisor) y abre **Notificaciones**: están los avisos «SLA vencido» y «SLA próximo a vencer» con el nombre de cada ticket. Abre uno de los vencidos: en su historial aparece **SLA vencido**, hecho por **Sistema** (el incumplimiento queda registrado; solo lo ve el personal). Entra como el técnico asignado a uno de esos tickets (por ejemplo `diego.soto`): solo ve el de su ticket. Un Solicitante no recibe ninguno.
     5. **Cierre automático:** como Técnico, abre un ticket y pulsa **Resolver**. En `psql`: `UPDATE tickets SET fecha_resolucion = now() - interval '25 hours' WHERE public_id = '12';` (cambia `12` por su número; responde `UPDATE 1`). Ejecuta de nuevo el comando: ahora dice `Tickets cerrados automáticamente: 1`. El ticket queda **Cerrado** con motivo «Inactividad», el historial dice «Ticket cerrado» hecho por **Sistema** y su solicitante y su técnico reciben «Ticket cerrado automáticamente». Se puede reabrir como cualquier otro.
 
 ### 2. Como Solicitante
@@ -1292,15 +1292,15 @@ Entra, por ejemplo, como `diego.soto`.
 8. **Archivos adjuntos:** en la pestaña **Archivos** arrastra uno o varios archivos a la zona (o pulsa **Elegir archivos**), por ejemplo un `.pdf`, un `.png` o un `.zip` pequeño, y pulsa **Subir**: una barra muestra el progreso y aparecen como tarjetas con su tamaño, quién, cuándo y de dónde vienen. Una imagen muestra su miniatura y, al pulsarla, se abre el **visor** (acercar con + o la rueda, girar con R, pasar a la siguiente con las flechas, Esc para cerrar); el resto se **descarga** (nunca se abre en el navegador). **Descargar todo (.zip)** trae en un solo archivo los que puedes ver. Prueba un `.exe` o un archivo con la extensión cambiada a mano (un `.txt` renombrado a `.png`): se rechaza con un aviso y no se guarda nada. Escribe una **nota interna** y adjúntale un archivo: lo ve el personal, pero para el Solicitante no existe ni su descarga (404). Elimina un archivo con **Eliminar**: deja de verse y de descargarse, pero se conserva en `instance/uploads`. Abre `error-sistema-contable-log` para ver archivos de ejemplo (de un Solicitante y del equipo).
 9. **Resolver, cerrar y reabrir:** abre un ticket en curso. Además de los botones de estado ves **Resolver** y **Cerrar ticket**. **Resolver** pide una explicación de la solución (opcional): el ticket queda **Resuelto** y espera al solicitante; tú no puedes confirmar por él (`/tickets/N/status/confirm` responde **Acceso denegado**). **Cerrar ticket** lo cierra sin pasar por Resuelto y deja elegir el motivo: **Cierre directo** o **Cancelación** (no hay un estado «Cancelado»). En un ticket cerrado, el resumen muestra cuándo y por qué se cerró y solo queda **Reabrir ticket**, que lo devuelve a **En progreso** conservando a los técnicos. Abre `impresora-contratos-rayas` (`la impresora de contratos imprime con rayas`): se cerró, se reabrió y el historial cuenta cada paso. Un Técnico no ve **Cerrar sin validación**: `/tickets/N/status/close-exceptional` responde 403.
 10. **Relaciones y duplicados:** abre `el wifi de la bodega se cae todo el dia`: la tarjeta **Relaciones (2)** muestra sus dos duplicados («Su duplicado»). Abre uno (`otra vez sin wifi en la bodega`): está Cerrado con el motivo «Duplicado» y la tarjeta dice «Duplicado de». Para probarlo tú, abre un ticket en curso, pulsa **Gestionar** en **Relaciones** y relaciónalo con otro por su número (`12` o `#12`): aparece en los dos tickets, y puedes **Quitar** la relación (pide confirmación). Con **Marcar como duplicado** escribes el número del ticket principal: el ticket se cierra con el motivo «Duplicado» y queda vinculado. No se puede relacionar un ticket consigo mismo ni repetir una relación (tampoco al revés), ni marcar como duplicado de otro que ya es un duplicado; un ticket Resuelto no se cierra así. La relación de un duplicado cerrado no se quita: si lo reabres, sí.
-11. **Bloqueo de edición:** necesitas dos usuarios del personal a la vez (por ejemplo, un navegador normal y una ventana de incógnito: `diego.soto` y `camila.rojas`). Con `diego.soto` abre un ticket y pulsa **Editar**: la pantalla avisa de que el ticket queda reservado. Con `camila.rojas` abre el mismo ticket: ves **«Diego Soto está editando este ticket»** y, si pulsas **Editar** (o **Cambiar prioridad**), una pantalla de solo lectura con quién edita y hasta cuándo; no puedes editar. Cuando `diego.soto` guarda o pulsa **Cancelar**, `camila.rojas` ya puede editar (pulsa **Volver a intentar**). Si `diego.soto` cierra la pestaña sin guardar, el bloqueo se libera al salir; si apagas la conexión, expira solo a los 2 minutos (`EDIT_LOCK_TTL_SECONDS`). Los cambios de estado, la asignación y los comentarios no se bloquean. Con el mismo usuario en dos pestañas el bloqueo es compartido, y la versión del ticket sigue avisando si guardas sobre un cambio ajeno.
+11. **Bloqueo de edición:** necesitas dos usuarios del personal a la vez (por ejemplo, un navegador normal y una ventana de incógnito: `diego.soto` y `marcela.rojas`). Con `diego.soto` abre un ticket y pulsa **Editar**: la pantalla avisa de que el ticket queda reservado. Con `marcela.rojas` abre el mismo ticket: ves **«Diego Soto está editando este ticket»** y, si pulsas **Editar** (o **Cambiar prioridad**), una pantalla de solo lectura con quién edita y hasta cuándo; no puedes editar. Cuando `diego.soto` guarda o pulsa **Cancelar**, `marcela.rojas` ya puede editar (pulsa **Volver a intentar**). Si `diego.soto` cierra la pestaña sin guardar, el bloqueo se libera al salir; si apagas la conexión, expira solo a los 2 minutos (`EDIT_LOCK_TTL_SECONDS`). Los cambios de estado, la asignación y los comentarios no se bloquean. Con el mismo usuario en dos pestañas el bloqueo es compartido, y la versión del ticket sigue avisando si guardas sobre un cambio ajeno.
 12. No ve **Administración**; `/admin` responde **Acceso denegado**.
 
 ### 4. Como Supervisor
 
-Entra, por ejemplo, como `camila.rojas` (o `matias.fuentes`).
+Entra, por ejemplo, como `marcela.rojas` (o `matias.fuentes`).
 
 1. La barra lateral muestra la opción **Grupos**. No hay Administración.
-2. **Grupos** lista solo los grupos de los que eres responsable: `camila.rojas` ve Soporte Redes y Aplicaciones; `matias.fuentes`, Soporte Usuarios y Aplicaciones. Cambia el número en la URL (`/groups/N`) por el de un grupo del que no eres responsable: **Página no encontrada** (404).
+2. **Grupos** lista solo los grupos de los que eres responsable: `marcela.rojas` ve Soporte Redes y Aplicaciones; `matias.fuentes`, Soporte Usuarios y Aplicaciones. Cambia el número en la URL (`/groups/N`) por el de un grupo del que no eres responsable: **Página no encontrada** (404).
 3. Abre un grupo tuyo: ves a los técnicos y a los responsables. **Agrega un técnico** con el selector y **retíralo** (con un motivo opcional). No hay **Editar**, **Desactivar** ni selector para designar responsables, y abrir `/groups/N/edit` responde **Acceso denegado** (403).
 4. Como Administrador, retira a este supervisor del grupo y vuelve a entrar como él: el grupo ya no aparece y su dirección responde 404.
 5. Como Administrador, cambia el rol de un técnico de un grupo (o desactívalo): en el grupo ya no figura como miembro, y la auditoría registra el cierre con el motivo.
@@ -1313,22 +1313,22 @@ Un Técnico o un Solicitante que abre `/groups` recibe **Acceso denegado**: pert
 
 ### 5. Dashboards, carga de trabajo y reasignación
 
-1. **Dashboard del Solicitante.** Entra como `javiera.torres`: cuatro tarjetas (abiertos, en progreso, requieren tu revisión y cerrados recientes), un aviso con las soluciones por revisar, tus tickets y notificaciones recientes. Haz clic en cada tarjeta: el listado se abre filtrado y su total es la cifra de la tarjeta. No hay SLA, grupos ni carga.
-2. **Dashboard del personal.** Entra como `camila.rojas`: seis contadores (abiertos, sin asignar, críticos, fuera de SLA, próximos a vencer y en espera), los tickets prioritarios con su SLA, la carga compacta, los tickets por prioridad y la actividad reciente. Un aviso te dice si hay críticos sin asignar. Como `diego.soto` ves además **Mi trabajo**; como Administrador, un bloque de **Administración**.
+1. **Dashboard del Solicitante.** Entra como `lorena.torres`: cuatro tarjetas (abiertos, en progreso, requieren tu revisión y cerrados recientes), un aviso con las soluciones por revisar, tus tickets y notificaciones recientes. Haz clic en cada tarjeta: el listado se abre filtrado y su total es la cifra de la tarjeta. No hay SLA, grupos ni carga.
+2. **Dashboard del personal.** Entra como `marcela.rojas`: seis contadores (abiertos, sin asignar, críticos, fuera de SLA, próximos a vencer y en espera), los tickets prioritarios con su SLA, la carga compacta, los tickets por prioridad y la actividad reciente. Un aviso te dice si hay críticos sin asignar. Como `diego.soto` ves además **Mi trabajo**; como Administrador, un bloque de **Administración**.
 3. **Carga de trabajo.** Abre **Carga de trabajo** (técnicos, supervisores y administradores): por técnico y por grupo, con una barra de distribución por prioridad y la insignia **Carga alta** (Valentina Pizarro con los datos de demostración). Filtra por grupo o prioridad: las cifras y los enlaces siguen coincidiendo con el listado. Un solicitante que abre `/workload` recibe **Acceso denegado**.
-4. **Reportes.** Como `camila.rojas`, abre **Reportes** y elige «Últimos 90 días»: las cuatro cifras, los gráficos y la tabla por técnico. Haz clic en cualquier número: el listado se abre filtrado y su pestaña «Todos» muestra esa cifra. Despliega «Ver como tabla» bajo el gráfico semanal. Pulsa **Excel**: el archivo trae las mismas cifras, una hoja por sección. En **Tickets**, filtra por una prioridad y pulsa **CSV**: el archivo trae exactamente esas filas, en ese orden. Como `diego.soto`, la tabla muestra solo su fila; un solicitante que abre `/reports` recibe **Acceso denegado**.
-5. **Reasignación masiva.** Como `camila.rojas`, abre **Reasignación**, elige a Valentina Pizarro, marca como destino a Diego Soto y a Felipe Araya, escribe un motivo y pulsa **Revisar la reasignación**: ves quién recibe cuántos tickets y todavía no cambió nada. **Confirmar** ejecuta (esto sí modifica tus datos de demostración) y muestra lo reasignado y lo omitido. Un técnico que abre `/reassign` recibe **Acceso denegado**.
+4. **Reportes.** Como `marcela.rojas`, abre **Reportes** y elige «Últimos 90 días»: las cuatro cifras, los gráficos y la tabla por técnico. Haz clic en cualquier número: el listado se abre filtrado y su pestaña «Todos» muestra esa cifra. Despliega «Ver como tabla» bajo el gráfico semanal. Pulsa **Excel**: el archivo trae las mismas cifras, una hoja por sección. En **Tickets**, filtra por una prioridad y pulsa **CSV**: el archivo trae exactamente esas filas, en ese orden. Como `diego.soto`, la tabla muestra solo su fila; un solicitante que abre `/reports` recibe **Acceso denegado**.
+5. **Reasignación masiva.** Como `marcela.rojas`, abre **Reasignación**, elige a Valentina Pizarro, marca como destino a Diego Soto y a Felipe Araya, escribe un motivo y pulsa **Revisar la reasignación**: ves quién recibe cuántos tickets y todavía no cambió nada. **Confirmar** ejecuta (esto sí modifica tus datos de demostración) y muestra lo reasignado y lo omitido. Un técnico que abre `/reassign` recibe **Acceso denegado**.
 
 ### 6. Configuración y base de conocimiento
 
 1. **Configuración.** Como Administrador abre **Administración → Archivos**, baja el tamaño máximo a `512` KB y guarda: el campo queda como «Valor propio» y, en **Crear ticket**, la ayuda dice «archivos de 512 KB». Pulsa **Restablecer** para volver al inicial.
-2. **Ubicación obligatoria.** En **Creación de tickets** activa «Exigir la ubicación». Como `javiera.torres`, **Crear ticket** ya no ofrece «Sin ubicación» y no deja crearlo sin elegir una. Desactívala al terminar (los tickets de demostración tienen tickets sin ubicación).
+2. **Ubicación obligatoria.** En **Creación de tickets** activa «Exigir la ubicación». Como `lorena.torres`, **Crear ticket** ya no ofrece «Sin ubicación» y no deja crearlo sin elegir una. Desactívala al terminar (los tickets de demostración tienen tickets sin ubicación).
 3. **SLA apagado.** En **SLA** pulsa **Desactivar SLA** (con un motivo): el listado, el detalle y los dashboards dejan de mostrar el SLA. Actívalo de nuevo y todo vuelve, al día.
-4. **Avisos.** En **Notificaciones** desmarca la casilla «Comentario nuevo» de la columna Solicitantes y guarda. Como `diego.soto` comenta un ticket de `javiera.torres`: ella ya no recibe el aviso. Enciéndelo de nuevo.
-5. **Base de conocimiento.** Con los [artículos de demostración](#artículos-de-demostración) cargados, busca `impresora` como `javiera.torres`: solo ve los publicados y públicos. Como `diego.soto` abre **Gestionar artículos**, crea un borrador y comprueba que la solicitante no lo encuentra; como `camila.rojas`, publícalo.
+4. **Avisos.** En **Notificaciones** desmarca la casilla «Comentario nuevo» de la columna Solicitantes y guarda. Como `diego.soto` comenta un ticket de `lorena.torres`: ella ya no recibe el aviso. Enciéndelo de nuevo.
+5. **Base de conocimiento.** Con los [artículos de demostración](#artículos-de-demostración) cargados, busca `impresora` como `lorena.torres`: solo ve los publicados y públicos. Como `diego.soto` abre **Gestionar artículos**, crea un borrador y comprueba que la solicitante no lo encuentra; como `marcela.rojas`, publícalo.
 6. **Conocimiento en un ticket.** Como `diego.soto`, abre un ticket resuelto y pulsa **Crear artículo desde la resolución**: el borrador se propone con su título, categoría y solución, y queda vinculado al ticket.
-7. **Posibles duplicados.** Como `javiera.torres`, crea un ticket titulado `la impresora no imprime`: antes de crearlo ves los tickets parecidos y **Crear de todos modos**.
-8. **Liberar un bloqueo.** Con `diego.soto` editando un ticket, entra como `camila.rojas` en ese ticket y pulsa **Liberar bloqueo**: la pantalla de Diego avisa que perdió la reserva.
+7. **Posibles duplicados.** Como `lorena.torres`, crea un ticket titulado `la impresora no imprime`: antes de crearlo ves los tickets parecidos y **Crear de todos modos**.
+8. **Liberar un bloqueo.** Con `diego.soto` editando un ticket, entra como `marcela.rojas` en ese ticket y pulsa **Liberar bloqueo**: la pantalla de Diego avisa que perdió la reserva.
 9. **Auditoría.** Como Administrador abre **Administración → Auditoría**. En **Administrativa** verás lo que hiciste en los pasos anteriores (el tamaño de archivo, el SLA, los avisos), con el antes y el después en «Detalle». En **Accesos**, tus inicios de sesión. Si antes te equivocaste de contraseña, también ese intento fallido con su causa. En **Tickets**, filtra por un número para ver toda su historia, notas internas incluidas.
 
 ### Lo que todavía no verás
@@ -1364,7 +1364,7 @@ Un Técnico o un Solicitante que abre `/groups` recibe **Acceso denegado**: pert
 | `seed-demo-tickets`: "Hay transiciones deshabilitadas que la demostración necesita..." | Un Administrador deshabilitó una transición que los tickets de demostración recorren. | Habilítala en **Administración → Estados y transiciones** y vuelve a intentarlo. No se cargó ningún ticket. |
 | La campana no muestra número y **Notificaciones** está vacío | Los avisos aparecen cuando pasa algo en un ticket (asignarlo, cambiar su estado, comentar), y crear un ticket no avisa a nadie: una instalación nueva no tiene ninguno. | Para ver el centro funcionando, ejecuta `python -m flask --app src.workdesk seed-demo-notifications --username TU_USUARIO` (necesita tickets que esa cuenta pueda ver, por ejemplo los de `seed-demo-tickets`). |
 | `seed-demo-notifications`: "No existe el usuario: ..." o "Faltan los usuarios de demostración..." | El usuario de `--username` está mal escrito, o ejecutaste el comando sin opciones y falta `seed-demo`. | Revisa el nombre de usuario, o ejecuta antes `seed-demo`. |
-| `seed-demo-tickets` termina con `Aviso: Categoría «...» no encontrada` (o `Ubicación`) | La categoría o ubicación no existe con ese nombre exacto. | Los tickets se cargaron igual, con `Sin clasificar` o sin ubicación. Para corregirlo, crea el valor con el nombre exacto ([Configurar categorías y ubicaciones](#configurar-categorías-y-ubicaciones)) y recrea la base de desarrollo, o edita esos tickets a mano. |
+| `seed-demo-tickets` termina con `Aviso: Categoría «...» no encontrada` (o `Ubicación`) | Esa categoría o ubicación existe, pero está desactivada (el comando no la crea de nuevo ni la reactiva). | Los tickets se cargaron igual, con `Sin clasificar` o sin ubicación. Para corregirlo, reactiva el valor en **Administración** y recrea la base de desarrollo, o edita esos tickets a mano. |
 | `seed-demo-tickets` dice "Creados: 0. Actualizados (ya existían): 108" | Ya los habías cargado: el comando no duplica, solo refresca sus fechas respecto de hoy. | Es lo esperado. |
 | `create-admin`: "Ya existe un usuario con rol ADMINISTRADOR." | El comando solo crea el Administrador inicial. | Entra con esa cuenta; los demás usuarios se crean en **Administración → Usuarios**. |
 | `create-admin`: "Username: Usa solo letras minúsculas..." (o `Email: ...`) | El username o el correo no cumplen las reglas de la pantalla de alta. | Vuelve a ejecutarlo con un username de 3 a 50 caracteres (letras minúsculas, números, `.`, `-` y `_`) y un correo con forma `algo@dominio.tld`. No se creó nada. |

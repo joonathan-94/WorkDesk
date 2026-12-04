@@ -6,9 +6,11 @@ Cómo trabaja:
 
 - Es opcional e independiente de `seed-demo`, pero necesita que ya estén
   cargados los usuarios demo (`seed-demo`) y los catálogos (`seed-catalogs`).
-- No crea categorías ni ubicaciones: las busca por su nombre entre las que ya
-  existen. Si falta alguna usa la categoría de respaldo o deja el ticket sin
-  ubicación, y lo informa.
+- Busca las categorías y ubicaciones por su nombre y crea las de la
+  demostración que falten (`DEMO_CATEGORIES` y `DEMO_LOCATIONS`; una que ya
+  existe, activa o no, no se toca). Si una no se puede usar (por ejemplo, la
+  desactivó el Administrador) usa la categoría de respaldo o deja el ticket
+  sin ubicación, y lo informa.
 - Crea y ajusta los tickets con los servicios reales (`create_ticket`,
   `update_ticket`, `change_priority`, `set_group`, `assign_technician`,
   `add_requester`, `remove_requester`, `add_comment` y `change_state`), así

@@ -57,11 +57,11 @@ def people(make_user):
     """Una persona de cada rol, más un técnico y un supervisor adicionales."""
     return {
         "admin": make_user("ADMINISTRADOR", username="admin1", nombre="Ana", apellido="Admin"),
-        "sup": make_user("SUPERVISOR", username="sup1", nombre="Camila", apellido="Rojas"),
+        "sup": make_user("SUPERVISOR", username="sup1", nombre="Marcela", apellido="Rojas"),
         "sup2": make_user("SUPERVISOR", username="sup2", nombre="Matías", apellido="Fuentes"),
         "tec": make_user("TECNICO", username="tec1", nombre="Diego", apellido="Soto"),
         "tec2": make_user("TECNICO", username="tec2", nombre="Valentina", apellido="Pizarro"),
-        "req": make_user("SOLICITANTE", username="req1", nombre="Javiera", apellido="Torres"),
+        "req": make_user("SOLICITANTE", username="req1", nombre="Lorena", apellido="Torres"),
     }
 
 
@@ -1198,7 +1198,7 @@ def test_the_detail_shows_the_team_and_the_admin_actions(client, app, people):
     content = plain_text(client.get(f"/groups/{group_id}"))
 
     assert "Soporte Redes" in content
-    assert "Camila Rojas" in content
+    assert "Marcela Rojas" in content
     assert "Diego Soto" in content
     assert "Técnicos (1)" in content
     assert "Editar" in content
@@ -1501,7 +1501,7 @@ def test_the_list_shows_counts_and_supervisors(client, app, people):
 
     content = text(client.get("/groups"))
 
-    assert "Camila Rojas" in content
+    assert "Marcela Rojas" in content
     assert "Sin responsable" not in content
 
 

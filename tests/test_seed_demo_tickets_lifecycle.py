@@ -50,10 +50,10 @@ def _step(actor, **values):
 
 
 def _resolution_ticket(*steps):
-    """Un ticket de una Solicitante (Javiera) con estos pasos, para validar."""
+    """Un ticket de una Solicitante (Lorena) con estos pasos, para validar."""
     return replace(
         DEMO_TICKETS[0],
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         solicitantes=(),
         ajustes=steps,
     )
@@ -76,8 +76,8 @@ CLOSE = _step("diego.soto", estado="CIERRE_DIRECTO")
         ((RESOLVE, _step("paula.contreras", estado="CONFIRMAR")),
          "no es solicitante en ese momento"),
         # Textos obligatorios y límites.
-        ((RESOLVE, _step("javiera.torres", estado="RECHAZAR")), "exige un texto"),
-        ((RESOLVE, _step("camila.rojas", estado="CIERRE_EXCEPCIONAL")),
+        ((RESOLVE, _step("lorena.torres", estado="RECHAZAR")), "exige un texto"),
+        ((RESOLVE, _step("marcela.rojas", estado="CIERRE_EXCEPCIONAL")),
          "exige un texto"),
         ((_step("diego.soto", estado="RESOLVER", texto="x" * 2001),), "supera"),
         ((_step("diego.soto", estado="INICIAR", texto="Algo."),), "no admite texto"),
@@ -89,7 +89,7 @@ CLOSE = _step("diego.soto", estado="CIERRE_DIRECTO")
         ((_step("diego.soto", titulo="Otro", motivo_cierre="CANCELACION"),),
          "solo van con una acción de estado"),
         # Transiciones que no existen.
-        ((_step("javiera.torres", estado="CONFIRMAR"),),
+        ((_step("lorena.torres", estado="CONFIRMAR"),),
          "no es válida desde el estado NUEVO"),
         ((RESOLVE, RESOLVE), "no es válida desde el estado RESUELTO"),
         # Un ticket cerrado solo admite reabrirlo, y solo.
@@ -109,12 +109,12 @@ def test_validation_accepts_a_full_resolution_cycle():
     steps = (
         _step("diego.soto", estado="INICIAR"),
         RESOLVE,
-        _step("javiera.torres", estado="RECHAZAR", texto="Sigue igual.",
+        _step("lorena.torres", estado="RECHAZAR", texto="Sigue igual.",
               comentario="Probé de nuevo y nada."),
         _step("diego.soto", estado="RESOLVER", texto="Ahora sí."),
-        _step("javiera.torres", estado="CONFIRMAR"),
+        _step("lorena.torres", estado="CONFIRMAR"),
         _step("diego.soto", estado="REABRIR"),
-        _step("javiera.torres", comentario="Volvió a fallar."),
+        _step("lorena.torres", comentario="Volvió a fallar."),
     )
 
     validate_demo_tickets((_resolution_ticket(*steps),))
@@ -247,7 +247,7 @@ def test_an_exceptional_close_by_a_supervisor(app, seeded):
 
         assert ticket.estado.codigo == "CERRADO"
         assert ticket.motivo_cierre.codigo == "CIERRE_EXCEPCIONAL"
-        assert ticket.cerrado_por_usuario_id == user("camila.rojas").id
+        assert ticket.cerrado_por_usuario_id == user("marcela.rojas").id
         assert validations_of(ticket) == []
         assert ticket.fecha_resolucion < ticket.fecha_cierre
 
@@ -370,7 +370,7 @@ def test_a_hand_made_closure_follows_the_refresh(app, seeded):
         ticket = by_clave("lector-huella-no-reconoce")
         change_state(
             ticket,
-            actor=user("camila.rojas"),
+            actor=user("marcela.rojas"),
             action=StateAction.CIERRE_EXCEPCIONAL,
             expected_version=ticket.version,
             text="Sin respuesta de la solicitante.",
@@ -428,7 +428,7 @@ def _older(**values):
         DEMO_TICKETS[0],
         clave="principal-viejo",
         titulo="Ticket principal antiguo",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         solicitantes=(),
         hace_dias=20,
         hora="10:00",
@@ -442,7 +442,7 @@ def _newer(*steps, **values):
         DEMO_TICKETS[0],
         clave="ticket-nuevo",
         titulo="Ticket nuevo",
-        creado_por="javiera.torres",
+        creado_por="lorena.torres",
         solicitantes=(),
         hace_dias=2,
         hora="10:00",
@@ -479,7 +479,7 @@ def _relation_step(actor="diego.soto", **values):
           _relation_step(duplicado_de="principal-viejo")),
          "no se puede marcar como duplicado desde el estado RESUELTO"),
         # Solo el personal relaciona.
-        ((_relation_step(actor="javiera.torres", relacionar="principal-viejo"),),
+        ((_relation_step(actor="lorena.torres", relacionar="principal-viejo"),),
          "no es personal"),
     ],
 )
