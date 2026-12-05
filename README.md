@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>Mesa de ayuda de soporte TI que se instala en tu red, sin depender de Internet.</strong><br>
-  Versión 1.0.0 · Python · Flask · PostgreSQL · 5569 pruebas automáticas · Licencia MIT
+  Versión 1.0.0 · Python · Flask · PostgreSQL · 5570 pruebas automáticas · Licencia MIT
 </p>
 
 <p align="center">
@@ -214,13 +214,13 @@ Con [`scripts/measure_scale.py`](scripts/measure_scale.py), que carga la demostr
 
 | Datos | Mediana | Percentil 95 | Pantalla más lenta | Consultas por pantalla |
 | --- | --- | --- | --- | --- |
-| 20 088 tickets y 94 116 eventos | 80 ms | 484 ms | 647 ms (reportes de un año) | como mucho 23, sin crecer con los datos |
+| 20 088 tickets y 94 116 eventos | 61 ms | 296 ms | 434 ms (reportes de un año) | como mucho 23, sin crecer con los datos |
 
 En una prueba de carga con 25 personas a la vez y sin pausas entre clics, el servidor atendió 45 peticiones por segundo con una mediana de 0,5 s y ningún error. Cualquiera puede repetir la medición con `python scripts/measure_scale.py`.
 
 ### Calidad
 
-- **5569 pruebas automáticas** contra un PostgreSQL real, en unos 7 minutos en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA, sin desplazamiento lateral en el celular.
+- **5570 pruebas automáticas** contra un PostgreSQL real, en unos 7 minutos en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA, sin desplazamiento lateral en el celular.
 - **Pruebas con mutaciones:** cada protección importante se rompió a propósito para comprobar que su prueba falla.
 - **Siete redes de seguridad** que cubren solas lo nuevo: toda ruta exige sesión y CSRF; toda ruta comprueba el rol y la propiedad del ticket; toda pantalla carga con los datos de demostración y dentro de un presupuesto de consultas; las migraciones coinciden con los modelos; ninguna clave foránea borra en cascada y ninguna tabla de eventos acepta cambios; los documentos coinciden con el código; y un navegador recorre cada pantalla con cada rol.
 - **Accesibilidad propia:** una auditoría escrita para el proyecto mide en el navegador el contraste real de cada texto, el foco y el tamaño de los controles. La primera pasada encontró 670 textos por debajo de AA; hoy no queda ninguno.

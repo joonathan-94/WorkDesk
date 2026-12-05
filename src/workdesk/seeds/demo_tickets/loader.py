@@ -162,7 +162,7 @@ def find_demo_tickets(keys: list[str]) -> dict[str, Ticket]:
         )
     ).all()
 
-    return {key: ticket for key, ticket in rows}
+    return dict(rows)
 
 
 # --- Fechas planificadas --------------------------------------------------

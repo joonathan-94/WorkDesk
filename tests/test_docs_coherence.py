@@ -15,7 +15,8 @@ Solo comprueban lo que se puede verificar sin interpretar prosa:
   ni falta una ruta, ni sobra una que ya no existe, ni se equivoca de métodos;
 - la matriz de trazabilidad (`docs/15_trazabilidad_del_mvp.md`) tiene exactamente una fila por
   cada RF, RNF, CU y UI que definen los documentos, con un estado conocido, sin citar módulos
-  de tests ni archivos que no existan, y su resumen es la cuenta real de sus filas.
+  de tests ni archivos que no existan, y su resumen es la cuenta real de sus filas; desde la
+  versión 1.0.0, ninguna fila queda pendiente.
 
 Si una falla, no se arregla el test: se actualiza el documento (o, si la variable, el
 comando o la ruta de verdad ya no existen, se quita de ellos).
@@ -25,6 +26,8 @@ import re
 from pathlib import Path
 
 import pytest
+
+from src.workdesk.version import VERSION
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -221,6 +224,15 @@ def test_every_row_of_the_traceability_matrix_has_a_known_state():
     }
 
     assert not wrong, f"estados que no son uno de {_STATES}: {wrong}"
+
+
+def test_a_released_version_leaves_nothing_pending_in_the_traceability_matrix():
+    # «Pendiente de v1.0.0» es un estado de trabajo de la fase 10: con la versión 1.0.0
+    # publicada, una fila así diría que se entregó algo que no estaba terminado.
+    major = int(VERSION.split(".")[0])
+    pending = [row[0] for row in _matrix_rows() if row[2].replace("*", "") == _STATES[-1]]
+
+    assert major < 1 or not pending, f"siguen pendientes en la versión {VERSION}: {pending}"
 
 
 def test_the_traceability_matrix_only_cites_tests_and_files_that_exist():

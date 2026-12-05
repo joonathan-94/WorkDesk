@@ -54,17 +54,18 @@ Esa evolución futura no debe introducir complejidad prematura en el MVP actual.
 ## Versión estable
 
 ```text
-v0.9.0 — Calidad visual, responsive y accesibilidad
+v1.0.0 — Estabilización y release del MVP
 ```
 
-La versión `v0.9.0` está:
+La versión `v1.0.0`, el MVP completo, está:
 
 - implementada;
-- testeada (5447 tests al cerrarla);
+- testeada (5570 tests al cerrarla);
 - documentada;
-- mergeada en `main` (PR #78 a #86).
+- comprobada en dos instalaciones limpias reales siguiendo el README;
+- mergeada en `main` (PR #87 a #96).
 
-Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups` y `v0.9.0` están etiquetadas.
+Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad` y `v1.0.0` están etiquetadas.
 
 ## Rama estable
 
@@ -77,10 +78,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v100-release-files
+chore/v100-closing
 ```
 
-Entrega 9 de `v1.0.0`: este resumen, la licencia, la política de seguridad y el número de versión (ver «`v1.0.0`, en curso»). Las ocho primeras entregas están integradas (PR #87 a #94). **Sin migraciones ni dependencias nuevas.** La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+Entrega 10 de `v1.0.0`, el cierre: la revisión de todo, la escala medida otra vez, la última instalación limpia con el README definitivo y RNF-077 y RNF-087 cerrados (ver «`v1.0.0`, entrega por entrega»). Las nueve primeras entregas están integradas (PR #87 a #95). **Sin migraciones ni dependencias nuevas.** La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -115,6 +116,7 @@ Cada versión se construyó en entregas pequeñas, con su rama, sus tests y su P
 | `v0.7.0` | Configuración administrable, base de conocimiento, avisos configurables y advertencia de duplicados | 10 | #56 a #65 | 4681 |
 | `v0.8.0` | Reportes con exportación, auditoría consultable con el registro de accesos, respaldos y restauración, retención y una conexión con la base sin esperas indefinidas | 12 | #66 a #77 | 5188 |
 | `v0.9.0` | Calidad visual: tokens y tema oscuro preparado, un tono por estado, contraste AA y teclado, responsive, rediseño con pestañas, archivos con vista previa y sugerencias de la base de conocimiento, y confirmaciones en un modal | 8 (+1) | #78 a #86 | 5447 |
+| `v1.0.0` | Estabilización y release del MVP: la matriz de trazabilidad de todo el MVP, permisos y seguridad revisados, cada migración probada de ida y vuelta, el log con petición y cuenta, dos instalaciones limpias reales, las capturas, el README con sus guías y la versión visible | 10 | #87 a #96 | 5570 |
 
 Decisiones de las fases que siguen vigentes (cada una con su detalle en `docs/19_referencia_tecnica.md`):
 
@@ -130,9 +132,9 @@ Decisiones de las fases que siguen vigentes (cada una con su detalle en `docs/19
 - **Nada de lo que llega del navegador llega crudo a una consulta** (`query_params.py`, `cleaning.py`, `security/request_checks.py`): un número que no cabe es un 404 o se ignora, y una petición con el carácter nulo se rechaza.
 - **Sin JavaScript ni estilos en línea:** cada script es un módulo y la política de contenido no admite `'unsafe-inline'`.
 
-## `v1.0.0`, en curso
+## `v1.0.0`, entrega por entrega
 
-La fase 10 no agrega funcionalidades grandes: estabiliza y publica el MVP. Va en diez entregas; el resumen técnico de cada una está en `docs/14` (sección 5) y su relato, en la misma `docs/14` (sección 2).
+La fase 10 no agregó funcionalidades grandes: estabilizó y publicó el MVP. Fueron diez entregas; el resumen técnico de cada una está en `docs/14` (sección 5) y su relato, en la misma `docs/14` (sección 2).
 
 | Entrega | Qué dejó | Pull Request |
 | --- | --- | --- |
@@ -144,18 +146,20 @@ La fase 10 no agrega funcionalidades grandes: estabiliza y publica el MVP. Va en
 | 6. Instalación limpia real | Un clon y una base nuevos siguiendo el README, y `scripts/check_main_flow.py` | #92 |
 | 7. Capturas | `scripts/capture_screenshots.py`, las 17 capturas y `workdesk-social-preview-v2.png` | #93 |
 | 8. README | El README nuevo, `docs/16` a `docs/18`, la licencia MIT y la prueba de enlaces rotos | #94 |
-| 9. Archivos del release | Este resumen (el detalle pasó a `docs/19` y a `docs/14`), `SECURITY.md` y la versión `1.0.0` (`src/workdesk/version.py`) en «Estado del sistema» | — |
-| 10. Cierre | Revisión de todo, la última instalación limpia con el README definitivo y la etiqueta `v1.0.0` | — |
+| 9. Archivos del release | Este resumen (el detalle pasó a `docs/19` y a `docs/14`), `SECURITY.md` y la versión `1.0.0` (`src/workdesk/version.py`) en «Estado del sistema» | #95 |
+| 10. Cierre | La revisión de todo, la escala medida otra vez con 20 000 tickets, la última instalación limpia con el README definitivo (con la suite completa dentro del clon), RNF-077 y RNF-087 cerrados, una prueba que impide filas pendientes en la matriz y la etiqueta `v1.0.0` | #96 |
 
 **`CLAUDE.md`, `AGENTS.md` y `.github/copilot-instructions.md`** son archivos de trabajo local: desde la entrega 8 están en `.gitignore` y no se publican.
 
 ## Próximo hito
 
 ```text
-v1.0.0 — Estabilización y release del MVP
+Después del MVP — sin fase planificada todavía
 ```
 
-La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (las nueve primeras, hechas: la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, las migraciones, los logs y las dependencias, el código y las pruebas, la instalación limpia real, las capturas, el README y los archivos del release; la lista completa está en `docs/12`, fase 10).
+`v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP: el tema oscuro (preparado desde `v0.9.0`), la evaluación de las actualizaciones en tiempo real (`docs/12`, sección 32) y las mejoras de `docs/13_evolucion_post_mvp.md`, por olas. Cada una empezará como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y planificar en entregas pequeñas.
+
+La fase 10 de `docs/12_roadmap.md` (sección 23) no agregó funcionalidades grandes. Corrigió, amplió las pruebas, revisó permisos, seguridad, migraciones y logs, comprobó una instalación limpia siguiendo el README, agregó capturas y publicó la versión. Su criterio de salida era que alguien que clonara el repositorio pudiera instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Fueron diez entregas (la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, las migraciones, los logs y las dependencias, el código y las pruebas, la instalación limpia real, las capturas, el README, los archivos del release y el cierre; la lista completa está en `docs/12`, fase 10).
 
 Lo que `v0.9.0` deja para después, con su destino, está en `docs/12_roadmap.md` (fase 9, «Cierre de la fase»): el tema oscuro (preparado, después del MVP), la vista previa de PDF, y las menciones, respuestas predefinidas y registro de horas (EVO-35 a EVO-37).
 
@@ -1095,7 +1099,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-5569 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5570 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
@@ -1503,15 +1507,14 @@ Nunca presentar como implementada una funcionalidad futura únicamente porque ap
 
 # 30. Fases completadas y siguiente fase
 
-`v0.1.0`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups` y `v0.9.0 — Calidad visual, responsive y accesibilidad` están completas. Lo que dejó cada una está en «Historial de versiones» y con detalle en `docs/14_historial_de_implementacion.md`; la siguiente fase es `v1.0.0 — Estabilización y release del MVP` (ver "Próximo hito").
+`v0.1.0`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups` y `v0.9.0 — Calidad visual, responsive y accesibilidad` y `v1.0.0 — Estabilización y release del MVP` están completas: el MVP está terminado. Lo que dejó cada una está en «Historial de versiones» y con detalle en `docs/14_historial_de_implementacion.md`; lo siguiente es la evolución posterior al MVP (ver "Próximo hito").
 
 ## Pendiente para la siguiente fase
 
-Nada de `v0.2.0` a `v0.9.0`. Lo que falta pertenece a las fases posteriores (lo que `v0.9.0` deja preparado o pendiente está en "Próximo hito"):
+Nada del MVP (`v0.2.0` a `v1.0.0`). Lo que falta pertenece a la evolución posterior (lo que el MVP deja preparado o pendiente está en "Próximo hito"):
 
 - las opciones de navegación y del hub de administración se añaden cuando existan sus pantallas (`navigation.py` y `admin/hub.py`);
 - las políticas de autorización adicionales se incorporan con cada módulo;
-- `v1.0.0`: estabilización sin funcionalidades grandes nuevas: corregir, revisar permisos y seguridad, una instalación limpia siguiendo el README, capturas y la publicación (`docs/12`, fase 10);
 - el tema oscuro queda preparado desde `v0.9.0`: todo color sale de un token, también los de Bootstrap, y un test lo comprueba en cada pantalla;
 - después del MVP: modo oscuro, evaluación de actualizaciones en tiempo real (`docs/12`, sección 32) y las mejoras evaluadas en `docs/13_evolucion_post_mvp.md` (autoservicio y calidad, automatización operativa, flujos ITSM, activos y un módulo secundario de gestión de proyectos y tareas, solo para el personal); ninguna interfiere con el MVP.
 

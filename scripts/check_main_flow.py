@@ -75,6 +75,9 @@ def main() -> int:
     parser.add_argument("--password", required=True, help="contraseña de las cuentas de demostración")
     args = parser.parse_args()
     base = args.base.rstrip("/")
+
+    if not base.startswith(("http://", "https://")):
+        parser.error("--base debe empezar por http:// o https://")
     started = time.perf_counter()
 
     health(base)
