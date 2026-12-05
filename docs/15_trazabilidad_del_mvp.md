@@ -11,7 +11,7 @@
 
 ## 1. Para qué sirve este documento
 
-`04_requisitos_funcionales.md`, `05_requisitos_no_funcionales.md`, `07_casos_de_uso.md` y `11_diseno_de_pantallas.md` dicen **qué se prometió**. Este documento dice, para cada uno de sus identificadores, **qué existe hoy**, **dónde** y **qué prueba lo defiende**. No describe cómo funciona cada cosa (para eso están `PROJECT_CONTEXT.md` y `14_historial_de_implementacion.md`): solo responde si está o no está y cómo se sabe.
+`04_requisitos_funcionales.md`, `05_requisitos_no_funcionales.md`, `07_casos_de_uso.md` y `11_diseno_de_pantallas.md` dicen **qué se prometió**. Este documento dice, para cada uno de sus identificadores, **qué existe hoy**, **dónde** y **qué prueba lo defiende**. No describe cómo funciona cada cosa (para eso están `19_referencia_tecnica.md` y `14_historial_de_implementacion.md`): solo responde si está o no está y cómo se sabe.
 
 Las fases 5 a 9 de `12_roadmap.md` ya traían una matriz de sus propios requisitos, hecha al cerrar cada una. Esta reúne **todo el MVP** en un solo lugar, con la misma forma, y se comprueba sola (ver la sección 8).
 

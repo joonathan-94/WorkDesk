@@ -1693,7 +1693,7 @@ Las pantallas principales se ven y comportan de forma consistente con `11_diseno
 **Semana:** 12  
 **Versión:** `v1.0.0`
 
-**Estado de ejecución:** en curso. Diez entregas planificadas; las ocho primeras, hechas.
+**Estado de ejecución:** en curso. Diez entregas planificadas; las nueve primeras, hechas.
 
 Esta fase no debe utilizarse para agregar grandes funcionalidades nuevas.
 
@@ -1744,7 +1744,7 @@ Cada una en su rama, con sus tests y su Pull Request, como en las fases anterior
 6. **Instalación limpia real** ✓: un clon nuevo, una base nueva y cada paso cronometrado; lo que falte o sobre en las instrucciones se corrige.
 7. **Capturas** ✓: `scripts/capture_screenshots.py` y 17 capturas en `docs/assets/screenshots/` (portada, 15 pantallas en un marco de navegador y tres de celular, 2,7 MB), con momentos de uso reales y revisadas una por una.
 8. **README** ✓: reescrito para quien llega por primera vez (de 1949 a unas 380 líneas): qué es y para quién, un ticket de principio a fin, la galería de capturas, cómo está hecho (piezas, arquitectura y modelo en diagramas, decisiones, seguridad, rendimiento medido, calidad y los errores reales encontrados), una instalación corta, los límites, el mapa de documentos, el autor y la licencia MIT. El resto pasó sin perder nada a tres documentos nuevos: `16_instalacion_y_operacion.md`, `17_calidad_y_pruebas.md` y `18_guia_de_uso.md`. Las pruebas de coherencia exigen ahora las variables, los comandos y las rutas en la guía de instalación, y una nueva impide enlaces rotos en el README y en las tres guías.
-9. **`PROJECT_CONTEXT.md` y archivos del release**: un estado actual resumido, la licencia, la política de seguridad y el número de versión visible para el Administrador.
+9. **`PROJECT_CONTEXT.md` y archivos del release** ✓: `PROJECT_CONTEXT.md` pasa de 361 KB a 58 KB con el estado actual. El detalle de cada módulo se movió sin reescribirlo a `19_referencia_tecnica.md` y el resumen técnico de cada entrega, al anexo de `14_historial_de_implementacion.md`; un script comprobó que ninguna línea se perdiera. Además: `SECURITY.md`, y la versión `1.0.0` en un solo lugar (`src/workdesk/version.py`), visible en «Estado del sistema», comprobada contra el README y ausente de `/health`. La licencia MIT llegó en la entrega 8.
 10. **Cierre de la fase**: revisión de todo, una última instalación limpia siguiendo el README definitivo y la etiqueta `v1.0.0`.
 
 ### Decisiones de la fase

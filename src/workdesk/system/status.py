@@ -27,6 +27,7 @@ from ..configuration import initial_value, value_of
 from ..extensions import db
 from ..formatting import format_size, local_datetime
 from ..logging_config import APP_LOG_FILE, SCHEDULER_LOG_FILE, log_directory
+from ..version import VERSION
 from .heartbeat import read_heartbeat
 from .migrations import (
     RevisionMatch,
@@ -89,6 +90,7 @@ def _application() -> Component:
         Health.BIEN,
         "Responde.",
         [
+            ("Versión", VERSION),
             ("Entorno", config["APP_ENV"]),
             ("Zona horaria", config["APP_TIMEZONE"]),
             ("Python", platform.python_version()),

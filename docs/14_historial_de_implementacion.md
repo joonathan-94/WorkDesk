@@ -170,6 +170,7 @@ La fase `v0.2.0` completó:
 - instalación limpia real (entrega 6): el README seguido paso a paso en un clon nuevo con una base nueva, el flujo principal recorrido en un navegador (`scripts/check_main_flow.py`), la suite completa dentro del clon y tres correcciones al README y a los comandos
 - código y pruebas (entrega 5): los tres módulos de tests más largos partidos por tema sin cambiar ninguna aserción, la carga de catálogos del seed reducida a piezas con nombre y `scripts/measure_scale.py`, que repite las mediciones de rendimiento con un comando
 - README (entrega 8): reescrito para quien llega por primera vez, con el resto repartido sin perder nada en tres documentos nuevos (instalación y operación, calidad y pruebas, y guía de uso), la licencia MIT y una prueba que impide enlaces rotos
+- archivos del release (entrega 9): `PROJECT_CONTEXT.md` reducido al estado actual (el detalle de cada módulo pasó a `19_referencia_tecnica.md` y el resumen de cada entrega al anexo de este archivo, sin perder una línea), `SECURITY.md` y la versión `1.0.0` visible para el Administrador
 
 ---
 
@@ -743,6 +744,16 @@ Se planificó en diez entregas (`docs/12`, fase 10) y no agrega funcionalidades 
   - **Un error mío al editar,** visto al revisar el resultado: al escribir `.venv\Scripts\activate.bat` desde un script en la terminal, la secuencia `\a` se convirtió en un carácter de control invisible en el README. Se corrigió y se comprobó que ningún archivo tocado tiene caracteres de control ni saltos de línea sueltos.
   - **Lo que queda abierto a propósito:** RNF-077 y RNF-087 siguen «Pendiente» hasta repetir la instalación limpia con este README en el cierre (entrega 10).
   - **Tests:** 5565 (cuatro más: la prueba de enlaces, una por documento).
+
+- **Entrega 9, archivos del release.** Sin migraciones ni dependencias nuevas.
+  - **`PROJECT_CONTEXT.md` había crecido a 361 KB.** Cada entrega le añadía su resumen y cada módulo su descripción completa, así que el «resumen del estado actual» ya no se podía leer de una vez. Antes de recortar se midió qué parte de cada sección estaba en otro documento: contando los identificadores entre comillas invertidas de cada una, entre un 30 % y un 60 % no aparecía en ningún otro lado. Borrar habría perdido información, así que la regla fue **mover sin reescribir**.
+  - **A dónde fue cada cosa.** La descripción de cada módulo (usuarios, catálogos, tickets, SLA, notificaciones, planificador, sesiones, contraseñas, navegación, respuestas JSON y el detalle de cada comando) pasó a un documento nuevo, `19_referencia_tecnica.md`, sin la numeración propia del contexto. El resumen técnico de cada entrega desde `v0.6.0` pasó al anexo de este archivo (sección 5). `PROJECT_CONTEXT.md` conserva el estado actual, las decisiones vigentes, la estructura, la configuración y las cuatro listas que vigilan las pruebas de coherencia (variables, comandos, rutas y migraciones), y gana un mapa de módulos y una tabla de las entregas de `v1.0.0`: de 361 KB a 58 KB. Se había estimado de 30 a 40 KB; esas cuatro listas suman unos 12 KB y quitarlas habría debilitado las pruebas.
+  - **Comprobado con un script, no a ojo.** Cada línea con texto del archivo original debe estar, idéntica, en el nuevo `PROJECT_CONTEXT.md`, en `docs/19` o en este archivo: solo faltan las once del «Propósito», que se reescribió a propósito. Los encabezados se detectan fuera de los bloques de código (la sección de comandos frecuentes tiene comentarios `#` dentro de bloques `bash` que, si no, se habrían tomado por encabezados).
+  - **Las referencias «ver …» que quedaron sin destino** (una sección que se fue a otro documento) se completaron con el documento donde está ahora; otro script comprueba que todas lleguen a un encabezado. Dos frases del resumen ya no eran ciertas y se corrigieron: «una acción, una pantalla (sin modales)», cuando desde `v0.9.0` el modal de confirmación es una mejora sobre la misma pantalla, y un aviso que remitía a «las secciones de este archivo».
+  - **`SECURITY.md`:** las versiones con soporte, cómo informar de un fallo en privado (la opción de la pestaña Security de GitHub, sin correo), qué datos ayudan, qué esperar y qué queda fuera de alcance (exponerlo a Internet, una configuración de desarrollo en un entorno real), con un enlace a los límites conocidos de `docs/10`.
+  - **La versión, en un solo lugar:** `src/workdesk/version.py` (`VERSION = "1.0.0"`). La muestra «Estado del sistema», solo para el Administrador, y la dice el README (`Versión 1.0.0`). **No está en `/health`**, que es público: la versión exacta solo le sirve a quien busca un fallo conocido de ella. `tests/test_version.py` comprueba que es semántica, que el README dice la misma, que el Administrador la ve y que `/health` no la nombra. Las tres mutaciones (quitarla de la pantalla, cambiar la del README y añadirla a `/health`) se detectan.
+  - **Un susto al empezar.** Al volver a `main` tras el merge de la entrega 8, Git borró del disco `CLAUDE.md`, `AGENTS.md` y `.github/copilot-instructions.md`: el merge los registra como eliminados y Git aplica esa eliminación también a la copia local. Se restauraron desde el commit anterior; están en `.gitignore`, así que no vuelven al repositorio.
+  - **Tests:** 5569 (cuatro más, los de la versión).
 
 ---
 
@@ -1348,3 +1359,746 @@ Estado tras la entrega RBAC base:
 ```
 
 Los 12 tests nuevos (`tests/test_authorization.py`) cubren: anónimo redirigido al login, 403 para Solicitante, Técnico y Supervisor en `/admin`, acceso del Administrador, pérdida de acceso al desactivar al Administrador, políticas `can_manage_users` y `can_view_audit` por rol y comportamiento ante usuario anónimo.
+
+---
+
+# 5. Anexo: resumen técnico de cada entrega, de `v0.6.0` a `v1.0.0`
+
+El resumen que `PROJECT_CONTEXT.md` llevaba de cada entrega desde `v0.6.0`, con sus cifras, mediciones y decisiones, movido aquí sin reescribirlo cuando aquel archivo pasó a ser un resumen del estado actual (`v1.0.0`, entrega 9). Completa el relato de las secciones anteriores; cómo funciona hoy cada pieza está en `19_referencia_tecnica.md`.
+
+### Revisión de lo construido (entrega 1 de `v0.6.0`)
+
+Primera entrega de la fase: revisar todo lo hecho hasta `v0.5.0` antes de construir encima. Se midió antes de cambiar y se actuó donde la medida lo justificaba. **Sin migraciones y sin cambios de comportamiento** salvo los dos que se indican (cabeceras y forma de los errores JSON). El mapa de rutas (88 líneas) es idéntico antes y después.
+
+- **El seed de tickets pasó a un paquete** (`seeds/demo_tickets/`: `common`, `validation`, `catalogs`, `dates` y `loader`; la API pública no cambió: `seed_demo_tickets`, `validate_demo_tickets`, `DemoTicketsError`). Las seis únicas funciones de todo `src` por encima de complejidad 12 vivían ahí (`_refresh` 52, `_check_adjustment` 29, `_write_new_dates` 24, `_apply_adjustment` 19, `_check_state_steps` 17 y `validate_demo_tickets` 13) y se descompusieron en piezas con nombre. La carga y el refresco de fechas comparten ahora la misma idea (cada fila «sigue» al evento del historial que la originó) en lugar de dos cadenas de condiciones. Los 259 tests del área del seed pasaron sin tocarlos, incluidos los que comprueban que refrescar equivale a cargar de nuevo.
+- **`tickets/queries.py`** recoge desde `tickets/service.py` la visibilidad (`visible_tickets_condition`), las condiciones del listado (`listing_conditions`, antes privada), `list_tickets`, `count_tickets_by_tab` y `TicketFilters`. `service.py` queda con la creación, el historial y los ayudantes (de 670 a 402 líneas). Es la pieza que reutilizarán los dashboards, la carga de trabajo y la reasignación.
+- **Una forma de error JSON** (`responses.py`) y **cabeceras de seguridad en todas las respuestas** (`security/headers.py`): ver "Respuestas JSON y cabeceras de seguridad". Dos aserciones que fijaban la forma antigua del error (`test_session_limits.py` y `test_ticket_edit_lock.py`) se actualizaron a propósito.
+- **`ruff.toml`** conserva las reglas por defecto y añade un límite de complejidad (12, 12 ramas y 50 sentencias) para `src/workdesk`: hoy no hay ninguna función por encima. Se comprobó que el guardián salta con una función de prueba de complejidad 15.
+- **Tests:** `test_seed_demo_tickets.py` (3417 líneas) se partió por tema en seis módulos (`data`, `load`, `dates`, `steps`, `people` y `lifecycle`) con sus ayudantes en `tests/seed_helpers.py`; las copias idénticas de `login`, `text`, `audit_entries` y `_run_in_threads` pasaron a `tests/ticket_helpers.py`; `test_pages_smoke` cubre ahora también las pantallas de categorías, prioridades, ubicaciones y motivos de espera y el detalle de cada grupo, usuario y política de SLA, con su presupuesto de consultas; y `test_security_headers.py` (9 tests) vigila las cabeceras y la forma de los errores JSON.
+- **Pequeños arreglos** que señaló la auditoría con reglas de Ruff adicionales: cuatro comprensiones innecesarias, un `return` implícito al final de `add_business_seconds` (ahora falla con un mensaje si algún día se llegara a él) y el bloque duplicado de `/health`.
+- **Medido y dejado como está:** 3975 tests en 4 min 51 s con `-n 6` (3965 en 4 min 53 s antes). Los más largos son de infraestructura (las dos pruebas de migraciones, 34 s y 23 s, y las 1064 pantallas de acción, 26 s) y 27 de los 40 más lentos son del seed, porque cada uno ejecuta la carga real (de 4 a 14 s): es el coste de probar la carga y no de un fixture mal montado, y solo seis tests la ejecutan dos veces. Los 800 tests del umbral de SLA ya eran unitarios (sin base de datos). Los fixtures con el mismo nombre no eran copias: `login` tiene cuatro variantes distintas, así que solo se consolidó lo idéntico (comparado por AST).
+
+### Cierre de `v0.6.0`
+
+La entrega 10 revisó toda la fase antes de darla por terminada. Se midió primero y se actuó donde la medida o la comprobación de los requisitos lo justificaba. **Sin migraciones.**
+
+- **Dos huecos que la matriz de trazabilidad destapó** (RF-036, RF-094 y RF-095 contra lo construido): la carga de trabajo calculaba los tickets *resueltos* de cada técnico pero no los mostraba (ahora es una columna con enlace), el dashboard del Técnico no mostraba sus tickets *en progreso* ni *en espera* (ahora «Mi trabajo» los trae, con los vencidos y próximos a vencer), y el dashboard del Supervisor no tenía los *tickets por prioridad* (ahora hay un bloque con enlace a cada listado). Los tres cumplen la regla de la fase: la cifra es el total de su listado.
+- **Un error real en la reasignación masiva:** un usuario que dejó de ser Técnico (cambio de rol) conserva sus tickets, aparecía en la pantalla de origen y el servicio lo rechazaba con «el técnico de origen no existe». RN-104 y RN-137 piden que su trabajo pueda redistribuirse: el origen ahora es cualquier usuario que aún tenga tickets asignados (hay un test).
+- **Escala (RNF-001):** con unos 20 000 tickets y 66 000 eventos (copiando los de demostración en una base de pruebas), el dashboard del personal tarda unos 350 ms, la carga de trabajo 260 ms, la pantalla de reasignación 270 a 360 ms, el listado entre 35 y 190 ms según el filtro y el dashboard del Solicitante 45 ms, todo bajo los 2 segundos de RNF-001 y con un número de consultas que no crece con los datos. El resumen de la carga de trabajo se calculaba con un recorrido completo del SLA que repetía el de los grupos: ahora se obtiene sumando las filas de los grupos y la pantalla pasó de 610 a 260 ms (un campo calculado y nunca mostrado, `unassigned_at_risk`, se eliminó y los contadores de técnicos con carga alta pasaron a verse).
+- **Reasignar 500 tickets de una vez** (el máximo que muestra la pantalla) tarda unos 3,2 s y 16 consultas por ticket: es una operación rara y por ticket a propósito (savepoint, bloqueo, historial y avisos), así que se deja como está.
+- **Pequeñas limpiezas:** el servicio de reasignación usa las funciones `add_assignment` y `close_assignment` de la asignación (antes privadas), la validación de la petición salió de `reassign_tickets` y las condiciones de fecha del listado salieron de `listing_conditions`; ninguna de las dos pasa ya de la complejidad 10 (el límite del proyecto es 12).
+- **Interacciones comprobadas:** las pantallas nuevas son `no-store` (hay tests), ninguna pasa por la campana ni por la renovación de la sesión, un Solicitante recibe 403 en `/workload` y en `/reassign` también en los POST, y la reasignación bloquea primero el ticket y en orden de id (un test con dos hilos en órdenes contrarios falla si se quita ese orden).
+
+Lo que `v0.6.0` deja pendiente, con su destino, está en `docs/12_roadmap.md` (fase 6, «Cierre de la fase»).
+
+### Revisión previa a `v0.7.0` (entrega 1 de `v0.7.0`)
+
+Primera entrega de la fase: auditar lo construido antes de construir encima. Se midió y se leyó el código de las fases anteriores buscando lo que se hubiera arrastrado; se corrigió lo que la medición o la lectura justificaba. **Sin migraciones.** Cambian dos comportamientos del login y la validación de la configuración (ver abajo); todo lo demás es interno.
+
+- **El login ya no delata qué usuarios existen por el tiempo de respuesta.** Un usuario inexistente, inactivo o bloqueado recibía el error sin calcular ningún hash, y uno que existe con la contraseña equivocada pagaba Argon2id (decenas de milisegundos): el mensaje era idéntico pero el tiempo no. Ahora esos tres caminos gastan una verificación de relleno (`security/passwords.py`, `spend_verification_time`, con un hash válido calculado una sola vez). Un test comprueba la causa y no el cronómetro, que sería frágil.
+- **El inicio de sesión vacía la sesión anterior** (`session.clear()` antes de `login_user`): lo que hubiera en la cookie antes de autenticarse ya no sobrevive. El reloj de la sesión se escribe después, así que los límites de sesión siguen funcionando.
+- **Una consulta menos en cada pantalla.** Medido: una pantalla completa costaba tres consultas antes de hacer su trabajo (usuario, **rol** y contador de la campana) porque `User.rol` se cargaba aparte, de forma perezosa. `load_user` trae ahora el usuario con su rol en una sola consulta (`joinedload`, solo ahí y no en el modelo: un `joinedload` global habría cambiado las consultas que bloquean filas de usuarios, como la comprobación del último Administrador). Una pantalla mínima cuesta 2 consultas y la consulta de la campana, que cada pestaña repite cada 30 segundos, también 2. `tests/test_request_cost.py` fija las cifras exactas y es el contador con el que se medirá el coste de leer la configuración desde la base de datos.
+- **Una sola definición de cada parámetro numérico** (`src/workdesk/settings.py`). Antes, el nombre, el valor por defecto y el rango de cada parámetro estaban repartidos entre `config.py` y seis funciones de validación de `create_app`. Ahora cada uno es un `IntSetting` (variable de entorno, clave futura de la tabla `configuracion`, valor por defecto y rango), `Config` los lee de ahí y `validate_settings` los valida **todos a la vez** (antes se paraba en el primer error). Los 14 parámetros y sus claves están en `docs/09` (sección 26.1), con una prueba que exige que cada clave figure allí. Cambio de comportamiento: ahora también se rechazan valores sin sentido de `LOGIN_MAX_FAILED_ATTEMPTS` y `LOGIN_LOCK_MINUTES` (menores que 1), que antes pasaban sin validar, y una variable de entorno que no es un número dice cuál es en lugar de fallar con un `ValueError` al importar.
+- **El planificador limpia los restos de subidas cortadas.** Si el proceso moría a mitad de una subida, su archivo temporal quedaba en `uploads/_tmp` para siempre. Cada pasada borra los de más de una hora (`tickets/storage.py`, `remove_stale_temp_files`); un fallo del disco se registra y no detiene las demás tareas.
+- **Documentación desfasada:** los textos que decían «76 tickets de demostración» (son 108) y los nombres de las claves de configuración de `docs/09` (`reapertura.periodo_horas` y `cierre.validacion_horas` no coincidían con el código, que usa días y horas corridas).
+- **Medido y dejado como está:** las 53 claves foráneas sin índice son casi todas columnas «quién lo hizo» sobre `usuarios`, que nunca se borra, e indexarlas solo encarecería las escrituras. La única que se consulta es `historial_ticket.actor_usuario_id` («resueltos por mí» del Técnico): con 250 000 eventos en una tabla temporal tarda 12 ms con el índice de fecha que ya existe y 1,3 ms con uno por actor, así que no se justifica pagar ese índice en cada escritura del historial. Ninguna función supera la complejidad 12 y no hay código muerto ni `TODO`, por lo que no se modularizó nada por tamaño. Los seis `except Exception` limpian y vuelven a lanzar la excepción o la registran.
+- **Tests:** 59 nuevos (4175 → 4234): `test_login_hardening` (6), `test_request_cost` (9), `test_settings` (40) y cuatro del barrido de temporales en `test_scheduler`. Cada guardián se probó con mutaciones (quitar la verificación de relleno en cada camino, el `session.clear()`, el `joinedload`, un parámetro del registro, la comprobación del latido y el barrido): las ocho hacen fallar al menos un test.
+
+### Configuración administrable (entrega 2 de `v0.7.0`)
+
+La tabla `configuracion` (docs/09, 26.1) y el servicio que lee y cambia los 14 parámetros numéricos de `settings.py`. **Incluye una migración** (`create_configuration_table`). Las pantallas llegaron en la entrega 3.
+
+- **Qué valor rige.** Una fila de `configuracion` es un valor elegido por el Administrador y **sin fila rige el valor inicial** (la variable de entorno o el valor por defecto de `settings.py`, que se llena en `app.config` al iniciar). Así la aplicación arranca sin cargar nada, no hay que ejecutar ningún seed y «volver al valor inicial» es borrar la fila. No hay campo `activo` (docs/09): lo vigente es el valor actual y el historial está en la auditoría. Las definiciones (claves, rangos y valores por defecto) siguen en `settings.py`: una fila con una clave que el código no conoce se ignora, y un valor guardado que ya no es válido (alguien tocó la tabla a mano) se descarta con un aviso en el log, para que un dato corrupto no tumbe cada pantalla.
+- **Lectura** (`src/workdesk/configuration.py`, `value_of(settings.X)`). La primera lectura de una petición trae toda la tabla en **una consulta** y la guarda en `g`; las demás no cuestan nada. **No hay caché entre peticiones**, a propósito: el planificador es otro proceso y una caché dentro del servidor web no vería un cambio del Administrador (ni al revés). El planificador descarta lo leído al empezar cada pasada. Un test (`test_no_module_reads_a_setting_from_app_config_directly`) impide que algún módulo vuelva a leer estos parámetros de `app.config`: así un valor guardado nunca se ignora en un rincón.
+- **Cambios** (`save_setting`, `reset_setting`; sin commit). Exigen ser Administrador (`can_manage_settings`, `PermissionError`), validan con las mismas reglas que al iniciar (`settings_problems`, también la que relaciona el latido con la duración del bloqueo de edición, calculada con los valores **vigentes** y no con los iniciales), auditan (`CONFIGURACION_MODIFICADA` y `CONFIGURACION_RESTABLECIDA`; la clave va en `detalle` y los valores bajo `valor`, porque la auditoría rechaza claves como `password`) y no hacen nada, ni auditan, si el valor ya era el vigente. Restablecer también se valida: volver la duración a su valor inicial puede dejar el latido por encima. **Se serializan con un bloqueo consultivo de PostgreSQL** (`pg_advisory_xact_lock`): dos Administradores que cambian a la vez la duración y el latido podrían, cada uno por su lado, dejar una combinación inválida que ninguna validación vería por separado (hay un test con dos hilos). El mismo valor nuevo desde dos sitios a la vez deja una fila y una auditoría.
+- **El tope de subida sigue a la configuración.** Flask fija `MAX_CONTENT_LENGTH` al iniciar, así que bajar el tamaño máximo de un archivo no habría surtido efecto sobre el cuerpo de la petición (de 10 MB a 2 MB seguían entrando cuerpos de 51 MB). Un `before_request` registrado **antes de la protección CSRF** (que lee el formulario y con él todo el cuerpo) pone a las peticiones `multipart` el tope del valor vigente (`upload_request_limit`). Una petición normal conserva el tope general y no consulta nada. Esto obligó a cambiar un test que fijaba el tope con `MAX_CONTENT_LENGTH`: ahora lo fija con `UPLOAD_MAX_BYTES`, que es de donde sale.
+- **Coste medido.** Cada petición autenticada comprueba los límites de sesión, así que lee la tabla: **tres consultas** por pantalla mínima (usuario con su rol, configuración y contador de la campana; eran dos) y tres en la consulta de la campana (`test_request_cost`). Es una consulta sobre una tabla de unas pocas filas.
+- **Interacción hallada al integrar:** `security/authorization.py` no depende de los modelos y ahora necesita leer la configuración, y `settings.py` importaba `security` para los límites de la contraseña: un ciclo de importación. Se resolvió dejando esos dos límites (8 y 128) definidos en `settings.py`, que no depende de nada, y reexportados por `security.password_policy`.
+- **Tests:** 54 nuevos (4234 → 4288), la mayoría de `tests/test_configuration.py`.
+
+### Pantallas de configuración e interruptores (entrega 3 de `v0.7.0`)
+
+El Administrador cambia desde la web los parámetros de la entrega 2 y apaga o enciende el SLA y el cierre automático. **Sin migraciones.**
+
+- **Cinco pantallas** en `/admin/settings/<grupo>`, enlazadas desde el hub: *Seguridad y sesión* (intentos fallidos, bloqueo, longitud mínima de contraseña, inactividad y duración de la sesión), *Cierre y reapertura* (activación y plazo del cierre automático, plazo de reapertura), *Archivos* (tamaño en KB y cantidad por ticket; los tipos permitidos se muestran y no se pueden cambiar), *Comentarios y edición* (ventana de edición y bloqueo) y *Carga y planificador*. Los textos viven en `admin/settings_screens.py` (solo presentación) y las reglas en `configuration.py`.
+- **Una pantalla guarda todos sus campos a la vez** (`save_settings`): se validan juntos, así que la duración y el latido del bloqueo se pueden cambiar en cualquier combinación válida, y solo se escribe y audita lo que cambió. Cada valor propio se marca «Valor propio», muestra el inicial y tiene «Restablecer».
+- **Conflicto.** La pantalla envía la huella de lo que vio (`state_token`); si otra persona cambió alguno de sus valores, no se guarda nada y se avisa.
+- **Errores junto al campo**, con el rango en las unidades de la pantalla; los mensajes que relacionan dos parámetros usan sus nombres visibles. Un tope de bytes que no es múltiplo de 1 KB (definido por entorno) se muestra redondeado y **no se reescribe** si no se toca.
+- **Máximos para todos los números** (`settings.py`): con valores editables, un plazo desmesurado (10^15 días) habría hecho fallar el cálculo de fechas de cada pantalla. Cambio de comportamiento: una variable de entorno por encima del máximo ahora impide arrancar.
+- **Interruptor del SLA** (`SLA_ENABLED`, `/admin/sla/activate` y `/deactivate`, con confirmación y motivo). Apagado **no muestra ni avisa nada**: insignias, columna y filtro del listado, orden «SLA más urgente», tarjeta del detalle, advertencia al bajar la prioridad, tarjetas y columnas de los dashboards y de la carga de trabajo, y avisos y registro de incumplimiento del planificador. **Sigue calculando** los períodos, así que al encenderlo no hay nada que reconstruir; lo que siga pendiente (también lo vencido mientras tanto) se avisa en la pasada siguiente.
+- **Cierre automático** (`AUTO_CLOSE_ENABLED`, RF-053): apagado, el planificador no cierra nada.
+- **El planificador en marcha toma la frecuencia nueva sin reiniciarse** (se lee antes de cada espera; si la base no responde usa la inicial). `--interval` sigue mandando.
+- **Fallo hallado y corregido antes de cerrar:** al pulsar Enter en un campo, el navegador usaba el primer botón de envío, que era un «Restablecer». Hay un botón «Guardar» oculto en primer lugar y un test.
+- **Tests:** 94 nuevos o ampliados (4288 → 4382): `test_settings_screens`, `test_sla_switch` y ampliaciones de `test_configuration` y `test_settings`; las pantallas nuevas entraron en `test_pages_smoke`.
+
+### Configuración de notificaciones (entrega 4 de `v0.7.0`)
+
+El Administrador elige qué avisos internos se envían y a quién (RF-087, RF-121, RN-97 y RN-172; UI-024). **Sin migraciones.**
+
+- **Un catálogo, no un motor de reglas** (`notifications/preferences.py`, `RULES`). Cada aviso que WorkDesk sabe enviar es una pareja *evento → destinatarios* (solicitantes, técnicos asignados o supervisores): 21 parejas. El Administrador **solo puede apagarlas o volver a encenderlas**: no puede crear ninguna, así que nunca puede hacer llegar algo interno a un Solicitante (un test comprueba que ninguna pareja de un Solicitante corresponde a una nota interna, una reasignación o el SLA).
+- **Dos son obligatorias y no se apagan:** la revisión de una solución resuelta para los solicitantes (RN-95) y la reapertura para los técnicos (RN-96). Se ignoran aunque alguien las escriba a mano en la tabla.
+- **Un único camino de envío.** `notifications/events.py` envía todo con `_send(audiencia, evento, ...)`, que consulta el catálogo; pedir una pareja no declarada es un error de programación (`ValueError`). Un test impide llamar a `notify_many` fuera de ahí, y otro que un cambio de estado avise algo que no esté en el catálogo.
+- **Se guarda solo lo apagado**, como una lista JSON en `configuracion` (`notificaciones.desactivadas`), con la nueva `save_document` (los mismos permisos, bloqueo, auditoría y conflictos que los parámetros). Con todo encendido no hay fila; un valor corrupto se descarta con un aviso y se envía todo.
+- **Aviso de SLA próximo a vencer:** los Supervisores lo reciben solo de un ticket sin técnico; apagar el de los técnicos no lo desvía a ellos. Apagar un aviso de SLA no cambia lo que el planificador registra: el incumplimiento queda en el historial, y el aviso no se reenvía si se vuelve a encender.
+- **Pantalla** `/admin/notifications` (tarjeta *Notificaciones* del hub): una tabla evento × destinatario con la explicación de cada casilla, las obligatorias marcadas y deshabilitadas, motivo opcional y aviso de conflicto.
+- **Tests:** 34 nuevos (4382 → 4416), en `tests/test_notification_settings.py`; la pantalla entró en `test_pages_smoke`.
+
+### Base de conocimiento: modelo y búsqueda (entrega 5 de `v0.7.0`)
+
+Reglas completas en `docs/06` (RN-173) y `docs/09` (23). **Incluye una migración** (`create_knowledge_base_tables`). Las pantallas son de la entrega 6.
+
+- **Modelo** (`models/article.py`): `Article` (`articulos_conocimiento`) y `TicketArticle` (`tickets_articulos_conocimiento`, un mismo par ticket-artículo una sola vez; las pantallas del vínculo son de la entrega 7). Respecto de docs/09 se añaden `categoria_id` (se **reutiliza el catálogo de categorías de los tickets**, no hay un catálogo aparte), `destacado`, `version` y la columna generada `vector_busqueda`. La base de datos impide un publicado sin fecha, un destacado sin publicar o inactivo, una desactivación incoherente y textos vacíos.
+- **Quién ve qué** (`security/authorization.py` y `knowledge/queries.py`): el Solicitante, los publicados y públicos; el Técnico, los publicados y sus propios borradores; el Supervisor, todos los activos; el Administrador, todos. `visible_articles_condition` es el equivalente SQL de `can_view_article` y un test comprueba que coinciden para los cuatro roles, el autor ajeno, el usuario inactivo y el anónimo con 16 tipos de artículo. La búsqueda y los listados de lectura ofrecen solo lo publicado y activo.
+- **Quién escribe** (`knowledge/service.py`, sin commit, y cada operación comprueba el permiso): el personal crea borradores; el Técnico edita solo los suyos mientras sean borradores; el Supervisor y el Administrador editan cualquiera, publican, retiran de publicación y destacan; solo el Administrador desactiva y reactiva (no hay borrado). Todo cambio es un `UPDATE` condicionado a la versión: si otra persona lo cambió, `ArticleConflictError` y nada se pisa (hay un test con dos hilos). Cada operación se audita (siete acciones `ARTICULO_*`); **el contenido no se copia en la auditoría**, solo que cambió.
+- **Búsqueda en español** (`search.py`, compartida con la futura advertencia de tickets parecidos). PostgreSQL entiende el español («impresoras» encuentra «impresora») pero no perdona las tildes: «configuración» se indexa como `configur` y quien escribe «configuracion» no la encontraría. Por eso se indexa y se consulta con el diccionario español y además con las palabras sin tildes (`translate`), sin instalar ninguna extensión (`unaccent` habría exigido permisos y no sirve en una columna generada). El título pesa más que el contenido, `websearch_to_tsquery` admite cualquier texto y todas las palabras deben aparecer.
+- **Medido** con 20 000 artículos en una tabla temporal: una palabra poco frecuente usa el índice GIN y tarda 0,1 ms; dos palabras presentes en casi todos recorren la tabla (la decisión correcta del planificador) y tardan 33 ms.
+- **El contenido es texto plano** (los saltos de línea se conservan y el HTML se escapa al mostrarlo): sin Markdown ni dependencias nuevas.
+- **Tests:** 68 nuevos (4416 → 4484), en `tests/test_knowledge_model.py` (área `knowledge`).
+
+### Base de conocimiento: pantallas (entrega 6 de `v0.7.0`)
+
+Blueprint `knowledge` (`/knowledge`): `knowledge/routes.py` (lectura) y `editor_routes.py` (gestión). Diseño en `docs/11` (UI-009 a UI-011). **Sin migraciones.**
+
+- **Portada** (`GET /knowledge`, los cuatro roles, entrada «Base de conocimiento» del menú): búsqueda, categorías con artículos y su número, destacados y recientes, y un acceso a «Crear ticket». Con búsqueda o categoría muestra los resultados paginados (20); una categoría sin artículos legibles se ignora.
+- **Detalle** (`/knowledge/<id>`): columna de lectura de ancho controlado, el texto escapado que conserva los saltos de línea, artículos relacionados de la misma categoría y los botones que la persona puede usar. **El Solicitante no ve nada editorial** (autor, estado, destacado ni botones). Un artículo que no se puede leer responde 404 como uno inexistente.
+- **Gestión** (`/knowledge/manage`, personal): los artículos que cada quien puede ver, por estado (Todos, Borradores, Publicados y, para el Administrador, Desactivados), con acceso a editar.
+- **Editor** (`/knowledge/new` y `/<id>/edit`): título, categoría, visibilidad y contenido con contador. Quien puede publicar tiene además «Publicar» / «Guardar y publicar»; añadir ese botón a mano sin permiso responde 403. Los errores salen junto a cada campo y no se pierde lo escrito; una categoría desactivada sigue elegible en el artículo que la tiene.
+- **Conflicto sin perder trabajo:** si otra persona cambió el artículo, no se guarda nada, **el texto escrito se conserva** (puede ser largo) con la versión antigua, así que reenviar tampoco pisa el cambio, y se ofrece abrir la versión actual.
+- **Acciones editoriales** (`/knowledge/<id>/actions/<accion>`: publicar, retirar de publicación, destacar, quitar destacado, desactivar y reactivar): cada una con su confirmación y motivo opcional (destacar no lo pide), la versión en el formulario y un aviso si ya no corresponde al estado. Solo el POST cambia algo.
+- **Número fijo de consultas** en la portada, la búsqueda y la gestión, con 1 o 14 artículos (hay un test).
+- **Tests:** 59 nuevos (4484 → 4543), la mayoría de `tests/test_knowledge_screens.py`; las pantallas entraron en `test_pages_smoke` y en el menú de `test_layout`.
+
+### Conocimiento en los tickets y posibles duplicados (entrega 7 de `v0.7.0`)
+
+RF-104, RF-105 y RF-061. Reglas completas en `docs/06` (RN-174 y RN-175). **Sin migraciones.**
+
+- **Vínculos** (`tickets/knowledge_links.py`, sin commit). El personal vincula a un ticket cualquier artículo **activo que pueda leer**, una sola vez (índice único con savepoint), y lo desvincula con confirmación. **También en un ticket cerrado**: no cambia el ticket (ni versión ni «Actualizado») y es cuando una resolución suele convertirse en conocimiento. Cada cambio deja un evento **interno** (`ARTICULO_VINCULADO` y `ARTICULO_DESVINCULADO`). Pantalla `/tickets/<n>/knowledge` (buscar publicados y vincular); el detalle tiene la tarjeta «Base de conocimiento».
+- **Cada persona recibe solo lo que puede leer:** la lista sale de una consulta con la visibilidad de artículos, así que un Solicitante ve en su ticket los publicados y públicos y nada más (sin tarjeta si no hay ninguno).
+- **Artículo desde la resolución** (`/knowledge/new?ticket=<n>`, desde la resolución del detalle o la pantalla del ticket): propone el título, la categoría y la resolución, **no la descripción** (puede tener datos personales), avisa de revisarlo y al guardar crea el borrador y lo vincula como `ORIGEN_RESOLUCION` en la misma transacción. Sin resolución escrita o sin acceso al ticket responde 404.
+- **Posibles duplicados** (`tickets/similar.py`). Al enviar el formulario de creación, si hay tickets **abiertos y recientes** de la misma categoría (o sin clasificar) cuyo título comparte palabras, se muestran antes de crear, con «Crear de todos modos». **Nunca impide crear**, funciona sin JavaScript y **solo enseña tickets que la persona ya puede ver**. La confirmación vale para ese título y categoría: si cambian, se vuelve a comprobar. Configurable en «Creación de tickets» (`DUPLICATE_WINDOW_DAYS`, 30, 0 la desactiva; `DUPLICATE_MIN_WORDS`, 2).
+- **Medido antes de decidir:** comparando contra 20 000 tickets abiertos recientes, calcular el vector de cada título una vez por palabra tardaba 1,3 s; calculándolo una sola vez (`MATERIALIZED`) baja a 0,5 s. Un índice no mejoró en esa prueba y habría pedido una migración, así que no se creó (con volúmenes realistas, cientos o pocos miles, son decenas de milisegundos).
+- **Un ciclo de importación** entre el editor de artículos y los vínculos se resolvió importando el servicio dentro de la función que lo usa.
+- **Tests:** 61 nuevos (4543 → 4604): `test_ticket_knowledge` y `test_duplicate_warning`, entre otros.
+
+### Adjuntos al crear y liberación de bloqueos (entrega 8 de `v0.7.0`)
+
+Los dos pendientes que arrastraba la planificación. **Con una migración** (`add_lock_revoker_to_ticket_edit_locks`). Reglas en `docs/06` (RN-160 y RN-176).
+
+- **Adjuntos en «Crear ticket»** (`tickets/routes/creation.py`): el formulario es `multipart` y admite hasta 5 archivos con los mismos tipos, tamaño y máximo por ticket de siempre (se muestran bajo el campo, con los valores vigentes). Se guardan **en la misma transacción que el ticket**: si un archivo no es válido o algo falla al confirmar, no se crea nada ni queda ningún archivo en disco. Un navegador no conserva los archivos al volver a mostrar la página (error o advertencia de duplicados): se avisa que hay que elegirlos otra vez.
+- **Liberar un bloqueo de edición** (`GET, POST /tickets/<n>/lock/revoke`, solo Supervisor y Administrador, `can_revoke_edit_lock`): enlace «Liberar bloqueo» en el aviso del detalle y en la pantalla de «otra persona está editando», con confirmación, motivo opcional y auditoría (`BLOQUEO_EDICION_LIBERADO`).
+- **Por qué hizo falta una migración:** el latido de la pantalla de edición *adquiría* el bloqueo (renovar y adquirir eran la misma operación), así que la persona desalojada lo habría recuperado a los 45 segundos. La columna `liberado_por_usuario_id` (con un `CHECK` de que solo un bloqueo liberado la tiene) permite que el latido responda `409 lock_revoked` y la pantalla avise y desactive el guardado. Volver a abrir la pantalla adquiere uno nuevo, y una liberación normal (salir y volver) sigue renovando.
+- **No destruye trabajo:** si la persona desalojada envía su formulario sin JavaScript y nadie cambió el ticket, se guarda; la barrera de integridad sigue siendo la versión.
+- **Tests:** 38 nuevos (4604 → 4642): `test_ticket_create_uploads` y `test_ticket_lock_revoke`.
+
+### Cierre de `v0.7.0`
+
+La entrega 10 revisó toda la fase. La 9 ya había ordenado el código sin cambiar el comportamiento (parciales del detalle y del listado, `sla/` partido en escritura, lectura y reconstrucción, el historial de los cambios de estado en `lifecycle_history.py`, lo copiado reunido en `cleaning.py`, `query_params.py` y `status_filter.py`, y cuatro protecciones nuevas). **Sin migraciones.**
+
+- **Ubicación obligatoria (RF-019, RN-177),** el único requisito de la fase que la matriz encontró sin hacer. `LOCATION_REQUIRED` (falso por defecto) es un interruptor de la pantalla **Creación de tickets** (`/admin/settings/creacion`, que reúne también los posibles duplicados). Solo rige mientras haya alguna ubicación activa (`tickets/service.py`, `location_required`) y no es retroactiva: un ticket sin ubicación se sigue editando sin ella, pero a uno que la tiene no se le puede quitar. Lo comprueban el servicio de creación, el de edición y el formulario. `seed-demo-tickets` se detiene antes de cargar nada si está activa, porque la demostración tiene tickets sin ubicación.
+- **Tamaño de los archivos:** había tres formas de escribirlo y una mostraba «0 MB» por debajo de 1 MB. Ahora es una sola, `format_size` (`formatting.py`, filtro `filesize`): megabytes con un decimal hacia abajo y kilobytes hacia arriba.
+- **`sla-status`** dice «SLA: apagado» con el interruptor apagado (antes, «sin política»).
+- **Salida de los comandos en Windows:** `sla-status` y el aviso de transiciones de `seed-demo-tickets` fallaban al redirigir su salida, por un `→` que la consola de Windows no sabe escribir. Un test exige que todo texto de `cli/`, `seeds/` y `scheduler.py` se pueda escribir en cp1252.
+- **El editor de artículos muestra el estado editorial** (UI-011) y **los dos selectores del detalle de un grupo tienen su propio `id`** (la etiqueta del segundo nombraba al primero).
+- **Escala:** con unos 20 000 tickets, 5000 artículos y 24 000 avisos, todas las pantallas responden en menos de medio segundo (la más lenta, el aviso de duplicados del personal, unos 410 ms) y con un número de consultas que no crece con los datos. Se recorrieron 162 pantallas con los cuatro roles sin un solo error del servidor.
+- **Tests:** 24 nuevos (4657 → 4681), con sus mutaciones. Se escribieron en un módulo del cierre que la entrega 1 de `v0.8.0` repartió por tema (`test_ticket_location_required` y los módulos de formato, adjuntos, SLA, conocimiento, grupos y comandos).
+
+Lo que la fase deja pendiente, con su destino, está en `docs/12_roadmap.md` (fase 7, «Cierre de la fase»).
+
+### Revisión previa a `v0.8.0` (entrega 1 de `v0.8.0`)
+
+Primera entrega de la fase: auditar lo construido, midiendo antes de cambiar, y reforzar la seguridad. **Sin migraciones.** Cambian el bloqueo por intentos fallidos, `create-admin`, el logout, las páginas de error, las cabeceras, el nombre de la cookie de sesión, el arranque en producción y el archivo de log del planificador; todo lo demás es interno.
+
+- **El bloqueo por intentos fallidos se podía saltar.** El contador se leía, se comparaba y se escribía sin bloquear la fila: medido, 20 intentos simultáneos con la contraseña equivocada lo dejaban en 2 y la cuenta sin bloquear (el límite es 5), así que con ráfagas en paralelo se probaban muchas más contraseñas de las permitidas. Ahora el login y el cambio de contraseña leen al usuario con `SELECT ... FOR UPDATE` (`auth/security.py`: `find_user_for_login` y `lock_user_row`, con `populate_existing`). Los intentos sobre una cuenta se atienden de uno en uno y, alcanzado el límite, los demás encuentran la cuenta bloqueada sin llegar a verificar la contraseña. Solo esperan entre sí los intentos sobre la misma cuenta.
+- **Una sola definición de la identidad** (`users/rules.py`: forma del username y del correo y largo de los nombres, RN-148). Antes vivía solo en el formulario y `create-admin` aceptaba, por ejemplo, un username con espacios. Ahora la aplican el formulario, el servicio (`InvalidUserDataError`, también ante un envío fabricado a mano) y `create-admin`, que pasó a usar el servicio (`create_initial_administrator`): la misma forma, unicidad y política de contraseñas, bloqueo de las filas de Administradores para no crear dos, y **auditoría** `USUARIO_CREADO` como acción del sistema. Al editar solo se juzga lo que cambia: un dato antiguo que no cumpla la regla no impide cambiar el teléfono.
+- **`sla-rebuild` deja rastro** (RN-92): `SLA_RECALCULADO` en la auditoría, como acción del sistema, solo cuando cambió algo.
+- **El logout vacía la sesión entera**, como ya hacía el login (`clear_session_clock` desapareció).
+- **Un archivo de log por proceso** (`logging_config.py`): el servidor web escribe `workdesk.log` y `run-scheduler`, `scheduler.log`. Con los dos en el mismo archivo, en Windows la rotación fallaba (reproducido: 16 rotaciones fallidas y un archivo de la rotación perdido; RNF-036). El archivo se abre al escribir y no al arrancar (`delay=True`), para que los comandos de un momento no lo retengan.
+- **Arranque seguro** (`security/startup.py`). En producción no arranca con una `SECRET_KEY` de menos de 32 caracteres ni con el modo depuración (el depurador de Werkzeug ejecuta código desde el navegador). En cualquier entorno rechaza el texto de ejemplo del README como clave. Avisa en el log de una clave corta en desarrollo y de cookies sin `Secure` en producción.
+- **La cookie de sesión ya no se llama `session`**, un nombre que delata a Flask: es `workdesk_session` y, por HTTPS, `__Host-workdesk_session` (el navegador exige `Secure`, `Path=/` y ningún dominio, así que ningún subdominio puede plantarla). Al actualizar, cada persona inicia sesión una vez más.
+- **Páginas de error para cualquier código** (`errors.py`, una tabla en lugar de cinco funciones): un 405, un 409 o un 503 reciben la página de WorkDesk y no la genérica de Werkzeug; se conservan `Allow` y `Retry-After`; nunca se muestra nada técnico.
+- **Cuatro cabeceras más** (`security/headers.py`): `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, `Permissions-Policy` (sin cámara, micrófono, ubicación, pagos ni USB) y `X-Permitted-Cross-Domain-Policies`.
+- **Comprobado y sin cambios:** no hay redirecciones abiertas (todos los destinos salen de `url_for`), SQL construido con texto del usuario ni `|safe` en las plantillas; ninguna función supera la complejidad 12 y no hay funciones duplicadas (comparadas por estructura); las 93 claves foráneas son `RESTRICT`.
+- **Guardianes nuevos:** que ninguna clave foránea borre en cascada y que toda tabla de eventos (las que tienen `fecha_hora`) rechace cambios desde el ORM, detectada sola (`test_data_integrity`); los parámetros de Argon2id de producción por encima del mínimo de OWASP (`test_passwords`); los intentos simultáneos en el login y en el cambio de contraseña (`test_login_hardening`); el log por proceso (`test_logging`); las páginas de error (`test_error_pages`); el arranque seguro y la cookie (`test_startup_safety`). Las 17 mutaciones de la entrega se detectan.
+- **Tests reordenados:** el módulo del cierre de `v0.7.0` (agrupado por fecha) se repartió por tema; la ubicación obligatoria tiene el suyo (`test_ticket_location_required`).
+- **Tests:** 47 nuevos (4681 → 4728). La suite completa tardaba unos 7 min 20 s con `-n 6`; la entrega 2 la acelera.
+
+### Velocidad de la suite (entrega 2 de `v0.8.0`)
+
+Infraestructura de los tests, **sin cambios de comportamiento** ni migraciones. Se midió con un plugin de tiempos por test y por proceso antes de cambiar nada: 4728 tests en 6 min 54 s con los 6 procesos equilibrados, y el 54,5 % del trabajo eran la preparación y la limpieza de los tests. Después: **4746 tests en 4 min 12 s (−39 %)**, con el trabajo total de 2400 s a 1433 s.
+
+- **Conexiones reutilizadas entre tests** (`tests/database.py`, `reusable_engine_options`). Cada test sigue creando su aplicación y su motor, pero las conexiones de psycopg salen de una reserva del proceso. Abrir una costaba 54 ms (PostgreSQL en Windows crea un proceso por conexión) y se abría en miles de tests. Al cerrarse, cada conexión vuelve limpia: `ROLLBACK`, `RESET ALL` y `pg_advisory_unlock_all()`. La reserva solo acepta `workdesk_test` y se vacía al terminar la sesión.
+- **Argon2id barato solo en la suite** (`tests/conftest.py`). Con los parámetros de producción, 4 hilos por verificación en 6 procesos a la vez competían por los núcleos. Para poder abaratarlo sin riesgo, la producción fija ahora sus parámetros de forma explícita (`security/passwords.py`: `TIME_COST`, `MEMORY_COST_KIB`, `PARALLELISM` y `build_password_hasher`; los mismos valores de antes, así que ningún hash cambia), y `tests/test_passwords.py` los compara con el mínimo de OWASP.
+- **El seed busca sus tickets en una consulta** (`find_demo_tickets`) en vez de dos o tres por ticket, y `create_demo_ticket` devuelve el ticket creado: un refresco hace 216 consultas menos.
+- **Las pruebas monolíticas, repartidas.** Las pantallas de acción se recorren con un caso por pantalla (eran 34 s en un solo test). La equivalencia SQL ↔ Python del SLA evalúa las cinco condiciones como columnas de una consulta por momento (de unos 16 s a 8 s), con la misma fuerza. Tres tests del seed que solo miran un ticket cargan solo ese ticket (`seed_helpers.demo_tickets`).
+- **Medido y descartado:** compartir solo la caché de SQL compilado no mejoró nada. Una instantánea de los roles y catálogos ahorraría unos 7 s reales (30 ms frente a 8 ms en 1951 tests), pero exigiría una restauración «aditiva» que depende del orden de los fixtures. Optimizar el motor del SLA para el seed ahorraría 0,1 s por carga a cambio de tocar su pieza más delicada. El área `seeds` sigue siendo la más cara por test (cada uno carga o refresca los 108 tickets reales): es lo que prueba.
+- **Guardianes nuevos:** la reserva solo abre conexiones a `workdesk_test`, y el test siguiente encuentra la conexión limpia (sin transacción, sin parámetros de sesión y sin bloqueos consultivos). Además, el hasher de la suite sigue siendo Argon2id y un hash con otros parámetros se recalcula en producción. Las 6 mutaciones de la entrega se detectan, entre ellas un borde de un segundo en la condición SQL del aviso de SLA.
+- **Tests:** 18 más (4728 → 4746): 14 son la prueba de pantallas de acción, que pasa a ser un caso por pantalla.
+
+### Eventos de autenticación (entrega 3 de `v0.8.0`)
+
+RNF-015, RNF-022 y RN-178; modelo en `docs/09` (9.3). **Con una migración** (`create_auth_events_table`).
+
+- **El registro** (`models/auth_event.py`, `AuthEvent`; servicio `auth/events.py`, `record_auth_event`, sin commit). Cada intento de entrar y cada salida, de solo añadir: `LOGIN_EXITOSO`, `LOGIN_FALLIDO`, `BLOQUEO_TEMPORAL`, `CIERRE_SESION`, `SESION_EXPIRADA` y `VERIFICACION_FALLIDA` (contraseña actual equivocada en «Cambiar contraseña»). Guarda la cuenta, la IP y el navegador (con `request_ip` y `request_user_agent`, ahora públicos en `audit/service.py` y compartidos con la auditoría). Un rechazo guarda su causa como código (`AuthFailure`): un dato interno que nunca se muestra. Tres `CHECK`: el resultado, un éxito con cuenta y la causa solo en los rechazos. Los accesos no se duplican en la auditoría administrativa: el cambio de contraseña sigue allí.
+- **Nunca guarda contraseñas.** Lo escrito como usuario se guarda solo si el evento no está ligado a una cuenta y tiene forma de username (RN-148). Un test busca la contraseña en cada columna de cada evento.
+- **El login** (`auth/routes.py`) rechaza siempre a través de `_reject_login`, que registra el evento, confirma y muestra el mensaje genérico. Ningún camino puede olvidar su evento, y la verificación de relleno (la igualdad de tiempos) se mantiene.
+- **Límite por equipo (`LOGIN_MAX_FAILED_PER_IP`,** 20 por defecto, 0 lo apaga, en «Seguridad y sesión»). Con tantos fallos desde una IP dentro del tiempo de bloqueo, en cualquier cuenta, los intentos siguientes se rechazan antes de buscar la cuenta, sin tocar su contador y con un mensaje que no dice nada de ninguna cuenta. El recuento usa el índice `(ip_origen, fecha_hora)` y se serializa con `pg_advisory_xact_lock` sobre un hash de la IP. Si todas las personas usan el mismo equipo y comparten la IP, puede apagarse con 0 (`X-Forwarded-For` no se usa porque cualquiera puede inventarla).
+- **«Mi cuenta» muestra la actividad reciente de la propia cuenta** (`recent_access`, los últimos diez eventos), con los fallidos marcados. Por eso el guardián del coste mínimo por petición (`test_request_cost`) se mide ahora en «Cambiar contraseña», que sigue costando tres consultas.
+- **Tests:** 29 nuevos (4746 → 4775), la mayoría en `tests/test_auth_events.py`; la tabla nueva entró sola en `test_data_integrity`. Doce mutaciones, todas detectadas.
+
+### Pantalla de auditoría (entrega 4 de `v0.8.0`)
+
+UI-027, RF-108, RF-109 y RNF-025. **Sin migraciones:** se midió a escala y ningún filtro pidió un índice nuevo.
+
+- **Una pantalla, tres registros** (`GET /admin/audit`, tarjeta «Auditoría» del hub, solo el Administrador): la pestaña **Administrativa** (`auditoria_administrativa`), **Accesos** (`eventos_autenticacion`) y **Tickets** (`historial_ticket` de todos los tickets, incluidos los eventos internos, marcados «Interno»). Lo más reciente primero, 50 por página, y el detalle de cada fila (valores anterior y nuevo, motivo, IP, navegador o lo que cambió en el ticket) en un `<details>` que no necesita JavaScript.
+- **La autorización, dos veces:** `admin_only` en la ruta y `can_view_audit` dentro. Cada capa sola ya devuelve 403 al Supervisor, al Técnico y al Solicitante; la segunda nombra el requisito (RNF-025) y deja la regla en un solo lugar.
+- **Filtros validados** (`admin/audit_routes.py`):
+  - fechas como días locales completos;
+  - persona (nombre, apellido, nombre completo o usuario, con los comodines escapados; en Accesos también lo escrito al intentar entrar);
+  - qué pasó (del vocabulario de cada pestaña);
+  - entidad y número;
+  - resultado;
+  - IP, validada con `ipaddress`;
+  - número de ticket.
+
+  Un valor que no corresponde se ignora, como en el resto de filtros, y nunca llega crudo a la consulta.
+- **Consultas** (`audit/queries.py`): una por pestaña con sus condiciones, paginadas en PostgreSQL. Las personas y los tickets de la página se cargan en lote (`page_context`): la página cuesta lo mismo con una fila que con cincuenta, y un test lo comprueba con 60 personas distintas.
+- **Nombres legibles** (`audit/labels.py`): cada una de las 39 acciones y cada tipo de entidad tiene el suyo. Dos tests lo exigen; el de las entidades saca los tipos del propio código, así que uno nuevo sin nombre hace fallar la suite. La pestaña Tickets reutiliza `describe_history_changes`, el texto del detalle del ticket, y añade el motivo, que allí solo ve el personal.
+- **Todo se escapa**, también lo guardado en la auditoría (un detalle con `<script>` se muestra como texto; hay un test). La hoja `static/css/audit.css` usa solo tokens.
+- **Medido a escala** (unas 250 000 filas en cada registro, en una base de pruebas): todas las combinaciones probadas responden por debajo de 220 ms. Lo más caro es contar el total para la paginación (145 ms sin filtros) y un tipo de evento poco frecuente en el historial (215 ms); un filtro por IP, entidad, día o ticket baja a menos de 10 ms. No se creó ningún índice.
+- **Tests:** 32 nuevos (4775 → 4807), en `tests/test_audit_screen.py`; las tres pestañas entraron en `test_pages_smoke` y la tarjeta en `test_layout`. Diez mutaciones: nueve detectadas y una equivalente (quitar una de las dos capas de autorización; sin las dos, falla).
+
+### Reportes: consultas (entrega 5 de `v0.8.0`)
+
+RF-098 y UI-012; las definiciones están en `docs/06` (RN-179). **Sin migraciones.** Todavía no hay pantalla ni ruta (llegan en la entrega 6): `build_report(user, ReportFilters, now=None)` (`src/workdesk/reports/queries.py`) devuelve un `Report`.
+
+- **Qué calcula para un período** (días locales, por defecto los últimos 30, como mucho un año; `resolve_period` corrige lo que no tiene sentido en lugar de dar un error):
+  - tickets creados y resueltos, el tiempo de resolución (media y mediana) y los fuera de SLA, cada uno comparado con el período anterior de la misma duración;
+  - los creados por estado, categoría y prioridad;
+  - el tiempo de resolución por semana, de lunes a domingo en la hora local, con las semanas vacías incluidas;
+  - una fila por técnico (gestionados, en trabajo, resueltos con su tiempo y fuera de SLA) y otra de «sin asignar».
+
+  Se filtra por grupo, técnico, categoría y prioridad.
+- **Definiciones.**
+  - *Resuelto:* la fecha de resolución **vigente** cae en el período. Un ticket rechazado o reabierto la pierde, y un cierre directo, una cancelación o un duplicado no son resueltos.
+  - *Tiempo de resolución:* tiempo corrido.
+  - *Fuera de SLA:* de los creados, los que incumplieron. El incumplimiento no se borra al bajar la prioridad.
+  - *Por técnico:* sus asignaciones vigentes, como en el listado y la carga de trabajo.
+- **Cada cifra es el total de su listado, por construcción.** Se cuenta con `listing_conditions`, las mismas condiciones del listado, y lleva sus `TicketFilters`. `report_listing_params` los pasa a la URL con `listing_params`, el mismo código del listado. Un test recorre todas las cifras con ocho combinaciones de filtros sobre los tickets de demostración. Comprueba el total de cada una y que su enlace, leído por la ruta del listado (`read_listing_filters`), dé exactamente los mismos filtros.
+- **El listado filtra por fecha de resolución** (`resuelto_desde` y `resuelto_hasta`, en «Más filtros»). Hacía falta para enlazar los resueltos y las semanas. Leer los filtros de la URL (`read_listing_filters`) y escribirlos (`listing_params`) es ahora una función cada uno: antes la ruta repetía el diccionario a mano.
+- **Quién.** `can_view_reports`: el personal; el Solicitante recibe `PermissionError`. `can_view_every_technician_report`: el Supervisor y el Administrador. Un Técnico ve las cifras del equipo, pero en la tabla solo su fila y sin «sin asignar», y no puede filtrar por otro técnico (se ignora). Los técnicos se ordenan por apellido, nunca por cifras (UI-012). Con el SLA apagado no hay cifras de SLA.
+- **SQL.** Siete consultas en total, con 4 técnicos o con 19 (hay un test):
+  - los totales de los dos períodos y la fila «sin asignar»: una consulta con `COUNT ... FILTER`, `avg` y `percentile_cont(0.5) WITHIN GROUP`;
+  - los tres desgloses: una, con `GROUPING SETS`;
+  - las semanas: una, con `date_trunc('week', timezone(zona, ...))`;
+  - la tabla por técnico: una.
+- **Medido a escala** (unos 20 000 tickets y 23 000 períodos de SLA repartidos en un año, en `workdesk_test`): 30 días, 110 ms; 90 días, 150 ms; un año, 310 ms; con un filtro, de 77 a 148 ms. Dos mejoras salieron de medir:
+  - las condiciones comunes van una sola vez en el `WHERE` y no en cada `FILTER` (con el filtro de técnico, de 520 a 84 ms);
+  - `listing_conditions` pone ahora las condiciones caras (subconsultas y SLA) al final, porque dentro de un `FILTER` PostgreSQL las evalúa en el orden escrito (el año pasó de 400 a 310 ms).
+
+  Un índice en `fecha_resolucion` no mejoró nada, porque un año abarca casi toda la tabla: no hubo migración.
+- **Tests:** 36 nuevos (4807 → 4843), en `tests/test_report_queries.py` (área nueva `reports`). Las 18 mutaciones se detectan. Una sobrevivió al principio y destapó un hueco: en la demostración, 7 de los 13 tiempos de resolución son exactamente 4 h, así que la mediana y el percentil 25 coincidían. Ahora hay un test con tiempos construidos a propósito.
+
+### Reportes: pantalla (entrega 6 de `v0.8.0`)
+
+UI-012 y RF-098; las cifras son las de la entrega 5 (`build_report`). **Sin migraciones.**
+
+- **`GET /reports`** (blueprint `reports`, `reports/routes.py`), opción **Reportes** del menú (icono `bar-chart`) para Técnico, Supervisor y Administrador. La autorización está dos veces: `roles_required` en la ruta y `can_view_reports` dentro; el Solicitante recibe 403. Solo lee.
+- **Filtros por la URL**, con los valores inválidos ignorados:
+  - `periodo` (`7`, `30` por defecto, `90`, `365` o `personalizado`); `desde` y `hasta` solo cuentan con «Personalizado» y `resolve_period` corrige lo que no tiene sentido;
+  - `grupo`, `tecnico`, `categoria` y `prioridad`.
+
+  Un Técnico solo puede elegirse a sí mismo como técnico.
+- **Lo que muestra:**
+  - cuatro tarjetas (creados, resueltos, tiempo medio con su mediana y fuera de SLA, esta solo con el SLA encendido), cada una con su comparación con el período anterior en palabras («+9 (+8 %) respecto del período anterior»);
+  - los creados por estado (columnas) y por categoría y prioridad (barras);
+  - el tiempo de resolución por semana (media y mediana);
+  - la tabla por técnico con la fila «Sin asignar».
+
+  Cada cifra con tickets enlaza con su listado, con un `aria-label` que dice qué cuenta.
+- **Gráficos dibujados en el servidor** (`reports/charts.py`), sin librerías ni JavaScript. Las barras son HTML: su nombre y su cifra son texto, así que ya son accesibles; la más larga ocupa todo el ancho y una con tickets nunca queda invisible. La línea semanal es un SVG (`role="img"`) con su tabla equivalente en «Ver como tabla». Una semana sin resueltos deja un hueco y no se inventa un valor. El eje vertical usa escalones redondos de 15 minutos a 4 semanas.
+- **El formato del tiempo corrido** es `format_elapsed` (filtro `elapsed`): «45 min», «3 h 42 min» y, desde un día, «2 d 19 h». Los objetivos de SLA, que son tiempo laboral, siguen con `format_duration`.
+- **Sin rankings** (UI-012): los técnicos van por apellido y no hay colores de «mejor» o «peor»; el rojo es solo el de «Fuera de SLA».
+- **Estilos:** `static/css/reports.css`, solo con tokens; los colores de estados y prioridades son los de sus insignias.
+- **Medido a escala** (unos 20 000 tickets en un año): la pantalla de 30 días tarda 98 ms; la de 90, 162 ms, y la del año, 349 ms, con 16 consultas en cualquier caso. El listado filtrado por fecha de resolución, 29 ms.
+- **Tests:** 64 nuevos (4843 → 4907), sobre todo en `tests/test_report_screen.py` (área `reports`). **Cada cifra de la página se comprueba abriendo de verdad su enlace** y leyendo el total que muestra el listado. Se hace con seis combinaciones de período y filtros, también como Técnico. La pantalla entró en `test_pages_smoke`, en el menú de `test_layout` y en `test_route_authorization`. Las 15 mutaciones se detectan; quitar solo una de las dos capas de autorización es equivalente (la otra sigue bloqueando), así que la mutación quita las dos.
+
+### Exportación CSV y XLSX (entrega 7 de `v0.8.0`)
+
+RF-099 a RF-101 y RN-180. **Sin migraciones.** **Una dependencia nueva, aprobada al planificar la fase:** `openpyxl` 3.1.5, para escribir XLSX en modo de solo escritura.
+
+- **Tres exportaciones,** cada una con un par de botones (CSV y Excel) en su pantalla, que son enlaces normales (macro `export_buttons`):
+  - `GET /tickets/export`, para cualquier usuario;
+  - `GET /reports/export`, para el personal;
+  - `GET /admin/audit/export`, solo para el Administrador, con la doble autorización de su pantalla.
+
+  Un formato que no es `csv` ni `xlsx` responde 404.
+- **El archivo trae lo que se ve.** Cada exportación lee los filtros con la misma función que su pantalla y consulta con la misma sentencia:
+  - el listado: `read_listing_filters` y `listing_statement`, extraída de `list_tickets`, con la misma visibilidad, pestaña y orden;
+  - los reportes: el mismo `Report`;
+  - la auditoría: `audit_statement`, extraída de `audit_page`.
+
+  Las columnas son las que esa persona ve: el Solicitante no recibe solicitantes, técnicos, grupo ni SLA; un Técnico, solo su fila de la tabla por técnico. La descripción de los tickets no se exporta.
+- **Nada se ejecuta al abrir el archivo** (`exports.py`, «CSV injection» de OWASP):
+  - en CSV, un texto que empieza por `=`, `+`, `-`, `@`, tabulador o retorno de carro lleva un apóstrofo delante;
+  - en XLSX, todo texto se escribe con el tipo «texto». Se comprobó que `openpyxl` convierte por su cuenta en fórmula un texto que empieza por `=` (un título `=HYPERLINK(...)` habría sido un enlace activo) y en celda de error uno como `#N/A`.
+  - Los caracteres de control se quitan, porque el XML de un XLSX no los admite.
+- **Formato.**
+  - CSV: UTF-8 con BOM, separado por comas y con fin de línea `\r\n`.
+  - XLSX: encabezado en negrita y fijo, y fechas como fechas en la hora local.
+  - Los reportes van en una hoja por sección o, en CSV, en una tabla «larga» (sección, elemento, medida, valor y período anterior). Sus tiempos van en horas con decimales.
+- **Cada exportación queda en la auditoría** (`DATOS_EXPORTADOS`, «Exportación»): quién, qué, formato, filas y filtros. También la de la propia auditoría. Una exportación rechazada no se registra.
+- **Como mucho 50 000 filas** (`MAX_EXPORT_ROWS`). Si son más, se vuelve a la pantalla con un aviso para acotar los filtros.
+- **Medido a escala** (unos 20 000 tickets en un año y 49 000 filas de auditoría):
+
+  | Exportación | CSV | Excel |
+  | --- | --- | --- |
+  | Listado completo (20 000 tickets) | 4 s | 8 s |
+  | Reporte del año | — | 0,4 s |
+  | Auditoría (49 000 filas) | 2,4 s | 12 s |
+
+  Excel cuesta lo que cuesta escribir cada celda con `openpyxl`; envolver menos celdas solo ahorraba un 14 % y no compensaba perder la regla «todo texto es texto».
+- **Dos mejoras salieron de medir.** El listado calculaba el SLA en Python ticket a ticket (15 de 21 s). Ahora lo decide SQL con `sla_condition`, que tiene su equivalencia con Python probada, de una vez y no en tramos de 500 ids (de 3,1 s a 0,13 s). En total, de 62 a 4 s.
+- **Un detalle de paso:** el filtro de ticket de la auditoría ya no acepta dígitos que no son ASCII (como «²»).
+- **Tests:** 63 nuevos (4907 → 4970), en `tests/test_exports.py` (área `reports`). Comprueban:
+  - las fórmulas, mirando el XML del XLSX, y los seis inicios de OWASP escritos a mano;
+  - las mismas filas y en el mismo orden que el listado, también leyendo en tramos de 7;
+  - las columnas de cada rol;
+  - el SLA exportado comparado con Python ticket a ticket;
+  - la auditoría de cada exportación y el tope de filas.
+
+  Se detectan las 17 mutaciones; quitar una sola de las dos capas de autorización de la auditoría es equivalente.
+
+### Respaldos (entrega 8 de `v0.8.0`)
+
+RF-127, RNF-038 a RNF-040 y RNF-043; reglas en `docs/06` (RN-181). **Sin migraciones ni dependencias nuevas:** usa `pg_dump` y `pg_restore`, que vienen con PostgreSQL. Paquete `src/workdesk/backups/` y comandos `backup-create`, `backup-verify` y `backup-list` (`cli/backups.py`). La restauración está en «Restauración y estado del sistema».
+
+- **El paquete** (`backups/package.py`). Es `workdesk-respaldo-AAAAMMDD-HHMMSSZ.zip` (hora UTC), en `BACKUPS_DIR` (por defecto `instance/backups`). Contiene:
+  - `database.dump` (`pg_dump --format=custom`, guardado sin volver a comprimir);
+  - `uploads/...` con los adjuntos;
+  - `manifest.json`: fecha, base, esquema, versiones del servidor y de `pg_dump`, revisión de migraciones, contenido, avisos, y el tamaño y el SHA-256 de cada archivo;
+  - `manifest.sig`.
+
+  Al lado queda `<nombre>.zip.sha256` (formato de `sha256sum`). El paquete se escribe en una carpeta temporal (`.tmp-respaldo-*`) y solo toma su nombre definitivo cuando está completo.
+- **Una sola foto** (`backups/creation.py`). Una transacción de solo lectura `REPEATABLE READ` exporta su foto (`pg_export_snapshot`) y `pg_dump --snapshot` vuelca esa misma foto. En la misma transacción se leen las rutas de los adjuntos, sus huellas y su tipo. Por eso el paquete trae justo los archivos que el volcado referencia (ni restos de `_tmp` ni uno subido después) y no hace falta un modo de mantenimiento. Un test cambia la base y los archivos mientras `pg_dump` trabaja y comprueba que nada de eso entra, leyendo las filas del propio volcado con `pg_restore`.
+- **Lo que la copia descubre:** cada adjunto se compara con la huella que se guardó al subirlo (`archivos.hash`). Uno alterado, o uno activo sin archivo, es un aviso en el manifiesto y en la salida, y el respaldo se crea igual. Un adjunto eliminado sin archivo no se avisa, porque la retención los borrará.
+- **Solo se comprime el texto.** Medido con 100 MB: comprimir lo que ya viene comprimido (imágenes, PDF, Office) tardaba 2,5 s en lugar de 0,08 s y no ahorraba nada; un registro de texto baja al 0,3 %. Lo decide el `mime_type` guardado, porque el archivo en disco tiene un nombre UUID sin extensión.
+- **Firma** (HMAC-SHA256 del manifiesto). La clave se deriva de `SECRET_KEY` con un contexto propio, así que nunca coincide con la de las cookies. Las huellas detectan un daño, pero cualquiera puede recalcularlas; la firma solo la produce esta instalación. Como el manifiesto lleva la huella de cada archivo, firmarlo firma todo.
+- **Verificar** (`backups/verification.py`, sin base de datos). Comprueba:
+  - la huella del paquete (si falta el `.sha256`, solo avisa);
+  - la firma;
+  - los nombres dentro del `.zip`: ni absolutos, ni con `..`, ni con barras invertidas, ni repetidos, ni enlaces, ni cifrados;
+  - las rutas del manifiesto;
+  - que no sobre ni falte nada;
+  - el tamaño y el SHA-256 de cada archivo, leídos con un tope;
+  - que `pg_restore --list` lea el volcado y que este traiga la tabla de tickets.
+
+  Nunca extrae nada con el nombre que trae el `.zip`.
+- **La contraseña de PostgreSQL** (`backups/postgres.py`) va en un archivo temporal privado (`PGPASSFILE`) que se borra al terminar, nunca en los argumentos ni en `PGPASSWORD`. El test de esto **encontró un fallo real**: el proceso hijo heredaba `DATABASE_URL` (con la contraseña dentro) y `SECRET_KEY`, porque `python-dotenv` las carga en el entorno. Ahora no las hereda, ni ninguna variable cuyo valor contenga la contraseña. Además: `--no-password` (falla en lugar de preguntar), `PGCONNECT_TIMEOUT` y `--lock-wait-timeout=60s`.
+- **Un respaldo a la vez por instalación:** un bloqueo consultivo sobre un hash del esquema. Se había hecho primero por base, y los procesos paralelos de la suite, cada uno en su esquema, se bloqueaban entre sí. Nunca pisa un respaldo existente.
+- **Dónde no pueden estar** (`security/startup.py`, `storage_problems`): WorkDesk no arranca si `UPLOADS_DIR` o `BACKUPS_DIR` quedan dentro de `static` (la web los serviría sin sesión), o si una está dentro de la otra. En Linux, cada paquete es `0600`.
+- **Auditoría:** `RESPALDO_CREADO` como acción del sistema, con el nombre, los bytes, la huella, el contenido, los avisos y la cuenta del sistema operativo (`usuario_sistema`). El fallido también, con su error y resultado `FALLIDO`. Comprobar y listar no cambian nada y no se auditan.
+- **Configuración:** `BACKUPS_DIR` y `PG_BIN_DIR` (la carpeta de `pg_dump` y `pg_restore` si no están en el `PATH`), ambas opcionales.
+- **Medido:**
+  - `workdesk_dev` (108 tickets): se respalda en 0,36 s y se verifica en 0,04 s;
+  - 1 GB de adjuntos en 1000 archivos: se copia con sus huellas en 8,5 s y se verifica en 2,3 s (cada archivo y el paquete entero).
+- **Tests:** 67 nuevos (4970 → 5037), en `tests/test_backups.py` (área nueva `backups`). Usan el `pg_dump` y el `pg_restore` reales y se saltan si no están. Cubren:
+  - el contenido contra la base;
+  - la foto compartida;
+  - la contraseña y el entorno;
+  - los avisos;
+  - la compresión;
+  - el bloqueo, los fallos y la auditoría;
+  - diez formas de alterar un respaldo;
+  - el listado y los comandos.
+
+  Las 18 mutaciones se detectan. Una sobrevivió al principio: el archivo «alterado» del test cambiaba también de tamaño. Ahora conserva el tamaño y solo difiere en un byte.
+
+### Restauración y estado del sistema (entrega 9 de `v0.8.0`)
+
+RF-128, RF-130, RNF-037, RNF-041, RNF-042, CU-046, CU-048, UI-028 y UI-029; reglas en `docs/06` (RN-182). **Sin migraciones ni dependencias nuevas:** usa `psql`, que viene con PostgreSQL como `pg_dump`. Comando `backup-restore` (`backups/restore.py`, `cli/restore.py`) y dos pantallas de solo lectura, `/admin/backups` y `/admin/system` (`admin/system_routes.py`).
+
+- **Antes de tocar nada** (`plan_restore`):
+  - vuelve a verificar el respaldo entero. La firma de otra clave solo pasa con `--accept-other-key`, y sin firma no pasa nunca;
+  - comprueba que la revisión de migraciones sea la del código o una anterior (`system/migrations.py`: `compare_revision` con los scripts de Alembic). Una anterior se restaura y pide `db upgrade`; una que el código no conoce, o ninguna, se rechaza;
+  - comprueba que el esquema del volcado sea el que usa WorkDesk.
+
+  Después (`restore_backup`):
+  - rechaza la operación si hay otras conexiones a la base (`pg_stat_activity`; `--ignore-connections` la permite);
+  - el comando pide **escribir el nombre de la base**;
+  - crea un **respaldo previo** de lo actual (`--skip-safety-backup` lo omite, por si la base está dañada).
+- **Una sola transacción.** `pg_restore --list` lee el índice del volcado, se quitan las entradas que crean el esquema mismo (el esquema se conserva con sus permisos) y `pg_restore --use-list --no-owner --no-privileges` lo convierte en SQL. Ese SQL va en un único script, junto con:
+  - los `DROP` de todo lo que hay en el esquema (tablas, vistas, secuencias, tipos y funciones, generados con `format('%I')`);
+  - `SET lock_timeout`;
+  - al final, `token_version + 1` para todos los usuarios.
+
+  `psql --single-transaction --set=ON_ERROR_STOP=1` lo ejecuta: si cualquier sentencia falla, PostgreSQL deshace todo. Un test hace fallar la última sentencia y comprueba que la base y los archivos siguen exactamente como antes.
+- **Los adjuntos** se preparan en una carpeta junto a la de adjuntos, comprobando otra vez cada huella contra el manifiesto ya verificado: si el `.zip` cambió entre la comprobación y la restauración, se detiene sin haber tocado nada (hay un test). La carpeta preparada reemplaza a la actual con dos `rename`. La anterior se borra si hay respaldo previo; si no, se conserva al lado, salvo que esté vacía.
+- **Todas las sesiones se cierran** (`token_version`): las cuentas y los permisos son ahora los del respaldo. Un test comprueba que una sesión abierta antes vuelve al login.
+- **Auditoría:** `RESPALDO_RESTAURADO` como acción del sistema, con el archivo, su huella, la firma, la revisión, el respaldo previo y la cuenta del sistema operativo. El fallido queda en la base de antes; el correcto, en la restaurada.
+- **Estado del sistema** (`system/status.py`, `/admin/system`). Siete piezas, cada una comprobada por separado (que la base no responda no impide ver el resto) y sin escribir nada:
+  - la aplicación;
+  - la base: si responde, en cuánto, su versión y su tamaño;
+  - las migraciones, comparadas con el código;
+  - el planificador;
+  - el almacenamiento: el espacio libre de cada disco;
+  - el último respaldo: su antigüedad (más de 7 días es «atención») y su firma;
+  - los errores de `workdesk.log` y `scheduler.log` en las últimas 24 horas: cuántos y cuándo, nunca su texto.
+
+  `/health` sigue siendo la comprobación pública, sin detalles.
+- **El latido del planificador** (`system/heartbeat.py`). Cada pasada de `run-scheduler` escribe la hora y sus fallos en `SCHEDULER_HEARTBEAT_FILE` (por defecto `instance/scheduler-heartbeat.json`), con escritura atómica (un temporal y `os.replace`). Así la pantalla sabe si el planificador está detenido: sin una pasada en tres intervalos (o en 15 minutos, por si se programa con `--once`). Es un archivo y no una fila, para no escribir en la base cada minuto.
+- **Respaldos** (`/admin/backups`): los respaldos con su firma y si encajan con el código, los restos de operaciones interrumpidas, las últimas diez creaciones y restauraciones de la auditoría (también las fallidas) y los comandos, con la advertencia de alto impacto de la restauración. No crea ni restaura nada.
+- **Autorización:** `admin_only` en las rutas y `can_view_system` dentro.
+- **Encontrado al ensayar y al mirar las capturas:**
+  - `test_migrations` ejecuta `run-scheduler --once` en un subproceso, que escribía el latido (y podía escribir logs y limpiar temporales) en el `instance/` real. Ahora `SCHEDULER_HEARTBEAT_FILE` y `LOG_DIR` también se leen del entorno, y ese subproceso recibe una carpeta temporal para los adjuntos, los respaldos, los logs y el latido;
+  - el espacio en disco se leía «654595,1 MB»: `format_size` ganó los gigabytes;
+  - una restauración sobre una base vacía avisaba de unos adjuntos anteriores que no existían.
+- **Medido:** un respaldo real de `workdesk_dev` (108 tickets) restaurado en `workdesk_test` en 0,85 s, idéntico dato por dato (usuarios, tickets, adjuntos y archivos), con cada `token_version` uno más.
+- **Tests:** 62 nuevos (5037 → 5099):
+  - `tests/test_restore.py` (20) y `tests/test_system_status.py` (37), en el área `backups`;
+  - los ayudantes compartidos, en `tests/backup_helpers.py`;
+  - las pantallas, en `test_pages_smoke` y en el hub de `test_layout`;
+  - los gigabytes, en `test_formatting`.
+
+  Las 22 mutaciones se detectan.
+
+### Retención (entrega 10 de `v0.8.0`)
+
+RF-110 a RF-112, RF-123, RNF-044, RNF-045 y RN-105 a RN-110; regla completa en `docs/06` (RN-183). **Una migración** (`add_file_purge_date_to_attachments`). Módulo `src/workdesk/retention.py`.
+
+- **Cuatro políticas en `configuracion`,** sin la tabla `politicas_retencion`. Cada una es un `BoolSetting` y un `IntSetting` de `settings.py`, y todas empiezan apagadas (RN-106). Al ser parámetros, heredan la validación, la auditoría de cada cambio (`CONFIGURACION_MODIFICADA`, RN-109), los conflictos y el valor inicial por entorno:
+  - notificaciones **leídas** de más de N días (90);
+  - registro de accesos de más de N días (365, mínimo 30);
+  - el **archivo** de los adjuntos eliminados hace más de N días (90);
+  - los respaldos más antiguos, conservando N (14, mínimo 1).
+
+  Los tickets, el historial y la auditoría se conservan siempre; los logs, con su rotación.
+- **El adjunto pierde el archivo, no la fila** (RN-110): la columna nueva `archivos.fecha_purga_archivo` anota cuándo se borró, con un `CHECK` (solo en un adjunto eliminado y no antes de su eliminación). Primero se borra el archivo y después se marca la fila (`FOR UPDATE SKIP LOCKED`).
+- **La aplica el planificador** en cada pasada (`run_once` → `run_retention`). Borra por tandas de 5000, con cada política en su propia transacción: una que falla se registra y suma a los errores, sin frenar a las demás. Las notificaciones y los accesos se borran con sentencias de Core: es la única excepción, explícita, a que las tablas de eventos rechacen borrados desde el ORM. Cada pasada que borra algo deja `RETENCION_APLICADA` (acción del sistema, con las cantidades), y `run-scheduler` imprime «Retención: N elementos eliminados.».
+- **Pantalla** `/admin/settings/retencion` (tarjeta **Retención** del hub; ya no queda ninguna «Próximamente»). Encima del formulario, «Qué pasaría hoy» (`retention_overview`) da, para cada política, su estado, su plazo y cuántos elementos se eliminarían hoy. Se cuenta con las mismas condiciones que el borrado, y un test comprueba que lo anunciado es lo borrado.
+- **Medido:**
+  - sin nada que borrar, la consulta de las notificaciones (sin índice por fecha) tarda unos 30 ms con 300 000 avisos: no se creó un índice;
+  - en `workdesk_dev`, la vista previa tarda 107 ms y la pasada, 19 ms.
+- **Tests:** 46 nuevos (5099 → 5145): 21 en `tests/test_retention.py` (área `backups`) y el resto en las pruebas de la configuración, que recorren solas cada parámetro y ahora incluyen los 8 de la retención. Los de `test_retention` cubren:
+  - nada se borra con las políticas apagadas;
+  - cada política y su plazo;
+  - las notificaciones sin leer y los adjuntos activos quedan;
+  - la purga del archivo con su marca y la restricción de la base;
+  - los respaldos con su huella;
+  - las tandas, la auditoría y el aislamiento de fallos;
+  - lo anunciado igual a lo borrado;
+  - el planificador, el comando y la pantalla.
+
+  Las 15 mutaciones se detectan.
+
+### Tickets «sin actividad reciente» (entrega 11 de `v0.8.0`)
+
+RF-036 y RN-27; la definición es RN-184 (`docs/06`). **Sin migraciones.** Cierra lo que `v0.6.0` dejó pendiente de la carga de trabajo.
+
+- **Definición** (`tickets/queries.py`, `inactive_condition(now)`): en trabajo (ni Resuelto ni Cerrado; En espera sí cuenta), creado hace más de `INACTIVE_TICKET_DAYS` días corridos y sin ningún evento del historial hecho por alguien del personal (por su rol de hoy) en ese tiempo. Los eventos del solicitante y del sistema no cuentan. 7 días por defecto, entre 0 y 365; 0 la apaga y la condición es `false()`. Se configura en «Carga y planificador».
+- **El test encontró un fallo de la primera versión:** un ticket recién creado contaba como inactivo desde el primer minuto. Ahora también hace falta que el ticket tenga más días que el plazo.
+- **Listado:** `TicketFilters.inactive`, parámetro `sin_actividad=1`. Es solo del personal, como el SLA: se ignora en la ruta y en la consulta. La casilla de «Más filtros» dice los días vigentes y no aparece con la marca apagada. `listing_params` lo conserva en pestañas, paginación y exportación.
+- **Carga de trabajo:** `_counts` añade `inactive` a los `COUNT ... FILTER` que ya había, así que no suma consultas. `TechnicianLoad`, `GroupLoad` y `WorkloadSummary` llevan la cifra, y `WorkloadOverview.inactive_days` dice si la marca está encendida. La pantalla añade:
+  - la tarjeta «Sin actividad reciente»;
+  - una columna «Sin actividad» por técnico y por grupo.
+
+  Todo enlaza con su listado y desaparece con 0 días.
+- **Medido** en `workdesk_dev`: la carga de trabajo pasó de 33 a 37 ms, y 70 de los 108 tickets de demostración salen sin actividad (su historia tiene semanas). Se volverá a medir a escala en el cierre de la fase.
+- **Tests:** 19 nuevos (5145 → 5164), en `tests/test_inactive_tickets.py` (área `dashboards`), más la prueba de la carga de trabajo, que abre cada enlace (ahora cinco tarjetas) y compara su total. Las 10 mutaciones se detectan. Una sobrevivió al principio: los enlaces del listado perdían el filtro sin que nada lo notara.
+
+### Cierre de `v0.8.0`
+
+La entrega 12 revisó toda la fase y, además, lo construido en las anteriores: se auditó el código completo buscando errores, problemas de rendimiento y esperas que pudieran dejar colgada la aplicación con mucha gente a la vez. Se midió antes de cambiar. **Sin migraciones ni dependencias nuevas.**
+
+- **Ninguna espera con la base es indefinida** (`database.py`; detalle en `docs/10`, 135.1). La reserva de conexiones es configurable y comprueba cada conexión antes de entregarla (`pool_pre_ping`), y cada conexión recibe tres tiempos máximos: 30 s por consulta, 10 s esperando un bloqueo y 60 s en una transacción sin hacer nada. Una base saturada o caída responde **503 con `Retry-After`** y «WorkDesk no pudo atender tu solicitud a tiempo» (RNF-007); en JSON para la campana, que lo toma como pasajero. El log anota solo el tipo de error, su SQLSTATE y la ruta. La foto de un respaldo y las migraciones levantan los límites para su transacción con `SET LOCAL`. Son siete variables nuevas `DATABASE_*`, con valor por defecto, que solo se leen al arrancar (`settings.ENGINE_SETTINGS`).
+- **Un error de SQL ya no lleva sus valores** (`hide_parameters`). Antes, la excepción que llegaba al log incluía los parámetros de la sentencia, y podía ser un hash de contraseña.
+- **La página de error ya no consulta la base.** Se dibujaba con los procesadores de contexto, que cargan a la persona y cuentan la campana. Era una consulta en balde y, si el error venía de la base, la página de error volvía a fallar y aparecía la genérica del servidor.
+- **Un error real en las exportaciones.** Se leen por tramos, y con el aislamiento por defecto un ticket o un evento creado a mitad de una exportación desplazaba las filas: una salía dos veces y otra ninguna (una prueba lo reproduce). Ahora contar, auditar y leer ocurren en una sola foto de la base (`REPEATABLE READ`), y la auditoría se confirma con el archivo ya escrito. Además, hay como mucho dos exportaciones a la vez por proceso: una grande ocupa un hilo unos 10 s.
+- **`create-admin` ya no deja una transacción abierta** mientras la persona escribe sus datos.
+- **El SLA en riesgo se decide en una sola pasada** (`sla_risk`). La carga de trabajo, el dashboard del personal y la reasignación contaban «vencido» y «próximo» con dos subconsultas por ticket que PostgreSQL no comparte. Ahora es un `CASE` sobre una CTE materializada, con su prueba de equivalencia con la evaluación en Python. Con unos 20 000 tickets (16 926 en trabajo):
+
+  | Medida | Antes | Después |
+  | --- | --- | --- |
+  | Consulta de la carga por grupos | 169 ms | 100 ms |
+  | Dashboard del personal | 337 ms | 261 ms |
+  | Carga de trabajo | 268 ms | 189 ms |
+  | Reasignación | 272 ms | 182 ms |
+  | Listado «SLA en riesgo» | 210 ms | 129 ms |
+
+- **Escala y concurrencia (RNF-001 a RNF-003).** Se recorrieron 1007 pantallas con los cuatro roles sobre esos datos, sin un solo error del servidor (mediana 12 ms, p95 42 ms). En la prueba de carga, con un servidor de hilos:
+  - 25 personas a la vez y sin pausas entre clics: 45 peticiones por segundo, mediana de 0,5 s y ningún error;
+  - 100 personas: el mismo rendimiento, esperas más largas y una sola respuesta «ocupado», sin caídas.
+
+  El límite es el proceso de Python (un núcleo), no PostgreSQL.
+- **Comprobado y sin cambios.** La auditoría estática con reglas adicionales de Ruff (seguridad, errores frecuentes y rendimiento) no encontró nada real. Sus avisos eran nombres de constantes con «password», los argumentos de `pg_dump` que arma WorkDesk y el SQL de la restauración, con el esquema entrecomillado. Ninguna función supera la complejidad 12.
+- **Tests:** 24 nuevos (5164 → 5188). Cubren:
+  - `test_database_limits` (16), que provoca de verdad cada límite;
+  - la foto única y el tope de las exportaciones;
+  - la equivalencia de `sla_risk`;
+  - la foto del respaldo sin límite de inactividad;
+  - `create-admin` sin transacción abierta;
+  - la pantalla de retención, que se añadió a `test_pages_smoke`.
+
+  Las 18 mutaciones se detectan.
+
+Lo que la fase deja pendiente, con su destino, está en `docs/12_roadmap.md` (fase 8, «Cierre de la fase»).
+
+### Revisión previa a `v0.9.0` (entrega 1 de `v0.9.0`)
+
+Primera entrega de la fase: auditar todo lo construido antes de tocar lo visual, midiendo antes de cambiar. **Sin migraciones.** Una dependencia de desarrollo nueva, aprobada al planificar la fase: **Playwright** (`requirements-dev.txt`), para probar en un navegador de verdad. Cambian algunos comportamientos ante valores imposibles (un 404 o un 400 donde había un 500), el inicio de sesión del botón «Mostrar contraseña» y la caché de los estáticos; el resto es interno.
+
+- **Lo que llega del navegador ya no llega crudo a una consulta.** Un sondeo con valores extremos encontró errores 500 en unas veinte pantallas, de tres familias:
+  - **Números que no caben en la columna:** un id de más de 19 cifras en una ruta (`/users/99999999999999999999`), en `?page=`, en `?entidad_id=` o en un campo oculto (la versión es un `integer`). El conversor `int` de **todas** las rutas está acotado a `bigint` (`query_params.IdConverter`, registrado en `create_app`): fuera de rango, 404, como un id que no existe. Los ids, las páginas y las fechas de la URL se leen con `int_arg`, `page_arg` (como mucho `MAX_PAGE`, 100 000) y `date_arg` (de 1900 a 9998): había tres copias de la lectura de fechas y cinco de la de páginas. `OptionalIntegerField` exige un número que quepa en un `integer` (con `maximum=None` lo desactiva la configuración, que valida su propio rango y lo explica). `parse_int` (`cleaning.py`) solo acepta dígitos ASCII.
+  - **El carácter nulo**, que PostgreSQL no admite en un texto, en búsquedas, formularios y el propio login. Una petición que lo trae en la ruta, la URL o el formulario se rechaza con 400 antes de que nada la lea (`security/request_checks.py`, registrado después del tope de las subidas). El navegador (`User-Agent`) se guarda sin caracteres de control.
+  - **Fechas en el límite** (`hasta=9999-12-31`, cuyo día siguiente no existe).
+- **Un error real en el JavaScript:** `layout.js` y `reassignment/select-all.js` declaraban los dos `const toggle` en scripts clásicos de la misma página, y el segundo fallaba al cargarse. La casilla «marcar todos» de la reasignación nunca había funcionado. **Todo script propio es ahora un módulo** (`type="module"`, con su propio ámbito); solo el de Bootstrap y `common/sidebar-state.js` son clásicos, a propósito. El login dejó su copia del botón «Mostrar contraseña» (`auth/login.js`, eliminado) y usa `common/password-toggle.js`. La pantalla de edición avisa si la sesión termina con ella abierta (antes, el latido seguía en silencio y lo escrito se perdía al guardar).
+- **La barra lateral contraída** se aplica antes del primer pintado (`common/sidebar-state.js`, en el `<head>`, pone la clase en `<html>`): antes la preferencia se aplicaba al final de la página y la barra podía pintarse ancha y encogerse en cada navegación.
+- **La política de contenido, sin estilos en línea.** Los siete `style=` de las plantillas eran el largo de una barra (reportes, SLA, carga de trabajo) y el color de una prioridad: ahora el largo es una clase de `static/css/sizes.css` (`wd-w-42`, filtro `pct`; la barra de distribución reparte sus anchos con el mayor resto, `percent_shares`) y el color de la prioridad se ve en su insignia. `style-src` ya no admite `'unsafe-inline'`. La descarga de un adjunto lleva además su propia política, `default-src 'none'; sandbox`.
+- **Los estáticos se guardan un año** (`static_assets.py`). Flask los servía con `no-cache` y cada navegación revalidaba unos 16 archivos. `url_for('static', ...)` añade sola la huella del contenido (`?v=`) y solo la URL que coincide con el archivo actual se guarda con `immutable`. Medido en un navegador con unos 20 000 tickets: de 16,5 a 1,5 peticiones por pantalla y la carga hasta `load` de 115 a 72 ms de mediana. El tipo de cada estático se fija al crear la aplicación (en Windows, Python lo lee del registro, donde `.js` puede figurar como `text/plain` y ningún script se ejecutaría).
+- **Una sola cabecera:** el layout principal, el login, el cambio de contraseña obligatorio y las páginas de error heredan de `templates/layouts/base.html`. `create_app` reparte el registro de filtros y procesadores de contexto en `_register_template_helpers` (pasaba de 50 sentencias).
+- **La carga de los catálogos** buscaba cada código por separado y, con el vaciado automático de la sesión, insertaba cada registro por separado: de 62 a 21 consultas y de 27 a 15 ms (`seeds/codes.py`, `insert_missing_by_code`), en `seed-catalogs` y en cientos de tests.
+- **La suite:** el cliente de pruebas (`ClosingClient`) cierra cada respuesta y el cuerpo de cada petición (las descargas y las subidas grandes dejaban archivos abiertos, que en Windows impiden limpiar la carpeta temporal), los avisos de recursos sin cerrar se muestran siempre (`pytest.ini`) y un test de restauración que dejaba una conexión huérfana simula ahora a «otra persona» con su propia aplicación.
+- **Tests en un navegador de verdad** (`tests/test_browser.py`, área `browser`): un servidor real en otro hilo y el Edge del equipo (sin descargar navegadores; sin él, se saltan). Cada pantalla con cada rol, sin errores de JavaScript ni violaciones de la política de contenido; una prueba por cada script propio; la caché de los estáticos medida en el servidor.
+- **Dependencias al día:** psycopg 3.3.9, tzdata 2026.6, pytest 9.2.0 y Ruff 0.17.6 (que quitó dos `noqa` que no hacían nada).
+- **Medido y dejado como está.** A escala (unos 20 000 tickets, 366 pantallas con los cuatro roles): mediana de 10 ms y p95 de 128 ms (12,6 y 175 antes), sin errores y con las mismas consultas en cada pantalla. El riesgo de SLA se calcula dos veces en la carga de trabajo (unirlo ahorraría unos 30 ms de 230), el dashboard ordena los tickets prioritarios arrastrando filas anchas (unos 25 ms), `pg_database_size` tarda más de 100 ms en Windows y `create_app` cuesta unos 35 ms por test (Werkzeug compila las 114 reglas; se conserva una aplicación por test, a propósito). Sin código muerto, sin redirecciones abiertas y sin SQL armado con texto del usuario.
+- **Tests:** 5277 en total; las protecciones nuevas, con 27 mutaciones que se detectan todas.
+
+### Tokens y tema oscuro preparado (entrega 2 de `v0.9.0`)
+
+Los colores pasan a tokens sin cambiar el aspecto del tema claro. **Sin migraciones ni dependencias nuevas.** Detalle en `docs/11` (41.1).
+
+- **Ningún color fuera de `app.css`.** Los 95 colores que `theme.css`, `layout.css`, `auth.css` y `errors.css` escribían a mano son tokens `--wd-*` con su mismo valor: de 20 a 75, agrupados por función (color principal, superficies y texto, controles y foco, colores de estado, tonos de insignia y aviso, barra lateral, los colores en números que pide Bootstrap y la forma). `theme.css` solo traduce cada variable de Bootstrap a su token. Los **tonos** (`--wd-tone-red-bg`, `--wd-tone-red-text`...) son la base del color de los estados de la entrega 3.
+- **El tema claro no cambió**, comprobado de tres maneras con las hojas de `main` y las nuevas: 50 capturas (48 idénticas byte a byte; las dos de «Estado del sistema» cambian solas por sus mediciones en vivo), los colores calculados de 13 416 elementos (ninguno distinto) y las 605 declaraciones con los tokens sustituidos, incluidas las de `:hover`, `:focus-visible` y `:active` (todas iguales).
+- **El ensayo del tema oscuro** (`tests/test_browser.py`). En cada pantalla, con cada rol, el test da otro valor a cada token y comprueba que nada queda pintado como antes. Encontró que el texto blanco de los botones principal y destructivo, y el velo del menú móvil, los ponía Bootstrap: ahora son `--wd-on-primary` y `--wd-backdrop`, con el mismo valor.
+- **Lo que quedó para la entrega 4** (los componentes de Bootstrap con su propia paleta) se resolvió en ella: ver «Accesibilidad».
+- **Guardianes nuevos** (`tests/test_frontend_conventions.py`): ningún color fuera de `app.css` (tampoco los tres números de Bootstrap ni los nombres de color), todo token usado existe y todo token existente se usa, cada `-rgb` es su color, cada color de Bootstrap sale de un token, los colores del tema claro están fijados (`LIGHT_THEME`: cambiar uno es una decisión explícita) y cada pendiente de Bootstrap se quita de la lista cuando se resuelve. Las 11 mutaciones se detectan.
+- **Tests:** 5284 (7 más). La suite completa tarda unos 5 min 26 s con `-n 6`: el ensayo del tema oscuro en cada pantalla suma unos 35 s.
+
+### Color de los estados (entrega 3 de `v0.9.0`)
+
+RF-118; reglas en `docs/06` (RN-164) y diseño en `docs/11` (27.2, 28 y UI-021). **Una migración** (`replace_state_and_priority_colors_with_tones`).
+
+- **Un tono, no un color.** `estados.color` y `prioridades.color` guardaban un hexadecimal que nadie usaba: la insignia, las barras de los reportes y las de la carga de trabajo elegían su color cada una por su cuenta, por el código, y no coincidían («Alta» era naranja en su insignia y ámbar en los gráficos). Ahora las dos tablas guardan `tono`, uno de una paleta cerrada de ocho (`models/tone.py`: gris, azul grisáceo, azul, morado, ámbar, naranja, verde y rojo), con un `CHECK` en la base. Cada tono es un trío de tokens (`--wd-tone-<tono>-bg`, `-text` y `-strong`) y dos clases (`badge-tone-<tono>` para la insignia y `wd-fill-<tono>` para el relleno de una barra), así que el tema oscuro solo tendrá que dar otros valores a esos tokens.
+- **Todo lo lee del tono guardado:** `state_badge` y `priority_badge` (`_ui_macros.html`), las barras de los reportes (`reports/charts.py`; las de una categoría, que no tiene tono, son azules) y la barra de distribución de la carga de trabajo. No queda ningún mapa de código a color, y un test lo vigila.
+- **«Nuevo» se distingue de «Cerrado»:** azul grisáceo y gris (`docs/11`, 27.2). Es el único cambio visible de las insignias; además, la barra de «Alta» en los gráficos pasa de ámbar al naranja de su insignia.
+- **El Administrador elige el tono de cada estado** en «Editar estado» (`/admin/states/<id>/edit`): las opciones muestran la insignia del estado en cada tono, y las que ya usa otro estado se ven deshabilitadas con su nombre. Cada estado tiene un tono propio (`uq_estados_tono`, y el servicio lo comprueba con las seis filas bloqueadas, como el nombre) y el rojo no se ofrece: en WorkDesk dice «peligro». Si el formulario no trae tono, el estado conserva el suyo. El cambio se audita (`ESTADO_MODIFICADO`, con el tono anterior y el nuevo).
+- **Las prioridades no cambian de tono:** es su semántica visual (UI-019) y la pantalla lo muestra como fijo.
+- **El orden de los estados no se configura** (decisión de la fase): es el del ciclo de vida y el código lo usa así. La pantalla lo explica.
+- **La migración** da a cada fila el tono de su código, el que ya se veía, y al bajar recupera un hexadecimal por tono. Lleva su propia copia del mapa: una migración debe dar siempre el mismo resultado aunque el código cambie después. Una prueba la ejecuta sobre una base con los hexadecimales de siempre, sube y baja.
+- **Encontrado al comparar las capturas:** las barras de los reportes salían todas azules, porque `reports.css` se carga después de `theme.css` y su fondo por defecto pisaba el del tono. Los tests miraban la clase y no el color. Ahora una prueba en el navegador compara el color pintado de cada insignia y cada barra con el de su token.
+- **Medido:** con las hojas de `main` y las nuevas, de los 13 416 elementos de 50 capturas solo cambian las 90 insignias de «Nuevo» y las barras de «Nuevo» y «Alta».
+- **Tests:** 5315 en total. `tests/test_state_tones.py` (área `catalogs`): los tokens y las clases de cada tono, el contraste AA de su texto, los tonos de `docs/11` escritos a mano, el servicio (con dos Administradores a la vez), la base, la pantalla y que todo lo que pinta siga al tono guardado. Además, la prueba de datos de la migración (`test_migrations`) y la del color pintado (`test_browser`). Las 16 mutaciones se detectan.
+
+### Barra lateral: logotipo y transición (fuera del plan de `v0.9.0`)
+
+Una mejora pedida antes de seguir con la entrega 4. **Sin migraciones ni dependencias nuevas.** Detalle en `docs/11` (sección 8).
+
+- **El logotipo abierto se veía chico:** el SVG oficial mide 1800 × 520 y su texto ocupa un tercio del alto, así que a 28 px las letras medían unos 9 px y el isotipo era más chico que el de la barra contraída. Ahora el isotipo mide 32 px en los dos estados (el mismo archivo y el mismo lugar), y al lado va el texto del logotipo oficial, recortado por CSS sin modificar el archivo, con unos 12 px de alto de mayúscula. En el menú del móvil, el logotipo completo pasa de 28 a 38 px de alto.
+- **La transición se veía rara:** el ancho se animaba 300 ms, pero las etiquetas desaparecían de golpe (`display: none`), los iconos saltaban al centro y el logotipo se cambiaba por el isotipo sin transición. Al expandir, el texto aparecía entero en una barra todavía angosta. Ahora:
+  - los iconos y el isotipo no se mueven;
+  - las etiquetas se desvanecen enseguida al contraer y aparecen al expandir cuando ya hay sitio;
+  - el ancho cambia en 240 ms con una curva más natural (`--wd-duration-sidebar` y `--wd-ease-standard`, en `app.css`);
+  - el chevrón gira;
+  - con «reducir movimiento», todo es inmediato.
+- **Accesibilidad:** con `display: none`, la barra contraída dejaba cada enlace sin nombre para un lector de pantalla (el icono es decorativo). Ahora la etiqueta sigue ahí, solo transparente.
+- **Un guardián afinado:** el de los colores escritos a mano (`test_frontend_conventions`) leía `cubic-bezier(0.2, 0, 0, 1)` como los tres números de un color; ya no.
+- **Tests:** en `test_browser`, que al contraer ningún icono ni el isotipo se muevan, que los textos se desvanezcan y los enlaces conserven su nombre, y que con «reducir movimiento» no haya animaciones. Las 5 mutaciones se detectan.
+
+### Accesibilidad (entrega 4 de `v0.9.0`)
+
+RNF-057 a RNF-062 y `docs/11` (secciones 32 y 33). **Sin migraciones ni dependencias nuevas.** Cambia lo que se ve, con las decisiones tomadas al planificar la fase.
+
+- **Una auditoría en cada pantalla.** `tests/accessibility_audit.js` corre en el navegador de las pruebas (sin axe-core ni otra dependencia) y busca cuatro cosas:
+  - el contraste de cada texto visible contra su fondo real, mezclando las capas de sus ancestros (AA: 4,5:1, o 3:1 en texto grande; lo deshabilitado no cuenta);
+  - un control que no cambia nada visible al recibir el foco, o cuyo anillo no llega a 3:1;
+  - un control de menos de 24 × 24 px demasiado cerca de otro (WCAG 2.5.8, con sus excepciones: dentro de un texto, una casilla con su etiqueta y el espaciado);
+  - un campo sin nombre.
+
+  Recorre cada pantalla con cada rol, el inicio de sesión, la página de error, el móvil y la solución que confirma un solicitante. La primera pasada encontró **670 textos por debajo de AA** en 206 pantallas; ahora, ninguno.
+- **Contraste.**
+  - **Gris secundario:** `text-secondary` usaba el gris de Bootstrap, y el de WorkDesk (#64748b) no llegaba a AA sobre el fondo de la aplicación (4,34:1). Ahora es contextual (`--wd-text-muted`): #64748b sobre las superficies y #5b6b80 en el área de contenido y en las listas, que pintan el color del fondo. En las tarjetas teñidas, el color del tono.
+  - **Rojos:** `text-danger` y los errores usan #b91c1c; el botón destructivo, #dc2626 (4,83:1 con su texto blanco).
+  - **Verde:** el botón de confirmar, #15803d.
+  - **Botones con borde:** el azul de WorkDesk y el rojo del texto de error.
+  - **Otros:** el ámbar de las barras pasa a #d97706, para llegar a 3:1, y el rosa de `<code>` a #be185d.
+- **Los campos se ven** (WCAG 1.4.11): su borde pasa de #dde3ea (1,3:1) a #7c8aa0 (3,4:1). Es el cambio más visible de la entrega.
+- **El foco, sólido:** un anillo azul de 2 px separado del control, en lugar del halo azul al 25 % (1,5:1). Los campos lo dibujan con su borde y 1 px de sombra.
+- **Bootstrap, sin paleta propia:** avisos, pestañas, paginación, casillas, barra de progreso, `table-light`, `text-bg-light` y la cruz de cerrar (ahora una máscara, con el color de un token) toman sus colores de los tokens. El ensayo del tema oscuro ya no tiene excepciones y la lista de pendientes desapareció. De paso, los botones de la paginación dejaron de tener el gris del fondo: ahora se ven como los demás botones.
+- **Formularios:** la ayuda de un campo queda asociada a él (`aria-describedby`), junto con su error, gracias a una sola macro (`described_by`). El botón «Mostrar contraseña» ya no mezcla un nombre que cambia con `aria-pressed`, que un lector de pantalla anunciaba como «Ocultar contraseña, presionado».
+- **Teclado:** «Saltar al contenido» aparece como una píldora encima de la página, sin desplazarla, y lleva el foco al contenido.
+- **Movimiento:** los tokens de duración de `docs/11` (150 y 200 ms) y una regla global de «reducir movimiento» que lo deja todo inmediato. Los `<details>` («Más filtros», el detalle de la auditoría) se abren suaves, sin JavaScript.
+- **Medido:** con las hojas de `main` y las nuevas, sobre 13 836 elementos, los cambios son los de esta lista y nada más.
+- **Tests:** 5359. Las protecciones nuevas son tres:
+  - la auditoría en `test_browser`;
+  - `tests/test_contrast.py`, con 39 pares de tokens que el diseño combina;
+  - `tests/test_form_accessibility.py`, la ayuda y el error de cada campo.
+
+  Las 14 mutaciones se detectan.
+
+### Responsive y estados vacíos (entrega 5 de `v0.9.0`)
+
+`docs/11` (secciones 31 y 34). **Sin migraciones ni dependencias nuevas.**
+
+- **Se midió primero** cada pantalla a 375, 768, 992 y 1280 px con los cuatro roles. A 375 px, ocho pantallas desplazaban **toda la página** (hasta 378 px de más) y veinte tenían tablas que había que mover de lado; en 768 y 992 px, otra docena. Ahora, ninguna.
+- **El desborde de la página** tenía una sola causa: los textos solo para lectores de pantalla son `position: absolute` y se escapaban del contenedor desplazable de la tabla. `.table-responsive` es ahora `position: relative`.
+- **Tablas como tarjetas en el móvil** (`table-stack`, `static/js/common/table-stack.js` y, desde el cierre de la fase, `components.css`): cada fila es una tarjeta y cada celda lleva el nombre de su columna, que el script copia de la cabecera (así una columna condicional no se olvida), con los roles de tabla explícitos para los lectores de pantalla. Sin JavaScript la tabla se desplaza dentro de su recuadro, sin mover la página. El listado de tickets ya tenía sus propias tarjetas.
+- **Entre el móvil y el escritorio** (768 a 1199 px) las celdas van algo más apretadas y las columnas secundarias se ocultan y vuelven desde 1200 px: categoría y grupo en el listado, pausa en las políticas de SLA, técnicos y fecha en los dashboards y la barra de distribución de la carga de trabajo (que en el móvil sí se ve).
+- **Estado vacío común** (`empty_state` en `_ui_macros.html`): icono, título, explicación y acción. Lo usan el listado de tickets, usuarios, grupos, catálogos, notificaciones, base de conocimiento, auditoría, reasignación y el dashboard del solicitante. Los avisos breves dentro de un formulario siguen como texto.
+- **Búsqueda en el móvil:** un botón de lupa en la barra superior abre el buscador (es un `<details>`: funciona sin JavaScript; con él, el cursor va al campo).
+- **Tests:** 5372. En `test_browser`, cada pantalla con cada rol se mide a 375, 768 y 992 px (ni la página ni una tabla se desplazan de lado), las tablas como tarjetas, la página sin JavaScript y la búsqueda en el móvil; en `test_frontend_conventions`, toda tabla lleva `table-stack` y no quedan vacíos sueltos. Las 10 mutaciones se detectan; las 8 del cierre de sesión, también (`test_session_limits`, `test_request_cost` y el menú en un celular emulado de `test_browser`, con las peticiones de las herramientas del navegador).
+- **Probando en modo celular, cada clic llevaba al login (un error real).** Las herramientas del navegador piden sus propios archivos (`/.well-known/appspecific/com.chrome.devtools.json` y los `.map` de Bootstrap) con el User-Agent real de escritorio, aunque emulen un celular, y con la cookie de la página. WorkDesk cargaba al usuario en toda petición, también en esas (una URL sin ruta y los estáticos), así que la protección de la sesión (`session_protection = "strong"`) veía otro navegador y la vaciaba. Ahora un estático, `/health` y una URL sin ruta no cargan al usuario (`is_sessionless_request`, en `auth/session.py`; de paso, cada CSS e imagen deja de consultar la base). La protección sigue igual en toda pantalla: una cookie usada desde otro navegador no sirve. Si una sesión se descarta por eso, el login lo explica («Tu sesión se cerró porque cambió el navegador o la conexión...») y el log anota la petición y el navegador, nunca la cookie; una sesión anónima (el token CSRF del login) no cuenta como perdida.
+
+### Rediseño, archivos y sugerencias (entrega 6 de `v0.9.0`)
+
+`docs/11` (41.2), `docs/06` (RN-160 y RN-185) y `docs/04` (RF-135). Absorbe la antigua entrega 7 (pestañas). **Sin migraciones ni dependencias nuevas:** nada externo (ni fuentes, ni librerías, ni descargas).
+
+- **Base visual.** Superficies blancas (`--wd-surface` pasa de `#FCFCFD` a `#FFFFFF`, decisión explícita; `LIGHT_THEME` se actualizó a propósito), escalas de sombras y radios, cabeceras de tabla, insignias de estado con un punto, la opción activa de la barra lateral con una barra de acento y la barra superior translúcida y fija. Todo con tokens.
+- **Respuesta inmediata** (antes entrega 6): los avisos de éxito son toasts que se van solos a los 6 s (`common/toasts.js`; los errores siguen en la página), «Guardando…» en el botón de todo formulario POST sin doble envío y sin deshabilitarlo (`common/submit-feedback.js`) y una transición breve entre páginas (`@view-transition`), que se apaga con «reducir movimiento».
+- **Login en dos columnas** desde 992 px, con un panel de marca que usa la variante inversa del logotipo, y «Entrando…».
+- **Archivos:**
+  - **tipos nuevos** con su firma de bytes: `webp`, `zip`, `7z`, `rar`, `tar`, `gz`, `tgz`, `bz2`, `xz` y `zst`. WorkDesk nunca abre un comprimido;
+  - **vista previa** de las imágenes (`/tickets/<n>/attachments/<id>/preview`): las mismas comprobaciones que la descarga, `inline` con el tipo guardado, `nosniff`, `sandbox` y `private, no-cache` con la huella guardada como `ETag` (revalidar es un 304 y la autorización se comprueba cada vez);
+  - **descargar todo** (`/tickets/<n>/attachments/archive`): un ZIP con lo que esa persona puede ver, sin nombres repetidos y con un tope de 500 MB (`build_archive`);
+  - **subida** con un componente común (`file_drop` y `common/file-drop.js`): arrastrar y soltar, lista con «Quitar», comprobación antes de enviar, progreso real y «Tomar foto» solo en pantallas táctiles;
+  - **visor de imágenes propio** (`common/image-viewer.js`, sobre `<dialog>`): zoom, desplazamiento, rotación, galería, teclado y gestos.
+- **Detalle del ticket:**
+  - **pestañas** Conversación, Archivos e Historial (antes entrega 7; `tickets/detail-tabs.js`), con la pestaña en la dirección;
+  - **cabecera** con las acciones principales y «Más acciones»; «Cierre excepcional» se llama «Cerrar sin validación» y «Poner en espera» dice que pausa el SLA;
+  - **compositor** que se tiñe de morado en la nota interna (CSS con `:has`, sin JavaScript);
+  - **historial como línea de tiempo** (`EVENT_STYLES` en `tickets/history.py`, los eventos del mismo instante agrupados, filtro por tipo);
+  - **tarjeta del solicitante** (solo personal) con «Copiar» el correo y «Ver sus tickets (N · M abiertos)», que usa el filtro nuevo `solicitante=<id>` del listado (`TicketFilters.requester_id`, solo del personal en la ruta y en la consulta);
+  - **SLA** con «Quedan…» o «Vencido hace…».
+- **Listado:** una barra del color de la prioridad en cada fila.
+- **Base de conocimiento** rediseñada (buscador protagonista, chips de categoría, tarjetas, «Lectura de N min» con el filtro `reading_time`) y **sugerencias al crear un ticket** (EVO-01 adelantado, RN-185): `GET /knowledge/suggest?q=` devuelve hasta 5 artículos publicados y legibles (`suggest_articles`, una palabra significativa basta), sin guardar nada; `tickets/kb-suggest.js` lo consulta mientras se escribe el título.
+- **Dashboards y reportes:** el saludo «Hola, Nombre», tarjetas KPI con acento y barras de los reportes que crecen al cargar.
+- **No se implementó**, con su motivo en `docs/12` (fase 9): editor enriquecido, menciones, respuestas predefinidas y registro de horas (EVO-35 a EVO-37), insignias que cambian el estado con un clic, reutilizar adjuntos de otros tickets, miniaturas en el servidor y vista previa de PDF.
+- **Tests:** 5427. `tests/test_ticket_files.py` (los tipos y sus firmas, la vista previa, el ZIP, la tarjeta y el filtro del solicitante y la línea de tiempo), `tests/test_knowledge_suggestions.py` (visibilidad por rol, palabras, límite, caché y consultas) y, en `test_browser`, el visor, la subida, la cámara, las pestañas, el compositor con el doble envío y el toast, el menú de acciones y las sugerencias. Las 25 mutaciones de la entrega se detectan, salvo una equivalente: quitar la devolución del foco del visor, porque el `<dialog>` nativo ya la hace en Edge (se conserva para Safari).
+
+### Confirmaciones en un modal (entrega 8 de `v0.9.0`)
+
+`docs/11` (22.1) y `docs/10` (33). **Sin migraciones ni dependencias nuevas.**
+
+- **Mejora progresiva sobre las pantallas de siempre** (`static/js/common/confirm-modal.js`): un enlace con `data-confirm-modal` abre en un `<dialog>` el formulario (`data-confirm`) de su pantalla de confirmación, pedida al servidor; no hay una segunda versión. Confirmar envía el mismo formulario: si se guarda, se navega a la página de destino con su aviso; un error (el motivo obligatorio, un conflicto de versión) se muestra en el mismo modal. Sin JavaScript, el enlace abre la pantalla.
+- **Dónde:** 16 pantallas (las acciones de estado, eliminar o quitar en el ticket, marcar duplicado, liberar un bloqueo y las de activar, desactivar, rol, grupos, artículos y el interruptor del SLA) y 31 enlaces. **Siguen siendo pantallas** editar, la prioridad, escalar, la asignación, restablecer una contraseña y la reasignación.
+- **Detalles que importan:** los `id` del modal llevan el prefijo `confirm-` (con sus referencias) para no chocar con los del detalle; los scripts de la pantalla (el motivo de espera) se cargan al abrirla y `char-counter.js` y `wait-reason.js` se preparan sobre el contenido nuevo (evento `wd:content`); Escape, la X, «Cancelar» o el fondo cierran, salvo mientras se envía; el foco vuelve a quien lo abrió.
+- **Las redirecciones como dato** (`responses.py`, `register_fetch_redirects`): con la cabecera `X-WorkDesk-Fetch: 1`, una redirección llega como `{"redirect": "..."}` (sin caché y conservando la cookie, que guarda el aviso) y el script navega a esa página. Si la respuesta llega de otra dirección, nunca se reenvía el formulario.
+- **Un error real de la entrega 6:** la subida con progreso reemplazaba el documento a mano (`document.write`) y los módulos no se vuelven a ejecutar en ese caso: tras subir un archivo, las pestañas no se activaban y el aviso no se iba. Ahora usa las redirecciones como dato y, si el destino es la misma dirección con otra ancla, recarga.
+- **Tests:** 5442. `tests/test_confirm_modals.py` (área `platform`: la redirección como dato, el error que vuelve, y que todo enlace marcado de cada rol lleve a una pantalla que el modal sabe mostrar) y, en `test_browser`, el modal con su script, sus `id`, Escape y «Cancelar»; el error y el guardado con un doble clic; el modal en el celular con la auditoría de accesibilidad; sin JavaScript; y la subida con progreso, que deja la página funcionando y no duplica nada. Las 18 mutaciones se detectan, salvo una equivalente: quitar el `no-store` de la redirección como dato, que las cabeceras de seguridad ya ponen a toda respuesta.
+
+### Cierre de `v0.9.0`
+
+La entrega 9 revisó toda la fase: se midió antes de cambiar, se buscaron las interacciones entre las piezas nuevas, se recorrieron las pantallas con capturas y se comparó la documentación con el código. **Sin migraciones ni dependencias nuevas.**
+
+- **La hoja de estilos principal, partida.** `layout.css` había crecido a más de 2000 líneas con la estructura de la aplicación y todos los componentes nuevos. Ahora `layout.css` es la estructura, `components.css` los componentes de cualquier pantalla (avisos, chips, menús, el modal...) y `files.css` la subida de archivos y el visor, que solo cargan el detalle y «Crear ticket»; las sugerencias pasaron a `ticket.css`. Se movieron tal cual: las 379 reglas son idénticas antes y después, comparadas una a una.
+- **CSS sin uso:** un recorrido de todas las clases de las hojas propias contra plantillas, scripts y Python encontró tres restos del rediseño (`card-link-lift`, la regla de `modal-content` de Bootstrap, que WorkDesk no usa, y un margen de botón sin usar). El modal de confirmación entró en la lista de superficies con su propio gris secundario.
+- **La navegación, coherente.** Usuarios (sus nueve pantallas) y Auditoría no tenían la ruta «Administración / …» que tienen las demás pantallas del área; ahora sí, y un test exige que toda pantalla del hub la muestre. Una ruta con un solo elemento (el Supervisor en «Grupos») ya no se dibuja, y la pantalla de artículos de un ticket muestra «#N · título» como las demás.
+- **Documentación contra código:** `docs/11` decía que los avisos van arriba a la derecha por 5 segundos (van abajo, 6 segundos, y solo los de éxito), pedía *skeletons* y un panel lateral (la fase decidió no usarlos) y siete notas de fases anteriores daban las pestañas, los modales o el color de los estados como pendientes. Todo quedó con su nota de implementación.
+- **Escala:** con unos 20 000 tickets y 5000 artículos, 437 pantallas con los cuatro roles sin un error del servidor (mediana 11 ms, p95 137 ms). Lo nuevo de la fase: el detalle del ticket con pestañas, línea de tiempo y la tarjeta del solicitante (también la de una persona con cientos de tickets) tarda unos 28 ms con 22 consultas, las sugerencias de 6 a 11 ms y el listado filtrado por solicitante 34 ms. Nada pidió un índice.
+- **Auditoría estática** con reglas adicionales de Ruff sobre los 43 archivos de Python que cambió la fase: solo falsos positivos ya conocidos. Los scripts pasan el análisis de sintaxis de Node, sin restos de depuración.
+- **Navegadores (RNF-050):** las pruebas corren en Edge; para Chrome, Firefox y Safari se revisó cada función que usa la fase (`<dialog>`, `:has()`, `color-mix()`, `dvh`, las transiciones entre páginas, que se ignoran donde no existen): todas están en sus versiones actuales.
+- **Tests:** 5447, cinco más: dos en `test_layout` (la ruta de cada pantalla del hub y la de un solo elemento), uno en `test_ticket_files` (las pantallas con archivos cargan sus hojas) y dos del guardián de tokens, que se aplicó solo a las dos hojas nuevas. Las 6 mutaciones del cierre se detectan: quitar la ruta de Usuarios o de Auditoría, dibujar una ruta de un solo elemento, o que el layout, el detalle o «Crear ticket» pierdan su hoja.
+
+### Revisión previa a `v1.0.0` (entrega 1 de `v1.0.0`)
+
+Primera entrega de la fase 10: antes de estabilizar nada, saber con evidencia qué se prometió, qué existe y qué prueba lo defiende. **Sin migraciones, sin dependencias nuevas y sin cambios de comportamiento.** Lo único nuevo en código es un test.
+
+- **La matriz de trazabilidad de todo el MVP** (`docs/15_trazabilidad_del_mvp.md`). Hasta ahora solo las fases 5 a 9 tenían una matriz por identificador en `docs/12`; las fases 1 a 4 no citaban ningún RF y ningún caso de uso estaba citado en ningún documento. Ahora cada RF (135), RNF (102), CU (49) y pantalla (30) tiene una fila con su estado (`Hecho`, `Acotado`, `Fuera del MVP` o `Pendiente de v1.0.0`), el lugar del código y las pruebas que lo defienden. Se armó leyendo el código y las pruebas, no los documentos de planificación: «sin cita» no era «sin hacer» (de 66 RF sin cita, 64 estaban hechos, según un muestreo del código). Resultado: 129 RF hechos y 6 acotados; 93 RNF hechos, 3 acotados, 2 fuera del MVP y 4 pendientes (RNF-032 y RNF-035 se cierran en la entrega 4, RNF-077 y RNF-087 en las entregas 6, 8 y 10); 43 CU hechos, 5 acotados y 1 fuera del MVP; las 30 pantallas existen.
+- **Siete decisiones de alcance** que los documentos dejaban abiertas o contradecían, cerradas por escrito el 2026-12-03 (sección 4 de `docs/15`): la visibilidad configurable del personal (RN-99, RF-011, RNF-020), el aviso de la primera respuesta vencida (RF-082) y las excepciones manuales de SLA (CU-031, que pasa a EVO-33) quedan **fuera del MVP**; el impacto y la urgencia (columnas que figuraban aquí como pendientes sin fase) también; la búsqueda por texto en categoría, técnico y grupo (RF-089) y el multidioma (RNF-079) quedan **acotados**; y el contexto de los logs (RNF-035) se completa en la entrega 4. Cada decisión dejó una «Nota de alcance» en el documento que la origina (`docs/04`, `05`, `06`, `07`, `09` y `11`).
+- **La matriz se comprueba sola** (`tests/test_docs_coherence.py`, cinco tests): todo identificador definido en los documentos de requisitos tiene exactamente una fila, ninguna fila cita un identificador que no existe, cada estado es uno de los cuatro, cada prueba o archivo que cita existe en el repositorio, el resumen de cifras es el recuento real de las filas y las matrices por fase de `docs/12` también citan solo pruebas reales (50 comprobadas). Un requisito nuevo sin fila hace fallar la suite.
+- **Un hueco real de pruebas:** RF-027 («un ticket de menor prioridad puede trabajarse mientras otro de mayor espera») no tenía ninguna prueba que lo defendiera. Se escribió (`test_a_lower_priority_ticket_can_be_worked_while_a_higher_one_waits`) y se comprobó con una mutación que falla si el motor de estados empezara a imponer un orden por prioridad.
+- **Textos desfasados** que la lectura contra el código encontró y se corrigieron: la cabecera y las notas «llegará» de `docs/12` (decía que la siguiente fase era `v0.5.0`), el orden de los bloques de `docs/14` (el relato de `v0.9.0` aparecía antes que el de `v0.8.0`), una nota de `docs/11` que daba por futuras tarjetas del hub que existen desde `v0.8.0`, una cita a un módulo de tests que `v0.8.0` repartió por tema, y esta rama de trabajo.
+- **Línea base medida** (la que compararán el resto de entregas): 5453 tests en 6 min 48 s con `-n 6` (5452 pasan y uno se salta, el de los permisos de POSIX en Windows; los más lentos son el recorrido de cada pantalla en el navegador, de 57 a 76 s por rol salvo el Solicitante, y las dos pruebas de migraciones, 55 s y 29 s; `v0.9.0` anotó unos 6 min, y el equipo no estaba en reposo mientras se medía); Ruff sin avisos; 41 066 líneas de Python en `src`, 62 627 en los tests, 95 plantillas, 1747 líneas de JavaScript y 5892 de CSS propios, 30 migraciones; cuatro funciones en 11–12 de complejidad (`cli/demo.py:register`, `seeds/demo_tickets/validation.py:_check_relation_steps`, `tickets/queries.py:listing_conditions` y `tickets/routes/states.py:change_ticket_state`, con el límite del proyecto en 12); los tests más largos son `test_ticket_resolution` (1988 líneas), `test_groups` (1569) y `test_ticket_relations` (1498). La escala no se volvió a medir porque no cambió código de la aplicación: valen las cifras del cierre de `v0.9.0` (mediana de 11 ms y p95 de 137 ms con unos 20 000 tickets); se medirá de nuevo en el cierre de la fase.
+- **Tests:** 5453 (seis más: los cinco de la matriz y el de RF-027). Las 11 mutaciones de la entrega se detectan: diez sobre la documentación (entre ellas quitar una fila de la matriz, citar un identificador inventado, un estado desconocido, una prueba o un archivo que no existe, un resumen falso y una matriz de fase con una prueba inexistente) y una sobre el código (un orden por prioridad en el motor de estados, que hace fallar el test de RF-027).
+
+### Datos de demostración (entrega 2 de `v1.0.0`)
+
+Segunda entrega de la fase 10. **Sin migraciones ni dependencias nuevas.** Cambia lo que ve quien carga la demostración.
+
+- **Dos personas del equipo de demostración cambiaron de nombre:** la analista contable de Finanzas (Solicitante) es ahora Lorena Torres (`lorena.torres`) y la jefa de soporte (Supervisora), Marcela Rojas (`marcela.rojas`). Los apellidos se conservaron: el orden alfabético que usan algunos tests no cambia. El Administrador de demostración para la instalación limpia y las capturas será Elliot Alderson (`elliot.alderson`; se eligió en la entrega 6, el primer nombre propuesto se descartó); `seed-demo` no crea Administradores (RN-151).
+- **`seed-demo-tickets` crea las categorías y ubicaciones que necesita** (`create_missing_demo_catalogs`, `seeds/demo_tickets/catalogs.py`): `Redes`, `Hardware`, `Correo`, `Impresoras`, `Suc Lo Marcoleta` y `Suc Manuel Antonio Matta`, solo las que faltan por nombre (activas o no: una desactivada se respeta y se avisa), sin creador y con la auditoría `CATALOGO_CREADO` como acción del sistema. Se confirma, o se revierte, junto con los tickets. Informa `Categorías y ubicaciones creadas: N.`. Ya no hay un paso manual previo.
+- **Revisión y equilibrio de la historia de los 108 tickets.** Una carga nueva los mostraba casi todos vencidos (81 de 98 activos, 70 «sin actividad reciente»): los viejos nunca se resolvían. Se dio historia completa (asignación, respuesta, solución y confirmación o cierre directo) a veinte de ellos, se terminó la de otros ocho y se acercó la fecha de creación a veintinueve. Resultado, a las 15:00 de un día laborable: 63 activos (34 Nuevo, 6 Asignado, 16 En progreso, 7 En espera), 13 Resueltos y 32 Cerrados; entre los activos, 27 vencidos, 24 dentro de plazo, 9 próximos y 3 pausados; «sin actividad reciente» baja a 15. Como el SLA corre en horas laborales, esas cifras varían con la hora de la carga. La carga alta de Valentina Pizarro (10 tickets activos) se conservó. El detalle del proceso y de los errores está en `docs/14`.
+- **Tests:** 5458 (cinco más). Las seis mutaciones de la entrega se detectan. La suite completa: 5457 pasan y uno se salta, en 6 min 24 s.
+
+### Permisos y seguridad (entrega 3 de `v1.0.0`)
+
+Tercera entrega de la fase 10. **Sin migraciones ni dependencias nuevas.** Cambian la huella de la sesión (cada persona inicia sesión una vez más), los valores admitidos de `APP_ENV` y la duración del token CSRF.
+
+- **La matriz de `docs/03` y las políticas del código se comparan en un test** (`tests/test_permission_matrix.py`): cada fila de la sección 5 es una política de rol (se compara cada ✅ y cada ❌ para los cuatro roles), unas rutas (se comparan con los roles de sus decoradores) o una regla que depende del objeto (se exige su módulo de pruebas). Una fila sin clasificar hace fallar la suite. Destapó que «Asignarse un ticket» figuraba también para el Supervisor y el Administrador: el código (solo un Técnico figura como técnico) era lo correcto y se corrigió el documento.
+- **Cada ruta declara quién puede usarla** (`tests/test_route_roles.py`): `roles_required` deja los roles en `required_roles`, y toda ruta es pública, de cualquier persona con sesión, de un ticket (con su rol mínimo en una tabla; se comprueba con sesiones reales que un Técnico recibe 403 en las rutas de Supervisión y un Supervisor en las de «solo Técnico») o restringida por rol con los de su área. Una ruta nueva sin clasificar hace fallar el test.
+- **La huella de la sesión no usa `X-Forwarded-For`** (`auth/session.py`, `session_identifier`): es un resumen de la IP de la conexión y el navegador. Flask-Login la tomaba de esa cabecera, que escribe cualquiera. El gancho (`_session_identifier_generator`) no es API pública, así que la versión de Flask-Login está fijada y un test falla si desaparece.
+- **`APP_ENV` solo admite `development`, `testing` y `production`** (`security/startup.py`, `KNOWN_ENVIRONMENTS`): con un valor mal escrito («prod», «Production») se apagaban en silencio todas las guardas de producción. Sin la variable sigue valiendo `development`.
+- **El token CSRF dura lo que la sesión** (`WTF_CSRF_TIME_LIMIT = None`, en `config.py`): con la hora por defecto, una pantalla de edición abierta más tiempo fallaba con un 400 al guardar. El secreto del token vive en la cookie firmada, así que el de otra sesión nunca sirve.
+- **Documentado, no cambiado** (`docs/10`, sección 60): cerrar sesión no invalida una copia previa de la cookie hasta que caduque o cambie `token_version`; el servidor de Flask no está pensado para recibir tráfico de Internet. `.claude/` está en `.gitignore`.
+- **Tests:** 5535 (77 más). Las 12 mutaciones de la entrega se detectan.
+
+### Migraciones, logs y dependencias (entrega 4 de `v1.0.0`)
+
+Cuarta entrega de la fase 10. **Sin migraciones nuevas.** Una dependencia de desarrollo actualizada (`playwright` 1.65.3). Cambia el formato de cada línea del log.
+
+- **Cada migración se sube, se baja y se vuelve a subir por separado** (`test_each_migration_can_be_undone_and_redone_on_its_own`, 3,4 s las 30): el test anterior (todas arriba, todas abajo) no detecta una `downgrade` que olvide deshacer algo que otra migración anterior borra después. Se comprobó con una mutación que el nuevo la detecta y el antiguo no. Se niega a empezar si no está conectado al esquema desechable de `workdesk_test`.
+- **Las dos migraciones de SLA que reescriben filas** (el umbral de aviso y las marcas de «ya avisado») tienen su prueba con datos (`test_the_sla_migrations_fill_in_the_periods_that_already_existed`); la de los tonos ya la tenía. Son las tres únicas que tocan datos existentes.
+- **Bajar migraciones sirve en desarrollo, con una base vacía.** En una base con historial, bajar «add visibility to ticket history and drop event type check» falla a propósito (recrear el `CHECK` antiguo choca con los eventos posteriores): para deshacer una versión con datos están los respaldos.
+- **El log lleva `req=` y `user=` en cada línea** (`logging_config.py`, RNF-035): un identificador de 12 caracteres generado al empezar la petición (nunca tomado de una cabecera) y el número de la cuenta, leído de la cookie sin consultar la base. Fuera de una petición valen `-`. Sin nombres, correos ni IP en cada línea. Una prueba comprueba que un fallo del servidor deja su traza en el archivo y nada técnico en la pantalla (RNF-032) y que ninguna contraseña, token CSRF, cookie, `SECRET_KEY` ni hash llega al log (`tests/test_log_context.py`).
+- **Solo local, vigilado** (`tests/test_local_only.py`): el código de `src/workdesk` no importa ningún módulo de red y `requirements.txt` no trae un cliente de servicios externos. Ya no había ninguna URL remota en el código, las plantillas ni los estilos.
+- **Dependencias:** `pip check` sin conflictos; `playwright` es el único pin directo desactualizado y se subió (los 38 tests de navegador pasan). Las dependencias transitivas no se fijan.
+- **Un error mío al medir:** el primer script de prueba se conectó por error a `workdesk_dev` (importó la configuración antes de fijar `DATABASE_URL`). PostgreSQL deshizo la bajada entera al fallar y se verificó en solo lectura que la base quedó intacta; el script se rehízo con una comprobación previa del destino.
+- **Tests:** 5548 (13 más). Las 10 mutaciones de la entrega se detectan.
+
+### Código y pruebas (entrega 5 de `v1.0.0`)
+
+Quinta entrega de la fase 10. **Sin migraciones ni dependencias nuevas.** Cambia la organización de los tests y dos funciones del seed; la aplicación se comporta igual.
+
+- **Los tres módulos de tests más largos, partidos por tema** (`test_ticket_resolution`, `test_groups` y `test_ticket_relations`, casi 5000 líneas): doce módulos de 240 a 690 líneas (`test_ticket_resolve_and_close`, `test_ticket_confirmation_and_rejection`, `test_ticket_reopen`, `test_ticket_resolution_rules` y `_screens`, `test_groups_model_and_policies`, `_service` y `_screens`, `test_ticket_relations_rules`, `_service` y `_screens`, `test_ticket_duplicates`) y un módulo de ayudantes por original (`tests/resolution_helpers.py`, `group_helpers.py` y `relation_helpers.py`). Ninguna aserción cambió: se comprobó por AST (las 280 definiciones, iguales) y por los 312 identificadores de test, idénticos antes y después. Los fixtures compartidos se enlazan por nombre con una asignación (`tech = resolution_helpers.tech`), no con un `import`, para no apagar el `F811` de Ruff, que detecta dos tests con el mismo nombre.
+- **`Catalogs.load`** (seed de demostración) pasó de 143 a 27 líneas, en siete piezas con nombre que conservan el orden de las comprobaciones y sus mensajes, y **`register` de `cli/demo.py`** se separó en una función por comando. Las otras tres funciones de complejidad 11 se leyeron y se dejaron: son lineales.
+- **Código muerto:** de las 2079 definiciones de `src`, solo sobraba una constante (`INTEGER_MIN`). No hay `TODO` ni `FIXME`. El estado «Próximamente» del hub de administración no lo usa ninguna tarjeta, pero tiene su prueba y su lugar en el diseño: se dejó.
+- **`scripts/measure_scale.py`:** repite con un comando las mediciones de rendimiento (`python scripts/measure_scale.py`, con `--tickets` y `--repeats`). Crea un esquema desechable en `workdesk_test` (con la protección de las pruebas; nunca toca `workdesk_dev`), carga la demostración, multiplica los tickets con SQL hasta 20 000 y recorre 24 pantallas con un usuario de cada rol. Con 20 088 tickets y 94 116 eventos: mediana de 80 ms, p95 de 484 ms, la más lenta 647 ms (reportes de un año) y como mucho 23 consultas por pantalla. Es la aplicación en el mismo proceso, sin red ni navegador. `tests/test_measure_scale.py` lo ejecuta con 300 tickets.
+- **Tests:** 5550 (2 más). Para citar un módulo de los nuevos en `docs/15` basta su nombre sin extensión.
+
+### Instalación limpia real (entrega 6 de `v1.0.0`)
+
+Sexta entrega de la fase 10. **Sin migraciones ni dependencias nuevas.** Se siguió el README en un clon nuevo de GitHub, con un entorno virtual y una base nuevos, y se corrigió lo que fallaba o faltaba.
+
+- **Funcionó de punta a punta:** clon 18 s, entorno 8 s, dependencias 33 s, migraciones y datos iniciales, la demostración (108 tickets, 11 artículos, avisos), el servidor con `/health` en `ok`, el planificador, un respaldo creado y verificado, el flujo principal en un navegador (crear, asignar, iniciar, resolver y confirmar, 4,3 s) y la suite completa dentro del clon: 5549 pasan y 1 se salta, en 7 min 11 s.
+- **Tres correcciones:** en Git Bash la contraseña de `create-admin` y `seed-demo` no se oculta (el README manda usar PowerShell o CMD); la confirmación de la contraseña salía en inglés (ahora «Repite la contraseña», con un test); y el README prometía Python 3.11 o superior sin haberlo probado (dice 3.14). También avisa de que el primer `run-scheduler` sobre la demostración cierra los tickets Resueltos de más de 24 horas.
+- **`scripts/check_main_flow.py`** repite el flujo principal contra cualquier instalación de demostración (`--base` y `--password`), con Playwright y el Edge del equipo. Crea un ticket de prueba.
+- **El Administrador de demostración es Elliot Alderson** (`elliot.alderson`), el que se usará en las capturas.
+- **Tests:** 5551 (uno más).
+
+### Capturas (entrega 7 de `v1.0.0`)
+
+Séptima entrega de la fase 10. **Sin migraciones ni dependencias nuevas.**
+
+- **`scripts/capture_screenshots.py`** fotografía la aplicación con Playwright y el Edge del equipo, con la persona de cada rol, contra una instalación de demostración en marcha (`--base`, `--demo-password`, `--admin` y `--admin-password`), y después **presenta** cada pantalla en un marco de navegador o de teléfono sobre un fondo con los colores de la marca, más una portada con el escritorio y el celular. Sin animaciones: dos ejecuciones dan las mismas imágenes, byte a byte. Antes de guardar cada una se detiene si la pantalla muestra una ruta de carpetas, el nombre de usuario del sistema o un error del servidor.
+- **Las 17 capturas** están en `docs/assets/screenshots/` (`01-portada.jpg` a `17-movil.jpg`): 2,7 MB en total, revisadas una por una, con momentos de uso (el modal «Resolver», el visor con la captura del error del ticket #64, las sugerencias al crear un ticket).
+- **Una segunda versión de la imagen de portada,** `static/img/brand/workdesk-social-preview-v2.png`: la misma composición con el logotipo oficial y el dashboard real de la aplicación (con el nombre del autor) en la pantalla del portátil. La aprobó el autor; la original, `workdesk-social-preview.png`, se conserva sin cambios. El README la usa desde la entrega 8.
+- **`tests/test_screenshots.py`** vigila que las cuentas del script existan en la demostración, que las defensas funcionen y que las imágenes sean reales, pesen poco (1 MB cada una, 3 MB en total) y estén numeradas sin huecos.
+- **Tests:** 5561 (10 más).
+
+### README (entrega 8 de `v1.0.0`)
+
+Octava entrega de la fase 10. **Sin migraciones ni dependencias nuevas.**
+
+- **El README, reescrito para quien llega por primera vez** (de 1949 a unas 380 líneas), por capas: qué es y para quién con la portada `workdesk-social-preview-v2.png`, un ticket de principio a fin, la galería de capturas, cómo está hecho (piezas y por qué, arquitectura y modelo de datos en Mermaid, decisiones, seguridad, rendimiento medido, calidad y errores reales encontrados), una instalación corta, los límites, el mapa de documentos, el autor y la licencia. El logotipo usa `<picture>`: la variante principal en el tema claro de GitHub y la inversa en el oscuro.
+- **Tres documentos nuevos** con el resto del README antiguo, sin perder nada: `docs/16_instalacion_y_operacion.md` (instalación, configuración, operación y referencia técnica), `docs/17_calidad_y_pruebas.md` y `docs/18_guia_de_uso.md` (cada pantalla y el recorrido de prueba, actualizado a `v1.0.0`).
+- **`test_docs_coherence`** exige ahora las variables de entorno, los comandos y las rutas en `docs/16` (y en `PROJECT_CONTEXT.md` y `.env.example`), y una prueba nueva impide enlaces rotos (archivos, imágenes y anclas) en el README y en `docs/16` a `docs/18`.
+- **`LICENSE`** (MIT, Jonathan Castro).
+- **`CLAUDE.md`, `AGENTS.md` y `.github/copilot-instructions.md` dejan de publicarse:** están en `.gitignore` y se retiran del índice de Git (siguen en el equipo del autor). Ningún documento ni prueba los cita.
+- **Tests:** 5565 (cuatro más: la prueba de enlaces, una por documento).
+
+### Ramas y Pull Requests integrados hasta la entrega 8 de `v1.0.0`
+
+
+```text
+docs/v100-readme
+```
+
+Entrega 8 de `v1.0.0`: el README (ver «README (entrega 8 de `v1.0.0`)»). Ya están integradas la entrega 1, la revisión previa y la matriz de trazabilidad (PR #87), la entrega 2, los datos de demostración (PR #88), la entrega 3, permisos y seguridad (PR #89), la entrega 4, migraciones, logs y dependencias (PR #90), la entrega 5, código y pruebas (PR #91), la entrega 6, instalación limpia real (PR #92), y la entrega 7, capturas (PR #93). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
+
+Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
+
+`v0.6.0` se construyó en 10 entregas (PR #46 a #55): la revisión de lo construido (dos entregas), los filtros del listado, el dashboard del Solicitante, la carga de trabajo (consultas y pantalla), el dashboard operacional, la reasignación masiva (servicio y pantallas) y el cierre de la fase. Su tabla de entregas está en `docs/12_roadmap.md` y su relato, en `docs/14_historial_de_implementacion.md`.
+
+`v0.7.0` se construyó en 10 entregas (PR #56 a #65): la revisión previa, la tabla `configuracion`, sus pantallas e interruptores, la configuración de notificaciones, la base de conocimiento (modelo y pantallas), el conocimiento en los tickets con la advertencia de duplicados, los adjuntos al crear y la liberación de bloqueos, la estructura y protecciones, y el cierre de la fase.
+
+De `v0.8.0` ya están integradas la revisión previa (PR #66), la velocidad de la suite (PR #67), los eventos de autenticación (PR #68), la pantalla de auditoría (PR #69), las consultas de los reportes (PR #70), su pantalla (PR #71), la exportación a CSV y XLSX (PR #72), los respaldos (PR #73), la restauración con el estado del sistema (PR #74), la retención (PR #75), los tickets «sin actividad reciente» (PR #76) y el cierre (PR #77).
+
+`v0.9.0` se construyó en 8 entregas y una mejora fuera del plan (PR #78 a #86): la revisión previa (PR #78), los tokens (PR #79), el color de los estados (PR #80), la barra lateral (PR #81), la accesibilidad (PR #82), el responsive y los estados vacíos (PR #83), el rediseño con los archivos y las sugerencias, que absorbió las pestañas de la antigua entrega 7 (PR #84), los modales (PR #85) y el cierre (PR #86).
