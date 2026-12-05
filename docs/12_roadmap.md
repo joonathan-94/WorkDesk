@@ -3,7 +3,7 @@
 # WorkDesk — Roadmap de implementación
 
 **Versión:** 1.3  
-**Estado:** ACTUALIZADO — `v0.1.0` a `v0.9.0` implementados, integrados en `main` y etiquetados; la fase en curso es `v1.0.0` (estabilización y release del MVP)  
+**Estado:** ACTUALIZADO — `v0.1.0` a `v1.0.0` implementados, integrados en `main` y etiquetados: el MVP está terminado y lo siguiente es la evolución posterior (sección 32)  
 **Proyecto:** WorkDesk  
 **Horizonte objetivo del MVP:** máximo 3 meses  
 **Modalidad inicial:** desarrollo local, sin despliegue externo  
@@ -1693,7 +1693,7 @@ Las pantallas principales se ven y comportan de forma consistente con `11_diseno
 **Semana:** 12  
 **Versión:** `v1.0.0`
 
-**Estado de ejecución:** en curso. Diez entregas planificadas; las nueve primeras, hechas.
+**Estado de ejecución:** completada. Las diez entregas, hechas (PR #87 a #96).
 
 Esta fase no debe utilizarse para agregar grandes funcionalidades nuevas.
 
@@ -1732,6 +1732,8 @@ seguir README
 
 sin depender de conocimiento privado del autor.
 
+**Cumplido.** Se comprobó dos veces en una instalación limpia real (entregas 6 y 10): un clon nuevo de GitHub, un entorno virtual y una base nuevos, los pasos del README en su orden y el flujo principal recorrido en un navegador. La segunda vez, con el README definitivo, no hizo falta cambiar nada.
+
 ### Entregas de `v1.0.0`
 
 Cada una en su rama, con sus tests y su Pull Request, como en las fases anteriores. El orden no es casual: primero se entiende y se mide lo que hay, después se cambian los datos y el código, y solo con eso estable se prueba una instalación real, se sacan las capturas y se escribe el README.
@@ -1745,13 +1747,37 @@ Cada una en su rama, con sus tests y su Pull Request, como en las fases anterior
 7. **Capturas** ✓: `scripts/capture_screenshots.py` y 17 capturas en `docs/assets/screenshots/` (portada, 15 pantallas en un marco de navegador y tres de celular, 2,7 MB), con momentos de uso reales y revisadas una por una.
 8. **README** ✓: reescrito para quien llega por primera vez (de 1949 a unas 380 líneas): qué es y para quién, un ticket de principio a fin, la galería de capturas, cómo está hecho (piezas, arquitectura y modelo en diagramas, decisiones, seguridad, rendimiento medido, calidad y los errores reales encontrados), una instalación corta, los límites, el mapa de documentos, el autor y la licencia MIT. El resto pasó sin perder nada a tres documentos nuevos: `16_instalacion_y_operacion.md`, `17_calidad_y_pruebas.md` y `18_guia_de_uso.md`. Las pruebas de coherencia exigen ahora las variables, los comandos y las rutas en la guía de instalación, y una nueva impide enlaces rotos en el README y en las tres guías.
 9. **`PROJECT_CONTEXT.md` y archivos del release** ✓: `PROJECT_CONTEXT.md` pasa de 361 KB a 58 KB con el estado actual. El detalle de cada módulo se movió sin reescribirlo a `19_referencia_tecnica.md` y el resumen técnico de cada entrega, al anexo de `14_historial_de_implementacion.md`; un script comprobó que ninguna línea se perdiera. Además: `SECURITY.md`, y la versión `1.0.0` en un solo lugar (`src/workdesk/version.py`), visible en «Estado del sistema», comprobada contra el README y ausente de `/health`. La licencia MIT llegó en la entrega 8.
-10. **Cierre de la fase**: revisión de todo, una última instalación limpia siguiendo el README definitivo y la etiqueta `v1.0.0`.
+10. **Cierre de la fase** ✓: revisión de todo (ver «Cierre de la fase»), la escala medida otra vez, la última instalación limpia siguiendo el README definitivo, RNF-077 y RNF-087 cerrados y la etiqueta `v1.0.0`.
 
 ### Decisiones de la fase
 
 - **El estado de cada requisito vive en un solo documento** (`15_trazabilidad_del_mvp.md`) y un test impide que se desfase: cada requisito nuevo obliga a decidir su estado. Al etiquetar `v1.0.0` no puede quedar ninguna fila «Pendiente de v1.0.0».
 - **Siete puntos de alcance se cerraron como decisión escrita** (visibilidad configurable del personal, aviso de la primera respuesta vencida, impacto y urgencia, búsqueda por texto en categoría, técnico y grupo, excepciones de SLA, multidioma y contexto de los logs). Seis dicen «fuera del MVP» o «acotado»; la séptima, el contexto de los logs, se completa en la entrega 4.
 - **Nada de Docker ni de servidores de producción:** WorkDesk sigue siendo una aplicación local de portafolio y no se introduce ninguna tecnología de despliegue.
+
+### Cierre de la fase (entrega 10)
+
+Se revisó toda la fase como en los cierres anteriores: el código, la escala, cada afirmación de la documentación contra el código y, como pide el criterio de salida, una instalación limpia con el README ya definitivo.
+
+- **Código:** Ruff con reglas más estrictas que las del proyecto, solo para leer sus avisos (los que quedan son falsos positivos); dos arreglos pequeños (una comprensión innecesaria en el cargador del seed y `scripts/check_main_flow.py`, que ahora rechaza un `--base` sin `http://` en lugar de fallar con un error confuso del navegador). Las tres funciones de complejidad 11 siguen siendo lineales; no hay `TODO` ni `FIXME`.
+- **Documentación contra código:** las cifras del README salen de `pytest --collect-only`, de `scripts/measure_scale.py` y de los propios tests (por ejemplo, los «más de 150 momentos» de la equivalencia del SLA entre Python y SQL son una cuadrícula de 144 más los bordes de cada límite).
+- **Escala:** con 20 088 tickets y 94 116 eventos, 120 medidas con una mediana de 61 ms y un p95 de 296 ms; la pantalla más lenta, los reportes de un año del Supervisor, en 434 ms, y como mucho 23 consultas por pantalla. Nada pidió un índice.
+- **Instalación limpia final:** un clon nuevo de GitHub con el README definitivo, sin ningún cambio en las instrucciones: migraciones, datos de demostración, servidor, flujo principal en el navegador, planificador, un respaldo verificado y la suite completa dentro del clon (5568 pasan y 1 se salta).
+
+#### Matriz de trazabilidad
+
+_Estado al cerrar esta fase. El estado actual de cada requisito está en [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)._
+
+| Requisito | Estado | Dónde | Pruebas |
+| --- | --- | --- | --- |
+| RNF-077 validación final del MVP | Hecho: el ciclo completo en dos instalaciones limpias reales | `scripts/check_main_flow.py` | `test_browser`, `test_seed_demo_tickets_lifecycle` |
+| RNF-087 instalación documentada | Hecho: el README, seguido al pie de la letra, y la guía completa | `README.md`, `16_instalacion_y_operacion.md` | `test_docs_coherence`, `test_migrations` |
+| RNF-035 contexto de los logs | Hecho: identificador de petición y de cuenta en cada línea (entrega 4) | `logging_config.py` | `test_log_context` |
+| RNF-032 registro de excepciones | Hecho: una excepción deja su traza en el log y nada técnico en la pantalla (entrega 4) | `logging_config.py`, `errors.py` | `test_log_context`, `test_error_pages` |
+
+Al cerrar la fase, la matriz de todo el MVP no tiene ninguna fila «Pendiente de v1.0.0», y una prueba lo impide desde que la versión del código es la 1.0.0.
+
+**Queda fuera de la fase,** con su destino: el tema oscuro (preparado; después del MVP), la vista previa de PDF, EVO-33 a EVO-37 y el resto de `13_evolucion_post_mvp.md`, la integración continua en la nube (sería infraestructura nueva) y cualquier tecnología de despliegue.
 
 ---
 
@@ -2081,7 +2107,7 @@ Mientras tanto, la regla para el desarrollo de interfaz es usar siempre tokens (
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v0.9.0` están integradas en `main` y etiquetadas:
+`v0.1.0` a `v1.0.0` están integradas en `main` y etiquetadas:
 
 ```text
 main
@@ -2095,20 +2121,21 @@ main
 → v0.7.0 integrado (PR #56 a #65) y etiquetado
 → v0.8.0 integrado (PR #66 a #77) y etiquetado
 → v0.9.0 integrado (PR #78 a #86) y etiquetado
+→ v1.0.0 integrado (PR #87 a #96) y etiquetado: el MVP
 ```
 
-El siguiente paso es `v1.0.0 — Estabilización y release del MVP` (fase 10, sección 23), en diez entregas pequeñas. No agrega funcionalidades grandes: corrige, completa las pruebas, revisa permisos y seguridad, comprueba una instalación limpia y publica. Antes de cambiar nada conviene:
+El MVP está terminado. Lo que sigue es la evolución posterior (sección 32 y `13_evolucion_post_mvp.md`): el tema oscuro, preparado desde `v0.9.0`, la evaluación del tiempo real y las olas de mejoras. Ninguna tiene fecha. Cuando empiece una, conviene repetir lo que funcionó en las diez fases del MVP:
 
 ```text
-1. medir la base de partida (tests, tiempos, escala) y comprobar,
-   requisito por requisito, qué existe de verdad (la matriz de
-   `15_trazabilidad_del_mvp.md`);
-2. cerrar como decisión escrita lo que los documentos dejaban sin decir;
-3. dividir la fase en entregas pequeñas, cada una con su rama, tests y
-   Pull Request.
+1. medir la base de partida (tests, tiempos, escala);
+2. cerrar como decisión escrita lo que los documentos dejen sin decir;
+3. dividir el trabajo en entregas pequeñas, cada una con su rama, tests y
+   Pull Request;
+4. si cambia un requisito del MVP, decidir su estado en
+   `15_trazabilidad_del_mvp.md`.
 ```
 
-Lo que `v1.0.0` reutiliza es todo lo ya validado: las siete redes de seguridad de la suite, el recorrido automático de todas las pantallas con los cuatro roles y la costumbre de medir antes de cambiar.
+Lo que cualquier evolución reutiliza es todo lo ya validado: las siete redes de seguridad de la suite, el recorrido automático de todas las pantallas con los cuatro roles, la matriz de trazabilidad y la costumbre de medir antes de cambiar.
 
 ---
 

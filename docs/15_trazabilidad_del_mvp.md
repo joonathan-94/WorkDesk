@@ -3,7 +3,7 @@
 # WorkDesk — Trazabilidad del MVP
 
 **Versión:** 1.0  
-**Estado:** ACTUALIZADO — revisión previa a `v1.0.0` (2026-12-03)  
+**Estado:** ACTUALIZADO — cierre de `v1.0.0` (2026-12-04)  
 **Proyecto:** WorkDesk  
 **Objetivo principal:** responder, requisito por requisito, «¿está hecho lo que se prometió y cómo lo sé?»  
 
@@ -24,7 +24,7 @@ Cada fila es un identificador de los documentos de arriba. El **Estado** es uno 
 | **Hecho** | Existe en el código y tiene pruebas. La columna «Dónde» dice dónde. |
 | **Acotado** | Está hecho, pero una parte del requisito quedó fuera del MVP o con un límite explícito. La nota de la fila dice cuál, y casi siempre remite a una decisión de la sección 4 o a `13_evolucion_post_mvp.md`. |
 | **Fuera del MVP** | No existe y no se hará en el MVP, por una decisión documentada. |
-| **Pendiente de v1.0.0** | Lo cierra una entrega de la fase 10 (la nota dice cuál). Al etiquetar `v1.0.0` no debe quedar ninguna fila con este estado. |
+| **Pendiente de v1.0.0** | Lo cierra una entrega de la fase 10 (la nota dice cuál). Al etiquetar `v1.0.0` no debe quedar ninguna fila con este estado, y una prueba lo impide desde que la versión del código es la 1.0.0. |
 
 En «Pruebas» se citan módulos de `tests/` sin la extensión (`test_ticket_reopen` es `tests/test_ticket_reopen.py`). Todas las pantallas, además, pasan por `test_pages_smoke` y por el recorrido con cada rol de `test_browser`, y no se repiten en cada fila. Un «—» quiere decir que el requisito no se defiende con una prueba propia (por ejemplo, una convención de trabajo o una ausencia deliberada).
 
@@ -33,7 +33,7 @@ En «Pruebas» se citan módulos de `tests/` sin la extensión (`test_ticket_reo
 | Tipo | Total | Hecho | Acotado | Fuera del MVP | Pendiente de v1.0.0 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Requisitos funcionales (RF) | 135 | 129 | 6 | 0 | 0 |
-| Requisitos no funcionales (RNF) | 102 | 95 | 3 | 2 | 2 |
+| Requisitos no funcionales (RNF) | 102 | 97 | 3 | 2 | 0 |
 | Casos de uso (CU) | 49 | 43 | 5 | 1 | 0 |
 | Pantallas (UI) | 30 | 30 | 0 | 0 | 0 |
 
@@ -377,7 +377,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RNF-074 | Pruebas automatizadas | Hecho | pytest, con `pytest-xdist` y marcadores por área | `test_suite_infrastructure` |
 | RNF-075 | Pruebas reproducibles | Hecho | `workdesk_test` protegida, un esquema por proceso y `-n 6` | `test_suite_infrastructure` |
 | RNF-076 | Cobertura de funcionalidades críticas | Hecho | siete redes de seguridad que no dependen de recordar nada | `test_route_protection`, `test_route_authorization`, `test_pages_smoke`, `test_migrations`, `test_docs_coherence`, `test_data_integrity`, `test_browser` |
-| RNF-077 | Validación final del MVP | **Pendiente de v1.0.0** | el ciclo completo se prueba en `test_browser` y en el seed de demostración, y en la entrega 6 se recorrió en una instalación limpia real (el script scripts/check_main_flow.py: crear, asignar, iniciar, resolver y confirmar). Falta repetirlo con el README definitivo en el cierre (entrega 10) | `test_browser`, `test_seed_demo_tickets_lifecycle` |
+| RNF-077 | Validación final del MVP | Hecho | el ciclo completo se prueba en `test_browser` y en el seed de demostración, y se recorrió en dos instalaciones limpias reales con el script scripts/check_main_flow.py (crear, asignar, iniciar, resolver y confirmar): en la entrega 6 y, en el cierre, con el README definitivo, en un clon nuevo de GitHub, donde además pasaron el planificador, un respaldo verificado y la suite completa | `test_browser`, `test_seed_demo_tickets_lifecycle` |
 
 ### Idioma y localización
 
@@ -402,7 +402,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RNF-084 | Ejecución local | Hecho | sin servicios externos: todo corre en el equipo o la intranet | `test_security_headers` |
 | RNF-085 | Funcionamiento sin Internet | Hecho | Bootstrap e iconos servidos localmente (`static/vendor/`) y política de contenido `default-src 'self'` | `test_security_headers`, `test_browser` |
 | RNF-086 | Separación de entornos | Hecho | `APP_ENV`, bases `workdesk_dev` y `workdesk_test` separadas y protegidas | `test_suite_infrastructure`, `test_startup_safety` |
-| RNF-087 | Instalación documentada | **Pendiente de v1.0.0** | el README se siguió paso a paso en una instalación limpia real (entrega 6: clon de GitHub, entorno nuevo, base nueva): funciona, con tres correcciones. En la entrega 8 el README se reescribió (con una instalación corta) y la guía completa pasó a `docs/16_instalacion_y_operacion.md`, con una prueba que impide enlaces rotos; falta repetir la instalación limpia con ellos en el cierre (entrega 10) | `test_docs_coherence`, `test_migrations` |
+| RNF-087 | Instalación documentada | Hecho | el README se siguió paso a paso en dos instalaciones limpias reales (clon de GitHub, entorno nuevo, base nueva): la de la entrega 6 dejó tres correcciones; la del cierre, con el README definitivo y la guía completa de `docs/16_instalacion_y_operacion.md`, funcionó sin cambios. Una prueba impide enlaces rotos en el README y en las guías | `test_docs_coherence`, `test_migrations` |
 | RNF-088 | Stack base | Hecho | Python, Flask, PostgreSQL, SQLAlchemy y Alembic (`requirements.txt`) | `test_migrations` |
 | RNF-089 | Tecnologías adicionales | Hecho | una sola dependencia adicional, aprobada: `openpyxl` | `test_exports` |
 | RNF-090 | Frontend | Hecho | HTML renderizado en el servidor, CSS propio sobre Bootstrap y JavaScript en módulos | `test_frontend_conventions`, `test_browser` |
@@ -522,6 +522,7 @@ La columna «Dónde» dice la pantalla o el comando y los requisitos funcionales
 - cada RF, RNF, CU y UI definido en `04`, `05`, `07` y `11` tiene su fila, y no hay filas de identificadores que no existan;
 - el estado de cada fila es uno de los cuatro de la sección 2;
 - cada módulo de `tests/` y cada archivo de `src/workdesk/` que se cita existe;
-- la tabla del resumen es la cuenta real de las filas.
+- la tabla del resumen es la cuenta real de las filas;
+- desde que la versión del código (`src/workdesk/version.py`) es la 1.0.0, ninguna fila queda «Pendiente de v1.0.0».
 
 Si una prueba falla, no se arregla la prueba: se actualiza la fila (o se corrige el requisito). Un requisito nuevo en `04`, `05`, `07` o `11` obliga a decidir su estado aquí.

@@ -160,17 +160,18 @@ La fase `v0.2.0` completó:
 - los modales (entrega 8): las confirmaciones se abren en un modal que muestra la pantalla de siempre, con los errores en el mismo modal; de paso se corrigió la subida con progreso de la entrega 6, que dejaba la página sin JavaScript; la suite pasa a 5442 tests.
 - el cierre (entrega 9): la hoja de estilos principal partida en estructura, componentes y archivos, el CSS sin uso fuera, la ruta de navegación coherente en toda la administración, la documentación alineada con lo construido y la escala medida con unos 20 000 tickets y 5000 artículos; la suite cierra la fase con 5447 tests.
 
-## Implementado en `v1.0.0` (en curso)
+## Implementado en `v1.0.0`
 
 - la revisión previa y la trazabilidad (entrega 1): la matriz de todo el MVP (cada requisito, caso de uso y pantalla con su estado, su lugar en el código y sus pruebas), siete decisiones de alcance cerradas por escrito, los textos desfasados de la documentación corregidos y una prueba que faltaba (RF-027); la suite pasa de 5447 a 5453 tests.
-- los datos de demostración (entrega 2): el nombre de dos personas del equipo cambió en todo el repositorio y `seed-demo-tickets` crea las categorías y ubicaciones que necesita, de modo que la demostración se carga sin ningún paso manual previo
-- permisos y seguridad (entrega 3): la matriz de `docs/03` comparada con las políticas del código por un test, cada ruta con sus roles declarados, la huella de la sesión sin `X-Forwarded-For`, un `APP_ENV` que solo acepta valores conocidos y un token CSRF que dura lo que la sesión
-- migraciones, logs y dependencias (entrega 4): cada una de las 30 migraciones subida, bajada y vuelta a subir; las dos que reescriben períodos de SLA, probadas con datos; el log con identificador de petición y de cuenta; una prueba de que ningún secreto llega al log y de que el código no usa Internet; y `playwright` 1.65.3
-- capturas (entrega 7): `scripts/capture_screenshots.py`, que fotografía la aplicación con cada rol y presenta cada pantalla en un marco de navegador o de teléfono, de forma reproducible y sin guardar rutas ni errores, y las 17 capturas (2,7 MB) revisadas una por una
-- instalación limpia real (entrega 6): el README seguido paso a paso en un clon nuevo con una base nueva, el flujo principal recorrido en un navegador (`scripts/check_main_flow.py`), la suite completa dentro del clon y tres correcciones al README y a los comandos
-- código y pruebas (entrega 5): los tres módulos de tests más largos partidos por tema sin cambiar ninguna aserción, la carga de catálogos del seed reducida a piezas con nombre y `scripts/measure_scale.py`, que repite las mediciones de rendimiento con un comando
-- README (entrega 8): reescrito para quien llega por primera vez, con el resto repartido sin perder nada en tres documentos nuevos (instalación y operación, calidad y pruebas, y guía de uso), la licencia MIT y una prueba que impide enlaces rotos
-- archivos del release (entrega 9): `PROJECT_CONTEXT.md` reducido al estado actual (el detalle de cada módulo pasó a `19_referencia_tecnica.md` y el resumen de cada entrega al anexo de este archivo, sin perder una línea), `SECURITY.md` y la versión `1.0.0` visible para el Administrador
+- los datos de demostración (entrega 2): el nombre de dos personas del equipo cambió en todo el repositorio y `seed-demo-tickets` crea las categorías y ubicaciones que necesita, de modo que la demostración se carga sin ningún paso manual previo.
+- permisos y seguridad (entrega 3): la matriz de `docs/03` comparada con las políticas del código por un test, cada ruta con sus roles declarados, la huella de la sesión sin `X-Forwarded-For`, un `APP_ENV` que solo acepta valores conocidos y un token CSRF que dura lo que la sesión.
+- migraciones, logs y dependencias (entrega 4): cada una de las 30 migraciones subida, bajada y vuelta a subir; las dos que reescriben períodos de SLA, probadas con datos; el log con identificador de petición y de cuenta; una prueba de que ningún secreto llega al log y de que el código no usa Internet; y `playwright` 1.65.3.
+- código y pruebas (entrega 5): los tres módulos de tests más largos partidos por tema sin cambiar ninguna aserción, la carga de catálogos del seed reducida a piezas con nombre y `scripts/measure_scale.py`, que repite las mediciones de rendimiento con un comando.
+- instalación limpia real (entrega 6): el README seguido paso a paso en un clon nuevo con una base nueva, el flujo principal recorrido en un navegador (`scripts/check_main_flow.py`), la suite completa dentro del clon y tres correcciones al README y a los comandos.
+- capturas (entrega 7): `scripts/capture_screenshots.py`, que fotografía la aplicación con cada rol y presenta cada pantalla en un marco de navegador o de teléfono, de forma reproducible y sin guardar rutas ni errores, y las 17 capturas (2,7 MB) revisadas una por una.
+- README (entrega 8): reescrito para quien llega por primera vez, con el resto repartido sin perder nada en tres documentos nuevos (instalación y operación, calidad y pruebas, y guía de uso), la licencia MIT y una prueba que impide enlaces rotos.
+- archivos del release (entrega 9): `PROJECT_CONTEXT.md` reducido al estado actual (el detalle de cada módulo pasó a `19_referencia_tecnica.md` y el resumen de cada entrega al anexo de este archivo, sin perder una línea), `SECURITY.md` y la versión `1.0.0` visible para el Administrador.
+- el cierre (entrega 10): la revisión de todo el código de la fase, la escala medida otra vez, la última instalación limpia con el README definitivo (sin cambiar ninguna instrucción), RNF-077 y RNF-087 cerrados y una prueba que impide filas pendientes en la matriz; la suite cierra el MVP con 5570 tests.
 
 ---
 
@@ -638,7 +639,7 @@ Se planificó en nueve entregas (`docs/12`, fase 9), con cinco decisiones tomada
   - **Un velo que parecía claro:** en las capturas, el fondo del modal se veía más suave de lo esperado. Medido en el navegador, era el negro al 50 % previsto: el fondo de la aplicación es muy claro.
   - **Las 6 mutaciones del cierre se detectan.** Una prueba nueva cubre lo que la partición del CSS dejaba a la intemperie: si el detalle o «Crear ticket» perdieran su hoja, seguirían funcionando y solo se verían mal, y ninguna prueba lo habría notado.
 
-## Hito en curso: v1.0.0
+## Hito completado: v1.0.0
 
 ```text
 v1.0.0 — Estabilización y release del MVP
@@ -754,6 +755,17 @@ Se planificó en diez entregas (`docs/12`, fase 10) y no agrega funcionalidades 
   - **La versión, en un solo lugar:** `src/workdesk/version.py` (`VERSION = "1.0.0"`). La muestra «Estado del sistema», solo para el Administrador, y la dice el README (`Versión 1.0.0`). **No está en `/health`**, que es público: la versión exacta solo le sirve a quien busca un fallo conocido de ella. `tests/test_version.py` comprueba que es semántica, que el README dice la misma, que el Administrador la ve y que `/health` no la nombra. Las tres mutaciones (quitarla de la pantalla, cambiar la del README y añadirla a `/health`) se detectan.
   - **Un susto al empezar.** Al volver a `main` tras el merge de la entrega 8, Git borró del disco `CLAUDE.md`, `AGENTS.md` y `.github/copilot-instructions.md`: el merge los registra como eliminados y Git aplica esa eliminación también a la copia local. Se restauraron desde el commit anterior; están en `.gitignore`, así que no vuelven al repositorio.
   - **Tests:** 5569 (cuatro más, los de la versión).
+
+- **Entrega 10, cierre.** Sin migraciones ni dependencias nuevas. La receta de los cierres anteriores (revisar todo el código de la fase, medir otra vez y comparar cada afirmación de la documentación con el código) y lo que pedía el criterio de salida: repetir la instalación limpia con el README ya definitivo.
+  - **El código, revisado con más reglas de las que exige el proyecto.** Se pasó Ruff con un conjunto más estricto (seguridad, complejidad, simplificaciones) solo para leer sus avisos. Los que quedan son falsos positivos: nombres como `password_field` que parecen secretos, el SQL que `scripts/measure_scale.py` arma con nombres de tablas internos y los dos argumentos que exige un manejador de señales. Dos arreglos pequeños: el cargador del seed copiaba los pares de un diccionario con una comprensión (ahora `dict(rows)`), y `scripts/check_main_flow.py`, con un `--base` sin `http://`, fallaba con un error confuso del navegador; ahora lo dice al empezar. Las tres funciones de complejidad 11 se volvieron a leer y siguen siendo lineales. No hay `TODO` ni `FIXME`.
+  - **Las afirmaciones del README, comprobadas una a una.** Cada cifra tiene su fuente: las pruebas, de `pytest --collect-only`; el rendimiento, de `scripts/measure_scale.py`; los «más de 150 momentos» de la equivalencia del SLA entre Python y SQL, de `tests/test_sla_indicators.py`, donde son una cuadrícula de 144 más los bordes de un segundo antes y después de cada límite.
+  - **La escala, medida otra vez** con 20 088 tickets y 94 116 eventos (120 medidas): mediana de 61 ms, p95 de 296 ms, la pantalla más lenta en 434 ms (los reportes de un año del Supervisor) y como mucho 23 consultas. Es mejor que en la entrega 5 (80, 484 y 647 ms) con las mismas pantallas: la diferencia es la carga que tenía el equipo en cada medición, no el código. El README muestra la última.
+  - **La última instalación limpia, con el README definitivo.** Un clon nuevo de GitHub (`main` con la entrega 9) en otra carpeta, un entorno virtual nuevo y la base temporal de la entrega 6 vaciada (su dueño puede borrar y recrear el esquema). Los pasos del README, en su orden: clon 15 s; entorno 7 s; dependencias 22 s (`pip check` sin conflictos); `db upgrade` 4,6 s; `seed-roles` y `seed-catalogs`, 1,7 s cada uno; el Administrador 1,9 s; `seed-demo` 1,8 s; `seed-demo-tickets` 5,7 s (creó las 6 categorías y ubicaciones que necesita); `seed-demo-articles` 1,8 s. Después, `/health` en `ok`; el flujo principal en el navegador (crear, asignar, iniciar, resolver y confirmar, 5,9 s); `run-scheduler --once` (17 avisos de SLA próximo, 35 de vencido y 11 cierres automáticos, lo esperado sobre la demostración); un respaldo creado y verificado; el Administrador viendo la versión 1.0.0 en «Estado del sistema»; y la suite completa dentro del clon, con las dependencias de desarrollo: **5568 pasan y 1 se salta, en 7 min 2 s**. **El README no necesitó ningún cambio.**
+  - **Dos pasos no se pueden escribir desde un script tal cual**, así que se hicieron con lo mismo que usan los comandos: `create-admin` pide la contraseña con entrada oculta, que en Windows no admite texto desde otro programa, y el Administrador se creó con la función del servicio que llama el comando; `seed-demo` tomó su contraseña de `WORKDESK_DEMO_PASSWORD`, la variable que existe para eso. Los dos comandos se probaron a mano en la entrega 6.
+  - **RNF-077 y RNF-087 cerrados** en la matriz: ya no queda ninguna fila «Pendiente de v1.0.0». Una prueba nueva lo mantiene así: desde que la versión del código es la 1.0.0, una fila con ese estado hace fallar `test_docs_coherence` (la mutación de devolver una fila a «Pendiente» se detecta, y también la de bajar la versión a 0.9.0 para ver que entonces lo admite).
+  - **Tests:** 5570 (uno más).
+
+Con la entrega 10, el MVP está terminado: los 135 requisitos funcionales, 102 no funcionales, 49 casos de uso y 30 pantallas tienen su estado decidido y su prueba en `15_trazabilidad_del_mvp.md`, y alguien que llega de cero puede instalarlo, cargar la demostración y usar el flujo principal siguiendo el README.
 
 ---
 
@@ -2084,14 +2096,28 @@ Octava entrega de la fase 10. **Sin migraciones ni dependencias nuevas.**
 - **`CLAUDE.md`, `AGENTS.md` y `.github/copilot-instructions.md` dejan de publicarse:** están en `.gitignore` y se retiran del índice de Git (siguen en el equipo del autor). Ningún documento ni prueba los cita.
 - **Tests:** 5565 (cuatro más: la prueba de enlaces, una por documento).
 
-### Ramas y Pull Requests integrados hasta la entrega 8 de `v1.0.0`
+### Archivos del release (entrega 9 de `v1.0.0`)
 
+Novena entrega de la fase 10. **Sin migraciones ni dependencias nuevas.**
 
-```text
-docs/v100-readme
-```
+- **`PROJECT_CONTEXT.md`, de 361 KB a 58 KB:** conserva el estado actual, las decisiones vigentes, la estructura, la configuración y las cuatro listas que vigilan las pruebas de coherencia. El detalle de cada módulo pasó sin reescribirlo a `docs/19_referencia_tecnica.md` y el resumen técnico de cada entrega desde `v0.6.0`, a este anexo; un script comprobó que ninguna línea con texto se perdiera.
+- **`SECURITY.md`:** las versiones con soporte, cómo informar de un fallo en privado (Security → Report a vulnerability, sin correo), qué esperar y qué queda fuera de alcance.
+- **`src/workdesk/version.py`** (`VERSION = "1.0.0"`): la muestra «Estado del sistema» y la dice el README; no está en `/health`. `tests/test_version.py` lo comprueba.
+- **Tests:** 5569 (cuatro más).
 
-Entrega 8 de `v1.0.0`: el README (ver «README (entrega 8 de `v1.0.0`)»). Ya están integradas la entrega 1, la revisión previa y la matriz de trazabilidad (PR #87), la entrega 2, los datos de demostración (PR #88), la entrega 3, permisos y seguridad (PR #89), la entrega 4, migraciones, logs y dependencias (PR #90), la entrega 5, código y pruebas (PR #91), la entrega 6, instalación limpia real (PR #92), y la entrega 7, capturas (PR #93). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
+### Cierre (entrega 10 de `v1.0.0`)
+
+Décima y última entrega de la fase 10. **Sin migraciones ni dependencias nuevas.**
+
+- **Dos arreglos pequeños:** `seeds/demo_tickets/loader.py` devuelve `dict(rows)` en lugar de copiar los pares con una comprensión, y `scripts/check_main_flow.py` rechaza un `--base` sin `http://` ni `https://` con un mensaje claro.
+- **Escala** (`scripts/measure_scale.py`, 20 088 tickets y 94 116 eventos): mediana 61 ms, p95 296 ms, máximo 434 ms (reportes de un año del Supervisor) y como mucho 23 consultas por pantalla. El README la muestra.
+- **Instalación limpia final** con el README definitivo, en un clon nuevo de GitHub: todos los pasos funcionaron sin cambiar las instrucciones y la suite completa pasó dentro del clon (5568 pasan y 1 se salta, en 7 min 2 s).
+- **RNF-077 y RNF-087, «Hecho»** en `docs/15_trazabilidad_del_mvp.md`. `test_docs_coherence` impide, desde que `VERSION` es la 1.0.0 o mayor, que una fila quede «Pendiente de v1.0.0».
+- **Tests:** 5570 (uno más).
+
+### Ramas y Pull Requests de cada versión
+
+`v1.0.0` se construyó en 10 entregas (PR #87 a #96): la revisión previa y la matriz de trazabilidad (PR #87), los datos de demostración (PR #88), permisos y seguridad (PR #89), migraciones, logs y dependencias (PR #90), código y pruebas (PR #91), la instalación limpia real (PR #92), las capturas (PR #93), el README (PR #94), los archivos del release (PR #95) y el cierre (PR #96). **Ninguna trajo migraciones**; la única dependencia que cambió fue `playwright` (1.65.2 → 1.65.3, solo de desarrollo).
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
