@@ -1,4 +1,4 @@
-"""Reglas del frontend que ninguna otra prueba vigila (AGENTS.md, sección 11; docs/11, 41.1).
+"""Reglas del frontend que ninguna otra prueba vigila (docs/10, sección 30; docs/11, 41.1).
 
 - **Colores solo con tokens `--wd-*`.** Se definen en `app.css`; ninguna otra hoja,
   plantilla ni script escribe un color a mano: ni `#hex`, ni `rgb()`, ni los tres números

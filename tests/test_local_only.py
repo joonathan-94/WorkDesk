@@ -7,7 +7,7 @@ aplicación no importe ninguna biblioteca de red y que `requirements.txt` no tra
 cliente de servicios externos.
 
 Si un test falla porque hace falta de verdad algo de esto, no se «arregla» el test: es una
-decisión de arquitectura que se explica y se aprueba antes (AGENTS.md, secciones 3 y 4).
+decisión de arquitectura que se explica y se aprueba antes (docs/10 y docs/13, principio P1).
 """
 
 import ast
