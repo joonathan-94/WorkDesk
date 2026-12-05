@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v100-screenshots
+docs/v100-readme
 ```
 
-Entrega 7 de `v1.0.0`: capturas (ver «Capturas (entrega 7 de `v1.0.0`)»). Ya están integradas la entrega 1, la revisión previa y la matriz de trazabilidad (PR #87), la entrega 2, los datos de demostración (PR #88), la entrega 3, permisos y seguridad (PR #89), la entrega 4, migraciones, logs y dependencias (PR #90), la entrega 5, código y pruebas (PR #91), y la entrega 6, instalación limpia real (PR #92). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
+Entrega 8 de `v1.0.0`: el README (ver «README (entrega 8 de `v1.0.0`)»). Ya están integradas la entrega 1, la revisión previa y la matriz de trazabilidad (PR #87), la entrega 2, los datos de demostración (PR #88), la entrega 3, permisos y seguridad (PR #89), la entrega 4, migraciones, logs y dependencias (PR #90), la entrega 5, código y pruebas (PR #91), la entrega 6, instalación limpia real (PR #92), y la entrega 7, capturas (PR #93). **Sin migraciones ni dependencias nuevas.** `v0.9.0` está completa e integrada (PR #78 a #86) y etiquetada.
 
 Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR #5), los límites de sesión (PR #6), la auditoría administrativa (PR #7), la base de seguridad de contraseñas (PR #8), el cambio de contraseña propio y obligatorio (PR #9), el listado y creación de usuarios (PR #10), la administración de usuarios existentes (PR #11), la base de la interfaz administrativa (PR #12), "Mi cuenta" y los datos demo (PR #13, cierre de `v0.2.0`), los catálogos de tickets (PR #14), el modelo de tickets (PR #15), la administración de catálogos (PR #16), la creación de tickets (PR #17), el listado de tickets (PR #18), la edición de tickets (PR #19), el cierre de `v0.3.0` (PR #20), el seed `seed-demo-tickets` (PR #21), el plan del módulo de proyectos posterior al MVP (PR #22) y las 12 entregas de `v0.4.0` (PR #23 a #35): visibilidad y vocabulario del historial (PR #23), catálogo de motivos de espera (PR #24), estados y transiciones (PR #25), grupos (PR #26), asignación (PR #27) y solicitantes del ticket (PR #28), un arreglo del refresco de fechas del seed con escalamientos hechos a mano (PR #29), comentarios y notas internas (PR #30), adjuntos (PR #31), resolución y cierre (PR #32), relaciones y duplicados (PR #33), el bloqueo temporal de edición (PR #34) y la pantalla de Estados y transiciones con el cierre de la versión (PR #35), y las nueve entregas de `v0.5.0` (y la optimización de la suite de tests, PR #42): el motor de tiempo laboral compartido (PR #36), el calendario laboral administrable (PR #37), las políticas de SLA por prioridad (PR #38), los períodos de SLA (PR #39), el centro de notificaciones (PR #40), los avisos por los eventos de un ticket (PR #41), los indicadores de SLA (PR #43), el planificador (PR #44) y el cierre de la versión (PR #45).
 
@@ -848,9 +848,20 @@ Séptima entrega de la fase 10. **Sin migraciones ni dependencias nuevas.**
 
 - **`scripts/capture_screenshots.py`** fotografía la aplicación con Playwright y el Edge del equipo, con la persona de cada rol, contra una instalación de demostración en marcha (`--base`, `--demo-password`, `--admin` y `--admin-password`), y después **presenta** cada pantalla en un marco de navegador o de teléfono sobre un fondo con los colores de la marca, más una portada con el escritorio y el celular. Sin animaciones: dos ejecuciones dan las mismas imágenes, byte a byte. Antes de guardar cada una se detiene si la pantalla muestra una ruta de carpetas, el nombre de usuario del sistema o un error del servidor.
 - **Las 17 capturas** están en `docs/assets/screenshots/` (`01-portada.jpg` a `17-movil.jpg`): 2,7 MB en total, revisadas una por una, con momentos de uso (el modal «Resolver», el visor con la captura del error del ticket #64, las sugerencias al crear un ticket).
-- **Una segunda versión de la imagen de portada,** `static/img/brand/workdesk-social-preview-v2.png`: la misma composición con el logotipo oficial y el dashboard real de la aplicación (con el nombre del autor) en la pantalla del portátil. La aprobó el autor; la original, `workdesk-social-preview.png`, se conserva sin cambios. El README la usará desde la entrega 8.
+- **Una segunda versión de la imagen de portada,** `static/img/brand/workdesk-social-preview-v2.png`: la misma composición con el logotipo oficial y el dashboard real de la aplicación (con el nombre del autor) en la pantalla del portátil. La aprobó el autor; la original, `workdesk-social-preview.png`, se conserva sin cambios. El README la usa desde la entrega 8.
 - **`tests/test_screenshots.py`** vigila que las cuentas del script existan en la demostración, que las defensas funcionen y que las imágenes sean reales, pesen poco (1 MB cada una, 3 MB en total) y estén numeradas sin huecos.
 - **Tests:** 5561 (10 más).
+
+## README (entrega 8 de `v1.0.0`)
+
+Octava entrega de la fase 10. **Sin migraciones ni dependencias nuevas.**
+
+- **El README, reescrito para quien llega por primera vez** (de 1949 a unas 380 líneas), por capas: qué es y para quién con la portada `workdesk-social-preview-v2.png`, un ticket de principio a fin, la galería de capturas, cómo está hecho (piezas y por qué, arquitectura y modelo de datos en Mermaid, decisiones, seguridad, rendimiento medido, calidad y errores reales encontrados), una instalación corta, los límites, el mapa de documentos, el autor y la licencia. El logotipo usa `<picture>`: la variante principal en el tema claro de GitHub y la inversa en el oscuro.
+- **Tres documentos nuevos** con el resto del README antiguo, sin perder nada: `docs/16_instalacion_y_operacion.md` (instalación, configuración, operación y referencia técnica), `docs/17_calidad_y_pruebas.md` y `docs/18_guia_de_uso.md` (cada pantalla y el recorrido de prueba, actualizado a `v1.0.0`).
+- **`test_docs_coherence`** exige ahora las variables de entorno, los comandos y las rutas en `docs/16` (y en `PROJECT_CONTEXT.md` y `.env.example`), y una prueba nueva impide enlaces rotos (archivos, imágenes y anclas) en el README y en `docs/16` a `docs/18`.
+- **`LICENSE`** (MIT, Jonathan Castro).
+- **`CLAUDE.md`, `AGENTS.md` y `.github/copilot-instructions.md` dejan de publicarse:** están en `.gitignore` y se retiran del índice de Git (siguen en el equipo del autor). Ningún documento ni prueba los cita.
+- **Tests:** 5565 (cuatro más: la prueba de enlaces, una por documento).
 
 ## Próximo hito
 
@@ -858,7 +869,7 @@ Séptima entrega de la fase 10. **Sin migraciones ni dependencias nuevas.**
 v1.0.0 — Estabilización y release del MVP
 ```
 
-La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (las siete primeras, hechas: la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, las migraciones, los logs y las dependencias, el código y las pruebas, la instalación limpia real y las capturas; la lista completa está en `docs/12`, fase 10).
+La fase 10 de `docs/12_roadmap.md` (sección 23): no agrega funcionalidades grandes. Corrige, amplía pruebas, revisa permisos, seguridad, migraciones y logs, comprueba una instalación limpia siguiendo el README, agrega capturas y publica la versión. Su criterio de salida es que alguien que clone el repositorio pueda instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Va en diez entregas (las ocho primeras, hechas: la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, las migraciones, los logs y las dependencias, el código y las pruebas, la instalación limpia real, las capturas y el README; la lista completa está en `docs/12`, fase 10).
 
 Lo que `v0.9.0` deja para después, con su destino, está en `docs/12_roadmap.md` (fase 9, «Cierre de la fase»): el tema oscuro (preparado, después del MVP), la vista previa de PDF, y las menciones, respuestas predefinidas y registro de horas (EVO-35 a EVO-37).
 
@@ -1061,13 +1072,10 @@ WorkDesk/
 │   ├── test_browser.py        # WorkDesk en un navegador de verdad (Playwright y el Edge del equipo)
 │   └── test_*.py              # un módulo por tema (autenticación, tickets, SLA, notificaciones, seeds...)
 │
-├── .github/
-│   └── copilot-instructions.md
 ├── .env.example
 ├── .gitattributes
 ├── .gitignore
-├── AGENTS.md
-├── CLAUDE.md
+├── LICENSE
 ├── PROJECT_CONTEXT.md
 ├── README.md
 ├── scripts/
@@ -2101,7 +2109,7 @@ Entrega 8 de `v0.5.0`, en `src/workdesk/scheduler.py`. Reglas completas en `docs
 
 **Configuración.** `AUTO_CLOSE_HOURS` y `SCHEDULER_INTERVAL_SECONDS`, variables de entorno validadas al iniciar (enteros mayores que cero); desde `v0.7.0` son el valor inicial y se cambian desde la administración.
 
-**Seed de demostración.** No cambia: un cierre automático depende del paso del tiempo, no se siembra. Una base **nueva** cargada con `seed-demo-tickets` deja sus períodos sin marcas, así que el primer `run-scheduler` avisa de todo lo que ya está vencido o próximo y cierra lo resuelto sin validar desde hace más de 24 horas. Una base de desarrollo **anterior** a la migración tiene esos avisos marcados como ya enviados (a propósito): para ver avisos hay que reiniciar las marcas de unos pocos períodos a mano y, para ver un cierre automático, resolver un ticket y envejecer su `fecha_resolucion` (SQL en el README, paso 19). Lo mismo vale tras `sla-rebuild`: los períodos que crea empiezan sin marcas y el planificador avisa una vez de los que ya estén vencidos.
+**Seed de demostración.** No cambia: un cierre automático depende del paso del tiempo, no se siembra. Una base **nueva** cargada con `seed-demo-tickets` deja sus períodos sin marcas, así que el primer `run-scheduler` avisa de todo lo que ya está vencido o próximo y cierra lo resuelto sin validar desde hace más de 24 horas. Una base de desarrollo **anterior** a la migración tiene esos avisos marcados como ya enviados (a propósito): para ver avisos hay que reiniciar las marcas de unos pocos períodos a mano y, para ver un cierre automático, resolver un ticket y envejecer su `fecha_resolucion` (SQL en `docs/18_guia_de_uso.md`, recorrido de prueba). Lo mismo vale tras `sla-rebuild`: los períodos que crea empiezan sin marcas y el planificador avisa una vez de los que ya estén vencidos.
 
 ---
 
@@ -2728,7 +2736,7 @@ pytest
 
 ## Cómo se ejecutan y se aíslan los tests
 
-Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisiones, tomadas al medir que el 83 % del tiempo de la suite se iba en preparar y limpiar fixtures y solo el 17 % en los tests:
+Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones, tomadas al medir que el 83 % del tiempo de la suite se iba en preparar y limpiar fixtures y solo el 17 % en los tests:
 
 - **Un esquema por sesión, no por test** (`tests/database.py`, `tests/conftest.py`): el esquema se crea una vez y entre tests solo se vacían las tablas con filas (`empty_tables`, con `DELETE` y reinicio de las secuencias: `TRUNCATE` cuesta más que recrear el esquema en esta base). Se descartó envolver cada test en una transacción que se deshace porque la aplicación y los tests dependen de confirmaciones reales (`now()` cambia entre transacciones; los tests con hilos usan otras conexiones).
 - **Instantáneas** (`take_snapshot` y `restore_snapshot`): los estados caros de construir (los 108 tickets de demostración, 2,6 s) se construyen una vez por proceso y cada test restaura una copia exacta de la base (y de los adjuntos que dejó la carga) en milisegundos.
@@ -2742,12 +2750,12 @@ Detalle y comandos en el `README.md` (sección «Tests»). Resumen de las decisi
 ## Estado actual de la suite
 
 ```text
-5561 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5565 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
 
-Hay siete redes de seguridad que no dependen de recordar nada al añadir código (la séptima, `tests/test_browser.py`: cada pantalla con cada rol en un navegador de verdad, sin errores de JavaScript ni violaciones de la política de contenido): `tests/test_route_protection.py` (toda ruta exige sesión y toda ruta POST exige CSRF), `tests/test_route_authorization.py` (propiedad del ticket y rol en cada ruta), `tests/test_pages_smoke.py` (todas las pantallas con los 108 tickets de demostración y un presupuesto de consultas por petición), `tests/test_migrations.py` (las migraciones suben, coinciden con los modelos, bajan y una instalación limpia funciona), `tests/test_docs_coherence.py` (variables de entorno, comandos, migraciones y rutas documentadas) y `tests/test_data_integrity.py` (ninguna clave foránea borra en cascada y toda tabla de eventos es de solo añadir; una tabla nueva queda cubierta sola).
+Hay siete redes de seguridad que no dependen de recordar nada al añadir código (la séptima, `tests/test_browser.py`: cada pantalla con cada rol en un navegador de verdad, sin errores de JavaScript ni violaciones de la política de contenido): `tests/test_route_protection.py` (toda ruta exige sesión y toda ruta POST exige CSRF), `tests/test_route_authorization.py` (propiedad del ticket y rol en cada ruta), `tests/test_pages_smoke.py` (todas las pantallas con los 108 tickets de demostración y un presupuesto de consultas por petición), `tests/test_migrations.py` (las migraciones suben, coinciden con los modelos, bajan y una instalación limpia funciona), `tests/test_docs_coherence.py` (variables de entorno, comandos, migraciones y rutas documentadas, la matriz de trazabilidad y ningún enlace roto en el README y las guías) y `tests/test_data_integrity.py` (ninguna clave foránea borra en cascada y toda tabla de eventos es de solo añadir; una tabla nueva queda cubierta sola).
 
 El relato por entrega —cuántos tests aportó cada una, qué cubre cada módulo y las pruebas de mutación que las defendieron— está en `docs/14_historial_de_implementacion.md`.
 
@@ -3100,6 +3108,24 @@ docs/15_trazabilidad_del_mvp.md
 ```
 
 Estado de cada RF, RNF, CU y pantalla: qué existe, dónde y qué prueba lo defiende. `tests/test_docs_coherence.py` la mantiene al día.
+
+## Instalación y operación
+
+```text
+docs/16_instalacion_y_operacion.md
+```
+
+## Calidad y pruebas
+
+```text
+docs/17_calidad_y_pruebas.md
+```
+
+## Guía de uso
+
+```text
+docs/18_guia_de_uso.md
+```
 
 ---
 

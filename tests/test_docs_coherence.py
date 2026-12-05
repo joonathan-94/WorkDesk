@@ -1,17 +1,17 @@
 """Coherencia entre el código y lo que dicen los documentos.
 
 Los documentos se desfasan en silencio: se añade una variable de entorno, un comando o
-una migración y nadie actualiza el README. Estas comprobaciones fallan en ese momento, con
+una migración y nadie actualiza la guía de instalación. Estas comprobaciones fallan en ese momento, con
 el nombre de lo que falta, en lugar de descubrirlo meses después.
 
 Solo comprueban lo que se puede verificar sin interpretar prosa:
 
-- cada variable de entorno que lee el código está en `.env.example`, en el README y en
-  `PROJECT_CONTEXT.md`;
+- cada variable de entorno que lee el código está en `.env.example`, en la guía de instalación
+  (`docs/16_instalacion_y_operacion.md`) y en `PROJECT_CONTEXT.md`;
 - cada comando propio (`flask --app src.workdesk <comando>`) tiene un ejemplo ejecutable en
-  el README y en `PROJECT_CONTEXT.md`;
+  la guía de instalación y en `PROJECT_CONTEXT.md`;
 - cada migración figura en la lista de `PROJECT_CONTEXT.md`;
-- la lista «Rutas actuales» del README y de `PROJECT_CONTEXT.md` es el mapa de rutas real:
+- la lista «Rutas actuales» de la guía de instalación y de `PROJECT_CONTEXT.md` es el mapa de rutas real:
   ni falta una ruta, ni sobra una que ya no existe, ni se equivoca de métodos;
 - la matriz de trazabilidad (`docs/15_trazabilidad_del_mvp.md`) tiene exactamente una fila por
   cada RF, RNF, CU y UI que definen los documentos, con un estado conocido, sin citar módulos
@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 _ENV_CALL = re.compile(r'(?:getenv|get_bool_env|IntSetting|BoolSetting)\(\s*"([A-Z][A-Z0-9_]*)"')
 _ENV_CONSTANT = re.compile(r'[A-Z_]+_ENV = "([A-Z][A-Z0-9_]*)"')
 
-# Una línea de la lista de rutas: `GET       /ruta`, `GET POST  /ruta` (README) o
+# Una línea de la lista de rutas: `GET       /ruta`, `GET POST  /ruta` (guía de instalación) o
 # `GET, POST  /ruta` (PROJECT_CONTEXT).
 _ROUTE_LINE = re.compile(
     r"^\s*((?:GET|POST)(?:[,\s]+(?:GET|POST))*)\s+(/\S*)\s*$", re.MULTILINE
@@ -102,7 +102,7 @@ def test_the_code_reads_the_environment_variables_this_test_expects():
     assert len(found) >= 20
 
 
-@pytest.mark.parametrize("document", [".env.example", "README.md", "PROJECT_CONTEXT.md"])
+@pytest.mark.parametrize("document", [".env.example", "docs/16_instalacion_y_operacion.md", "PROJECT_CONTEXT.md"])
 def test_every_environment_variable_is_documented(document):
     text = _read(document)
     missing = sorted(name for name in _environment_variables() if not _mentions(text, name))
@@ -110,7 +110,7 @@ def test_every_environment_variable_is_documented(document):
     assert not missing, f"{document} no menciona: {missing}"
 
 
-@pytest.mark.parametrize("document", ["README.md", "PROJECT_CONTEXT.md"])
+@pytest.mark.parametrize("document", ["docs/16_instalacion_y_operacion.md", "PROJECT_CONTEXT.md"])
 def test_every_command_has_an_example_in_the_docs(app, document):
     text = _read(document)
     # `db` es el grupo de Flask-Migrate: tiene su propia sección en los documentos.
@@ -123,7 +123,7 @@ def test_every_command_has_an_example_in_the_docs(app, document):
     assert not missing, f"{document} no tiene un ejemplo ejecutable de: {missing}"
 
 
-@pytest.mark.parametrize("document", ["README.md", "PROJECT_CONTEXT.md"])
+@pytest.mark.parametrize("document", ["docs/16_instalacion_y_operacion.md", "PROJECT_CONTEXT.md"])
 def test_the_route_list_is_the_real_route_map(app, document):
     registered = _registered_routes(app)
     documented = _documented_routes(_read(document))
@@ -285,3 +285,65 @@ def test_the_traceability_summary_is_the_real_count_of_the_rows():
 
     assert sorted(written) == sorted(_DEFINITIONS), "no se reconoce la tabla del resumen"
     assert written == counted, f"el resumen de {TRACEABILITY} no es la cuenta de sus filas"
+
+
+# --- Los enlaces de la portada y de las guías -----------------------------------------------
+
+# Los documentos que se leen primero: un enlace roto ahí es lo primero que ve quien llega.
+LINKED_DOCUMENTS = (
+    "README.md",
+    "docs/16_instalacion_y_operacion.md",
+    "docs/17_calidad_y_pruebas.md",
+    "docs/18_guia_de_uso.md",
+)
+_MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
+_HTML_LINK = re.compile(r'(?:src|srcset|href)="([^"]+)"')
+
+
+def _anchor(heading: str) -> str:
+    """El ancla que GitHub da a un encabezado: minúsculas, sin signos y guiones por espacios."""
+    text = heading.strip().lower().replace("`", "")
+    text = "".join(ch for ch in text if ch.isalnum() or ch in " -_")
+
+    return text.replace(" ", "-")
+
+
+def _anchors_of(relative: str) -> set[str]:
+    return {
+        _anchor(match)
+        for match in re.findall(r"^#{1,6}\s+(.+?)\s*$", _read(relative), re.MULTILINE)
+    }
+
+
+def _relative_links(relative: str) -> list[str]:
+    text = _read(relative)
+    links = _MARKDOWN_LINK.findall(text) + _HTML_LINK.findall(text)
+
+    return [link for link in links if not re.match(r"^(?:https?|mailto):", link)]
+
+
+@pytest.mark.parametrize("document", LINKED_DOCUMENTS)
+def test_every_link_points_to_a_file_and_a_heading_that_exist(document):
+    links = _relative_links(document)
+    broken = []
+
+    # Sin este mínimo, un patrón que dejara de reconocer los enlaces haría pasar la prueba
+    # en vacío.
+    assert len(links) >= 5, f"no se reconocen los enlaces de {document}"
+
+    for link in links:
+        target, _, anchor = link.partition("#")
+        path = (ROOT / document).parent / target if target else ROOT / document
+
+        missing_file = not path.exists()
+        missing_heading = (
+            not missing_file
+            and anchor
+            and path.suffix == ".md"
+            and anchor not in _anchors_of(str(path.relative_to(ROOT)))
+        )
+
+        if missing_file or missing_heading:
+            broken.append(link)
+
+    assert not broken, f"{document} tiene enlaces rotos: {broken}"

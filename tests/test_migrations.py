@@ -1,4 +1,4 @@
-"""Las migraciones de Alembic (docs/10, «Base de datos»; AGENTS.md, sección 10).
+"""Las migraciones de Alembic (docs/10, «Base de datos»; docs/16, «Actualizar una instalación existente»).
 
 El resto de la suite crea el esquema con `db.create_all()` a partir de los modelos, así que
 ninguna otra prueba comprueba que las migraciones den ese mismo esquema. Estas lo hacen con

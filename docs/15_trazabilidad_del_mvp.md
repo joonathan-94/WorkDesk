@@ -373,7 +373,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RNF-070 | Git | Hecho | `main` estable, una rama y un Pull Request por entrega (86 hasta `v0.9.0`) | — |
 | RNF-071 | Versionado del producto | Hecho | etiquetas `v0.1.0` a `v0.9.0`, una por fase | — |
 | RNF-072 | Registro de cambios | Hecho | `docs/14` (por entrega), `docs/12` (por fase) y las etiquetas de Git | `test_docs_coherence` |
-| RNF-073 | Convenciones de desarrollo | Hecho | `AGENTS.md`, `ruff.toml` y guardianes de convenciones | `test_frontend_conventions` |
+| RNF-073 | Convenciones de desarrollo | Hecho | `ruff.toml` (con su límite de complejidad), las convenciones de `docs/10` (secciones 39 y 125) y guardianes de convenciones | `test_frontend_conventions` |
 | RNF-074 | Pruebas automatizadas | Hecho | pytest, con `pytest-xdist` y marcadores por área | `test_suite_infrastructure` |
 | RNF-075 | Pruebas reproducibles | Hecho | `workdesk_test` protegida, un esquema por proceso y `-n 6` | `test_suite_infrastructure` |
 | RNF-076 | Cobertura de funcionalidades críticas | Hecho | siete redes de seguridad que no dependen de recordar nada | `test_route_protection`, `test_route_authorization`, `test_pages_smoke`, `test_migrations`, `test_docs_coherence`, `test_data_integrity`, `test_browser` |
@@ -402,7 +402,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RNF-084 | Ejecución local | Hecho | sin servicios externos: todo corre en el equipo o la intranet | `test_security_headers` |
 | RNF-085 | Funcionamiento sin Internet | Hecho | Bootstrap e iconos servidos localmente (`static/vendor/`) y política de contenido `default-src 'self'` | `test_security_headers`, `test_browser` |
 | RNF-086 | Separación de entornos | Hecho | `APP_ENV`, bases `workdesk_dev` y `workdesk_test` separadas y protegidas | `test_suite_infrastructure`, `test_startup_safety` |
-| RNF-087 | Instalación documentada | **Pendiente de v1.0.0** | el README se siguió paso a paso en una instalación limpia real (entrega 6: clon de GitHub, entorno nuevo, base nueva): funciona, con tres correcciones. Se reescribe en la entrega 8 y se repite la prueba con él en la 10 | — |
+| RNF-087 | Instalación documentada | **Pendiente de v1.0.0** | el README se siguió paso a paso en una instalación limpia real (entrega 6: clon de GitHub, entorno nuevo, base nueva): funciona, con tres correcciones. En la entrega 8 el README se reescribió (con una instalación corta) y la guía completa pasó a `docs/16_instalacion_y_operacion.md`, con una prueba que impide enlaces rotos; falta repetir la instalación limpia con ellos en el cierre (entrega 10) | `test_docs_coherence`, `test_migrations` |
 | RNF-088 | Stack base | Hecho | Python, Flask, PostgreSQL, SQLAlchemy y Alembic (`requirements.txt`) | `test_migrations` |
 | RNF-089 | Tecnologías adicionales | Hecho | una sola dependencia adicional, aprobada: `openpyxl` | `test_exports` |
 | RNF-090 | Frontend | Hecho | HTML renderizado en el servidor, CSS propio sobre Bootstrap y JavaScript en módulos | `test_frontend_conventions`, `test_browser` |

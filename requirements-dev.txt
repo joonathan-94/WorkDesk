@@ -9,7 +9,7 @@
 pytest==9.2.0
 
 # Ejecución de la suite en paralelo (un esquema de PostgreSQL por proceso;
-# ver README, sección «Tests»).
+# ver docs/17_calidad_y_pruebas.md).
 pytest-xdist==3.8.0
 
 # Pruebas en un navegador de verdad (tests/test_browser.py): JavaScript, política de
