@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>Mesa de ayuda de soporte TI que se instala en tu red, sin depender de Internet.</strong><br>
-  Python · Flask · PostgreSQL · 5565 pruebas automáticas · Licencia MIT
+  Versión 1.0.0 · Python · Flask · PostgreSQL · 5569 pruebas automáticas · Licencia MIT
 </p>
 
 <p align="center">
@@ -220,7 +220,7 @@ En una prueba de carga con 25 personas a la vez y sin pausas entre clics, el ser
 
 ### Calidad
 
-- **5565 pruebas automáticas** contra un PostgreSQL real, en unos 7 minutos en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA, sin desplazamiento lateral en el celular.
+- **5569 pruebas automáticas** contra un PostgreSQL real, en unos 7 minutos en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA, sin desplazamiento lateral en el celular.
 - **Pruebas con mutaciones:** cada protección importante se rompió a propósito para comprobar que su prueba falla.
 - **Siete redes de seguridad** que cubren solas lo nuevo: toda ruta exige sesión y CSRF; toda ruta comprueba el rol y la propiedad del ticket; toda pantalla carga con los datos de demostración y dentro de un presupuesto de consultas; las migraciones coinciden con los modelos; ninguna clave foránea borra en cascada y ninguna tabla de eventos acepta cambios; los documentos coinciden con el código; y un navegador recorre cada pantalla con cada rol.
 - **Accesibilidad propia:** una auditoría escrita para el proyecto mide en el navegador el contraste real de cada texto, el foco y el tamaño de los controles. La primera pasada encontró 670 textos por debajo de AA; hoy no queda ninguno.
@@ -366,6 +366,8 @@ Después de la versión 1.0 están evaluados el tema oscuro, más autoservicio y
 | [Instalación y operación](docs/16_instalacion_y_operacion.md) | Instalar, configurar, respaldar, actualizar y resolver problemas |
 | [Calidad y pruebas](docs/17_calidad_y_pruebas.md) | Cómo se ejecutan y organizan las pruebas |
 | [Guía de uso](docs/18_guia_de_uso.md) | Cada pantalla y un recorrido de prueba rol por rol |
+| [Referencia técnica](docs/19_referencia_tecnica.md) | Cómo funciona cada módulo por dentro: modelos, reglas, rutas y comandos |
+| [Política de seguridad](SECURITY.md) | Cómo informar de un fallo de seguridad |
 
 ---
 

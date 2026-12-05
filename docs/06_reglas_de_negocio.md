@@ -1802,7 +1802,7 @@ Aplica y precisa RN-93 en la implementación de `v0.5.0` (entrega 5): la infraes
 * **Abrir** una notificación con ticket la marca como leída y lleva al ticket. Abrirla no es un permiso: si la persona ya no puede ver el ticket, el ticket responde 404 como siempre. Una notificación sin ticket solo se marca.
 * **Una acción, un POST con CSRF.** Marcar y abrir cambian algo, así que nunca son un GET; los formularios conservan el filtro y la página para volver al mismo punto del listado.
 
-**Datos de demostración.** Mientras ningún evento del sistema genera avisos (entrega 6), `seed-demo-notifications` deja notificaciones de ejemplo escritas para cada rol, apuntando a tickets que esa persona puede ver (ver `PROJECT_CONTEXT.md`, comando `seed-demo-notifications`).
+**Datos de demostración.** Mientras ningún evento del sistema genera avisos (entrega 6), `seed-demo-notifications` deja notificaciones de ejemplo escritas para cada rol, apuntando a tickets que esa persona puede ver (ver `19_referencia_tecnica.md`, «Detalle de los comandos»).
 
 **Fuera de esta entrega:** la generación de avisos por los eventos del sistema, incluidos RF-068 (el solicitante comenta), RN-95 y RN-96 (entrega 6); los avisos de SLA (entrega 8); la configuración de eventos y destinatarios (RN-97) y las preferencias de cada persona, que dependen de la configuración administrable de `v0.7.0`; y la política de retención de las leídas.
 
