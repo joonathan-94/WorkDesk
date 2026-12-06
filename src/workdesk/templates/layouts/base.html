@@ -34,6 +34,10 @@
         href="{{ url_for('static', filename='img/brand/apple-touch-icon.png') }}"
     >
 
+    {# El tema claro u oscuro, antes de pintar (static/js/common/theme-state.js): clásico y sin
+       `defer`, para que el Login y las páginas de error también lo apliquen sin parpadeo. #}
+    <script src="{{ url_for('static', filename='js/common/theme-state.js') }}"></script>
+
     {# Las hojas de estilo y, si hace falta, un script que deba ejecutarse antes de pintar. #}
     {% block head %}{% endblock %}
 </head>

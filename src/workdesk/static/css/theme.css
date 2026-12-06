@@ -23,6 +23,7 @@
     --bs-secondary-rgb: var(--wd-text-secondary-rgb);
     --bs-emphasis-color: var(--wd-text-primary);
     --bs-border-color: var(--wd-border);
+    --bs-border-color-translucent: var(--wd-border-translucent);
 
     --bs-link-color: var(--wd-primary);
     --bs-link-color-rgb: var(--wd-primary-rgb);
@@ -45,6 +46,11 @@
     --bs-link-decoration: underline;
 
     --bs-focus-ring-color: var(--wd-focus-ring);
+
+    /* Un campo con error y el texto de su etiqueta: Bootstrap los fija a su rojo (#dc3545, y
+       en su modo oscuro a otro rosado), no al del Design System. */
+    --bs-form-invalid-border-color: var(--wd-danger-strong);
+    --bs-form-invalid-color: var(--wd-danger-text);
 
     --bs-code-color: var(--wd-code-text);
     --bs-warning-text-emphasis: var(--wd-tone-amber-text);
