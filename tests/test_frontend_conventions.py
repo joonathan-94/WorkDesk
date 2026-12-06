@@ -103,17 +103,23 @@ def _tokens_sheet() -> str:
     return _without_comments(_read(STATIC / "css" / TOKENS_FILE))
 
 
-def _root_block() -> str:
-    """Los tokens del tema claro: el bloque `:root` de `app.css` (el tema oscuro irá en otro
-    bloque, y sus valores no son los del tema de referencia)."""
+# Dónde empieza cada tema en `app.css`: el claro, el de referencia, define todos los tokens; el
+# oscuro (`v1.1.0`) da otro valor a cada token de color.
+LIGHT_BLOCK = ":root {"
+DARK_BLOCK = ':root[data-wd-theme="dark"] {'
+
+
+def _theme_block(selector: str = LIGHT_BLOCK) -> str:
     sheet = _tokens_sheet()
-    start = sheet.index(":root {")
+    start = sheet.index(selector)
 
     return sheet[start : sheet.index("\n}", start)]
 
 
-def _defined_tokens() -> dict[str, str]:
-    return {name: " ".join(value.split()) for name, value in _TOKEN_DEFINITION.findall(_root_block())}
+def _defined_tokens(selector: str = LIGHT_BLOCK) -> dict[str, str]:
+    return {
+        name: " ".join(value.split()) for name, value in _TOKEN_DEFINITION.findall(_theme_block(selector))
+    }
 
 
 def test_the_tokens_file_only_writes_colors_in_tokens():
@@ -148,11 +154,12 @@ def test_every_token_is_used():
     assert sorted(set(_defined_tokens()) - set(_token_uses())) == []
 
 
-def test_every_rgb_token_is_its_color_in_numbers():
+@pytest.mark.parametrize("selector", [LIGHT_BLOCK, DARK_BLOCK], ids=["claro", "oscuro"])
+def test_every_rgb_token_is_its_color_in_numbers(selector):
     """Bootstrap pide algunos colores como tres números (`--bs-primary-rgb`). Si un día
     cambia `--wd-primary` y no su `-rgb`, las transparencias de Bootstrap tendrían el color
-    antiguo: los dos deben decir lo mismo."""
-    tokens = _defined_tokens()
+    antiguo: los dos deben decir lo mismo, en cada tema."""
+    tokens = _defined_tokens(selector)
     triplets = {name: value for name, value in tokens.items() if name.endswith("-rgb")}
 
     assert len(triplets) >= 8
@@ -282,6 +289,113 @@ LIGHT_THEME = {
     "--wd-on-brand-muted": "#b8c4d6",
 }
 
+# Los colores del tema oscuro (`v1.1.0`, entrega 3), derivados del claro (docs/11, 41.1): el
+# azul principal se aclara y el texto sobre él pasa a ser oscuro, las tarjetas suben un escalón
+# sobre el fondo y cada tono es un fondo oscuro de su matiz con el texto claro. Como en el claro,
+# cambiar uno es una decisión de diseño que se escribe aquí y en app.css a la vez.
+DARK_THEME = {
+    "--wd-primary": "#60a5fa",
+    "--wd-primary-hover": "#93c5fd",
+    "--wd-primary-active": "#bfdbfe",
+    "--wd-on-primary": "#0b1220",
+    "--wd-primary-soft": "#172554",
+    "--wd-background": "#0f172a",
+    "--wd-surface": "#1e293b",
+    "--wd-text-primary": "#e2e8f0",
+    "--wd-text-secondary": "#a3b1c6",
+    "--wd-text-secondary-on-background": "#94a3b8",
+    "--wd-text-placeholder": "#64748b",
+    "--wd-border": "#334155",
+    "--wd-border-strong": "#475569",
+    "--wd-border-control": "#71829b",
+    "--wd-border-control-hover": "#94a3b8",
+    "--wd-border-hover": "#526079",
+    "--wd-border-translucent": "rgb(255 255 255 / 15%)",
+    "--wd-control-bg": "#0f172a",
+    "--wd-control-hover-bg": "#334155",
+    "--wd-control-active-bg": "#475569",
+    "--wd-control-focus-bg": "#1a2538",
+    "--wd-row-hover-bg": "#243146",
+    "--wd-icon-bg": "#1e3a8a",
+    "--wd-icon-muted-bg": "#334155",
+    "--wd-focus-ring": "#60a5fa",
+    "--wd-success": "#22c55e",
+    "--wd-warning": "#f59e0b",
+    "--wd-danger": "#f87171",
+    "--wd-danger-strong": "#f87171",
+    "--wd-danger-hover": "#fca5a5",
+    "--wd-danger-active": "#fecaca",
+    "--wd-success-strong": "#4ade80",
+    "--wd-success-hover": "#86efac",
+    "--wd-success-active": "#bbf7d0",
+    "--wd-danger-text": "#fca5a5",
+    "--wd-success-soft": "#052e16",
+    "--wd-warning-soft": "#451a03",
+    "--wd-danger-soft": "#450a0a",
+    "--wd-purple": "#a78bfa",
+    "--wd-purple-soft": "#2e1065",
+    "--wd-tone-gray-bg": "#334155",
+    "--wd-tone-gray-text": "#cbd5e1",
+    "--wd-tone-gray-strong": "#94a3b8",
+    "--wd-tone-gray-subtle": "#1a2436",
+    "--wd-tone-gray-border": "#334155",
+    "--wd-tone-slate-bg": "#253a57",
+    "--wd-tone-slate-text": "#c3d4ec",
+    "--wd-tone-slate-strong": "#7f9cc4",
+    "--wd-tone-blue-bg": "#1e3a8a",
+    "--wd-tone-blue-text": "#bfdbfe",
+    "--wd-tone-blue-strong": "#60a5fa",
+    "--wd-tone-blue-subtle": "#172554",
+    "--wd-tone-blue-border": "#1e40af",
+    "--wd-tone-purple-bg": "#4c1d95",
+    "--wd-tone-purple-text": "#ddd6fe",
+    "--wd-tone-purple-strong": "#a78bfa",
+    "--wd-tone-amber-bg": "#713f12",
+    "--wd-tone-amber-text": "#fde68a",
+    "--wd-tone-amber-strong": "#f59e0b",
+    "--wd-tone-amber-subtle": "#3b2106",
+    "--wd-tone-amber-border": "#854d0e",
+    "--wd-tone-orange-bg": "#7c2d12",
+    "--wd-tone-orange-text": "#fed7aa",
+    "--wd-tone-orange-strong": "#fb923c",
+    "--wd-tone-green-bg": "#14532d",
+    "--wd-tone-green-text": "#bbf7d0",
+    "--wd-tone-green-strong": "#4ade80",
+    "--wd-tone-green-subtle": "#052e16",
+    "--wd-tone-green-border": "#166534",
+    "--wd-tone-red-bg": "#7f1d1d",
+    "--wd-tone-red-text": "#fecaca",
+    "--wd-tone-red-strong": "#f87171",
+    "--wd-tone-red-subtle": "#450a0a",
+    "--wd-tone-red-border": "#991b1b",
+    "--wd-sidebar-bg": "#0a101d",
+    "--wd-sidebar-text": "#cbd5e1",
+    "--wd-sidebar-text-strong": "#ffffff",
+    "--wd-sidebar-hover-bg": "rgb(255 255 255 / 7%)",
+    "--wd-sidebar-active-bg": "rgb(96 165 250 / 16%)",
+    "--wd-sidebar-active-accent": "#60a5fa",
+    "--wd-sidebar-focus": "#93c5fd",
+    "--wd-sidebar-separator": "rgb(255 255 255 / 10%)",
+    "--wd-code-text": "#f9a8d4",
+    "--wd-backdrop": "#000000",
+    "--wd-primary-rgb": "96, 165, 250",
+    "--wd-primary-hover-rgb": "147, 197, 253",
+    "--wd-background-rgb": "15, 23, 42",
+    "--wd-text-primary-rgb": "226, 232, 240",
+    "--wd-text-secondary-rgb": "163, 177, 198",
+    "--wd-success-rgb": "34, 197, 94",
+    "--wd-warning-rgb": "245, 158, 11",
+    "--wd-danger-rgb": "248, 113, 113",
+    "--wd-shadow-xs": "0 1px 2px rgb(0 0 0 / 30%)",
+    "--wd-shadow-sm": "0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px rgb(0 0 0 / 25%)",
+    "--wd-shadow-md": "0 2px 4px -2px rgb(0 0 0 / 35%), 0 6px 16px -4px rgb(0 0 0 / 40%)",
+    "--wd-shadow": "0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 35%)",
+    "--wd-shadow-lg": "0 4px 8px -4px rgb(0 0 0 / 40%), 0 20px 40px -12px rgb(0 0 0 / 60%)",
+    "--wd-brand-glow": "rgb(59 130 246 / 32%)",
+    "--wd-brand-glow-accent": "rgb(6 182 212 / 22%)",
+    "--wd-on-brand-muted": "#b8c4d6",
+}
+
 
 def test_every_data_table_reads_as_cards_on_a_phone():
     """Toda tabla lleva `table-stack`, para que common/table-stack.js la convierta en tarjetas
@@ -309,6 +423,16 @@ def test_the_light_theme_is_the_approved_one():
     colors = {name: value for name, value in tokens.items() if _SHEET_COLOR.search(value)}
 
     assert colors == LIGHT_THEME
+
+
+def test_the_dark_theme_is_the_approved_one():
+    assert _defined_tokens(DARK_BLOCK) == DARK_THEME
+
+
+def test_the_dark_theme_gives_every_colour_a_value_and_nothing_else():
+    """Cada token de color del tema claro tiene su valor oscuro (aunque coincida: así uno nuevo
+    no se puede olvidar), y el bloque oscuro no redefine tamaños, radios ni tiempos."""
+    assert list(DARK_THEME) == list(LIGHT_THEME)
 
 
 def test_templates_have_no_inline_javascript():
