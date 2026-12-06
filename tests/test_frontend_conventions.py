@@ -11,8 +11,8 @@
   barra es una clase de `sizes.css` (`wd-w-42`), no un `style="width: 42%"`.
 - **Cada script es un módulo** (`type="module"`): un módulo tiene su propio ámbito, y dos
   scripts clásicos que declaraban el mismo nombre (`const toggle`) en la misma página hacían
-  que el segundo no se ejecutara. Solo dos son clásicos, a propósito: el de Bootstrap (de
-  terceros) y el que aplica la sidebar contraída antes de pintar.
+  que el segundo no se ejecutara. Solo tres son clásicos, a propósito: el de Bootstrap (de
+  terceros) y los dos que aplican antes de pintar la sidebar contraída y el tema.
 - **Nada de Internet:** WorkDesk funciona sin conexión, así que no hay recursos externos.
 - **Todo parcial incluido existe.**
 """
@@ -48,8 +48,11 @@ _EXTERNAL = re.compile(r"(?:src|href|action)=[\"']https?://|url\([\"']?https?://
 _INLINE_STYLE = re.compile(r"<[^<>{}]*\sstyle\s*=|<style\b")
 _SCRIPT_TAG = re.compile(r"<script\b[^>]*>", re.DOTALL)
 _SCRIPT_STYLE = re.compile(r"setAttribute\(\s*[\"']style|\.style\.cssText|style\s*=\s*[\"']")
-# Los dos scripts clásicos (ver el docstring).
-CLASSIC_SCRIPTS = {"vendor/bootstrap/js/bootstrap.bundle.min.js", "js/common/sidebar-state.js"}
+# Los tres scripts clásicos (ver el docstring), con la plantilla que los carga.
+CLASSIC_SCRIPTS = {
+    "layouts/app.html": {"vendor/bootstrap/js/bootstrap.bundle.min.js", "js/common/sidebar-state.js"},
+    "layouts/base.html": {"js/common/theme-state.js"},
+}
 _INCLUDE = re.compile(r"\{%-?\s*(?:include|extends|from|import)\s+[\"']([^\"']+)[\"']")
 
 
@@ -100,8 +103,17 @@ def _tokens_sheet() -> str:
     return _without_comments(_read(STATIC / "css" / TOKENS_FILE))
 
 
+def _root_block() -> str:
+    """Los tokens del tema claro: el bloque `:root` de `app.css` (el tema oscuro irá en otro
+    bloque, y sus valores no son los del tema de referencia)."""
+    sheet = _tokens_sheet()
+    start = sheet.index(":root {")
+
+    return sheet[start : sheet.index("\n}", start)]
+
+
 def _defined_tokens() -> dict[str, str]:
-    return {name: " ".join(value.split()) for name, value in _TOKEN_DEFINITION.findall(_tokens_sheet())}
+    return {name: " ".join(value.split()) for name, value in _TOKEN_DEFINITION.findall(_root_block())}
 
 
 def test_the_tokens_file_only_writes_colors_in_tokens():
@@ -184,6 +196,7 @@ LIGHT_THEME = {
     "--wd-border-control": "#7c8aa0",
     "--wd-border-control-hover": "#64748b",
     "--wd-border-hover": "#b6c2d2",
+    "--wd-border-translucent": "rgb(0 0 0 / 17.6%)",
     "--wd-control-bg": "#ffffff",
     "--wd-control-hover-bg": "#f1f5f9",
     "--wd-control-active-bg": "#e2e8f0",
@@ -326,7 +339,7 @@ def test_scripts_never_write_inline_styles():
     assert _matching(_own("*.js"), _SCRIPT_STYLE) == []
 
 
-def test_every_script_is_a_module_except_the_two_classic_ones():
+def test_every_script_is_a_module_except_the_three_classic_ones():
     classic = sorted(
         f"{path.relative_to(TEMPLATES).as_posix()}: {re.search(r"filename='([^']+)'", tag).group(1)}"
         for path in _templates()
@@ -334,7 +347,9 @@ def test_every_script_is_a_module_except_the_two_classic_ones():
         if 'type="module"' not in tag
     )
 
-    assert classic == [f"layouts/app.html: {name}" for name in sorted(CLASSIC_SCRIPTS)]
+    assert classic == sorted(
+        f"{template}: {name}" for template, names in CLASSIC_SCRIPTS.items() for name in names
+    )
 
 
 def test_the_size_classes_cover_every_percentage():
@@ -369,3 +384,18 @@ def test_the_collapsed_sidebar_is_applied_before_the_page_is_painted():
     assert not re.search(r"\b(?:defer|async|type=)", tag)
     assert "documentElement" in _read(STATIC / "js" / "common" / "sidebar-state.js")
     assert "document.body.classList" not in _read(STATIC / "js" / "common" / "layout.js")
+
+
+def test_the_theme_is_applied_before_the_page_is_painted():
+    """El script del tema va en el `<head>` del layout base (así también lo aplican el Login y
+    las páginas de error), clásico y sin `defer`, antes de las hojas de estilo; y pone en
+    `<html>` los dos atributos: el de los tokens de WorkDesk y el del modo oscuro de Bootstrap."""
+    base = _read(TEMPLATES / "layouts" / "base.html")
+    head = base[: base.index("{% block head %}")]
+    (tag,) = [t for t in _SCRIPT_TAG.findall(head) if "theme-state.js" in t]
+    script = _read(STATIC / "js" / "common" / "theme-state.js")
+
+    assert not re.search(r"\b(?:defer|async|type=)", tag)
+    assert 'setAttribute("data-wd-theme"' in script
+    assert 'setAttribute("data-bs-theme"' in script
+    assert "document.body" not in script

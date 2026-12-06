@@ -44,6 +44,9 @@
     --wd-border-control-hover: #64748b;
     /* El borde de una tarjeta enlazada al pasar el ratón (el hub). */
     --wd-border-hover: #b6c2d2;
+    /* Los bordes translúcidos de Bootstrap (el separador de un menú desplegable): una línea
+       que deja ver lo que hay debajo, sea cual sea la superficie. */
+    --wd-border-translucent: rgb(0 0 0 / 17.6%);
 
     /* --- Controles ------------------------------------------------------------------ */
 

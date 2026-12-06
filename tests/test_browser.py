@@ -300,6 +300,47 @@ def repaint(page) -> list[str]:
     return page.evaluate(_REPAINT, list(LIGHT_THEME))
 
 
+# --- El cimiento del tema oscuro (`v1.1.0`, entrega 2) ---------------------------------------
+
+# Cambia los atributos de tema de <html> (`data-wd-theme` y `data-bs-theme`, o ninguno si es
+# `null`) y devuelve lo que se pinta distinto. Mientras no haya una paleta oscura, pasar de
+# claro a oscuro no puede cambiar nada de lo que se ve: si algo cambia, es un color de Bootstrap
+# que `theme.css` no traduce a un token (Bootstrap tiene su propio modo oscuro, con grises
+# azulados). La única diferencia que se admite es la flecha de los <select>: Bootstrap la
+# dibuja con una imagen de un color fijo y en su modo oscuro usa una clara, que es lo que el
+# tema oscuro necesita sobre un campo oscuro.
+_THEME_CHANGES = r"""([start, end]) => {
+    const props = ['color', 'background-color', 'border-top-color', 'border-right-color',
+        'border-bottom-color', 'border-left-color', 'outline-color', 'box-shadow', 'background-image',
+        'filter', 'fill', 'stroke', 'text-decoration-color', 'caret-color', 'accent-color'];
+    const root = document.documentElement;
+    const elements = [root, ...document.querySelectorAll('body *')]
+        .filter((el) => el.checkVisibility() && !el.closest('.visually-hidden'));
+    const read = () => elements.map((el) => { const style = getComputedStyle(el); return props.map((p) => style.getPropertyValue(p)); });
+    const finish = () => document.getAnimations().forEach((animation) => animation.finish());
+    const put = (theme) => ['data-wd-theme', 'data-bs-theme']
+        .forEach((name) => (theme === null ? root.removeAttribute(name) : root.setAttribute(name, theme)));
+    const saved = root.getAttribute('data-wd-theme');
+    put(start);
+    finish();
+    const before = read();
+    put(end);
+    finish();
+    const after = read();
+    put(saved);
+    finish();
+    return elements.flatMap((el, i) => props
+        .filter((p, j) => before[i][j] !== after[i][j] && !(p === 'background-image' && el.matches('select.form-select')))
+        .map((p) => `${el.tagName.toLowerCase()}#${el.id || el.name || ''}.${[...el.classList].join('.')} ${p}: ${before[i][props.indexOf(p)]} -> ${after[i][props.indexOf(p)]}`));
+}"""
+
+
+def theme_changes(page, start, end) -> list[str]:
+    """Lo que se pinta distinto en la página abierta al pasar de un tema a otro (`None`: sin
+    atributos de tema)."""
+    return page.evaluate(_THEME_CHANGES, [start, end])
+
+
 # La auditoría de accesibilidad (contraste AA, foco visible, tamaño de los controles y campos con
 # nombre): ver el propio archivo.
 _AUDIT = (Path(__file__).with_name("accessibility_audit.js")).read_text(encoding="utf-8")
@@ -308,7 +349,11 @@ _AUDIT = (Path(__file__).with_name("accessibility_audit.js")).read_text(encoding
 def inspect(page) -> dict[str, list[str]]:
     """Lo que no cumple en la página abierta: el ensayo del tema oscuro y la auditoría de
     accesibilidad, solo con lo que encontró algo."""
-    found = {"tema oscuro": repaint(page), **page.evaluate(_AUDIT)}
+    found = {
+        "tema oscuro": repaint(page),
+        "modo oscuro de Bootstrap": theme_changes(page, "light", "dark"),
+        **page.evaluate(_AUDIT),
+    }
 
     return {kind: items for kind, items in found.items() if items}
 
@@ -1328,4 +1373,127 @@ def test_after_uploading_with_progress_the_page_keeps_working(seeded, app, live_
     toast = page.locator(".wd-toast")
     expect(toast).to_be_visible()
     expect(toast).to_be_hidden(timeout=10_000)
+    assert problems.errors == []
+
+
+# --- El mecanismo del tema (`static/js/common/theme-state.js`) ------------------------------
+
+# Anota el tema que tenía <html> cuando el navegador creó el <body>: si el script del tema se
+# ejecuta en el <head>, ya estaba puesto y la primera pintura sale con el tema bueno.
+_THEME_AT_BODY = """
+new MutationObserver(() => {
+    if (document.body && window.__themeAtBody === undefined) {
+        window.__themeAtBody = document.documentElement.getAttribute("data-wd-theme");
+    }
+}).observe(document, {childList: true, subtree: true});
+"""
+
+THEME_ATTRIBUTES = "[document.documentElement.dataset.wdTheme, document.documentElement.dataset.bsTheme]"
+
+
+def _themed_page(browser, live_server, stored=None, scheme="light", blocked=False):
+    """Una pestaña con la elección guardada en el navegador (`localStorage`) y el esquema de
+    color que pide el sistema operativo."""
+    context = browser.new_context(base_url=live_server.url, color_scheme=scheme)
+    context.add_init_script(_THEME_AT_BODY)
+
+    if blocked:
+        context.add_init_script(
+            "Object.defineProperty(window, 'localStorage', {get() { throw new Error('bloqueado'); }});"
+        )
+    elif stored is not None:
+        context.add_init_script(f"window.localStorage.setItem('workdesk.theme', {stored!r});")
+
+    return context.new_page()
+
+
+@pytest.mark.parametrize(
+    ("stored", "scheme", "blocked", "expected"),
+    [
+        (None, "light", False, "light"),
+        (None, "dark", False, "light"),  # sin elección, claro: el sistema no cuenta
+        ("light", "dark", False, "light"),
+        ("dark", "light", False, "dark"),
+        ("system", "dark", False, "dark"),
+        ("system", "light", False, "light"),
+        ("nonsense", "dark", False, "light"),
+        (None, "dark", True, "light"),  # sin acceso al almacenamiento
+    ],
+)
+def test_the_theme_is_set_on_the_page_before_it_is_painted(
+    live_server, browser, stored, scheme, blocked, expected
+):
+    page = _themed_page(browser, live_server, stored, scheme, blocked)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    # El inicio de sesión no tiene sesión ni sidebar: lo aplica el layout base.
+    page.goto("/login")
+
+    assert page.evaluate(THEME_ATTRIBUTES) == [expected, expected]
+    assert page.evaluate("window.__themeAtBody") == expected
+    assert errors == []
+
+    # Una página de error es otro layout: hereda el mismo script.
+    page.goto("/no-existe")
+
+    assert page.evaluate(THEME_ATTRIBUTES) == [expected, expected]
+
+
+def test_the_theme_also_reaches_the_signed_in_screens(seeded, live_server, browser):
+    page = _themed_page(browser, live_server, "dark")
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+
+    assert page.url.endswith("/dashboard")
+    assert page.evaluate(THEME_ATTRIBUTES) == ["dark", "dark"]
+    assert page.evaluate("window.__themeAtBody") == "dark"
+
+
+def test_the_light_attributes_change_nothing_compared_with_having_none(seeded, live_server, browser):
+    """Poner `data-bs-theme="light"` (Bootstrap redefine ahí sus variables claras) no cambia
+    ningún color respecto de no ponerlo: el tema claro sigue siendo el de siempre."""
+    page, problems = open_page(browser, live_server)
+    page.goto("/login")
+    results = {"/login": theme_changes(page, None, "light")}
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+
+    for path in ("/dashboard", "/tickets", "/reports"):
+        visit(page, path)
+        results[path] = theme_changes(page, None, "light")
+
+    assert results == {path: [] for path in results}
+    assert problems.errors == []
+
+
+def test_the_components_that_open_take_no_color_from_bootstrap_dark(seeded, app, live_server, browser):
+    """Lo que no se ve al abrir una pantalla: el menú del usuario, el de «Más acciones», una
+    confirmación en un modal y un formulario con errores. Con la paleta clara, el modo oscuro de
+    Bootstrap no puede cambiarles ningún color."""
+    number = _ticket_in_state(app, "EN_PROGRESO")
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    results = {}
+
+    visit(page, "/dashboard")
+    page.locator(".user-menu [data-bs-toggle='dropdown']").click()
+    expect(page.locator(".user-menu .dropdown-menu")).to_be_visible()
+    results["menú del usuario"] = theme_changes(page, "light", "dark")
+
+    visit(page, f"/tickets/{number}")
+    page.locator("details.action-menu > summary").click()
+    expect(page.locator(".action-menu__item").first).to_be_visible()
+    results["más acciones"] = theme_changes(page, "light", "dark")
+
+    page.locator("details.action-menu a[data-confirm-modal]").first.click()
+    expect(page.locator("dialog.confirm-modal")).to_be_visible()
+    page.evaluate("document.getAnimations().forEach((animation) => animation.finish())")
+    results["modal de confirmación"] = theme_changes(page, "light", "dark")
+
+    visit(page, "/tickets/new")
+    page.locator("main form").first.evaluate("form => { form.noValidate = true; form.requestSubmit(); }")
+    page.wait_for_load_state("load")
+    expect(page.locator(".is-invalid").first).to_be_visible()
+    results["formulario con errores"] = theme_changes(page, "light", "dark")
+
+    assert results == {name: [] for name in results}
     assert problems.errors == []
