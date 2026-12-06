@@ -577,7 +577,10 @@ a {
 
 /* --- Menús desplegables ------------------------------------------------ */
 
+/* Un menú es una superficie (como una tarjeta), no el fondo de la aplicación: así su texto
+   secundario se lee (antes, 4,34:1 sobre el fondo) y en el tema oscuro sube un escalón. */
 .dropdown-menu {
+    --bs-dropdown-bg: var(--wd-surface);
     --bs-dropdown-border-color: var(--wd-border);
     --bs-dropdown-border-radius: var(--wd-radius);
     --bs-dropdown-box-shadow: var(--wd-shadow-lg);

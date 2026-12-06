@@ -534,6 +534,13 @@
     background: var(--wd-control-focus-bg);
 }
 
+/* El anillo de foco de siempre (theme.css): sin él quedaba el del navegador, que en el tema
+   oscuro casi no se ve (1,07:1). */
+.user-menu__button:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}
+
 .user-avatar {
     display: inline-flex;
     flex: 0 0 auto;

@@ -39,7 +39,7 @@ from werkzeug.serving import make_server
 from src.workdesk.extensions import db
 from src.workdesk.models import Comment, Estado, Ticket, User
 from tests.demo_data import DEMO_PASSWORD
-from tests.test_frontend_conventions import LIGHT_THEME
+from tests.test_frontend_conventions import DARK_THEME, LIGHT_THEME
 from tests.test_pages_smoke import ALLOWED, ROLE_USERS, TICKET_SCREENS
 from tests.test_session_limits import DESKTOP, DEVTOOLS_REQUESTS
 
@@ -300,15 +300,16 @@ def repaint(page) -> list[str]:
     return page.evaluate(_REPAINT, list(LIGHT_THEME))
 
 
-# --- El cimiento del tema oscuro (`v1.1.0`, entrega 2) ---------------------------------------
+# --- El modo oscuro de Bootstrap no pinta por su cuenta (`v1.1.0`) ----------------------------
 
-# Cambia los atributos de tema de <html> (`data-wd-theme` y `data-bs-theme`, o ninguno si es
-# `null`) y devuelve lo que se pinta distinto. Mientras no haya una paleta oscura, pasar de
-# claro a oscuro no puede cambiar nada de lo que se ve: si algo cambia, es un color de Bootstrap
-# que `theme.css` no traduce a un token (Bootstrap tiene su propio modo oscuro, con grises
-# azulados). La única diferencia que se admite es la flecha de los <select>: Bootstrap la
-# dibuja con una imagen de un color fijo y en su modo oscuro usa una clara, que es lo que el
-# tema oscuro necesita sobre un campo oscuro.
+# Cambia los atributos de tema de <html> que se le den (`data-wd-theme`, `data-bs-theme`; `null`
+# los quita) y devuelve lo que se pinta distinto. Los colores del tema oscuro los ponen los
+# tokens de WorkDesk (`data-wd-theme`); el modo oscuro de Bootstrap (`data-bs-theme`, con sus
+# propios grises azulados) no debe aportar ninguno: con los tokens claros, pasar solo
+# `data-bs-theme` a oscuro no puede cambiar nada de lo que se ve. Si algo cambia, es un color de
+# Bootstrap que `theme.css` no traduce a un token. La única diferencia que se admite es la
+# flecha de los <select>: Bootstrap la dibuja con una imagen de un color fijo y en su modo
+# oscuro usa una clara, que es lo que el tema oscuro necesita sobre un campo oscuro.
 _THEME_CHANGES = r"""([start, end]) => {
     const props = ['color', 'background-color', 'border-top-color', 'border-right-color',
         'border-bottom-color', 'border-left-color', 'outline-color', 'box-shadow', 'background-image',
@@ -318,9 +319,9 @@ _THEME_CHANGES = r"""([start, end]) => {
         .filter((el) => el.checkVisibility() && !el.closest('.visually-hidden'));
     const read = () => elements.map((el) => { const style = getComputedStyle(el); return props.map((p) => style.getPropertyValue(p)); });
     const finish = () => document.getAnimations().forEach((animation) => animation.finish());
-    const put = (theme) => ['data-wd-theme', 'data-bs-theme']
-        .forEach((name) => (theme === null ? root.removeAttribute(name) : root.setAttribute(name, theme)));
-    const saved = root.getAttribute('data-wd-theme');
+    const put = (attributes) => Object.entries(attributes)
+        .forEach(([name, value]) => (value === null ? root.removeAttribute(name) : root.setAttribute(name, value)));
+    const saved = Object.fromEntries(Object.keys({...start, ...end}).map((name) => [name, root.getAttribute(name)]));
     put(start);
     finish();
     const before = read();
@@ -335,10 +336,19 @@ _THEME_CHANGES = r"""([start, end]) => {
 }"""
 
 
-def theme_changes(page, start, end) -> list[str]:
-    """Lo que se pinta distinto en la página abierta al pasar de un tema a otro (`None`: sin
-    atributos de tema)."""
+def theme_changes(page, start: dict, end: dict) -> list[str]:
+    """Lo que se pinta distinto en la página abierta al pasar de unos atributos de tema a otros
+    (`{"data-bs-theme": "dark"}`; `None` quita el atributo)."""
     return page.evaluate(_THEME_CHANGES, [start, end])
+
+
+BOOTSTRAP_LIGHT = {"data-wd-theme": "light", "data-bs-theme": "light"}
+BOOTSTRAP_DARK = {"data-wd-theme": "light", "data-bs-theme": "dark"}
+
+
+def bootstrap_dark_changes(page) -> list[str]:
+    """Lo que el modo oscuro de Bootstrap cambiaría por su cuenta, con los tokens claros."""
+    return theme_changes(page, BOOTSTRAP_LIGHT, BOOTSTRAP_DARK)
 
 
 # La auditoría de accesibilidad (contraste AA, foco visible, tamaño de los controles y campos con
@@ -351,7 +361,7 @@ def inspect(page) -> dict[str, list[str]]:
     accesibilidad, solo con lo que encontró algo."""
     found = {
         "tema oscuro": repaint(page),
-        "modo oscuro de Bootstrap": theme_changes(page, "light", "dark"),
+        "modo oscuro de Bootstrap": bootstrap_dark_changes(page),
         **page.evaluate(_AUDIT),
     }
 
@@ -1448,18 +1458,29 @@ def test_the_theme_also_reaches_the_signed_in_screens(seeded, live_server, brows
     assert page.evaluate(THEME_ATTRIBUTES) == ["dark", "dark"]
     assert page.evaluate("window.__themeAtBody") == "dark"
 
+    # Con el atributo, cada token vale lo del tema oscuro y la página se pinta con él.
+    tokens = page.evaluate(
+        """(names) => names.map((name) =>
+            getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace(/\\s+/g, ' '))""",
+        list(DARK_THEME),
+    )
+
+    assert dict(zip(DARK_THEME, tokens, strict=True)) == DARK_THEME
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 23, 42)"
+
 
 def test_the_light_attributes_change_nothing_compared_with_having_none(seeded, live_server, browser):
     """Poner `data-bs-theme="light"` (Bootstrap redefine ahí sus variables claras) no cambia
     ningún color respecto de no ponerlo: el tema claro sigue siendo el de siempre."""
     page, problems = open_page(browser, live_server)
+    none = {"data-wd-theme": None, "data-bs-theme": None}
     page.goto("/login")
-    results = {"/login": theme_changes(page, None, "light")}
+    results = {"/login": theme_changes(page, none, BOOTSTRAP_LIGHT)}
     sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
 
     for path in ("/dashboard", "/tickets", "/reports"):
         visit(page, path)
-        results[path] = theme_changes(page, None, "light")
+        results[path] = theme_changes(page, none, BOOTSTRAP_LIGHT)
 
     assert results == {path: [] for path in results}
     assert problems.errors == []
@@ -1467,8 +1488,8 @@ def test_the_light_attributes_change_nothing_compared_with_having_none(seeded, l
 
 def test_the_components_that_open_take_no_color_from_bootstrap_dark(seeded, app, live_server, browser):
     """Lo que no se ve al abrir una pantalla: el menú del usuario, el de «Más acciones», una
-    confirmación en un modal y un formulario con errores. Con la paleta clara, el modo oscuro de
-    Bootstrap no puede cambiarles ningún color."""
+    confirmación en un modal y un formulario con errores. Con los tokens claros, el modo oscuro
+    de Bootstrap no puede cambiarles ningún color."""
     number = _ticket_in_state(app, "EN_PROGRESO")
     page, problems = open_page(browser, live_server)
     sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
@@ -1477,23 +1498,35 @@ def test_the_components_that_open_take_no_color_from_bootstrap_dark(seeded, app,
     visit(page, "/dashboard")
     page.locator(".user-menu [data-bs-toggle='dropdown']").click()
     expect(page.locator(".user-menu .dropdown-menu")).to_be_visible()
-    results["menú del usuario"] = theme_changes(page, "light", "dark")
+    results["menú del usuario"] = bootstrap_dark_changes(page)
+
+    # Abierto, el menú también pasa la auditoría en los dos temas: era el fondo de la
+    # aplicación y no una superficie (su texto secundario daba 4,34:1), y su botón no tenía el
+    # anillo de foco de WorkDesk (el del navegador, en oscuro, daba 1,07:1).
+    for theme in ("light", "dark"):
+        page.evaluate(f"document.documentElement.dataset.wdTheme = '{theme}'")
+        page.evaluate("document.documentElement.dataset.bsTheme = document.documentElement.dataset.wdTheme")
+        results[f"menú del usuario ({theme})"] = [
+            item for items in page.evaluate(_AUDIT).values() for item in items
+        ]
+
+    page.evaluate("document.documentElement.dataset.wdTheme = document.documentElement.dataset.bsTheme = 'light'")
 
     visit(page, f"/tickets/{number}")
     page.locator("details.action-menu > summary").click()
     expect(page.locator(".action-menu__item").first).to_be_visible()
-    results["más acciones"] = theme_changes(page, "light", "dark")
+    results["más acciones"] = bootstrap_dark_changes(page)
 
     page.locator("details.action-menu a[data-confirm-modal]").first.click()
     expect(page.locator("dialog.confirm-modal")).to_be_visible()
     page.evaluate("document.getAnimations().forEach((animation) => animation.finish())")
-    results["modal de confirmación"] = theme_changes(page, "light", "dark")
+    results["modal de confirmación"] = bootstrap_dark_changes(page)
 
     visit(page, "/tickets/new")
     page.locator("main form").first.evaluate("form => { form.noValidate = true; form.requestSubmit(); }")
     page.wait_for_load_state("load")
     expect(page.locator(".is-invalid").first).to_be_visible()
-    results["formulario con errores"] = theme_changes(page, "light", "dark")
+    results["formulario con errores"] = bootstrap_dark_changes(page)
 
     assert results == {name: [] for name in results}
     assert problems.errors == []

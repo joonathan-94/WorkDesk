@@ -1,10 +1,10 @@
 /* Tokens del Design System (docs/11, secciones 9 y 41.1).
 
    Es el único archivo que escribe colores: las demás hojas, las plantillas y los scripts
-   usan estos tokens (tests/test_frontend_conventions.py lo vigila). Los valores son los del
-   tema claro, el de referencia; el tema oscuro, después del MVP, solo tendrá que dar otros
-   valores a estos mismos nombres. Por eso cada token dice para qué sirve («el fondo de la
-   barra lateral») y no qué color es («gris 900»). */
+   usan estos tokens (tests/test_frontend_conventions.py lo vigila). Los valores de `:root` son
+   los del tema claro, el de referencia; el tema oscuro (más abajo) da otros valores a estos
+   mismos nombres. Por eso cada token dice para qué sirve («el fondo de la barra lateral») y no
+   qué color es («gris 900»). */
 
 :root {
     /* --- Color principal ------------------------------------------------------------ */
@@ -211,6 +211,147 @@
         BlinkMacSystemFont,
         "Segoe UI",
         sans-serif;
+}
+
+/* --- El tema oscuro (`v1.1.0`) --------------------------------------------------------
+
+   Los mismos nombres con otros valores: ningún componente cambia. Lo activa
+   `data-wd-theme="dark"` en <html> (static/js/common/theme-state.js). Derivado del tema
+   claro, conserva la jerarquía y el significado de cada color (el rojo sigue siendo lo
+   destructivo), sin negro puro en las superficies grandes y con contraste AA
+   (tests/test_contrast.py). Todo token de color del tema claro tiene aquí su valor, aunque
+   coincida: así uno nuevo no se puede olvidar (tests/test_frontend_conventions.py). */
+
+:root[data-wd-theme="dark"] {
+    /* Color principal: un azul más claro, porque sobre un fondo oscuro el de siempre no
+       llega al contraste AA; el texto encima pasa a ser oscuro (los rellenos se aclaran). */
+
+    --wd-primary: #60a5fa;
+    --wd-primary-hover: #93c5fd;
+    --wd-primary-active: #bfdbfe;
+    --wd-on-primary: #0b1220;
+    --wd-primary-soft: #172554;
+
+    /* Superficies y texto: el fondo es el más oscuro y las tarjetas suben un escalón; el
+       texto es claro, nunca blanco puro, y la diferencia entre superficies la marcan los bordes. */
+
+    --wd-background: #0f172a;
+    --wd-surface: #1e293b;
+    --wd-text-primary: #e2e8f0;
+    --wd-text-secondary: #a3b1c6;
+    --wd-text-secondary-on-background: #94a3b8;
+    --wd-text-placeholder: #64748b;
+    --wd-border: #334155;
+    --wd-border-strong: #475569;
+    --wd-border-control: #71829b;
+    --wd-border-control-hover: #94a3b8;
+    --wd-border-hover: #526079;
+    --wd-border-translucent: rgb(255 255 255 / 15%);
+
+    /* Controles: los campos, algo más hundidos que la tarjeta que los lleva. */
+
+    --wd-control-bg: #0f172a;
+    --wd-control-hover-bg: #334155;
+    --wd-control-active-bg: #475569;
+    --wd-control-focus-bg: #1a2538;
+    --wd-row-hover-bg: #243146;
+    --wd-icon-bg: #1e3a8a;
+    --wd-icon-muted-bg: #334155;
+    --wd-focus-ring: #60a5fa;
+
+    /* Colores de estado: los mismos matices, más claros, con el texto oscuro de los botones. */
+
+    --wd-success: #22c55e;
+    --wd-warning: #f59e0b;
+    --wd-danger: #f87171;
+    --wd-danger-strong: #f87171;
+    --wd-danger-hover: #fca5a5;
+    --wd-danger-active: #fecaca;
+    --wd-success-strong: #4ade80;
+    --wd-success-hover: #86efac;
+    --wd-success-active: #bbf7d0;
+    --wd-danger-text: #fca5a5;
+    --wd-success-soft: #052e16;
+    --wd-warning-soft: #451a03;
+    --wd-danger-soft: #450a0a;
+    --wd-purple: #a78bfa;
+    --wd-purple-soft: #2e1065;
+
+    /* Tonos: la insignia es un fondo oscuro del matiz con su texto claro; la barra, el matiz
+       vivo; el aviso, un fondo casi negro del matiz con su borde. */
+
+    --wd-tone-gray-bg: #334155;
+    --wd-tone-gray-text: #cbd5e1;
+    --wd-tone-gray-strong: #94a3b8;
+    --wd-tone-gray-subtle: #1a2436;
+    --wd-tone-gray-border: #334155;
+    --wd-tone-slate-bg: #253a57;
+    --wd-tone-slate-text: #c3d4ec;
+    --wd-tone-slate-strong: #7f9cc4;
+    --wd-tone-blue-bg: #1e3a8a;
+    --wd-tone-blue-text: #bfdbfe;
+    --wd-tone-blue-strong: #60a5fa;
+    --wd-tone-blue-subtle: #172554;
+    --wd-tone-blue-border: #1e40af;
+    --wd-tone-purple-bg: #4c1d95;
+    --wd-tone-purple-text: #ddd6fe;
+    --wd-tone-purple-strong: #a78bfa;
+    --wd-tone-amber-bg: #713f12;
+    --wd-tone-amber-text: #fde68a;
+    --wd-tone-amber-strong: #f59e0b;
+    --wd-tone-amber-subtle: #3b2106;
+    --wd-tone-amber-border: #854d0e;
+    --wd-tone-orange-bg: #7c2d12;
+    --wd-tone-orange-text: #fed7aa;
+    --wd-tone-orange-strong: #fb923c;
+    --wd-tone-green-bg: #14532d;
+    --wd-tone-green-text: #bbf7d0;
+    --wd-tone-green-strong: #4ade80;
+    --wd-tone-green-subtle: #052e16;
+    --wd-tone-green-border: #166534;
+    --wd-tone-red-bg: #7f1d1d;
+    --wd-tone-red-text: #fecaca;
+    --wd-tone-red-strong: #f87171;
+    --wd-tone-red-subtle: #450a0a;
+    --wd-tone-red-border: #991b1b;
+
+    /* Barra lateral: algo más oscura que el fondo, sin llegar al negro. */
+
+    --wd-sidebar-bg: #0a101d;
+    --wd-sidebar-text: #cbd5e1;
+    --wd-sidebar-text-strong: #ffffff;
+    --wd-sidebar-hover-bg: rgb(255 255 255 / 7%);
+    --wd-sidebar-active-bg: rgb(96 165 250 / 16%);
+    --wd-sidebar-active-accent: #60a5fa;
+    --wd-sidebar-focus: #93c5fd;
+    --wd-sidebar-separator: rgb(255 255 255 / 10%);
+    --wd-code-text: #f9a8d4;
+    --wd-backdrop: #000000;
+
+    /* Los mismos colores para Bootstrap, en tres números (un test comprueba que coinciden). */
+
+    --wd-primary-rgb: 96, 165, 250;
+    --wd-primary-hover-rgb: 147, 197, 253;
+    --wd-background-rgb: 15, 23, 42;
+    --wd-text-primary-rgb: 226, 232, 240;
+    --wd-text-secondary-rgb: 163, 177, 198;
+    --wd-success-rgb: 34, 197, 94;
+    --wd-warning-rgb: 245, 158, 11;
+    --wd-danger-rgb: 248, 113, 113;
+
+    /* Sombras: negras y más densas (sobre un fondo oscuro, las del tema claro no se ven). */
+
+    --wd-shadow-xs: 0 1px 2px rgb(0 0 0 / 30%);
+    --wd-shadow-sm: 0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px rgb(0 0 0 / 25%);
+    --wd-shadow-md: 0 2px 4px -2px rgb(0 0 0 / 35%), 0 6px 16px -4px rgb(0 0 0 / 40%);
+    --wd-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 35%);
+    --wd-shadow-lg: 0 4px 8px -4px rgb(0 0 0 / 40%), 0 20px 40px -12px rgb(0 0 0 / 60%);
+
+    /* El panel de marca del inicio de sesión ya era oscuro: no cambia. */
+
+    --wd-brand-glow: rgb(59 130 246 / 32%);
+    --wd-brand-glow-accent: rgb(6 182 212 / 22%);
+    --wd-on-brand-muted: #b8c4d6;
 }
 
 *,
