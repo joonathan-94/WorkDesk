@@ -179,7 +179,7 @@ Estos recursos constituyen la identidad visual oficial y no deben rediseñarse, 
 
 La variante clara es la utilizada actualmente por la interfaz implementada.
 
-Las variantes inversas quedan preparadas para una futura implementación del modo oscuro.
+Las variantes inversas van sobre fondos oscuros: la barra lateral y el panel de marca del Login (oscuros en los dos temas) y, desde `v1.1.0`, donde el fondo cambia con el tema, que lleva las dos variantes (sección 41.1, «La marca y las pantallas propias en oscuro»).
 
 **Peso de los SVG de marca** (`v1.1.0`, entrega 1). Los seis `workdesk-*.svg` llevan el isotipo como un PNG de 1213 × 1170 incrustado en base64; hasta `v1.0.0` ese PNG aparecía repetido (en `href` y en `xlink:href`, y anidado como un SVG dentro de otro SVG) y los seis pesaban unos 9,35 MB. Ahora cada archivo lleva el PNG una sola vez, con los mismos bytes del original, y pesan unos 2,8 MB en total (de 327 a 614 KB cada uno). Se comprobó en un navegador, pixel a pixel, a los tamaños y densidades con que se usan, que se pintan exactamente igual (diferencia 0). La geometría no cambió: `layout.css` recorta el logotipo inverso de la barra lateral con las coordenadas de su interior (`viewBox` 1800 × 520, isotipo en x 24, y 30, 450 × 434). `tests/test_brand_assets.py` fija el tope de peso (700 KB), que la imagen aparezca una sola vez y esa geometría. Reducir además el PNG a 512 px bajaría los archivos a unos 110-190 KB, pero cambia algunos píxeles de los bordes a tamaños pequeños; queda como decisión opcional.
 
@@ -188,7 +188,7 @@ Las variantes inversas quedan preparadas para una futura implementación del mod
 El branding debe utilizarse de forma proporcional al contexto:
 
 - Login: composición vertical oficial `workdesk-login-brand.svg`.
-- Sidebar o cabeceras oscuras futuras: variantes inversas cuando corresponda.
+- Barra lateral, panel de marca del Login y cualquier superficie oscura: variantes inversas. Donde el fondo cambia con el tema (la marca del Login en el celular, el cambio de contraseña obligatorio y el isotipo de la barra superior del celular), las dos variantes: la principal con `wd-brand-light` y la inversa con `wd-brand-dark`.
 - Presentación general: `workdesk-logo.svg`.
 - Favicon: micro-isotipo optimizado para tamaños reducidos.
 - Material de presentación: `workdesk-social-preview.png` (la original) y `workdesk-social-preview-v2.png`, la misma imagen con el logotipo oficial y el dashboard real de la aplicación en la pantalla del portátil (`v1.0.0`, entrega 7, aprobada por el autor). La original se conserva.
@@ -1570,7 +1570,7 @@ Iniciar sesión
 - mostrar/ocultar contraseña;
 - Enter envía el formulario.
 
-La implementación actual utiliza la variante de branding para tema claro. La variante inversa queda reservada para una futura implementación del modo oscuro.
+En el tema oscuro (`v1.1.0`) la composición pasa a `workdesk-login-brand-inverse.svg` (sección 41.1).
 
 ### Error
 
@@ -3211,6 +3211,8 @@ Los tests lo fijan como el tema claro: `DARK_THEME` (`test_frontend_conventions.
 - el botón del menú del usuario no tenía el anillo de foco de WorkDesk y quedaba el del navegador, que en oscuro da 1,07:1;
 - el menú desplegable tomaba el fondo de la aplicación y no el de una superficie (`--bs-dropdown-bg`), así que en el tema claro el nombre de usuario daba 4,34:1. Ahora es blanco, como una tarjeta: un cambio pequeño del tema claro, que corrige un fallo de contraste.
 
+**La marca y las pantallas propias en oscuro** (`v1.1.0`, entrega 4). El Login, el cambio de contraseña obligatorio y las páginas de error tienen su propia hoja (`auth.css`, `errors.css`), pero desde `v0.9.0` toman todos sus colores de los tokens, así que con la paleta oscura ya se ven oscuros: la auditoría de accesibilidad en los dos temas, de escritorio y de celular (inicio de sesión, error de credenciales, página 404 y cambio obligatorio), no encontró nada. Lo único que no seguía al tema eran las imágenes de marca dibujadas sobre un fondo que cambia con él: la marca del Login en el celular y la del cambio de contraseña (su «Work» oscuro desaparecía sobre el fondo oscuro) y el isotipo de la barra superior del celular. Ahí la plantilla pone las dos variantes, la principal con la clase `wd-brand-light` y la inversa con `wd-brand-dark`, y `app.css` oculta la que no corresponde al atributo de tema (sin atributo, o sin JavaScript, se ve la principal). Las dos llevan `loading="lazy"`: el navegador no descarga la oculta, y la marca del Login pesa unos 600 KB. La barra lateral y el panel de marca del Login son oscuros en los dos temas y siguen con la inversa sola. Lo vigilan dos tests: `test_frontend_conventions.py` exige que toda imagen principal de la marca lleve su inversa al lado (y las dos, `lazy`), y `test_browser.py` comprueba, en los dos temas, qué variante se ve y que la otra no se pidió.
+
 **Los componentes de Bootstrap también siguen a los tokens** (`v0.9.0`, entrega 4). Bootstrap escribe en su hoja los colores de algunos componentes (su azul es `#0d6efd`, no el `#1d4ed8` de WorkDesk). `theme.css` traduce los de los avisos, los botones con borde, el verde de confirmar, las pestañas, la paginación, las casillas, la barra de progreso, `table-light`, `text-bg-light`, `<code>` y el gris secundario. La cruz de cerrar es una máscara con el color de un token. El ensayo del tema oscuro ya no tiene excepciones.
 
 ---
@@ -3452,7 +3454,7 @@ Estas reglas de interfaz deben verificarse siempre contra la autorización real 
 
 Quedan abiertas para evolución:
 
-- tema oscuro y cambio dinámico hacia variantes inversas de branding;
+- tema oscuro: en construcción en `v1.1.0` (la paleta y el cambio a las variantes inversas ya están; el selector llega en la entrega 6);
 - fotografías de perfil;
 - sidebar compacta persistida por usuario;
 - recuperación de contraseña;

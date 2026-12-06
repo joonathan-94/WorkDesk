@@ -360,6 +360,14 @@
     box-sizing: border-box;
 }
 
+/* La marca según el tema (docs/11, 41.1): donde el fondo cambia con el tema, la plantilla pone
+   las dos variantes y aquí se oculta la que no toca. Sin atributo de tema (sin JavaScript), la
+   principal, la del tema claro. */
+:root:not([data-wd-theme="dark"]) .wd-brand-dark,
+:root[data-wd-theme="dark"] .wd-brand-light {
+    display: none !important;
+}
+
 html {
     font-family: var(--wd-font);
     color: var(--wd-text-primary);

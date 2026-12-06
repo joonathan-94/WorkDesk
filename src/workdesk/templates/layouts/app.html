@@ -195,9 +195,18 @@
                     class="app-topbar__brand d-lg-none"
                     href="{{ url_for('main.dashboard') }}"
                 >
+                    {# El isotipo principal o el inverso, según el tema (app.css). #}
                     <img
+                        class="wd-brand-light"
                         src="{{ url_for('static', filename='img/brand/workdesk-mark.svg') }}"
                         alt=""
+                        loading="lazy"
+                    >
+                    <img
+                        class="wd-brand-dark"
+                        src="{{ url_for('static', filename='img/brand/workdesk-mark-inverse.svg') }}"
+                        alt=""
+                        loading="lazy"
                     >
                     WorkDesk
                 </a>
