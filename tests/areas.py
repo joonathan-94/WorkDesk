@@ -48,6 +48,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_database_limits",
         "test_input_limits",
         "test_static_assets",
+        "test_brand_assets",
         "test_local_only",
         "test_measure_scale",
         "test_screenshots",

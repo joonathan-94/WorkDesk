@@ -181,6 +181,8 @@ La variante clara es la utilizada actualmente por la interfaz implementada.
 
 Las variantes inversas quedan preparadas para una futura implementación del modo oscuro.
 
+**Peso de los SVG de marca** (`v1.1.0`, entrega 1). Los seis `workdesk-*.svg` llevan el isotipo como un PNG de 1213 × 1170 incrustado en base64; hasta `v1.0.0` ese PNG aparecía repetido (en `href` y en `xlink:href`, y anidado como un SVG dentro de otro SVG) y los seis pesaban unos 9,35 MB. Ahora cada archivo lleva el PNG una sola vez, con los mismos bytes del original, y pesan unos 2,8 MB en total (de 327 a 614 KB cada uno). Se comprobó en un navegador, pixel a pixel, a los tamaños y densidades con que se usan, que se pintan exactamente igual (diferencia 0). La geometría no cambió: `layout.css` recorta el logotipo inverso de la barra lateral con las coordenadas de su interior (`viewBox` 1800 × 520, isotipo en x 24, y 30, 450 × 434). `tests/test_brand_assets.py` fija el tope de peso (700 KB), que la imagen aparezca una sola vez y esa geometría. Reducir además el PNG a 512 px bajaría los archivos a unos 110-190 KB, pero cambia algunos píxeles de los bordes a tamaños pequeños; queda como decisión opcional.
+
 ### 3.3.1. Aplicación del branding
 
 El branding debe utilizarse de forma proporcional al contexto:
