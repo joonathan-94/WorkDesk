@@ -917,7 +917,7 @@ Características:
 
 La variante actual utiliza branding para tema claro.
 
-Existe `workdesk-login-brand-inverse.svg` como recurso preparado para una futura implementación de modo oscuro, pero todavía no se conmuta dinámicamente en código.
+En el tema oscuro (`v1.1.0`, entrega 4) la marca pasa a `workdesk-login-brand-inverse.svg`: la plantilla lleva las dos variantes y `app.css` oculta la que no corresponde al tema.
 
 No añadir sin una decisión funcional previa:
 
@@ -1357,7 +1357,7 @@ Uso actual:
 
 - Login → `workdesk-login-brand.svg`;
 - favicon global → integrado en Login, Dashboard y páginas de error;
-- variantes inversas → reservadas para modo oscuro futuro;
+- variantes inversas → la barra lateral y el panel del Login (oscuros siempre) y, en el tema oscuro (`v1.1.0`), la marca del Login en el celular, el cambio de contraseña obligatorio y el isotipo de la barra superior del celular;
 - `workdesk-social-preview.png` → presentación visual del proyecto (la original), y `workdesk-social-preview-v2.png`, la misma con el logotipo oficial y el dashboard real (desde `v1.0.0`);
 - iconos 192/512/maskable → preparados para uso futuro; no existe todavía manifest ni PWA.
 

@@ -1530,3 +1530,48 @@ def test_the_components_that_open_take_no_color_from_bootstrap_dark(seeded, app,
 
     assert results == {name: [] for name in results}
     assert problems.errors == []
+
+
+# La imagen de marca que se ve y las que pidió el navegador.
+_BRAND_SHOWN = """() => [...document.querySelectorAll('img.wd-brand-light, img.wd-brand-dark')]
+    .filter((img) => img.checkVisibility())
+    .map((img) => img.getAttribute('src').split('?')[0].split('/').pop())"""
+
+
+@pytest.mark.parametrize(("theme", "suffix"), [("light", ""), ("dark", "-inverse")])
+def test_the_brand_follows_the_theme_and_the_hidden_variant_is_not_downloaded(
+    seeded, live_server, browser, make_user, theme, suffix
+):
+    """El Login en el celular, el cambio de contraseña obligatorio y la barra superior del
+    celular muestran la variante principal en el tema claro y la inversa en el oscuro; la otra
+    no se descarga (`loading="lazy"` y oculta)."""
+    forced = make_user("TECNICO", username="cambio_obligatorio", debe_cambiar_password=True)
+    context = browser.new_context(base_url=live_server.url, viewport={"width": 390, "height": 844})
+    context.add_init_script(f"window.localStorage.setItem('workdesk.theme', '{theme}');")
+    page = context.new_page()
+    requested = []
+    page.on("request", lambda request: "/img/brand/workdesk-" in request.url and requested.append(request.url))
+    hidden = "" if suffix else "-inverse"
+
+    page.goto("/login")
+    page.wait_for_load_state("networkidle")
+
+    assert page.evaluate(_BRAND_SHOWN) == [f"workdesk-login-brand{suffix}.svg"]
+
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    page.wait_for_load_state("networkidle")
+
+    assert page.evaluate(_BRAND_SHOWN) == [f"workdesk-mark{suffix}.svg"]
+
+    page.context.clear_cookies()
+    page.goto("/login")
+    page.fill("#username", forced["username"])
+    page.fill("#password", forced["password"])
+    page.click("button[type=submit]")
+    page.wait_for_url("**/account/password")
+    page.wait_for_load_state("networkidle")
+
+    assert page.evaluate(_BRAND_SHOWN) == [f"workdesk-login-brand{suffix}.svg"]
+    # La marca del Login es la que pesa (unos 600 KB): la variante oculta no se pidió. (El
+    # isotipo inverso sí se pide en los dos temas: lo usa la barra lateral, oscura siempre.)
+    assert [url for url in requested if f"workdesk-login-brand{hidden}.svg" in url] == []

@@ -484,6 +484,50 @@ def test_the_size_classes_cover_every_percentage():
             assert f".wd-{axis}-{percent} {{ {prop}: {percent}%; }}" in sheet, (axis, percent)
 
 
+_BRAND_IMAGE = re.compile(r"<img\b[^>]*img/brand/(workdesk-[\w-]+)\.svg[^>]*>")
+
+
+def test_a_brand_image_on_a_surface_that_changes_with_the_theme_has_both_variants():
+    """La variante principal va sobre fondos claros y la inversa sobre oscuros (docs/11, 41.1).
+    Una imagen principal (sin `-inverse`) está donde el fondo cambia con el tema: lleva
+    `wd-brand-light` y, junto a ella, la inversa con `wd-brand-dark` (app.css oculta la que no
+    toca). Las dos con `loading="lazy"`, para que la oculta no se descargue. Las inversas sueltas
+    van sobre fondos que son oscuros en los dos temas (la barra lateral, el panel del Login)."""
+    problems = []
+
+    for path in _templates():
+        text = _read(path)
+        name = path.relative_to(TEMPLATES).as_posix()
+
+        for tag in _BRAND_IMAGE.finditer(text):
+            image = tag.group(1)
+            lazy = 'loading="lazy"' in tag.group(0)
+
+            if image.endswith("-inverse"):
+                if "wd-brand-dark" in tag.group(0) and not lazy:
+                    problems.append(f"{name}: {image} sin loading=lazy")
+                continue
+
+            if "wd-brand-light" not in tag.group(0) or not lazy:
+                problems.append(f"{name}: {image} sin wd-brand-light o sin loading=lazy")
+
+            partner = re.search(
+                rf'<img\b[^>]*wd-brand-dark[^>]*img/brand/{image}-inverse\.svg[^>]*>', text
+            )
+
+            if partner is None:
+                problems.append(f"{name}: {image} sin su variante inversa con wd-brand-dark")
+
+    assert problems == []
+
+
+def test_the_hidden_brand_variant_is_chosen_by_the_theme_attribute():
+    sheet = _tokens_sheet()
+
+    assert ':root:not([data-wd-theme="dark"]) .wd-brand-dark' in sheet
+    assert ':root[data-wd-theme="dark"] .wd-brand-light' in sheet
+
+
 def test_only_the_base_layout_writes_the_document_skeleton():
     """La cabecera (los favicons, la codificación, el `viewport`) se escribe una sola vez:
     el layout principal, el inicio de sesión, el cambio de contraseña obligatorio y las
