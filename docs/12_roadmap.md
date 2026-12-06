@@ -2047,30 +2047,25 @@ Los mockups son referencia de diseño; las capturas finales del README deben mos
 
 # 32. Qué ocurre después del MVP
 
-Ejemplo de evolución:
+La hoja de ruta posterior al MVP se aprobó el 2026-12-05. Primero van las tres prioridades del proyecto: el tema oscuro, los activos y los proyectos. Después, las mejoras de los tickets. Cada idea (`EVO-nn`), con su evaluación y sus dependencias, está en [`13_evolucion_post_mvp.md`](13_evolucion_post_mvp.md): la hoja de ruta en su sección 3 y el módulo de proyectos en la sección 8.
 
-```text
-v1.1
-Mejoras de UX y reportes
+| Versión | Tema | Entregas | Qué deja |
+| --- | --- | --- | --- |
+| `v1.1.0` | Tema oscuro | 7 | Un tema oscuro con contraste AA en todas las pantallas y la elección de cada persona (más abajo) |
+| `v1.2.0` | Activos | 5 | La ficha del activo y su asignación, un importador CSV de activos y usuarios, los equipos del solicitante en el ticket y el historial por activo |
+| `v2.0.0` | Proyectos I: núcleo, vistas y colaboración | 8 | Proyectos con metodología (clásico, Kanban, Scrum o personal), tareas con estados propios y campos personalizados, vistas Lista, Tablero y Tabla, «Mis tareas» y vínculos con tickets y activos |
+| `v2.1.0` | Proyectos II: planificación | 7 | Dependencias, programación automática con ruta crítica, un Gantt propio, líneas base, el calendario y las plantillas |
+| `v2.2.0` | Proyectos III: ágil y software | 5 | Sprints, versiones con notas de versión, errores escalados desde tickets y métricas ágiles |
+| `v2.3.0` | Proyectos IV: portafolio, recursos y automatización | 7 | Ausencias, carga combinada de tickets y tareas, salud e informes, portafolios, documentos y registro RAID, y automatizaciones |
+| `v2.4.0` | Productividad y reportes de tickets | 7 | Respuestas predefinidas, plantilla por categoría, cumplimiento del SLA en porcentaje, búsqueda de texto completo y buscador global, aviso de novedades, vistas guardadas, atajos e impresión |
+| `v2.5.0` | Base de conocimiento | 4 | Versiones de artículos, guías y runbooks, y ayuda contextual por rol |
+| `v2.6.0` | Operación y colaboración | 8 | Respaldo automático, aviso de la primera respuesta vencida, aviso de sobrecarga, menciones y observadores, tickets recurrentes, acciones masivas y registro de tiempo |
+| `v2.7.0` | Automatización de tickets | 4 o 5 | Reglas por evento y por tiempo, balanceo por carga y, si hay guardias reales, turnos |
+| `v2.8.0` | ITSM | 4 o 5 | Tipo de ticket, prioridad sugerida, formularios de requerimientos y, si se decide, el incidente masivo |
 
-v1.2
-Configuraciones administrativas avanzadas
+Cada versión se trabaja como las fases del MVP (sección 33): entregas pequeñas, cada una con su rama, sus pruebas y su Pull Request, y una última entrega de cierre con la revisión total y la etiqueta. Ninguna tiene fecha.
 
-v1.3
-Dark mode
-
-v1.4
-Automatizaciones
-
-v2.0
-Evolución hacia gestión de trabajo/proyectos
-```
-
-La numeración exacta se definirá cuando exista una necesidad real.
-
-El detalle de las mejoras previstas después del MVP (autoservicio y calidad de atención, automatización operativa, flujos ITSM, activos tecnológicos y gestión de proyectos y tareas), con su evaluación, dependencias y orden por olas, está en [`13_evolucion_post_mvp.md`](13_evolucion_post_mvp.md). Se suman a las evaluaciones de tiempo real y modo oscuro de esta sección.
-
-La evolución «hacia gestión de trabajo/proyectos» (v2.0 en la lista anterior) es la ola 5 de ese documento: un módulo secundario, solo para el personal, que no cambia el núcleo de tickets.
+**Lo que no está en la hoja de ruta.** Se evaluarán con un caso real el tiempo real (abajo), las excepciones manuales de SLA, la visibilidad del personal que el Administrador podría restringir, la vista previa de PDF, LDAP y las pruebas en Firefox y Safari, entre otras (`13`, sección 3). Quedan descartados de forma permanente el multidioma, la multiempresa, el correo, la nube, el inicio de sesión externo y la inteligencia artificial.
 
 ### Tiempo real: evaluación posterior al MVP
 
@@ -2090,16 +2085,22 @@ Los eventos de ticket ya pasan por un único punto, `record_ticket_event`, que s
 
 Adoptar cualquiera de las dos cambia una decisión arquitectónica vigente, así que exige la propuesta formal habitual: limitación concreta, por qué la solución actual no basta, alternativa, impacto y documentación a actualizar.
 
-### Modo oscuro (posterior al MVP)
+**Decisión (2026-12-05): sigue pospuesto, a evaluar con un caso real.** En su lugar llega el aviso de novedades (`13`, EVO-41): la página abierta pregunta cada 30 segundos si hubo cambios y muestra «Hay novedades — Recargar». Cubre el caso de dos personas con el mismo ticket o el mismo tablero abiertos sin cambiar la arquitectura.
 
-El modo oscuro ya figura como evolución (v1.3 en la lista anterior) y el Design System está pensado para él (`docs/11`, secciones 9.1 y 41). Se desarrolla después de `v1.0.0`, sobre la preparación hecha en `v0.9.0` (tokens en lugar de colores fijos). Alcance:
+El tiempo real tampoco es la respuesta a la lentitud: una conexión persistente no hace más rápida ninguna consulta y, con muchas personas conectadas, pesa más que preguntar de vez en cuando. Si algo se vuelve lento, se mide y se optimiza: las consultas y sus índices (`EXPLAIN`), las consultas por página (que ya vigila `test_pages_smoke`) y los procesos del servidor. La última medición (`v1.0.0`, entrega 10, con 20 088 tickets) dio una mediana de 61 ms y un p95 de 296 ms por pantalla.
 
-- **Paleta:** valores oscuros de los tokens derivados del tema claro actual (azul `#1D4ED8`, fondo `#F1F5F9`, superficies `#FCFCFD`, texto, bordes y colores semánticos), conservando la jerarquía y el significado de cada color (rojo = destructivo, ámbar = advertencia...), sin negro puro en grandes superficies y con contraste AA.
-- **Mecanismo:** `data-bs-theme="dark"` de Bootstrap 5.3 con los tokens redefinidos para ese tema; respeto de la preferencia del sistema (`prefers-color-scheme`) y elección manual del usuario guardada en el navegador (`localStorage`), aplicada antes de pintar para evitar el parpadeo.
-- **Marca:** cambio dinámico a las variantes inversas del logotipo y del Login, que ya existen.
+### Tema oscuro (`v1.1.0`)
+
+El Design System está pensado para él (`docs/11`, secciones 9.1 y 41) y `v0.9.0` lo dejó preparado: todo color es un token. Lo que se decidió al planificarlo (2026-12-05):
+
+- **Paleta:** valores oscuros de los tokens derivados del tema claro actual (azul `#1D4ED8`, fondo `#F1F5F9`, superficies `#FFFFFF`, texto, bordes y colores semánticos), conservando la jerarquía y el significado de cada color (rojo = destructivo, ámbar = advertencia...), sin negro puro en grandes superficies y con contraste AA. El tema claro no cambia.
+- **La elección de cada persona, en la cuenta y en el navegador:** «Según el sistema», «Claro» u «Oscuro», guardada en la cuenta. Con sesión, el servidor la escribe en `<html>` (`data-bs-theme` de Bootstrap 5.3), y un script clásico previo al pintado (como `common/sidebar-state.js`) resuelve «Según el sistema» con `prefers-color-scheme` y la copia al navegador (`localStorage`), para que el Login y las páginas de error la respeten sin sesión. Sin parpadeo. Se elige en «Mi cuenta» (un formulario que funciona sin JavaScript) y desde el menú del usuario.
+- **Marca:** las variantes inversas del logotipo y del Login, que ya existen. Antes se aligeran los archivos de marca (hoy son imágenes de hasta 3,2 MB) sin cambiar su aspecto.
 - **Colores guardados en la base de datos** (estados y prioridades): resuelto en `v0.9.0`; guardan un tono, y el tema oscuro solo redefine los tokens de cada tono.
 - **Pantallas con color propio:** Login, cambio de contraseña, errores, gráficos de los dashboards e insignias de SLA.
-- **Verificación:** recorrido de todas las pantallas en ambos temas y pruebas de contraste.
+- **Verificación:** la auditoría de accesibilidad del navegador en todas las pantallas, con los cuatro roles y en los dos temas, y las pruebas de contraste de cada token. Tres capturas en oscuro (el tope de las capturas sube de 3 a 4 MB).
+
+**Entregas:** 1 aligerar la marca · 2 el cimiento, sin cambio visible · 3 la paleta oscura · 4 Login, contraseña, errores y logotipos · 5 la auditoría en oscuro de todas las pantallas · 6 el selector · 7 el cierre.
 
 Mientras tanto, la regla para el desarrollo de interfaz es usar siempre tokens (`docs/11`, sección 41.1).
 
@@ -2124,7 +2125,7 @@ main
 → v1.0.0 integrado (PR #87 a #96) y etiquetado: el MVP
 ```
 
-El MVP está terminado. Lo que sigue es la evolución posterior (sección 32 y `13_evolucion_post_mvp.md`): el tema oscuro, preparado desde `v0.9.0`, la evaluación del tiempo real y las olas de mejoras. Ninguna tiene fecha. Cuando empiece una, conviene repetir lo que funcionó en las diez fases del MVP:
+El MVP está terminado y la hoja de ruta posterior está aprobada (sección 32). Lo siguiente es `v1.1.0`, el tema oscuro, que empieza por aligerar los archivos de marca (`chore/v110-brand-assets`). En cada versión se repite lo que funcionó en las diez fases del MVP:
 
 ```text
 1. medir la base de partida (tests, tiempos, escala);

@@ -3149,7 +3149,7 @@ La convención semántica permite sustituir valores en un futuro tema oscuro sin
 
 ## 41.1. Reglas de implementación hasta el tema oscuro
 
-El tema oscuro se desarrollará después del MVP (`docs/12`, sección 32), pero se prepara desde ahora. Reglas para todo el desarrollo de interfaz:
+El tema oscuro llega en `v1.1.0` (`docs/12`, sección 32) y se preparó desde `v0.9.0`. Reglas para todo el desarrollo de interfaz:
 
 1. **Todo color es un token.** Los colores se expresan con las variables `--wd-*` (o con las variables de Bootstrap que `theme.css` ya mapea a ellas). Fuera de `app.css` no se escribe ningún color: ni hexadecimales, ni `rgb()`, ni los tres números que pide Bootstrap (`29, 78, 216`), ni nombres de color (`white`), en CSS, plantillas o scripts.
 2. **Un color nuevo es un token nuevo.** Se añade en `static/css/app.css` con su valor del tema claro y un nombre por su función, no por su aspecto (`--wd-warning` o `--wd-sidebar-bg`, no `--wd-amber` o `--wd-gray-900`). La excepción son los **tonos** de las insignias y los avisos (`--wd-tone-red-bg`), que sí se nombran por su color: un estado o una prioridad elige un tono, y el tono es lo que el tema oscuro redefine.
@@ -3159,11 +3159,11 @@ El tema oscuro se desarrollará después del MVP (`docs/12`, sección 32), pero 
 6. **Sin estilos en línea.** La política de contenido no admite `style=` (revisión previa a `v0.9.0`): el largo de una barra dibujada en el servidor es una clase de `static/css/sizes.css` (`wd-w-42`, `wd-h-42`) y el color de una prioridad se muestra con su insignia.
 7. **Cada script es un módulo** (`<script type="module">`), salvo el de Bootstrap y `common/sidebar-state.js`, que aplica la barra lateral contraída antes de pintar.
 
-**El catálogo (`v0.9.0`, entrega 2).** `app.css` define 75 tokens; los 95 colores que `theme.css`, `layout.css`, `auth.css` y `errors.css` escribían a mano son ahora tokens, con el mismo valor. Están agrupados por función:
+**El catálogo (`v0.9.0`, entrega 2).** `app.css` pasó a definir 75 tokens (hoy son 111, y 99 de ellos son colores: los que fija `LIGHT_THEME`); los 95 colores que `theme.css`, `layout.css`, `auth.css` y `errors.css` escribían a mano son ahora tokens, con el mismo valor. Están agrupados por función:
 
 - **color principal:** `--wd-primary`, su `-hover`, su `-active`, `--wd-on-primary` (el texto sobre él) y `--wd-primary-soft`;
 - **superficies y texto:** fondo, superficie, texto principal, secundario y de ejemplo (`--wd-text-placeholder`) y tres bordes (normal, `-strong` al pasar el ratón por un control y `-hover` en las tarjetas del hub);
-- **controles:** el fondo de un campo o botón secundario y sus estados (`--wd-control-*`), la fila bajo el ratón, el círculo de los iconos del hub y el foco (`--wd-focus-ring` para el anillo y `--wd-focus-glow` para el halo de un campo);
+- **controles:** el fondo de un campo o botón secundario y sus estados (`--wd-control-*`), la fila bajo el ratón, el círculo de los iconos del hub y el foco (`--wd-focus-ring`; el halo `--wd-focus-glow` de esta entrega se retiró en la entrega 4, cuando el foco pasó a un anillo sólido);
 - **colores de estado:** éxito, advertencia y peligro con sus fondos suaves, el rojo de un botón destructivo al pasar el ratón y al pulsarlo, y el texto y el borde de un campo con error;
 - **tonos** (gris, azul, verde, ámbar, naranja, rojo y morado): fondo y texto de una insignia y, los de los avisos, un fondo más claro y un borde;
 - **barra lateral:** fondo, texto, texto destacado, el fondo de la opción bajo el ratón y de la activa, su acento, el foco y el separador; y el velo del móvil (`--wd-backdrop`);

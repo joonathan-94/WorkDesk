@@ -271,7 +271,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 
 | Id | Requisito | Estado | Dónde está y notas | Pruebas |
 | --- | --- | --- | --- | --- |
-| RNF-001 | Tiempo de respuesta | Hecho | medido con unos 20 000 tickets: mediana de 11 ms y p95 de 137 ms por pantalla (`docs/10`, 135.1) | `test_pages_smoke`, `test_request_cost` |
+| RNF-001 | Tiempo de respuesta | Hecho | medido al cerrar `v1.0.0` con 20 088 tickets: mediana de 61 ms, p95 de 296 ms y como mucho 23 consultas por pantalla (`docs/14`); con varias personas a la vez, `docs/10`, 135.1 | `test_pages_smoke`, `test_request_cost` |
 | RNF-002 | Eficiencia de consultas | Hecho | un número fijo de consultas por pantalla, con presupuesto por pantalla | `test_pages_smoke`, `test_request_cost` |
 | RNF-003 | Concurrencia inicial | Hecho | 25 personas a la vez sin errores; con 100, esperas más largas y sin caídas | `test_database_limits`, `test_ticket_state_transitions` |
 | RNF-004 | Preparación para crecimiento | Hecho | paginación y totales en PostgreSQL, índices medidos y exportaciones con tope | `test_pages_smoke`, `test_exports` |
@@ -370,8 +370,8 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RNF-067 | Separación de responsabilidades | Hecho | rutas finas, reglas en servicios (`tickets/lifecycle.py`) y consultas aparte (`tickets/queries.py`) | — |
 | RNF-068 | Código mantenible | Hecho | Ruff con límite de complejidad 12 (`ruff.toml`) | — |
 | RNF-069 | Configuración externa al código | Hecho | `.env.example` y `settings.py`; los parámetros se editan desde la web | `test_settings`, `test_docs_coherence` |
-| RNF-070 | Git | Hecho | `main` estable, una rama y un Pull Request por entrega (86 hasta `v0.9.0`) | — |
-| RNF-071 | Versionado del producto | Hecho | etiquetas `v0.1.0` a `v0.9.0`, una por fase | — |
+| RNF-070 | Git | Hecho | `main` estable, una rama y un Pull Request por entrega (96 hasta `v1.0.0`) | — |
+| RNF-071 | Versionado del producto | Hecho | etiquetas `v0.1.0` a `v1.0.0`, una por fase | — |
 | RNF-072 | Registro de cambios | Hecho | `docs/14` (por entrega), `docs/12` (por fase) y las etiquetas de Git | `test_docs_coherence` |
 | RNF-073 | Convenciones de desarrollo | Hecho | `ruff.toml` (con su límite de complejidad), las convenciones de `docs/10` (secciones 39 y 125) y guardianes de convenciones | `test_frontend_conventions` |
 | RNF-074 | Pruebas automatizadas | Hecho | pytest, con `pytest-xdist` y marcadores por área | `test_suite_infrastructure` |
