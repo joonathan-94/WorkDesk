@@ -34,7 +34,7 @@ Para ejecutarlos hacen falta el entorno virtual activo, PostgreSQL en ejecución
 
 | Qué quieres | Comando |
 | --- | --- |
-| **La suite completa** (antes de un commit o de un Pull Request), en paralelo | `python -m pytest -n 6` |
+| **La suite completa** (si la entrega toca algo compartido y al cerrar una versión), en paralelo | `python -m pytest -n 6` |
 | La suite completa, en serie | `python -m pytest` |
 | Solo un área | `python -m pytest -m sla` |
 | Varias áreas | `python -m pytest -m "tickets or notifications"` |
@@ -75,8 +75,18 @@ Cada test lleva el marcador de su **área** (la lista de módulos de cada una es
 | `seeds/` | `-m seeds` |
 | Una plantilla, CSS o JavaScript | El área de esa pantalla, `-m platform` y `-m browser` |
 | Modelos o migraciones | La suite completa |
+| Solo documentación | `tests/test_docs_coherence.py` |
 
-Esto acorta el ciclo de desarrollo, pero **antes de un commit o de un Pull Request se ejecuta siempre la suite completa**.
+**Cuándo correr qué** (regla escalonada, 2026-12-06). Correr la suite completa en cada entrega cuesta unos 7 minutos y no aporta nada cuando el cambio no sale de su área, así que:
+
+| La entrega... | En cada commit corre |
+| --- | --- |
+| Solo cambia documentación | `python -m pytest tests/test_docs_coherence.py` (y `-m platform` si cambia el README o los enlaces) |
+| Toca una funcionalidad o un área | Ruff y los tests del área, según la tabla de arriba |
+| Toca algo **compartido**: modelos o migraciones, seguridad y autenticación, rutas o permisos, plantillas base, `app.css` o los tokens, la infraestructura de `tests/` | Ruff y **la suite completa** (`python -m pytest -n 6`) |
+| Cierra una versión (la última entrega de `v1.1.0`, `v1.2.0`...) | Ruff y **la suite completa**, antes del Pull Request del cierre |
+
+Ante la duda de si un cambio es compartido, se trata como compartido. Las redes de seguridad que recorren todo el sistema (`test_route_protection`, `test_pages_smoke`, `test_migrations`, `test_browser`) existen para que una entrega no rompa otra área sin avisar: por eso la suite completa sigue siendo obligatoria en los dos últimos casos.
 
 **Cuánto tarda la suite completa** (medido en el equipo de desarrollo del proyecto, con 6 núcleos físicos): unos **7 min en paralelo** (`-n 6`; entre 6 min 30 s y 7 min 30 s en las últimas mediciones) con sus 5570 tests, incluidas las pruebas en el navegador (el ensayo del tema oscuro en cada pantalla suma unos 35 s); varía con lo que esté haciendo el equipo a la vez. Con los 4746 tests de `v0.8.0` eran 4 min 12 s. Ha tenido dos optimizaciones medidas. La primera, con unos 3000 tests, la bajó de unos 34 minutos a unos 4 en paralelo. Después creció con las pruebas de pantallas con datos reales, de migraciones y de instalación limpia, hasta 6 min 54 s con 4728 tests. La segunda (`v0.8.0`, entrega 2) la devolvió a 4 min 12 s reutilizando las conexiones entre tests y abaratando Argon2id solo en la suite (ver [Cómo se aísla cada test](#cómo-se-aísla-cada-test)). La prueba más larga es la de instalación limpia (unos 30 s), porque lanza los comandos reales. El número de procesos de `-n` conviene que sea el de núcleos físicos de tu equipo: con más no se gana tiempo (medido al optimizar: 4 procesos: 5 min; 6: 4,3 min; 8: 4,2 min; 12: 4,5 min). Con `pytest-xdist` el reparto por defecto es el mejor (`--dist worksteal` no mejoró nada).
 

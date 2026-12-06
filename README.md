@@ -6,15 +6,15 @@
 </p>
 
 <p align="center">
-  <strong>Mesa de ayuda de soporte TI que se instala en tu red, sin depender de Internet.</strong><br>
-  Versión 1.0.0 · Python · Flask · PostgreSQL · 5570 pruebas automáticas · Licencia MIT
+  <strong>Mesa de ayuda de TI que corre en tu propia red: cada pedido de soporte con responsable, plazo e historial, sin nube ni pago por usuario.</strong><br>
+  Versión 1.0.0 · Hecho con Python, Flask y PostgreSQL · 5570 pruebas automáticas · Licencia MIT
 </p>
 
 <p align="center">
   <img src="src/workdesk/static/img/brand/workdesk-social-preview-v2.png" alt="WorkDesk en un portátil, con el dashboard del equipo de soporte" width="100%">
 </p>
 
-En cualquier organización hay cosas que dejan de funcionar: la impresora no imprime, el correo no llega, la VPN no conecta. Sin una herramienta, esos pedidos se pierden entre correos, llamadas y mensajes: nadie sabe quién los está viendo, cuánto llevan esperando ni cómo se resolvió la vez anterior.
+Cuando algo falla en una organización (la impresora no imprime, la VPN no conecta, el correo no llega), el pedido de ayuda llega por donde puede: un mensaje, una llamada, alguien que pasa por el escritorio. Sin un sistema, nadie sabe quién lo está atendiendo, cuánto lleva esperando ni cómo se resolvió la última vez, y el equipo de soporte gasta su tiempo preguntándolo.
 
 **WorkDesk** convierte cada pedido de ayuda en un **ticket** con número, prioridad, responsable, conversación, plazo e historial que no se puede borrar. Está pensado para equipos de soporte de pequeñas y medianas organizaciones que quieren ordenar ese trabajo sin pagar por usuario ni mandar sus datos a la nube: se ejecuta en un equipo o servidor propio y funciona completo en la red local.
 
@@ -346,7 +346,7 @@ WorkDesk es **100 % local o de intranet**, por decisión del proyecto: no envía
 
 Tampoco hace, por ahora: tema oscuro (los colores ya son variables, preparado para después), vista previa de PDF, actualizaciones en tiempo real (la campana consulta cada 30 segundos), excepciones manuales de SLA ni impacto y urgencia como campos separados de la prioridad.
 
-Después de la versión 1.0 están evaluados el tema oscuro, más autoservicio y automatización, la gestión de activos y un módulo secundario de proyectos y tareas, con los tickets siempre como núcleo: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
+Después de la versión 1.0 la hoja de ruta empieza por el tema oscuro (1.1), la gestión de activos (1.2) y un módulo completo de proyectos y tareas (2.0 a 2.3), que se enlaza con los tickets sin cambiarlos; después siguen más productividad, autoservicio y automatización: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
 
 ---
 

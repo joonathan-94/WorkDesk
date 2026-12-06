@@ -594,7 +594,7 @@ python -m flask --app src.workdesk backup-restore NOMBRE
 # Ver rutas
 python -m flask --app src.workdesk routes
 
-# Ejecutar la suite completa en paralelo (antes de un commit o un Pull Request)
+# Ejecutar la suite completa en paralelo (si la entrega toca algo compartido y al cerrar una versión)
 python -m pytest -n 6
 
 # Ejecutar solo un área (por ejemplo, SLA) o los tests sin base de datos

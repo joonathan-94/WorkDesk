@@ -45,7 +45,7 @@ El objetivo del MVP es permitir gestionar de forma estructurada:
 
 A futuro, WorkDesk podrá evolucionar hacia una solución más amplia de gestión del trabajo, tareas y proyectos.
 
-Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está definida como un módulo secundario, solo para el personal, que deja a los tickets como núcleo (`docs/13_evolucion_post_mvp.md`, ola 5). Es solo planificación: todavía no existe en el código.
+Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). Es solo planificación: todavía no existe en el código.
 
 ---
 
@@ -78,10 +78,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v100-closing
+docs/plan-post-mvp
 ```
 
-Entrega 10 de `v1.0.0`, el cierre: la revisión de todo, la escala medida otra vez, la última instalación limpia con el README definitivo y RNF-077 y RNF-087 cerrados (ver «`v1.0.0`, entrega por entrega»). Las nueve primeras entregas están integradas (PR #87 a #95). **Sin migraciones ni dependencias nuevas.** La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La planificación posterior al MVP, solo de documentación: la hoja de ruta aprobada el 2026-12-05 en `docs/12_roadmap.md` (sección 32) y `docs/13_evolucion_post_mvp.md`, y los textos que habían quedado desactualizados. `v1.0.0` está integrada y etiquetada (PR #87 a #96). **Sin código, migraciones ni dependencias nuevas.** La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -154,10 +154,10 @@ La fase 10 no agregó funcionalidades grandes: estabilizó y publicó el MVP. Fu
 ## Próximo hito
 
 ```text
-Después del MVP — sin fase planificada todavía
+v1.1.0 — Tema oscuro
 ```
 
-`v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP: el tema oscuro (preparado desde `v0.9.0`), la evaluación de las actualizaciones en tiempo real (`docs/12`, sección 32) y las mejoras de `docs/13_evolucion_post_mvp.md`, por olas. Cada una empezará como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y planificar en entregas pequeñas.
+`v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (preparado desde `v0.9.0`, en siete entregas), `v1.2.0` los activos y `v2.0.0` a `v2.3.0` el módulo de proyectos; después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
 La fase 10 de `docs/12_roadmap.md` (sección 23) no agregó funcionalidades grandes. Corrigió, amplió las pruebas, revisó permisos, seguridad, migraciones y logs, comprobó una instalación limpia siguiendo el README, agregó capturas y publicó la versión. Su criterio de salida era que alguien que clonara el repositorio pudiera instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Fueron diez entregas (la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, las migraciones, los logs y las dependencias, el código y las pruebas, la instalación limpia real, las capturas, el README, los archivos del release y el cierre; la lista completa está en `docs/12`, fase 10).
 
@@ -1094,7 +1094,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 - **Hash de la contraseña de prueba:** se calcula una vez por proceso (hash real de Argon2id con los parámetros de producción).
 - **Datos de demostración compartidos** (`tests/demo_data.py` y los fixtures `prepared` y `seeded` de `conftest.py`): los 108 tickets de `seed-demo-tickets` sirven de datos realistas para probar cualquier pantalla. `clock` (la hora de las pruebas de SLA) también vive en `conftest.py`.
 - **Migraciones** (`tests/test_migrations.py`): como el esquema de la suite sale de los modelos (`db.create_all()`), ninguna otra prueba comprobaba las migraciones. Esta las sube, las compara con los modelos (`db check`), las baja y las vuelve a subir en un esquema desechable de `workdesk_test`, en un subproceso (el `env.py` de Alembic reconfigura el logging de todo el proceso).
-- Mientras se desarrolla basta con el área que se toca; **antes de un commit o un Pull Request se ejecuta siempre la suite completa**.
+- **Regla escalonada** (2026-12-06, detalle en `docs/17`): en cada commit, Ruff y los tests del área tocada (solo documentación: `test_docs_coherence`); **la suite completa** cuando la entrega toca algo compartido (modelos o migraciones, seguridad, rutas o permisos, plantillas base, tokens, infraestructura de tests) y al cerrar cada versión.
 
 ## Estado actual de la suite
 
@@ -1191,7 +1191,7 @@ python -m flask --app src.workdesk create-admin
 ## Tests
 
 ```bash
-# La suite completa, en paralelo (antes de un commit o un Pull Request)
+# La suite completa, en paralelo (si la entrega toca algo compartido y al cerrar una versión)
 python -m pytest -n 6
 
 # Solo un área, o solo los tests que no usan la base de datos
@@ -1516,7 +1516,7 @@ Nada del MVP (`v0.2.0` a `v1.0.0`). Lo que falta pertenece a la evolución poste
 - las opciones de navegación y del hub de administración se añaden cuando existan sus pantallas (`navigation.py` y `admin/hub.py`);
 - las políticas de autorización adicionales se incorporan con cada módulo;
 - el tema oscuro queda preparado desde `v0.9.0`: todo color sale de un token, también los de Bootstrap, y un test lo comprueba en cada pantalla;
-- después del MVP: modo oscuro, evaluación de actualizaciones en tiempo real (`docs/12`, sección 32) y las mejoras evaluadas en `docs/13_evolucion_post_mvp.md` (autoservicio y calidad, automatización operativa, flujos ITSM, activos y un módulo secundario de gestión de proyectos y tareas, solo para el personal); ninguna interfiere con el MVP.
+- después del MVP, según la hoja de ruta aprobada (`docs/12`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): tema oscuro (`v1.1.0`), activos (`v1.2.0`), un módulo de primer nivel de proyectos y tareas, solo para el personal (`v2.0.0` a `v2.3.0`), y después productividad de tickets, base de conocimiento, operación, automatización e ITSM (`v2.4.0` a `v2.8.0`); ninguna interfiere con el MVP.
 
 El orden propuesto de entregas está en `docs/12_roadmap.md`.
 

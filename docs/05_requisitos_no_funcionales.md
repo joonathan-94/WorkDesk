@@ -974,6 +974,8 @@ La internacionalización completa no constituye un requisito obligatorio del MVP
 
 **Nota de alcance (`v1.0.0`).** La interfaz está en español, con los textos escritos en las plantillas y sin un catálogo de traducción. Es el límite que el requisito admite (decisión 6 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
 
+**Decisión posterior (2026-12-05):** el multidioma queda descartado de forma permanente; WorkDesk es un producto en español (`13_evolucion_post_mvp.md`, sección 3).
+
 ---
 
 ## RNF-080 — Localización chilena
@@ -1188,6 +1190,8 @@ La arquitectura deberá permitir incorporar progresivamente:
 Aunque el MVP funcionará bajo una única organización, el modelo técnico deberá evitar bloquear una evolución posterior hacia múltiples organizaciones.
 
 La implementación operativa multiempresa queda fuera del MVP.
+
+**Decisión posterior (2026-12-05):** la multiempresa queda descartada de forma permanente; WorkDesk sirve a una sola organización (`13_evolucion_post_mvp.md`, sección 3).
 
 ---
 
