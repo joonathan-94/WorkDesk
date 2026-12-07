@@ -22,9 +22,18 @@
   <img src="src/workdesk/static/img/brand/workdesk-social-preview-v2.png" alt="WorkDesk en un portátil, con el dashboard del equipo de soporte" width="100%">
 </p>
 
-| **5721** | **31** | **296 ms** | **135 · 102** | **7** | **0** |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| pruebas automáticas contra PostgreSQL real | migraciones, cada una subida y bajada | percentil 95 con 20 088 tickets | requisitos funcionales y no funcionales, cada uno trazado a su código y su prueba | redes de seguridad que cubren solas lo nuevo | recursos cargados de Internet |
+<table align="center">
+  <tr>
+    <td align="center" width="33%"><h3>100 % local</h3><strong>Tus datos no salen de tu red</strong><br>Sin nube, sin servicios externos y sin pago por usuario</td>
+    <td align="center" width="33%"><h3>296 ms</h3><strong>Ágil aun con mucho historial</strong><br>El servidor responde el 95 % de las veces en menos, con 20 000 tickets</td>
+    <td align="center" width="33%"><h3>5721</h3><strong>Pruebas automáticas</strong><br>Avisan si un cambio rompe algo que ya funcionaba</td>
+  </tr>
+  <tr>
+    <td align="center"><h3>237</h3><strong>Requisitos documentados</strong><br>Seguidos uno a uno hasta su código y sus pruebas</td>
+    <td align="center"><h3>4</h3><strong>Roles de usuario</strong><br>Solicitante, técnico, supervisor y administrador: cada uno ve lo suyo</td>
+    <td align="center"><h3>33</h3><strong>Tablas en PostgreSQL</strong><br>Guardan cada ticket con todo su historial, que no se puede borrar</td>
+  </tr>
+</table>
 
 ---
 
