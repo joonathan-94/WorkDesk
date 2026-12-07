@@ -443,6 +443,7 @@ Un Técnico o un Solicitante que abre `/groups` recibe **Acceso denegado**: pert
 3. **Confirmaciones en un modal.** Pulsa **Resolver** en un ticket En progreso: la confirmación se abre en una ventana sobre la página. En un ticket Resuelto, pulsa **Cerrar sin validación** (en **Más acciones**) y confirma sin escribir el motivo, que es obligatorio: el error aparece en la misma ventana. Con el JavaScript apagado, los mismos enlaces abren la pantalla de siempre.
 4. **Sugerencias al crear un ticket.** Como `lorena.torres`, en **Crear ticket** escribe `impresora` en el título: debajo aparecen artículos de la base de conocimiento que podrían resolverlo antes de crear nada.
 5. **En el celular.** Abre WorkDesk en un teléfono (o en las herramientas del navegador, con la vista de celular): el menú lateral se vuelve un panel, las tablas se convierten en tarjetas y ninguna pantalla se desplaza de lado.
+6. **El tema claro u oscuro.** Abre el menú de tu nombre (arriba a la derecha): en **Tema** elige **Oscuro** y la pantalla cambia al instante, sin recargar. La elección se guarda en tu cuenta, así que la verás igual en otro navegador; también se elige en **Mi cuenta → Apariencia**, que funciona aunque el navegador no tenga JavaScript. **Sistema** (lo que tiene una cuenta nueva) sigue al tema de tu equipo, también si cambia con la página abierta. Al cerrar la sesión, el Login se ve con el tema de quien acaba de salir.
 
 ### Lo que todavía no verás
 

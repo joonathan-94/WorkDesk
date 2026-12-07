@@ -117,15 +117,12 @@ class Visit:
     errors: list[str] = field(default_factory=list)
 
 
-def open_page(browser, live_server, theme=None):
-    """Una pestaña nueva (sin cookies ni caché de otro test) que anota los problemas. Con
-    `theme` (`"dark"`), el navegador tiene guardada esa elección de tema."""
-    context = browser.new_context(base_url=live_server.url)
+def open_page(browser, live_server, theme="light"):
+    """Una pestaña nueva (sin cookies ni caché de otro test) que anota los problemas. `theme`
+    es el tema del sistema operativo (`prefers-color-scheme`): el de las cuentas de prueba, que
+    no eligieron ninguno («Según el sistema»), y el del Login."""
+    context = browser.new_context(base_url=live_server.url, color_scheme=theme)
     context.add_init_script(_RECORD_VIOLATIONS)
-
-    if theme:
-        context.add_init_script(f"window.localStorage.setItem('workdesk.theme', '{theme}');")
-
     page = context.new_page()
     visit = Visit()
 
@@ -1433,7 +1430,10 @@ def _themed_page(browser, live_server, stored=None, scheme="light", blocked=Fals
             "Object.defineProperty(window, 'localStorage', {get() { throw new Error('bloqueado'); }});"
         )
     elif stored is not None:
-        context.add_init_script(f"window.localStorage.setItem('workdesk.theme', {stored!r});")
+        # Solo la primera vez: después, lo que escriba la página (la copia de la cuenta) se queda.
+        context.add_init_script(
+            f"if (localStorage.getItem('workdesk.theme') === null) localStorage.setItem('workdesk.theme', {stored!r});"
+        )
 
     return context.new_page()
 
@@ -1442,13 +1442,15 @@ def _themed_page(browser, live_server, stored=None, scheme="light", blocked=Fals
     ("stored", "scheme", "blocked", "expected"),
     [
         (None, "light", False, "light"),
-        (None, "dark", False, "light"),  # sin elección, claro: el sistema no cuenta
+        (None, "dark", False, "dark"),  # sin elección, según el sistema (`v1.1.0`, entrega 6)
         ("light", "dark", False, "light"),
         ("dark", "light", False, "dark"),
         ("system", "dark", False, "dark"),
         ("system", "light", False, "light"),
-        ("nonsense", "dark", False, "light"),
-        (None, "dark", True, "light"),  # sin acceso al almacenamiento
+        ("nonsense", "dark", False, "dark"),
+        ("nonsense", "light", False, "light"),
+        (None, "dark", True, "dark"),  # sin acceso al almacenamiento
+        (None, "light", True, "light"),
     ],
 )
 def test_the_theme_is_set_on_the_page_before_it_is_painted(
@@ -1471,13 +1473,23 @@ def test_the_theme_is_set_on_the_page_before_it_is_painted(
     assert page.evaluate(THEME_ATTRIBUTES) == [expected, expected]
 
 
-def test_the_theme_also_reaches_the_signed_in_screens(seeded, live_server, browser):
-    page = _themed_page(browser, live_server, "dark")
+def _choose_in_the_account(app, username, preference):
+    with app.app_context():
+        db.session.execute(db.update(User).where(User.username == username).values(preferencia_tema=preference))
+        db.session.commit()
+
+
+def test_the_theme_also_reaches_the_signed_in_screens(seeded, app, live_server, browser):
+    """Con sesión manda la cuenta, no lo que tenía guardado el navegador, y se le copia: el
+    Login, después de cerrar la sesión, se ve con el tema de quien acaba de salir."""
+    _choose_in_the_account(app, ROLE_USERS["TECNICO"], "OSCURO")
+    page = _themed_page(browser, live_server, "light")
     sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
 
     assert page.url.endswith("/dashboard")
     assert page.evaluate(THEME_ATTRIBUTES) == ["dark", "dark"]
     assert page.evaluate("window.__themeAtBody") == "dark"
+    assert page.evaluate("localStorage.getItem('workdesk.theme')") == "dark"
 
     # Con el atributo, cada token vale lo del tema oscuro y la página se pinta con él.
     tokens = page.evaluate(
@@ -1488,6 +1500,12 @@ def test_the_theme_also_reaches_the_signed_in_screens(seeded, live_server, brows
 
     assert dict(zip(DARK_THEME, tokens, strict=True)) == DARK_THEME
     assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 23, 42)"
+
+    page.locator(".user-menu [data-bs-toggle='dropdown']").click()
+    page.get_by_role("button", name="Cerrar sesión").click()
+    page.wait_for_url("**/login")
+
+    assert page.evaluate(THEME_ATTRIBUTES) == ["dark", "dark"]
 
 
 def test_the_light_attributes_change_nothing_compared_with_having_none(seeded, live_server, browser):
@@ -1646,8 +1664,9 @@ def test_the_brand_follows_the_theme_and_the_hidden_variant_is_not_downloaded(
     celular muestran la variante principal en el tema claro y la inversa en el oscuro; la otra
     no se descarga (`loading="lazy"` y oculta)."""
     forced = make_user("TECNICO", username="cambio_obligatorio", debe_cambiar_password=True)
-    context = browser.new_context(base_url=live_server.url, viewport={"width": 390, "height": 844})
-    context.add_init_script(f"window.localStorage.setItem('workdesk.theme', '{theme}');")
+    context = browser.new_context(
+        base_url=live_server.url, viewport={"width": 390, "height": 844}, color_scheme=theme
+    )
     page = context.new_page()
     requested = []
     page.on("request", lambda request: "/img/brand/workdesk-" in request.url and requested.append(request.url))
@@ -1675,3 +1694,90 @@ def test_the_brand_follows_the_theme_and_the_hidden_variant_is_not_downloaded(
     # La marca del Login es la que pesa (unos 600 KB): la variante oculta no se pidió. (El
     # isotipo inverso sí se pide en los dos temas: lo usa la barra lateral, oscura siempre.)
     assert [url for url in requested if f"workdesk-login-brand{hidden}.svg" in url] == []
+
+
+# --- El selector de tema (`common/theme-switch.js`, entrega 6) ------------------------------
+
+
+def _preference(app, username):
+    with app.app_context():
+        return db.session.scalar(db.select(User.preferencia_tema).where(User.username == username))
+
+
+def _choose_in_the_menu(page, label):
+    page.locator(".user-menu [data-bs-toggle='dropdown']").click()
+
+    with page.expect_response(lambda response: response.url.endswith("/account/theme")) as answer:
+        page.locator(".theme-switch").get_by_role("button", name=label).click()
+
+    return answer.value
+
+
+def test_the_user_menu_switches_the_theme_at_once_and_the_account_keeps_it(
+    seeded, app, live_server, browser
+):
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    page.evaluate("() => { window.__samePage = true; }")
+    html = page.locator("html")
+
+    assert _choose_in_the_menu(page, "Oscuro").status == 204
+    expect(html).to_have_attribute("data-wd-theme", "dark")
+    # Sin recargar, guardado en la cuenta y copiado al navegador.
+    assert page.evaluate("() => window.__samePage === true")
+    assert _preference(app, ROLE_USERS["TECNICO"]) == "OSCURO"
+    assert page.evaluate("localStorage.getItem('workdesk.theme')") == "dark"
+    assert page.locator('.theme-switch [aria-pressed="true"]').get_attribute("value") == "OSCURO"
+
+    # Al volver, el servidor ya lo escribe en la página.
+    page.reload()
+
+    expect(html).to_have_attribute("data-wd-theme-choice", "dark")
+    expect(html).to_have_attribute("data-wd-theme", "dark")
+
+    # «Según el sistema» sigue al equipo, también con la página abierta.
+    assert _choose_in_the_menu(page, "Sistema").status == 204
+    expect(html).to_have_attribute("data-wd-theme", "light")
+    page.emulate_media(color_scheme="dark")
+    expect(html).to_have_attribute("data-wd-theme", "dark")
+    assert _preference(app, ROLE_USERS["TECNICO"]) == "SISTEMA"
+    assert problems.errors == []
+
+
+def test_my_account_switches_the_theme_at_once_and_says_so(seeded, app, live_server, browser):
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
+    visit(page, "/account")
+    page.locator("label[for=tema-oscuro]").click()
+
+    with page.expect_response(lambda response: response.url.endswith("/account/theme")) as answer:
+        page.get_by_role("button", name="Guardar tema").click()
+
+    assert answer.value.status == 204
+    expect(page.locator("html")).to_have_attribute("data-wd-theme", "dark")
+    expect(page.locator("[data-theme-status]")).to_have_text("Tema guardado: Oscuro.")
+    # El menú del usuario muestra la misma elección.
+    assert page.locator('.theme-switch [aria-pressed="true"]').get_attribute("value") == "OSCURO"
+    assert _preference(app, ROLE_USERS["SOLICITANTE"]) == "OSCURO"
+    assert problems.errors == []
+
+
+def test_without_javascript_my_account_saves_the_theme_and_the_page_comes_dark(
+    seeded, app, live_server, browser
+):
+    """«Claro» y «Oscuro» los escribe el servidor: sin JavaScript, el tema también se aplica."""
+    context = browser.new_context(base_url=live_server.url, java_script_enabled=False)
+    page = context.new_page()
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    page.goto("/account")
+    page.check("#tema-oscuro")
+
+    with page.expect_navigation():
+        page.get_by_role("button", name="Guardar tema").click()
+
+    assert page.url.endswith("/account")
+    assert page.get_attribute("html", "data-wd-theme") == "dark"
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 23, 42)"
+    assert page.is_checked("#tema-oscuro")
+    assert _preference(app, ROLE_USERS["SUPERVISOR"]) == "OSCURO"
+    context.close()

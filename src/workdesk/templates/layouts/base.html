@@ -1,5 +1,10 @@
 <!doctype html>
-<html lang="es">
+{# Con sesión, el tema que eligió la persona (`theme_choice`, de `account/service.py`): «light» y
+   «dark» quedan puestos desde el servidor, también sin JavaScript; «system» lo resuelve
+   theme-state.js. Sin sesión, el navegador usa la elección que guardó. #}
+<html lang="es"
+    {%- if theme_choice %} data-wd-theme-choice="{{ theme_choice }}"{% endif %}
+    {%- if theme_choice in ("light", "dark") %} data-wd-theme="{{ theme_choice }}" data-bs-theme="{{ theme_choice }}"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta

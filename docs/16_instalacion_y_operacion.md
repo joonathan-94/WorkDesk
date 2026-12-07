@@ -675,6 +675,7 @@ POST      /logout
 GET       /dashboard
 GET POST  /account
 GET POST  /account/password
+POST      /account/theme
 GET       /admin
 GET       /users
 GET POST  /users/new

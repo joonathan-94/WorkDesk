@@ -68,6 +68,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_credentials",
         "test_account_password",
         "test_account_profile",
+        "test_account_theme",
     ),
     "users": (
         "test_users_routes",

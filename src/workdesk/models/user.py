@@ -1,4 +1,5 @@
 from datetime import datetime
+from enum import StrEnum
 
 from flask_login import UserMixin
 from sqlalchemy import (
@@ -20,6 +21,15 @@ from ..extensions import db
 from ._modification import ModificationMixin
 
 
+class ThemePreference(StrEnum):
+    """El tema que eligió cada persona (`v1.1.0`). «Según el sistema» sigue al tema claro u
+    oscuro del equipo (`prefers-color-scheme`), y es lo que tiene quien no eligió nada."""
+
+    SISTEMA = "SISTEMA"
+    CLARO = "CLARO"
+    OSCURO = "OSCURO"
+
+
 class User(UserMixin, ModificationMixin, db.Model):
     __tablename__ = "usuarios"
     __table_args__ = (
@@ -30,6 +40,10 @@ class User(UserMixin, ModificationMixin, db.Model):
         CheckConstraint(
             "intentos_fallidos >= 0",
             name="ck_usuarios_intentos_fallidos_gte_0",
+        ),
+        CheckConstraint(
+            "preferencia_tema IN ('SISTEMA', 'CLARO', 'OSCURO')",
+            name="ck_usuarios_preferencia_tema",
         ),
     )
 
@@ -114,6 +128,15 @@ class User(UserMixin, ModificationMixin, db.Model):
         nullable=False,
         default=False,
         server_default=false(),
+    )
+
+    # Una preferencia de la propia persona, como el idioma de un programa: no la auditoría ni
+    # la fecha de modificación, que son de los datos que administra el Administrador.
+    preferencia_tema: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+        default=ThemePreference.SISTEMA.value,
+        server_default=ThemePreference.SISTEMA.value,
     )
 
     activo: Mapped[bool] = mapped_column(

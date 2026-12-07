@@ -39,6 +39,7 @@ PUBLIC = {"static", "system.health", "auth.login", "main.index"}
 AUTHENTICATED = {
     "account.change_password",
     "account.index",
+    "account.theme",
     "auth.logout",
     "main.dashboard",
     "notifications.list_notifications_page",

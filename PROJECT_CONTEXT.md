@@ -543,7 +543,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente treinta migraciones:
+Existen actualmente treinta y una migraciones:
 
 ```text
 create_roles_table
@@ -576,6 +576,7 @@ add_lock_revoker_to_ticket_edit_locks
 create_auth_events_table
 add_file_purge_date_to_attachments
 replace_state_and_priority_colors_with_tones
+add_theme_preference_to_users
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) antes de la tabla que la usa, y la elimina en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -722,7 +723,7 @@ Implementada en `src/workdesk/security/password_policy.py`. Es la única fuente 
 
 ## Operaciones de contraseña, cambio obligatorio y «Mi cuenta»
 
-`auth/credentials.py` cambia, asigna y restablece contraseñas sin hacer commit y sin guardar nunca la contraseña ni su hash en la auditoría. Mientras `debe_cambiar_password` sea verdadero, toda ruta lleva a `/account/password`. «Mi cuenta» (`/account`) deja editar solo el contacto propio. Detalle en `docs/19_referencia_tecnica.md`.
+`auth/credentials.py` cambia, asigna y restablece contraseñas sin hacer commit y sin guardar nunca la contraseña ni su hash en la auditoría. Mientras `debe_cambiar_password` sea verdadero, toda ruta lleva a `/account/password`. «Mi cuenta» (`/account`) deja editar solo el contacto propio y elegir el tema (`POST /account/theme`, desde `v1.1.0`). Detalle en `docs/19_referencia_tecnica.md`.
 
 ---
 
@@ -763,6 +764,7 @@ POST       /logout
 GET        /dashboard
 GET, POST  /account
 GET, POST  /account/password
+POST       /account/theme
 GET        /admin
 GET        /users
 GET, POST  /users/new

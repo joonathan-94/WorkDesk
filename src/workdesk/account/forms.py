@@ -1,6 +1,8 @@
 from flask_wtf import FlaskForm
-from wtforms import PasswordField
-from wtforms.validators import DataRequired, EqualTo
+from wtforms import PasswordField, RadioField, SelectChoice
+from wtforms.validators import DataRequired, EqualTo, InputRequired
+
+from ..models import ThemePreference
 
 
 class ChangePasswordForm(FlaskForm):
@@ -30,4 +32,23 @@ class ChangePasswordForm(FlaskForm):
                 message="Las contraseñas no coinciden.",
             ),
         ],
+    )
+
+
+# Cada opción con su nombre y una línea que la explica (la usa la tarjeta de «Mi cuenta»).
+THEME_OPTIONS = (
+    (ThemePreference.SISTEMA.value, "Según el sistema", "Claro u oscuro, como lo tenga tu equipo."),
+    (ThemePreference.CLARO.value, "Claro", "El tema de siempre."),
+    (ThemePreference.OSCURO.value, "Oscuro", "Fondos oscuros, más descansado con poca luz."),
+)
+
+
+class ThemeForm(FlaskForm):
+    """La elección del tema: la tarjeta de «Mi cuenta» (botones de opción) y el menú del
+    usuario (un botón por opción, con el mismo nombre)."""
+
+    preferencia_tema = RadioField(
+        "Tema",
+        choices=[SelectChoice(value, label) for value, label, _hint in THEME_OPTIONS],
+        validators=[InputRequired(message="Elige un tema.")],
     )

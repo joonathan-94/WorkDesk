@@ -576,6 +576,78 @@
     line-height: 1.2;
 }
 
+/* El tema, en el menú del usuario: tres botones lado a lado; el elegido, con el azul suave de
+   lo seleccionado (`aria-pressed`, que también anuncia un lector de pantalla). */
+.theme-switch {
+    min-width: 14rem;
+    padding: 0.25rem 0.5rem 0.5rem;
+}
+
+.theme-switch__title {
+    margin: 0 0 0.375rem;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.theme-switch__options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+}
+
+.theme-switch__option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+
+    min-height: 48px;
+    padding: 6px 8px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-sm);
+
+    background: var(--wd-control-bg);
+    color: var(--wd-text-primary);
+
+    font-size: 0.75rem;
+    font-weight: 500;
+
+    transition:
+        background-color var(--wd-duration-fast) ease,
+        border-color var(--wd-duration-fast) ease;
+}
+
+.theme-switch__option .bi {
+    font-size: 1rem;
+}
+
+.theme-switch__option:hover {
+    background: var(--wd-control-hover-bg);
+}
+
+.theme-switch__option[aria-pressed="true"] {
+    border-color: var(--wd-primary);
+
+    background: var(--wd-primary-soft);
+    color: var(--wd-primary);
+
+    font-weight: 600;
+}
+
+.theme-switch__option:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}
+
+/* Las opciones de la tarjeta «Apariencia» de «Mi cuenta», cada una con su explicación. */
+.theme-choice + .theme-choice {
+    margin-top: 0.625rem;
+}
+
 .app-content {
     flex: 1 1 auto;
 

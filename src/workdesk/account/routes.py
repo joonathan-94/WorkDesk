@@ -1,10 +1,12 @@
 from datetime import UTC, datetime
 
 from flask import (
+    abort,
     current_app,
     flash,
     redirect,
     render_template,
+    request,
     session,
     url_for,
 )
@@ -22,11 +24,12 @@ from ..auth.security import (
 from ..configuration import value_of
 from ..extensions import db
 from ..models import AuthEventType, AuthFailure
+from ..responses import FETCH_HEADER
 from ..security import PasswordPolicyError, current_actor
 from ..users.forms import ContactForm
 from . import bp
-from .forms import ChangePasswordForm
-from .service import update_own_contact
+from .forms import THEME_OPTIONS, ChangePasswordForm, ThemeForm
+from .service import set_theme_preference, update_own_contact
 
 
 @bp.route("", methods=["GET", "POST"])
@@ -56,8 +59,37 @@ def index():
         return redirect(url_for("account.index"))
 
     return render_template(
-        "account/index.html", form=form, user=user, access_events=recent_access(user)
+        "account/index.html",
+        form=form,
+        theme_form=ThemeForm(preferencia_tema=user.preferencia_tema),
+        theme_options=THEME_OPTIONS,
+        user=user,
+        access_events=recent_access(user),
     )
+
+
+@bp.route("/theme", methods=["POST"])
+@login_required
+def theme():
+    """Guarda el tema elegido en «Mi cuenta» o en el menú del usuario.
+
+    Sin JavaScript, vuelve a «Mi cuenta» con un aviso. El selector del navegador
+    (`common/theme-switch.js`) ya cambió el tema en la página y no navega: recibe un 204.
+    """
+    form = ThemeForm()
+
+    if not form.validate_on_submit():
+        abort(400)
+
+    set_theme_preference(current_actor(), form.preferencia_tema.data)
+    db.session.commit()
+
+    if request.headers.get(FETCH_HEADER) == "1":
+        return "", 204
+
+    flash("Tu tema se guardó.", "success")
+
+    return redirect(url_for("account.index"))
 
 
 @bp.route("/password", methods=["GET", "POST"])

@@ -2100,7 +2100,7 @@ El Design System está pensado para él (`docs/11`, secciones 9.1 y 41) y `v0.9.
 - **Pantallas con color propio:** Login, cambio de contraseña, errores, gráficos de los dashboards e insignias de SLA.
 - **Verificación:** la auditoría de accesibilidad del navegador en todas las pantallas, con los cuatro roles y en los dos temas, y las pruebas de contraste de cada token. Tres capturas en oscuro (el tope de las capturas sube de 3 a 4 MB).
 
-**Entregas:** 1 aligerar la marca ✓ (PR #98) · 2 el cimiento, sin cambio visible ✓ (PR #99) · 3 la paleta oscura ✓ (PR #100) · 4 Login, contraseña, errores y logotipos ✓ (PR #101) · 5 la auditoría en oscuro de todas las pantallas ✓ · 6 el selector · 7 el cierre.
+**Entregas:** 1 aligerar la marca ✓ (PR #98) · 2 el cimiento, sin cambio visible ✓ (PR #99) · 3 la paleta oscura ✓ (PR #100) · 4 Login, contraseña, errores y logotipos ✓ (PR #101) · 5 la auditoría en oscuro de todas las pantallas ✓ (PR #102) · 6 el selector ✓ · 7 el cierre.
 
 Mientras tanto, la regla para el desarrollo de interfaz es usar siempre tokens (`docs/11`, sección 41.1).
 
@@ -2125,7 +2125,7 @@ main
 → v1.0.0 integrado (PR #87 a #96) y etiquetado: el MVP
 ```
 
-El MVP está terminado y la hoja de ruta posterior está aprobada (sección 32). Lo siguiente es `v1.1.0`, el tema oscuro, que empezó por aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) y siguió con su cimiento (`feature/v110-theme-foundation`, PR #99) con la paleta oscura (`feature/v110-dark-palette`, PR #100), con la marca y las pantallas propias en oscuro (`feature/v110-dark-own-screens`, PR #101) y con la auditoría de todas las pantallas en los dos temas (`feature/v110-dark-audit`). En cada versión se repite lo que funcionó en las diez fases del MVP:
+El MVP está terminado y la hoja de ruta posterior está aprobada (sección 32). Lo siguiente es `v1.1.0`, el tema oscuro, que empezó por aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) y siguió con su cimiento (`feature/v110-theme-foundation`, PR #99) con la paleta oscura (`feature/v110-dark-palette`, PR #100), con la marca y las pantallas propias en oscuro (`feature/v110-dark-own-screens`, PR #101) con la auditoría de todas las pantallas en los dos temas (`feature/v110-dark-audit`, PR #102) y con el selector de tema (`feature/v110-theme-switch`). En cada versión se repite lo que funcionó en las diez fases del MVP:
 
 ```text
 1. medir la base de partida (tests, tiempos, escala);

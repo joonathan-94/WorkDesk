@@ -4,6 +4,7 @@ from flask import Flask, request
 from flask_login.signals import session_protected
 
 from .account import bp as account_bp
+from .account.service import theme_context
 from .admin import bp as admin_bp
 from .auth import bp as auth_bp
 from .auth.session import (
@@ -156,6 +157,7 @@ def _register_template_helpers(app: Flask) -> None:
     # la configuración (el inicio de sesión o una página de error, no).
     app.context_processor(lambda: {"sla_enabled": sla_enabled})
     app.context_processor(layout_context)
+    app.context_processor(theme_context)
 
 
 def _validate_required_config(app: Flask) -> None:
