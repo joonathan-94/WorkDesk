@@ -2100,15 +2100,17 @@ El Design System está pensado para él (`docs/11`, secciones 9.1 y 41) y `v0.9.
 - **Pantallas con color propio:** Login, cambio de contraseña, errores, gráficos de los dashboards e insignias de SLA.
 - **Verificación:** la auditoría de accesibilidad del navegador en todas las pantallas, con los cuatro roles y en los dos temas, y las pruebas de contraste de cada token. Tres capturas en oscuro (el tope de las capturas sube de 3 a 4 MB).
 
-**Entregas:** 1 aligerar la marca ✓ (PR #98) · 2 el cimiento, sin cambio visible ✓ (PR #99) · 3 la paleta oscura ✓ (PR #100) · 4 Login, contraseña, errores y logotipos ✓ (PR #101) · 5 la auditoría en oscuro de todas las pantallas ✓ (PR #102) · 6 el selector ✓ · 7 el cierre.
+**Entregas:** 1 aligerar la marca ✓ (PR #98) · 2 el cimiento, sin cambio visible ✓ (PR #99) · 3 la paleta oscura ✓ (PR #100) · 4 Login, contraseña, errores y logotipos ✓ (PR #101) · 5 la auditoría en oscuro de todas las pantallas ✓ (PR #102) · 6 el selector ✓ (PR #103) · 7 el cierre ✓.
 
-Mientras tanto, la regla para el desarrollo de interfaz es usar siempre tokens (`docs/11`, sección 41.1).
+**Cierre de la versión.** `v1.1.0` cumple lo planificado: los 100 tokens de color tienen su valor oscuro, cada pantalla con cada rol (y lo que se abre en ellas) pasa la auditoría de accesibilidad en los dos temas, cada persona elige su tema en la cuenta y el Login la respeta sin sesión. Lo que no estaba en el plan y apareció en el camino: dos ajustes de la paleta oscura tras revisar 55 pantallas lado a lado, cuatro fallos de accesibilidad que ya tenía el tema claro y tres fallas de la propia auditoría. El relato está en `docs/14` (hito `v1.1.0`) y el diseño, en `docs/11`, sección 41.1.
+
+La regla para el desarrollo de interfaz sigue siendo usar siempre tokens (`docs/11`, sección 41.1): cada color nuevo necesita ahora su valor en los dos temas, y `test_frontend_conventions.py` lo exige.
 
 ---
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v1.0.0` están integradas en `main` y etiquetadas:
+`v0.1.0` a `v1.1.0` están integradas en `main` y etiquetadas:
 
 ```text
 main
@@ -2123,9 +2125,11 @@ main
 → v0.8.0 integrado (PR #66 a #77) y etiquetado
 → v0.9.0 integrado (PR #78 a #86) y etiquetado
 → v1.0.0 integrado (PR #87 a #96) y etiquetado: el MVP
+→ plan posterior al MVP (PR #97)
+→ v1.1.0 integrado (PR #98 a #104) y etiquetado: el tema oscuro
 ```
 
-El MVP está terminado y la hoja de ruta posterior está aprobada (sección 32). Lo siguiente es `v1.1.0`, el tema oscuro, que empezó por aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) y siguió con su cimiento (`feature/v110-theme-foundation`, PR #99) con la paleta oscura (`feature/v110-dark-palette`, PR #100), con la marca y las pantallas propias en oscuro (`feature/v110-dark-own-screens`, PR #101) con la auditoría de todas las pantallas en los dos temas (`feature/v110-dark-audit`, PR #102) y con el selector de tema (`feature/v110-theme-switch`). En cada versión se repite lo que funcionó en las diez fases del MVP:
+El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). Lo siguiente, según la hoja de ruta (sección 32), es `v1.2.0`, los activos. En cada versión se repite lo que funcionó en las diez fases del MVP:
 
 ```text
 1. medir la base de partida (tests, tiempos, escala);

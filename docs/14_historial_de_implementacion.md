@@ -173,9 +173,19 @@ La fase `v0.2.0` completó:
 - archivos del release (entrega 9): `PROJECT_CONTEXT.md` reducido al estado actual (el detalle de cada módulo pasó a `19_referencia_tecnica.md` y el resumen de cada entrega al anexo de este archivo, sin perder una línea), `SECURITY.md` y la versión `1.0.0` visible para el Administrador.
 - el cierre (entrega 10): la revisión de todo el código de la fase, la escala medida otra vez, la última instalación limpia con el README definitivo (sin cambiar ninguna instrucción), RNF-077 y RNF-087 cerrados y una prueba que impide filas pendientes en la matriz; la suite cierra el MVP con 5570 tests.
 
+## Implementado en `v1.1.0`
+
+- la marca aligerada (entrega 1): los archivos de marca pasan de 9,35 MB a 2,8 MB sin cambiar un solo píxel, antes de que el tema oscuro empiece a usar sus variantes inversas.
+- el cimiento (entrega 2): un script previo al pintado pone el tema en `<html>` en todas las pantallas, también el Login y los errores, y una prueba comprueba que el modo oscuro de Bootstrap no aporta ningún color propio; sin ningún cambio visible.
+- la paleta oscura (entrega 3): un valor oscuro para cada uno de los 100 tokens de color, con el contraste AA comprobado en los dos temas y dos arreglos de contraste que también tenía el tema claro.
+- la marca y las pantallas propias en oscuro (entrega 4): el Login, el cambio de contraseña obligatorio y el isotipo del celular cambian a la variante inversa con el tema, y la otra no se descarga.
+- la auditoría en los dos temas (entrega 5): cada pantalla con cada rol, y lo que se abre en ellas, pasa la auditoría de accesibilidad también en oscuro; una revisión visual de 55 pantallas ajustó dos valores de la paleta y aparecieron cuatro fallos que ya existían en el tema claro.
+- el selector (entrega 6): cada persona elige «Según el sistema», «Claro» u «Oscuro» desde el menú o desde «Mi cuenta», y la elección se guarda en su cuenta (la única migración de la versión).
+- el cierre (entrega 7): tres capturas en oscuro, la versión `1.1.0`, la revisión del código y de la documentación de la versión, y la suite completa.
+
 ---
 
-# 2. Hitos de v0.3.0 a v1.0.0
+# 2. Hitos de v0.3.0 a v1.1.0
 
 ## Hito completado: v0.3.0
 
@@ -766,6 +776,22 @@ Se planificó en diez entregas (`docs/12`, fase 10) y no agrega funcionalidades 
   - **Tests:** 5570 (uno más).
 
 Con la entrega 10, el MVP está terminado: los 135 requisitos funcionales, 102 no funcionales, 49 casos de uso y 30 pantallas tienen su estado decidido y su prueba en `15_trazabilidad_del_mvp.md`, y alguien que llega de cero puede instalarlo, cargar la demostración y usar el flujo principal siguiendo el README.
+
+## Hito completado: v1.1.0
+
+```text
+v1.1.0 — Tema oscuro
+```
+
+La primera versión posterior al MVP, y la primera de las tres prioridades de la hoja de ruta aprobada el 2026-12-05 (`docs/12`, sección 32). `v0.9.0` había dejado el terreno preparado: cada color de la interfaz salía de un token, también los de Bootstrap, y una prueba lo comprobaba en cada pantalla. Lo que faltaba era todo lo demás: los valores oscuros, decidir cómo se aplica el tema antes de pintar sin parpadeo, qué hacer con las imágenes de marca dibujadas para fondos claros, comprobar el contraste de verdad y dejar que cada persona elija. Se hizo en siete entregas, cada una con sus capturas cuando cambiaba algo visible.
+
+- **Entrega 1, la marca aligerada.** Las variantes inversas del logotipo iban a empezar a usarse, y algunos archivos de marca eran imágenes incrustadas de hasta 3,2 MB. Se reescribieron sin perder calidad: de 9,35 MB a 2,8 MB en total y **ningún píxel distinto** al compararlos dibujados. Quedó como opción, no aplicada, pasar la marca del Login a PNG de 512 px.
+- **Entrega 2, el cimiento, sin cambio visible.** `common/theme-state.js` es el tercer script clásico del proyecto (junto al de Bootstrap y `sidebar-state.js`): va en el `<head>` del layout base y pone `data-wd-theme` y `data-bs-theme` antes del primer pintado, también en el Login y las páginas de error, que no cargan el layout principal. Lo difícil no era eso sino Bootstrap: su modo oscuro redefine unas 50 variables con sus propios grises, y cualquiera que `theme.css` no tradujera a un token habría pintado por su cuenta. Una prueba nueva pone `data-bs-theme="dark"` con la paleta clara y exige que nada visible cambie; encontró el separador de los menús y el rojo de un campo con error, que pasaron a tokens. La única diferencia que admite es la flecha de los `<select>`, que en oscuro tiene que ser clara.
+- **Entrega 3, la paleta.** Un segundo bloque de `app.css` da un valor oscuro a cada uno de los 100 tokens de color, sin tocar ningún componente. La decisión más discutida fue el azul principal: el `#1d4ed8` del tema claro no llega a AA como enlace sobre un fondo oscuro, y un azul que sí llega (`#60a5fa`) no lo alcanza con texto blanco encima. Se eligió lo que hacen los sistemas de diseño grandes: rellenos claros con texto oscuro (`--wd-on-primary: #0b1220`), también en los botones destructivo y de confirmar. Las pruebas de contraste pasaron a leer cada tema por su bloque (la primera versión leía el archivo entero y el oscuro pisaba al claro) y ganaron once pares que solo el tema oscuro hizo mirar. Dos fallos aparecieron en el claro de paso: el botón del menú del usuario no tenía el anillo de foco de WorkDesk y el menú desplegable tomaba el fondo de la aplicación (su texto secundario daba 4,34:1). El autor revisó las capturas y aprobó la paleta.
+- **Entrega 4, la marca y las pantallas propias.** El Login y los errores ya se veían oscuros, porque desde `v0.9.0` toman sus colores de los tokens; lo único que no seguía al tema eran las imágenes de marca sobre un fondo que cambia con él (el «Work» oscuro desaparecía). Ahí la plantilla pone las dos variantes y `app.css` oculta la que no toca; con `loading="lazy"`, la oculta no se descarga. Un error mío lo vio la propia prueba: suponía que el isotipo inverso no se pedía en claro, y la barra lateral, oscura siempre, lo usa.
+- **Entrega 5, la auditoría en los dos temas.** El recorrido de cada pantalla con los cuatro roles, las pantallas fuera del recorrido y una prueba nueva de lo que solo aparece al abrir algo (menús, modal, nota interna, aviso, visor de imágenes, sugerencias, archivo rechazado) corren ahora la auditoría de accesibilidad también en oscuro. Además se revisaron 55 pantallas lado a lado, y la revisión cambió dos valores: los botones secundarios tenían en oscuro el mismo color que un campo (parecían un hueco en la tarjeta) y la nota interna era un violeta mucho más fuerte que su tinte apenas visible del claro. La auditoría encontró cuatro fallos, y casi todos existían ya en el tema claro sin que ninguna prueba abriera esos componentes: el anillo de foco de la cruz que cierra la barra lateral del celular (2,65:1), la cruz del modal de 23 px, el gris de una nota interna (4,34:1) y las miniaturas del visor, que tomaban el color del navegador. Y la propia auditoría tenía tres fallas: se saltaba un control que ya tenía el foco (así nunca midió esa cruz, porque la trampa de foco de Bootstrap se lo devolvía), podía leer colores a mitad de una transición y medía el visor contra la página en vez de contra su velo. Se vio porque la prueba fallaba solo con carga y no a solas.
+- **Entrega 6, el selector.** La elección es de la cuenta (`usuarios.preferencia_tema`, la única migración de la versión) y no solo del navegador: así se ve igual en cualquier equipo. Con sesión, el servidor la escribe en `<html>`, y «Claro» y «Oscuro» llegan puestos desde el servidor, de modo que funcionan sin JavaScript; «Según el sistema», lo que tiene una cuenta nueva, lo resuelve el script y sigue al equipo si cambia con la página abierta. El script copia la elección al navegador para que el Login, que no tiene sesión, la respete. Se elige en el menú del usuario (al instante, sin recargar) o en «Mi cuenta». No pasa por la auditoría administrativa: es una preferencia de la persona, como el idioma de un programa. Al cambiar quién manda (la cuenta y no el navegador), el recorrido oscuro de las pruebas, que forzaba el tema en el navegador, habría vuelto al claro sin avisar; lo evitó una aserción puesta en la entrega 5, y ahora las pruebas piden el tema oscuro al sistema, como lo haría un equipo de verdad.
+- **Entrega 7, el cierre.** Tres capturas en oscuro (el dashboard del personal, un ticket con su nota interna y el celular), generadas con el mismo script de `v1.0.0`, que ahora pide al navegador el tema del sistema, sin cambiar nada en la base; el tope de las capturas sube de 3 a 4 MB. La versión pasa a `1.1.0` y la documentación quedó al día.
 
 ---
 
@@ -1374,7 +1400,7 @@ Los 12 tests nuevos (`tests/test_authorization.py`) cubren: anónimo redirigido 
 
 ---
 
-# 5. Anexo: resumen técnico de cada entrega, de `v0.6.0` a `v1.0.0`
+# 5. Anexo: resumen técnico de cada entrega, de `v0.6.0` a `v1.1.0`
 
 El resumen que `PROJECT_CONTEXT.md` llevaba de cada entrega desde `v0.6.0`, con sus cifras, mediciones y decisiones, movido aquí sin reescribirlo cuando aquel archivo pasó a ser un resumen del estado actual (`v1.0.0`, entrega 9). Completa el relato de las secciones anteriores; cómo funciona hoy cada pieza está en `19_referencia_tecnica.md`.
 
@@ -2115,7 +2141,59 @@ Décima y última entrega de la fase 10. **Sin migraciones ni dependencias nueva
 - **RNF-077 y RNF-087, «Hecho»** en `docs/15_trazabilidad_del_mvp.md`. `test_docs_coherence` impide, desde que `VERSION` es la 1.0.0 o mayor, que una fila quede «Pendiente de v1.0.0».
 - **Tests:** 5570 (uno más).
 
+### La marca aligerada (entrega 1 de `v1.1.0`)
+
+Sin migraciones ni dependencias nuevas. Los archivos de `static/img/brand/` reescritos sin pérdida: de 9,35 MB a 2,8 MB, comparados dibujados píxel a píxel (0 distintos). PNG de 512 px para la marca del Login, como opción no aplicada.
+
+### El cimiento del tema oscuro (entrega 2 de `v1.1.0`)
+
+Sin migraciones ni dependencias nuevas ni cambio visible.
+
+- **`static/js/common/theme-state.js`**, clásico y sin `defer` en el `<head>` de `layouts/base.html`: escribe `data-wd-theme` y `data-bs-theme` antes del primer pintado. `test_frontend_conventions.py` lo admite como tercer script clásico.
+- **El modo oscuro de Bootstrap no pinta:** `test_browser.py` pone `data-bs-theme="dark"` con los tokens claros en cada pantalla y en lo que se abre, y exige que nada visible cambie (salvo la flecha de los `<select>`). Lo que encontró pasó a tokens: `--wd-border-translucent` y `--bs-form-invalid-*`.
+- **Tests:** 5595 pasan y 1 se salta.
+
+### La paleta oscura (entrega 3 de `v1.1.0`)
+
+Sin migraciones ni dependencias nuevas.
+
+- **`:root[data-wd-theme="dark"]`** en `app.css`, con un valor para cada uno de los 100 tokens de color; `DARK_THEME` (`test_frontend_conventions.py`) es la paleta aprobada y tiene las mismas claves que `LIGHT_THEME`.
+- **Primario `#60a5fa` con texto oscuro** (`--wd-on-primary: #0b1220`), lo mismo en los botones destructivo y de confirmar.
+- **`test_contrast.py`** lee cada tema por su bloque y comprueba los pares en los dos, con once pares nuevos y el texto de cada insignia sobre su fondo.
+- **Dos arreglos del tema claro:** el anillo de foco del botón del menú del usuario y `--bs-dropdown-bg` del color de la superficie.
+- **Tests:** 5676 pasan y 1 se salta.
+
+### La marca y las pantallas propias en oscuro (entrega 4 de `v1.1.0`)
+
+Sin migraciones ni dependencias nuevas. El Login en el celular, el cambio de contraseña obligatorio y el isotipo de la barra superior del celular llevan las dos variantes (`wd-brand-light` y `wd-brand-dark`, con `loading="lazy"`) y `app.css` oculta la que no corresponde al tema. `test_frontend_conventions.py` exige la pareja y `test_browser.py` comprueba, en los dos temas, qué se ve y que la otra no se pidió. **Tests:** 5680 pasan y 1 se salta.
+
+### La auditoría en los dos temas (entrega 5 de `v1.1.0`)
+
+Sin migraciones ni dependencias nuevas.
+
+- **La auditoría de accesibilidad también en oscuro:** el recorrido de cada pantalla con cada rol, las pantallas fuera del recorrido (a 1280 y 390 px) y una prueba nueva de lo que aparece al abrir algo.
+- **Dos valores de la paleta oscura:** `--wd-control-bg` de `#0f172a` a `#1e293b` (un botón secundario ya no tiene el color de un campo; `test_frontend_conventions.py` lo exige en los dos temas) y `--wd-purple-soft` de `#2e1065` a `#352452`.
+- **Cuatro arreglos:** el anillo de foco de `.btn-close-white` (el de la barra lateral), la cruz del modal de 26 px, el gris secundario de una nota interna (`--wd-text-secondary-on-background`, con dos pares nuevos en `test_contrast.py`) y `color: inherit` en las miniaturas del visor.
+- **`tests/accessibility_audit.js`:** mide los controles que ya tenían el foco, termina las transiciones antes de leer colores y mide un `<dialog>` modal contra su `::backdrop`.
+- **Tests:** 5694 pasan y 1 se salta (8 min 39 s con `-n 6`).
+
+### El selector de tema (entrega 6 de `v1.1.0`)
+
+**Una migración** (`add_theme_preference_to_users`); sin dependencias nuevas.
+
+- **`usuarios.preferencia_tema`** (`SISTEMA`, `CLARO` u `OSCURO`, con CHECK y `SISTEMA` por defecto) y **`POST /account/theme`** (`ThemeForm` y `set_theme_preference`, sin auditoría ni fecha de modificación). Sin JavaScript vuelve a «Mi cuenta» con un aviso; al envío del selector responde 204.
+- **`theme_context`** pone la elección en `data-wd-theme-choice` y, si es clara u oscura, los dos atributos desde el servidor. **`theme-state.js`** resuelve «Según el sistema», sigue sus cambios y copia la elección a `localStorage` para el Login y los errores; sin ninguna, vale «Según el sistema».
+- **`common/theme-switch.js`:** el selector del menú del usuario y la tarjeta «Apariencia» de «Mi cuenta», al instante y sin recargar, con un aviso para lectores de pantalla.
+- **Las pruebas en oscuro** piden el tema al sistema (`color_scheme`) y no al `localStorage`, porque con sesión manda la cuenta.
+- **Tests:** 5721 pasan y 1 se salta (`tests/test_account_theme.py`, 22, y siete del navegador).
+
+### Cierre (entrega 7 de `v1.1.0`)
+
+Sin migraciones ni dependencias nuevas. `scripts/capture_screenshots.py` toma tres capturas en oscuro (`18-dashboard-oscuro.jpg`, `19-ticket-oscuro.jpg` y `20-movil-oscuro.jpg`) pidiendo al navegador el tema del sistema; `tests/test_screenshots.py` sube el tope total de 3 a 4 MB. `VERSION = "1.1.0"`, `SECURITY.md`, el README y los documentos al día. **Tests:** 5721 pasan y 1 se salta (9 min 26 s con `-n 6`).
+
 ### Ramas y Pull Requests de cada versión
+
+`v1.1.0` se construyó en 7 entregas (PR #98 a #104): la marca aligerada (PR #98), el cimiento (PR #99), la paleta oscura (PR #100), la marca y las pantallas propias (PR #101), la auditoría en los dos temas (PR #102), el selector (PR #103) y el cierre (PR #104). **Una migración** (`add_theme_preference_to_users`, en el selector) y ninguna dependencia nueva.
 
 `v1.0.0` se construyó en 10 entregas (PR #87 a #96): la revisión previa y la matriz de trazabilidad (PR #87), los datos de demostración (PR #88), permisos y seguridad (PR #89), migraciones, logs y dependencias (PR #90), código y pruebas (PR #91), la instalación limpia real (PR #92), las capturas (PR #93), el README (PR #94), los archivos del release (PR #95) y el cierre (PR #96). **Ninguna trajo migraciones**; la única dependencia que cambió fue `playwright` (1.65.2 → 1.65.3, solo de desarrollo).
 

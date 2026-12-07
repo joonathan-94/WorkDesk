@@ -506,6 +506,12 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
+Al pasar de `v1.0.0` a `v1.1.0` conviene saber que:
+
+- **Una migración** (`add_theme_preference_to_users`): el paso 2 añade a cada cuenta la elección del tema, con «Según el sistema» para todas. Con el equipo en claro, WorkDesk se ve como siempre; con el equipo en oscuro, se abre en oscuro.
+- **Cada persona elige su tema** en el menú de su nombre o en **Mi cuenta → Apariencia**. No hay que configurar nada ni cambiar el `.env`.
+- **No hay dependencias ni variables nuevas.**
+
 Al pasar de `v0.8.0` a `v0.9.0` conviene saber que:
 
 - **El paso 1** actualiza `psycopg` y `tzdata` (la base de zonas horarias) e instala **Playwright**, que solo usan las pruebas en el navegador.

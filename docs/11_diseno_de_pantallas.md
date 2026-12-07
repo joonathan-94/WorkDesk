@@ -3476,7 +3476,7 @@ Estas reglas de interfaz deben verificarse siempre contra la autorización real 
 
 Quedan abiertas para evolución:
 
-- tema oscuro: en construcción en `v1.1.0` (la paleta, las variantes inversas, la auditoría en los dos temas y el selector ya están; falta el cierre de la versión);
+- tema oscuro: hecho en `v1.1.0` (la paleta, las variantes inversas, la auditoría en los dos temas y el selector de cada persona);
 - fotografías de perfil;
 - sidebar compacta persistida por usuario;
 - recuperación de contraseña;

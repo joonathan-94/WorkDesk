@@ -11,7 +11,9 @@ Trabaja en dos pasos:
 1. **Fotografía la aplicación de verdad**, con la persona de cada rol y los datos de
    demostración: escritorio de 1440 × 900 y celular de 390 × 844 (con el doble de
    píxeles), sin animaciones, de modo que dos ejecuciones den lo mismo. Algunas capturas son
-   un momento de uso (un modal abierto, el visor de imágenes, el detalle de una fila).
+   un momento de uso (un modal abierto, el visor de imágenes, el detalle de una fila). Tres
+   se repiten en el tema oscuro: el navegador pide el oscuro al sistema y las cuentas de la
+   demostración siguen al sistema («Según el sistema»), así que no se cambia nada en la base.
 2. **Las presenta**: cada pantalla de escritorio va dentro de un marco de navegador sobre un
    fondo con los colores de la marca, los celulares van en un marco de teléfono y la
    portada junta las dos cosas. La presentación se dibuja con HTML en el mismo navegador:
@@ -144,16 +146,21 @@ class Capture:
         self.out = out
         self.saved: list[Path] = []
 
-    def context(self, viewport, *, mobile=False):
-        options = {"viewport": viewport, "reduced_motion": "reduce", "locale": "es-CL"}
+    def context(self, viewport, *, mobile=False, scheme="light"):
+        options = {
+            "viewport": viewport,
+            "reduced_motion": "reduce",
+            "locale": "es-CL",
+            "color_scheme": scheme,
+        }
 
         if mobile:
             options |= {"device_scale_factor": 2, "is_mobile": True, "has_touch": True}
 
         return self.browser.new_context(**options)
 
-    def login(self, username: str, password: str, viewport=DESKTOP, *, mobile=False):
-        page = self.context(viewport, mobile=mobile).new_page()
+    def login(self, username: str, password: str, viewport=DESKTOP, *, mobile=False, scheme="light"):
+        page = self.context(viewport, mobile=mobile, scheme=scheme).new_page()
         page.goto(f"{self.base}/login")
         page.get_by_label("Usuario").fill(username)
         page.locator("#password").fill(password)
@@ -368,6 +375,21 @@ def capture_phone(cap: Capture, password: str, shots: dict[str, Path]) -> None:
     shots["phone_ticket"] = cap.take(phone, "phone-ticket")
 
 
+def capture_dark(cap: Capture, password: str, shots: dict[str, Path]) -> None:
+    """El tema oscuro (`v1.1.0`): el dashboard del personal, un ticket y el celular."""
+    supervisor = cap.login(SUPERVISOR, password, scheme="dark")
+    shots["dark_dashboard"] = cap.take(supervisor, "dark-dashboard")
+
+    technician = cap.login(TECHNICIAN, password, scheme="dark")
+    open_example_ticket(technician, cap.base)
+    shots["dark_ticket"] = cap.take(technician, "dark-ticket")
+
+    phone = cap.login(REQUESTER, password, PHONE, mobile=True, scheme="dark")
+    shots["dark_phone_dashboard"] = cap.take(phone, "dark-phone-dashboard")
+    open_example_ticket(phone, cap.base)
+    shots["dark_phone_ticket"] = cap.take(phone, "dark-phone-ticket")
+
+
 def capture(cap: Capture, args) -> dict[str, Path]:
     shots: dict[str, Path] = {}
     page = cap.context(DESKTOP).new_page()
@@ -379,6 +401,7 @@ def capture(cap: Capture, args) -> dict[str, Path]:
     capture_technician(cap, args.demo_password, shots)
     capture_admin(cap, args.admin, args.admin_password, shots)
     capture_phone(cap, args.demo_password, shots)
+    capture_dark(cap, args.demo_password, shots)
 
     return shots
 
@@ -400,6 +423,8 @@ FRAMED = (
     ("14-administracion", "admin", "/admin"),
     ("15-configuracion-de-sla", "sla", "/admin/sla"),
     ("16-auditoria", "audit", "/admin/audit"),
+    ("18-dashboard-oscuro", "dark_dashboard", "/dashboard"),
+    ("19-ticket-oscuro", "dark_ticket", f"/tickets/{EXAMPLE_TICKET}"),
 )
 
 
@@ -429,6 +454,19 @@ def present(cap: Capture, s: dict[str, Path]) -> None:
         stage_w,
         stage_h,
         "17-movil.jpg",
+    )
+
+    # El celular en oscuro: el dashboard y un ticket de la Solicitante.
+    stage_w = 1060
+    phones = "".join(
+        phone_html(s[key], 390, 844, f"margin:0 26px;transform:translateY({shift}px)")
+        for key, shift in (("dark_phone_dashboard", -22), ("dark_phone_ticket", 22))
+    )
+    cap.present(
+        f'<div class="stage" style="width:{stage_w}px;height:{stage_h}px">{phones}</div>',
+        stage_w,
+        stage_h,
+        "20-movil-oscuro.jpg",
     )
 
 

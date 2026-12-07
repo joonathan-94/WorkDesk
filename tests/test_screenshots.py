@@ -21,8 +21,9 @@ PNG = b"\x89PNG\r\n\x1a\n"
 JPEG = b"\xff\xd8\xff"
 
 # El tamaño máximo de todas las capturas juntas y de cada una (una imagen de más de 1 MB casi
-# siempre es una foto o un degradado que conviene guardar como JPEG).
-MAX_TOTAL_BYTES = 3 * 1024 * 1024
+# siempre es una foto o un degradado que conviene guardar como JPEG). El total subió de 3 a 4 MB
+# con las tres capturas del tema oscuro (`v1.1.0`).
+MAX_TOTAL_BYTES = 4 * 1024 * 1024
 MAX_EACH_BYTES = 1024 * 1024
 
 

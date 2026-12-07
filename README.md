@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>Mesa de ayuda de TI que corre en tu propia red: cada pedido de soporte con responsable, plazo e historial, sin nube ni pago por usuario.</strong><br>
-  Versión 1.0.0 · Hecho con Python, Flask y PostgreSQL · 5570 pruebas automáticas · Licencia MIT
+  Versión 1.1.0 · Hecho con Python, Flask y PostgreSQL · 5721 pruebas automáticas · Licencia MIT
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@ Cuando algo falla en una organización (la impresora no imprime, la VPN no conec
 
 **WorkDesk** convierte cada pedido de ayuda en un **ticket** con número, prioridad, responsable, conversación, plazo e historial que no se puede borrar. Está pensado para equipos de soporte de pequeñas y medianas organizaciones que quieren ordenar ese trabajo sin pagar por usuario ni mandar sus datos a la nube: se ejecuta en un equipo o servidor propio y funciona completo en la red local.
 
-Es un proyecto personal construido de punta a punta (requisitos, diseño, código, pruebas y documentación) en diez versiones, cada una hecha en entregas pequeñas con su rama, sus pruebas y su Pull Request.
+Es un proyecto personal construido de punta a punta (requisitos, diseño, código, pruebas y documentación) en once versiones, cada una hecha en entregas pequeñas con su rama, sus pruebas y su Pull Request.
 
 ### Lo que lo hace distinto
 
@@ -27,6 +27,7 @@ Es un proyecto personal construido de punta a punta (requisitos, diseño, códig
 - **Dos personas sobre el mismo ticket no se pisan.** La segunda recibe un aviso en lugar de sobrescribir el trabajo de la primera.
 - **Todo deja rastro.** Cada cambio de un ticket, cada acción administrativa y cada intento de entrar quedan registrados y se pueden consultar.
 - **Se puede recuperar.** Respaldos firmados de la base y los adjuntos que se comprueban antes de restaurar, y una restauración que se hace entera o no se hace.
+- **Claro u oscuro, a elección de cada persona.** El tema oscuro cubre todas las pantallas con contraste AA comprobado en el navegador, y la elección se guarda en la cuenta: «Según el sistema» sigue al equipo.
 
 **[Pruébalo en tu equipo →](#pruébalo-en-tu-equipo)**
 
@@ -117,7 +118,18 @@ Si el plazo hubiera estado por vencer, Diego habría recibido un aviso y el dash
   <br><em>En el celular, el menú se vuelve un panel y las tablas se convierten en tarjetas.</em>
 </p>
 
-Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [inicio de sesión](docs/assets/screenshots/02-inicio-de-sesion.jpg), la [base de conocimiento](docs/assets/screenshots/11-base-de-conocimiento.jpg) y la [administración](docs/assets/screenshots/14-administracion.jpg). Se generan con [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py) contra una instalación de demostración, así que se pueden repetir cuando la interfaz cambie.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/18-dashboard-oscuro.jpg" alt="Dashboard del personal en el tema oscuro"></td>
+    <td width="50%"><img src="docs/assets/screenshots/19-ticket-oscuro.jpg" alt="Detalle de un ticket con una nota interna en el tema oscuro"></td>
+  </tr>
+  <tr>
+    <td align="center">El tema oscuro, que cada persona elige en su cuenta</td>
+    <td align="center">Un ticket en oscuro, con la nota interna del equipo</td>
+  </tr>
+</table>
+
+Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [inicio de sesión](docs/assets/screenshots/02-inicio-de-sesion.jpg), la [base de conocimiento](docs/assets/screenshots/11-base-de-conocimiento.jpg), la [administración](docs/assets/screenshots/14-administracion.jpg) y el [celular en oscuro](docs/assets/screenshots/20-movil-oscuro.jpg). Se generan con [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py) contra una instalación de demostración, así que se pueden repetir cuando la interfaz cambie.
 
 ---
 
@@ -129,7 +141,7 @@ Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [in
 | --- | --- |
 | **Python 3.14 y Flask 3.1** | Un framework pequeño y explícito: cada decisión (sesiones, permisos, transacciones) queda escrita en el código del proyecto y no escondida en convenciones. |
 | **PostgreSQL** | Restricciones `CHECK`, índices únicos parciales, bloqueos de fila, consultas `FILTER` y `GROUPING SETS`, búsqueda de texto en español: buena parte de la integridad y de los reportes vive en la base. |
-| **SQLAlchemy y Alembic** | 30 migraciones versionadas; cada una se sube, se baja y se vuelve a subir en las pruebas. |
+| **SQLAlchemy y Alembic** | 31 migraciones versionadas; cada una se sube, se baja y se vuelve a subir en las pruebas. |
 | **Jinja2 renderizado en el servidor** | Sin SPA: cada pantalla funciona sin JavaScript, que solo se suma donde mejora la experiencia (el modal, el visor, la subida con progreso). |
 | **Argon2id, Flask-Login y CSRF** | Contraseñas con el algoritmo que recomienda OWASP, sesiones invalidables y protección en cada formulario. |
 | **Bootstrap 5, servido localmente** | Una base de componentes con la paleta propia de WorkDesk mapeada a sus variables; sin CDN, sin nada cargado de Internet. |
@@ -220,7 +232,7 @@ En una prueba de carga con 25 personas a la vez y sin pausas entre clics, el ser
 
 ### Calidad
 
-- **5570 pruebas automáticas** contra un PostgreSQL real, en unos 7 minutos en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA, sin desplazamiento lateral en el celular.
+- **5721 pruebas automáticas** contra un PostgreSQL real, en unos 8 minutos en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA en el tema claro y en el oscuro, sin desplazamiento lateral en el celular.
 - **Pruebas con mutaciones:** cada protección importante se rompió a propósito para comprobar que su prueba falla.
 - **Siete redes de seguridad** que cubren solas lo nuevo: toda ruta exige sesión y CSRF; toda ruta comprueba el rol y la propiedad del ticket; toda pantalla carga con los datos de demostración y dentro de un presupuesto de consultas; las migraciones coinciden con los modelos; ninguna clave foránea borra en cascada y ninguna tabla de eventos acepta cambios; los documentos coinciden con el código; y un navegador recorre cada pantalla con cada rol.
 - **Accesibilidad propia:** una auditoría escrita para el proyecto mide en el navegador el contraste real de cada texto, el foco y el tamaño de los controles. La primera pasada encontró 670 textos por debajo de AA; hoy no queda ninguno.
@@ -344,9 +356,9 @@ Detalle en [`docs/17_calidad_y_pruebas.md`](docs/17_calidad_y_pruebas.md).
 
 WorkDesk es **100 % local o de intranet**, por decisión del proyecto: no envía correos ni SMS, no usa la nube, no tiene inicio de sesión externo y no carga nada de Internet. Sus avisos son internos y se ven en la campana de la aplicación. Se ejecuta con el servidor de Flask, pensado para una red de confianza y no para recibir tráfico de Internet.
 
-Tampoco hace, por ahora: tema oscuro (los colores ya son variables, preparado para después), vista previa de PDF, actualizaciones en tiempo real (la campana consulta cada 30 segundos), excepciones manuales de SLA ni impacto y urgencia como campos separados de la prioridad.
+Tampoco hace, por ahora: vista previa de PDF, actualizaciones en tiempo real (la campana consulta cada 30 segundos), excepciones manuales de SLA ni impacto y urgencia como campos separados de la prioridad.
 
-Después de la versión 1.0 la hoja de ruta empieza por el tema oscuro (1.1), la gestión de activos (1.2) y un módulo completo de proyectos y tareas (2.0 a 2.3), que se enlaza con los tickets sin cambiarlos; después siguen más productividad, autoservicio y automatización: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
+Después del tema oscuro (1.1), la hoja de ruta sigue con la gestión de activos (1.2) y un módulo completo de proyectos y tareas (2.0 a 2.3), que se enlaza con los tickets sin cambiarlos; después siguen más productividad, autoservicio y automatización: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
 
 ---
 
