@@ -54,8 +54,10 @@ Esa evolución futura no debe introducir complejidad prematura en el MVP actual.
 ## Versión estable
 
 ```text
-v1.0.0 — Estabilización y release del MVP
+v1.1.0 — Tema oscuro
 ```
+
+La versión `v1.1.0`, la primera posterior al MVP, está implementada, testeada (5721 tests al cerrarla), documentada y mergeada en `main` (PR #98 a #104): un tema oscuro con contraste AA en todas las pantallas y la elección de cada persona, guardada en su cuenta. El resumen de sus entregas está más abajo («`v1.1.0`, entrega por entrega»).
 
 La versión `v1.0.0`, el MVP completo, está:
 
@@ -65,7 +67,7 @@ La versión `v1.0.0`, el MVP completo, está:
 - comprobada en dos instalaciones limpias reales siguiendo el README;
 - mergeada en `main` (PR #87 a #96).
 
-Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad` y `v1.0.0` están etiquetadas.
+Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0` y `v1.1.0 — Tema oscuro` están etiquetadas (la de `v1.1.0`, al integrar su cierre).
 
 ## Rama estable
 
@@ -78,10 +80,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-docs/plan-post-mvp
+chore/v110-closing
 ```
 
-La planificación posterior al MVP, solo de documentación: la hoja de ruta aprobada el 2026-12-05 en `docs/12_roadmap.md` (sección 32) y `docs/13_evolucion_post_mvp.md`, y los textos que habían quedado desactualizados. `v1.0.0` está integrada y etiquetada (PR #87 a #96). **Sin código, migraciones ni dependencias nuevas.** La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+El cierre de `v1.1.0` (entrega 7): las tres capturas en oscuro, la versión `1.1.0`, la revisión del código y de la documentación de la versión y la suite completa. **Sin migraciones ni dependencias nuevas.** La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -117,6 +119,7 @@ Cada versión se construyó en entregas pequeñas, con su rama, sus tests y su P
 | `v0.8.0` | Reportes con exportación, auditoría consultable con el registro de accesos, respaldos y restauración, retención y una conexión con la base sin esperas indefinidas | 12 | #66 a #77 | 5188 |
 | `v0.9.0` | Calidad visual: tokens y tema oscuro preparado, un tono por estado, contraste AA y teclado, responsive, rediseño con pestañas, archivos con vista previa y sugerencias de la base de conocimiento, y confirmaciones en un modal | 8 (+1) | #78 a #86 | 5447 |
 | `v1.0.0` | Estabilización y release del MVP: la matriz de trazabilidad de todo el MVP, permisos y seguridad revisados, cada migración probada de ida y vuelta, el log con petición y cuenta, dos instalaciones limpias reales, las capturas, el README con sus guías y la versión visible | 10 | #87 a #96 | 5570 |
+| `v1.1.0` | Tema oscuro: la paleta oscura de los 100 tokens, la marca que cambia con el tema, la auditoría de accesibilidad en los dos temas y la elección de cada persona en su cuenta | 7 | #98 a #104 | 5721 |
 
 Decisiones de las fases que siguen vigentes (cada una con su detalle en `docs/19_referencia_tecnica.md`):
 
@@ -151,13 +154,29 @@ La fase 10 no agregó funcionalidades grandes: estabilizó y publicó el MVP. Fu
 
 **`CLAUDE.md`, `AGENTS.md` y `.github/copilot-instructions.md`** son archivos de trabajo local: desde la entrega 8 están en `.gitignore` y no se publican.
 
+## `v1.1.0`, entrega por entrega
+
+La primera versión posterior al MVP. `v0.9.0` había dejado cada color en un token; esta versión les dio su valor oscuro, comprobó el contraste en el navegador y dejó que cada persona elija. El relato está en `docs/14` (hito `v1.1.0`) y el diseño, en `docs/11`, sección 41.1.
+
+| Entrega | Qué dejó | Pull Request |
+| --- | --- | --- |
+| 1. La marca aligerada | Los archivos de marca de 9,35 MB a 2,8 MB, sin un píxel distinto | #98 |
+| 2. El cimiento | `theme-state.js` pone el tema en `<html>` antes de pintar, también en el Login y los errores, y una prueba impide que el modo oscuro de Bootstrap pinte por su cuenta | #99 |
+| 3. La paleta oscura | Un valor oscuro para cada uno de los 100 tokens de color (primario `#60a5fa` con texto oscuro) y el contraste AA comprobado en los dos temas | #100 |
+| 4. La marca y las pantallas propias | El Login, el cambio de contraseña y el isotipo del celular cambian a la variante inversa con el tema, sin descargar la otra | #101 |
+| 5. La auditoría en los dos temas | Cada pantalla con cada rol, y lo que se abre en ellas, auditada también en oscuro; dos ajustes de la paleta y cuatro fallos de accesibilidad corregidos | #102 |
+| 6. El selector | `usuarios.preferencia_tema` y `POST /account/theme`: «Según el sistema», «Claro» u «Oscuro», desde el menú del usuario o «Mi cuenta», también sin JavaScript | #103 |
+| 7. El cierre | Tres capturas en oscuro, la versión `1.1.0` y la documentación de la versión al día | #104 |
+
 ## Próximo hito
 
 ```text
-v1.1.0 — Tema oscuro
+v1.2.0 — Activos
 ```
 
-`v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (preparado desde `v0.9.0`, en siete entregas), `v1.2.0` los activos y `v2.0.0` a `v2.3.0` el módulo de proyectos; después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
+`v1.1.0`, el tema oscuro, está terminada. Lo siguiente, según la hoja de ruta (`docs/12_roadmap.md`, sección 32), es `v1.2.0`, los activos, en cinco entregas: la ficha del activo y su asignación (EVO-17), un importador CSV común para activos y usuarios, los equipos del solicitante en el ticket (EVO-18) y el historial por activo (EVO-19), más el cierre. Como cada versión, empieza por medir y por cerrar por escrito lo que los documentos no decidan.
+
+`v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos y `v2.0.0` a `v2.3.0` el módulo de proyectos; después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
 La fase 10 de `docs/12_roadmap.md` (sección 23) no agregó funcionalidades grandes. Corrigió, amplió las pruebas, revisó permisos, seguridad, migraciones y logs, comprobó una instalación limpia siguiendo el README, agregó capturas y publicó la versión. Su criterio de salida era que alguien que clonara el repositorio pudiera instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Fueron diez entregas (la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, las migraciones, los logs y las dependencias, el código y las pruebas, la instalación limpia real, las capturas, el README, los archivos del release y el cierre; la lista completa está en `docs/12`, fase 10).
 
@@ -371,7 +390,7 @@ WorkDesk/
 │       ├── settings.py
 │       ├── static_assets.py
 │       ├── status_filter.py
-│       ├── version.py         # la versión de WorkDesk (1.0.0), que muestra «Estado del sistema»
+│       ├── version.py         # la versión de WorkDesk (1.1.0), que muestra «Estado del sistema»
 │       └── worktime.py
 ├── tests/
 │   ├── conftest.py            # fixtures: app, client, make_user, instantáneas de datos de demostración
@@ -917,7 +936,7 @@ Características:
 - card central clara;
 - integración del favicon oficial.
 
-La variante actual utiliza branding para tema claro.
+La variante principal es la del tema claro.
 
 En el tema oscuro (`v1.1.0`, entrega 4) la marca pasa a `workdesk-login-brand-inverse.svg`: la plantilla lleva las dos variantes y `app.css` oculta la que no corresponde al tema.
 
@@ -1101,7 +1120,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-5570 tests (unos 7 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+5721 tests (unos 8 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
@@ -1295,7 +1314,7 @@ Inter / Roboto / fallback del sistema
 
 ## Principios visuales
 
-- tema claro;
+- tema claro como referencia, y su tema oscuro;
 - sidebar oscuro;
 - densidad intermedia;
 - espaciado consistente;
@@ -1304,7 +1323,7 @@ Inter / Roboto / fallback del sistema
 - sombras sutiles;
 - foco visible;
 - badges suaves;
-- preparado para un tema oscuro posterior al MVP: los colores nuevos usan tokens `--wd-*`, nunca valores fijos (`docs/11`, sección 41.1);
+- tema claro y oscuro (`v1.1.0`), elegido por cada persona: los colores nuevos usan tokens `--wd-*` con su valor en los dos temas, nunca valores fijos (`docs/11`, sección 41.1);
 - rojo reservado principalmente para acciones destructivas;
 - tablas compactas;
 - diseño responsive;
@@ -1509,7 +1528,7 @@ Nunca presentar como implementada una funcionalidad futura únicamente porque ap
 
 # 30. Fases completadas y siguiente fase
 
-`v0.1.0`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups` y `v0.9.0 — Calidad visual, responsive y accesibilidad` y `v1.0.0 — Estabilización y release del MVP` están completas: el MVP está terminado. Lo que dejó cada una está en «Historial de versiones» y con detalle en `docs/14_historial_de_implementacion.md`; lo siguiente es la evolución posterior al MVP (ver "Próximo hito").
+`v0.1.0`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups` y `v0.9.0 — Calidad visual, responsive y accesibilidad` y `v1.0.0 — Estabilización y release del MVP` están completas: el MVP está terminado. Después del MVP, `v1.1.0 — Tema oscuro` también está completa. Lo que dejó cada una está en «Historial de versiones» y con detalle en `docs/14_historial_de_implementacion.md`; lo siguiente es la evolución posterior al MVP (ver "Próximo hito").
 
 ## Pendiente para la siguiente fase
 
@@ -1517,8 +1536,8 @@ Nada del MVP (`v0.2.0` a `v1.0.0`). Lo que falta pertenece a la evolución poste
 
 - las opciones de navegación y del hub de administración se añaden cuando existan sus pantallas (`navigation.py` y `admin/hub.py`);
 - las políticas de autorización adicionales se incorporan con cada módulo;
-- el tema oscuro queda preparado desde `v0.9.0`: todo color sale de un token, también los de Bootstrap, y un test lo comprueba en cada pantalla;
-- después del MVP, según la hoja de ruta aprobada (`docs/12`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): tema oscuro (`v1.1.0`), activos (`v1.2.0`), un módulo de primer nivel de proyectos y tareas, solo para el personal (`v2.0.0` a `v2.3.0`), y después productividad de tickets, base de conocimiento, operación, automatización e ITSM (`v2.4.0` a `v2.8.0`); ninguna interfiere con el MVP.
+- el tema oscuro está hecho (`v1.1.0`): todo color sale de un token con su valor en los dos temas, y la auditoría de accesibilidad recorre cada pantalla en los dos;
+- después del MVP, según la hoja de ruta aprobada (`docs/12`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): tema oscuro (`v1.1.0`, hecho), activos (`v1.2.0`), un módulo de primer nivel de proyectos y tareas, solo para el personal (`v2.0.0` a `v2.3.0`), y después productividad de tickets, base de conocimiento, operación, automatización e ITSM (`v2.4.0` a `v2.8.0`); ninguna interfiere con el MVP.
 
 El orden propuesto de entregas está en `docs/12_roadmap.md`.
 
