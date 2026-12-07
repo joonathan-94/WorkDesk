@@ -393,6 +393,59 @@
 
                         <li><hr class="dropdown-divider"></li>
 
+                        {# El tema, al instante (common/theme-switch.js). Cada opción es un botón
+                           de envío con el mismo nombre: sin JavaScript, guarda y vuelve a «Mi
+                           cuenta» (aunque sin JavaScript el menú tampoco se abre). #}
+                        <li>
+                            <form
+                                class="theme-switch"
+                                method="post"
+                                action="{{ url_for('account.theme') }}"
+                                data-theme-form
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <p
+                                    class="theme-switch__title"
+                                    id="theme-switch-title"
+                                >
+                                    Tema
+                                </p>
+
+                                <div
+                                    class="theme-switch__options"
+                                    role="group"
+                                    aria-labelledby="theme-switch-title"
+                                >
+                                    {% for value, label, icon in [
+                                        ("SISTEMA", "Sistema", "bi-circle-half"),
+                                        ("CLARO", "Claro", "bi-sun"),
+                                        ("OSCURO", "Oscuro", "bi-moon-stars"),
+                                    ] %}
+                                        <button
+                                            class="theme-switch__option"
+                                            type="submit"
+                                            name="preferencia_tema"
+                                            value="{{ value }}"
+                                            aria-pressed="{{ 'true' if current_user.preferencia_tema == value else 'false' }}"
+                                        >
+                                            <i
+                                                class="bi {{ icon }}"
+                                                aria-hidden="true"
+                                            ></i>
+                                            {{ label }}
+                                        </button>
+                                    {% endfor %}
+                                </div>
+                            </form>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
                         <li>
                             <form
                                 method="post"
@@ -511,6 +564,10 @@
     <script
         type="module"
         src="{{ url_for('static', filename='js/common/confirm-modal.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/theme-switch.js') }}"
     ></script>
 
     {% block scripts %}{% endblock %}

@@ -7,7 +7,7 @@
 {% block content %}
     {{ page_header(
         "Mi cuenta",
-        "Consulta tus datos y mantén actualizada tu información de contacto.",
+        "Consulta tus datos, mantén al día tu información de contacto y elige el tema.",
     ) }}
 
     <section
@@ -77,6 +77,79 @@
             >
                 Guardar cambios
             </button>
+        </div>
+    </form>
+
+    {# El tema de la interfaz: funciona sin JavaScript (guarda y vuelve aquí); con él, cambia al
+       instante (common/theme-switch.js). #}
+    <form
+        class="card form-card mb-4"
+        method="post"
+        action="{{ url_for('account.theme') }}"
+        aria-labelledby="theme-title"
+        data-theme-form
+    >
+        <div class="card-body">
+            {{ theme_form.csrf_token }}
+
+            <h2
+                class="h6 mb-1"
+                id="theme-title"
+            >
+                Apariencia
+            </h2>
+
+            <p class="text-secondary small mb-3">
+                Se guarda en tu cuenta: la verás igual en cualquier equipo donde entres.
+            </p>
+
+            <fieldset class="mb-3">
+                <legend class="form-label">
+                    Tema
+                </legend>
+
+                {% for value, label, hint in theme_options %}
+                    <div class="form-check theme-choice">
+                        <input
+                            class="form-check-input"
+                            type="radio"
+                            name="preferencia_tema"
+                            id="tema-{{ value | lower }}"
+                            value="{{ value }}"
+                            aria-describedby="tema-{{ value | lower }}-ayuda"
+                            {% if theme_form.preferencia_tema.data == value %}checked{% endif %}
+                        >
+
+                        <label
+                            class="form-check-label"
+                            for="tema-{{ value | lower }}"
+                            data-theme-label="{{ value }}"
+                        >
+                            {{ label }}
+                        </label>
+
+                        <div
+                            class="form-text mt-0"
+                            id="tema-{{ value | lower }}-ayuda"
+                        >
+                            {{ hint }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </fieldset>
+
+            <button
+                class="btn btn-primary"
+                type="submit"
+            >
+                Guardar tema
+            </button>
+
+            <p
+                class="visually-hidden"
+                aria-live="polite"
+                data-theme-status
+            ></p>
         </div>
     </form>
 

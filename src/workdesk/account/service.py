@@ -1,4 +1,6 @@
-from ..models import User
+from flask_login import current_user
+
+from ..models import ThemePreference, User
 from ..users.service import update_profile
 
 
@@ -31,3 +33,42 @@ def update_own_contact(
         cargo=cargo,
         departamento_area=departamento_area,
     )
+
+
+# El valor que lee el navegador (`data-wd-theme-choice` y `localStorage`).
+THEME_CHOICES = {
+    ThemePreference.SISTEMA.value: "system",
+    ThemePreference.CLARO.value: "light",
+    ThemePreference.OSCURO.value: "dark",
+}
+
+
+def set_theme_preference(user: User, preference: str) -> bool:
+    """Guarda el tema que eligió la persona. Devuelve False si ya era ese.
+
+    Es una preferencia propia, como el idioma de un programa: no pasa por la auditoría ni
+    cambia la fecha de modificación del usuario, que registran lo que administra el
+    Administrador. Un valor fuera de las tres opciones es un `ValueError`.
+
+    No hace commit.
+    """
+    preference = ThemePreference(preference)
+
+    if user.preferencia_tema == preference:
+        return False
+
+    user.preferencia_tema = preference.value
+
+    return True
+
+
+def theme_context() -> dict:
+    """La elección de quien tiene sesión, para el `<html>` del layout base (`theme_choice`).
+
+    Sin sesión no hay nada: el navegador usa la que guardó (`static/js/common/theme-state.js`).
+    Las páginas de error se dibujan sin procesadores de contexto y hacen lo mismo.
+    """
+    if not current_user.is_authenticated:
+        return {}
+
+    return {"theme_choice": THEME_CHOICES[current_user.preferencia_tema]}
