@@ -7,27 +7,43 @@
 
 <p align="center">
   <strong>Mesa de ayuda de TI que corre en tu propia red: cada pedido de soporte con responsable, plazo e historial, sin nube ni pago por usuario.</strong><br>
-  Versión 1.1.0 · Hecho con Python, Flask y PostgreSQL · 5721 pruebas automáticas · Licencia MIT
+  Versión 1.1.0 · Python, Flask y PostgreSQL · 5721 pruebas automáticas · Licencia MIT
+</p>
+
+<p align="center">
+  <a href="#qué-es-workdesk">Qué es</a> ·
+  <a href="#cómo-se-usa">Cómo se usa</a> ·
+  <a href="#galería">Galería</a> ·
+  <a href="#para-equipos-técnicos-cómo-está-hecho">Cómo está hecho</a> ·
+  <a href="#pruébalo-en-tu-equipo">Pruébalo</a>
 </p>
 
 <p align="center">
   <img src="src/workdesk/static/img/brand/workdesk-social-preview-v2.png" alt="WorkDesk en un portátil, con el dashboard del equipo de soporte" width="100%">
 </p>
 
-Cuando algo falla en una organización (la impresora no imprime, la VPN no conecta, el correo no llega), el pedido de ayuda llega por donde puede: un mensaje, una llamada, alguien que pasa por el escritorio. Sin un sistema, nadie sabe quién lo está atendiendo, cuánto lleva esperando ni cómo se resolvió la última vez, y el equipo de soporte gasta su tiempo preguntándolo.
+| **5721** | **31** | **296 ms** | **135 · 102** | **7** | **0** |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| pruebas automáticas contra PostgreSQL real | migraciones, cada una subida y bajada | percentil 95 con 20 088 tickets | requisitos funcionales y no funcionales, cada uno trazado a su código y su prueba | redes de seguridad que cubren solas lo nuevo | recursos cargados de Internet |
 
-**WorkDesk** convierte cada pedido de ayuda en un **ticket** con número, prioridad, responsable, conversación, plazo e historial que no se puede borrar. Está pensado para equipos de soporte de pequeñas y medianas organizaciones que quieren ordenar ese trabajo sin pagar por usuario ni mandar sus datos a la nube: se ejecuta en un equipo o servidor propio y funciona completo en la red local.
+---
 
-Es un proyecto personal construido de punta a punta (requisitos, diseño, código, pruebas y documentación) en once versiones, cada una hecha en entregas pequeñas con su rama, sus pruebas y su Pull Request.
+## Qué es WorkDesk
+
+Cuando algo falla en una organización (la impresora no imprime, la VPN no conecta, el correo no llega), el pedido de ayuda llega por donde puede: un mensaje, una llamada, alguien que pasa por el escritorio. Sin un sistema, nadie sabe quién lo atiende, cuánto lleva esperando ni cómo se resolvió la última vez, y el equipo de soporte gasta su tiempo preguntándolo.
+
+**WorkDesk** convierte cada pedido en un **ticket** con número, prioridad, responsable, conversación, plazo e historial que no se puede borrar. Está pensado para equipos de soporte de pequeñas y medianas organizaciones que quieren ordenar ese trabajo sin pagar por usuario ni enviar sus datos a la nube: se ejecuta en un equipo o servidor propio y funciona completo en la red local.
+
+Está construido de punta a punta (requisitos, diseño, código, pruebas y documentación) en once versiones y cerca de cien Pull Requests, cada entrega con su rama y sus pruebas.
 
 ### Lo que lo hace distinto
 
-- **El plazo (SLA) se mide en horario laboral.** Noches, fines de semana y feriados no cuentan, y el reloj se pausa mientras se espera al usuario. Lo calcula un motor propio, comparado con su versión SQL en más de 150 momentos distintos.
-- **Cada persona ve solo lo que le corresponde, y lo decide la base de datos.** Un solicitante nunca recibe una nota interna del equipo, ni en la pantalla, ni en un aviso, ni en una exportación.
+- **El plazo (SLA) se mide en horario laboral.** Noches, fines de semana y feriados no cuentan, y el reloj se pausa mientras se espera a la persona. Lo calcula un motor propio, comparado con su versión SQL en más de 150 momentos distintos.
+- **Cada persona ve solo lo que le corresponde, y lo decide la base de datos.** Un solicitante nunca recibe una nota interna del equipo: ni en pantalla, ni en un aviso, ni en una exportación.
 - **Dos personas sobre el mismo ticket no se pisan.** La segunda recibe un aviso en lugar de sobrescribir el trabajo de la primera.
 - **Todo deja rastro.** Cada cambio de un ticket, cada acción administrativa y cada intento de entrar quedan registrados y se pueden consultar.
-- **Se puede recuperar.** Respaldos firmados de la base y los adjuntos que se comprueban antes de restaurar, y una restauración que se hace entera o no se hace.
-- **Claro u oscuro, a elección de cada persona.** El tema oscuro cubre todas las pantallas con contraste AA comprobado en el navegador, y la elección se guarda en la cuenta: «Según el sistema» sigue al equipo.
+- **Se puede recuperar.** Respaldos firmados de la base y de los adjuntos, que se comprueban antes de restaurar; la restauración se hace entera o no se hace.
+- **Claro u oscuro, a elección de cada persona.** El tema oscuro cubre todas las pantallas con contraste AA comprobado en el navegador, y la elección se guarda en la cuenta («Según el sistema» sigue al equipo).
 
 **[Pruébalo en tu equipo →](#pruébalo-en-tu-equipo)**
 
@@ -70,6 +86,8 @@ Si el plazo hubiera estado por vencer, Diego habría recibido un aviso y el dash
 
 ## Galería
 
+### El trabajo del equipo de soporte
+
 <table>
   <tr>
     <td width="50%"><img src="docs/assets/screenshots/03-dashboard-personal.jpg" alt="Dashboard del personal de soporte"></td>
@@ -95,9 +113,14 @@ Si el plazo hubiera estado por vencer, Diego habría recibido un aviso y el dash
     <td align="center">Carga de trabajo por técnico y por grupo</td>
     <td align="center">Reportes con exportación a CSV y Excel</td>
   </tr>
+</table>
+
+### Quien pide ayuda y quien administra
+
+<table>
   <tr>
-    <td><img src="docs/assets/screenshots/12-crear-ticket-con-sugerencias.jpg" alt="Crear un ticket con sugerencias de la base de conocimiento"></td>
-    <td><img src="docs/assets/screenshots/13-dashboard-solicitante.jpg" alt="Dashboard del solicitante"></td>
+    <td width="50%"><img src="docs/assets/screenshots/12-crear-ticket-con-sugerencias.jpg" alt="Crear un ticket con sugerencias de la base de conocimiento"></td>
+    <td width="50%"><img src="docs/assets/screenshots/13-dashboard-solicitante.jpg" alt="Dashboard del solicitante"></td>
   </tr>
   <tr>
     <td align="center">Sugerencias de la base de conocimiento al crear un ticket</td>
@@ -112,6 +135,8 @@ Si el plazo hubiera estado por vencer, Diego habría recibido un aviso y el dash
     <td align="center">Auditoría: quién hizo qué, cuándo y desde dónde</td>
   </tr>
 </table>
+
+### En el celular y en el tema oscuro
 
 <p align="center">
   <img src="docs/assets/screenshots/17-movil.jpg" alt="WorkDesk en un teléfono" width="100%">
@@ -135,6 +160,19 @@ Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [in
 
 ## Para equipos técnicos: cómo está hecho
 
+### Lo que demuestra este proyecto
+
+| Área | Cómo se ve en WorkDesk | Dónde verlo |
+| --- | --- | --- |
+| **Modelado de datos y SQL** | 33 tablas con restricciones `CHECK`, índices únicos parciales, relaciones temporales, historial de solo añadir, `FILTER`, `GROUPING SETS` y búsqueda de texto en español. | [`docs/09`](docs/09_modelo_de_datos.md) |
+| **Concurrencia y consistencia** | Control optimista por versión, bloqueo de filas en orden para evitar bloqueos mutuos, un único camino que escribe el estado y pruebas con dos hilos. | [`docs/10`](docs/10_arquitectura.md) |
+| **Seguridad** | Argon2id, inicio de sesión sin filtrar qué cuentas existen, CSRF, política de contenido sin nada en línea, adjuntos validados por su firma y autorización comprobada en cada ruta. | [`SECURITY.md`](SECURITY.md) |
+| **Diseño de software** | Monolito modular con `create_app()`, un paquete por área, reglas de visibilidad que son a la vez condición SQL y política Python, comparadas por una prueba. | [`docs/19`](docs/19_referencia_tecnica.md) |
+| **Pruebas** | 5721 pruebas contra PostgreSQL real, mutaciones, siete redes de seguridad y un navegador de verdad que recorre cada pantalla con cada rol. | [`docs/17`](docs/17_calidad_y_pruebas.md) |
+| **Interfaz y accesibilidad** | Design System con tokens, tema claro y oscuro con contraste AA, auditoría propia de contraste, foco y tamaño de controles, responsive. | [`docs/11`](docs/11_diseno_de_pantallas.md) |
+| **Operación** | Respaldos firmados con restauración atómica, planificador de avisos y cierre automático, configuración desde la web y logs con petición y cuenta. | [`docs/16`](docs/16_instalacion_y_operacion.md) |
+| **Método y documentación** | Requisitos antes que código, cada requisito con su estado y su prueba, y el relato de cada entrega con sus errores. | [`docs/15`](docs/15_trazabilidad_del_mvp.md) y [`docs/14`](docs/14_historial_de_implementacion.md) |
+
 ### Las piezas y por qué
 
 | Pieza | Por qué esa |
@@ -142,7 +180,7 @@ Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [in
 | **Python 3.14 y Flask 3.1** | Un framework pequeño y explícito: cada decisión (sesiones, permisos, transacciones) queda escrita en el código del proyecto y no escondida en convenciones. |
 | **PostgreSQL** | Restricciones `CHECK`, índices únicos parciales, bloqueos de fila, consultas `FILTER` y `GROUPING SETS`, búsqueda de texto en español: buena parte de la integridad y de los reportes vive en la base. |
 | **SQLAlchemy y Alembic** | 31 migraciones versionadas; cada una se sube, se baja y se vuelve a subir en las pruebas. |
-| **Jinja2 renderizado en el servidor** | Sin SPA: cada pantalla funciona sin JavaScript, que solo se suma donde mejora la experiencia (el modal, el visor, la subida con progreso). |
+| **Jinja2 renderizado en el servidor** | Sin SPA: cada pantalla funciona sin JavaScript, que solo se suma donde mejora la experiencia (el modal, el visor, la subida con progreso, el selector de tema). |
 | **Argon2id, Flask-Login y CSRF** | Contraseñas con el algoritmo que recomienda OWASP, sesiones invalidables y protección en cada formulario. |
 | **Bootstrap 5, servido localmente** | Una base de componentes con la paleta propia de WorkDesk mapeada a sus variables; sin CDN, sin nada cargado de Internet. |
 | **pytest, Playwright y Ruff** | Pruebas en paralelo contra un PostgreSQL real, un navegador de verdad para lo visual y análisis estático con límite de complejidad. |
@@ -206,8 +244,29 @@ Solicitantes y técnicos son relaciones **temporales**: retirar a alguien cierra
 - **Respaldos con una sola foto de la base.** El volcado de PostgreSQL y la lista de adjuntos salen del mismo instante, así que el paquete trae justo los archivos que la base referencia. Se firma con una clave derivada de la de la instalación y la restauración corre en una sola transacción: si una sentencia falla, todo vuelve atrás.
 - **Sin JavaScript ni estilos en línea.** La política de contenido del navegador los prohíbe, así que un texto inyectado no podría ejecutarse aunque llegara a la página.
 - **Se configura desde la web.** Plazos, límites e interruptores tienen su valor inicial en el entorno, pero el Administrador los cambia en pantalla, con validación, auditoría y aviso si otra persona los cambió a la vez.
+- **Todo color sale de un token.** La paleta clara y la oscura son dos juegos de valores para los mismos nombres; una prueba exige que cada token tenga su valor en los dos temas y que ninguna pantalla pinte por su cuenta.
+
+### Lo que se dejó fuera a propósito
+
+Una parte del criterio de un sistema está en lo que decide no llevar:
+
+| No se usó | Por qué |
+| --- | --- |
+| **SPA (React, Vue, Angular)** | El servidor dibuja cada pantalla y el JavaScript solo mejora lo que ya funciona: menos código, menos superficie de ataque y todo usable sin él. |
+| **Redis, Celery o colas externas** | El planificador es el mismo código en otro proceso y PostgreSQL basta para su estado: una pieza menos que instalar, vigilar y respaldar. |
+| **Correo, SMS o nube** | WorkDesk es 100 % local: los avisos son internos y los datos nunca salen de la red de la organización. |
+| **Docker obligatorio o microservicios** | Un monolito modular se instala con Python y PostgreSQL y se entiende entero: la complejidad crece cuando hace falta, no antes. |
+| **Librerías de gráficos** | Los gráficos se dibujan en el servidor, sin librerías ni JavaScript: nada que actualizar ni que cargar de fuera. |
+| **WebSockets** | La campana consulta cada 30 segundos: suficiente para el uso real y sin conexiones abiertas que gestionar. |
+
+El criterio completo y lo que sigue está en [`docs/10_arquitectura.md`](docs/10_arquitectura.md) y [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
 
 ### Seguridad
+
+Contraseñas con **Argon2id**, sesiones atadas al navegador y a la conexión, **CSRF** en cada formulario, autorización comprobada en el servidor en cada ruta y adjuntos validados por la firma de sus bytes.
+
+<details>
+<summary><strong>Ver todas las medidas</strong></summary>
 
 - Contraseñas con **Argon2id**; bloqueo por intentos fallidos por cuenta y por equipo, sin carreras (la fila del usuario se bloquea antes de verificar).
 - El inicio de sesión gasta el mismo tiempo exista o no el usuario: el tiempo de respuesta no delata qué cuentas existen.
@@ -217,6 +276,8 @@ Solicitantes y técnicos son relaciones **temporales**: retirar a alguien cierra
 - Adjuntos con lista blanca de tipos **comprobada por la firma de los bytes**, guardados fuera de la carpeta pública y descargados siempre como archivo.
 - Exportaciones a Excel y CSV protegidas contra fórmulas inyectadas, y ningún secreto, contraseña, cookie ni token en los logs.
 - En producción no arranca con una clave corta ni con el modo de depuración.
+
+</details>
 
 Detalle y limitaciones conocidas en [`docs/10_arquitectura.md`](docs/10_arquitectura.md) y [`docs/16_instalacion_y_operacion.md`](docs/16_instalacion_y_operacion.md#autenticación-y-seguridad-actual).
 
@@ -240,9 +301,19 @@ En una prueba de carga con 25 personas a la vez y sin pausas entre clics, el ser
 
 Cómo se ejecutan y se aíslan las pruebas: [`docs/17_calidad_y_pruebas.md`](docs/17_calidad_y_pruebas.md).
 
-### Lo que me encontré construyéndolo
+### Cómo se construyó
 
-Errores reales que aparecieron al medir o al escribir las pruebas, y cómo se corrigieron (el relato completo está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md)):
+- **Primero se decide, después se programa.** Visión, requisitos, reglas de negocio, casos de uso, modelo de datos, arquitectura y diseño de pantallas se escribieron antes del código y siguen siendo la fuente de verdad: pruebas automáticas comparan la documentación con el código (variables, comandos, rutas, migraciones y enlaces).
+- **Entregas pequeñas y revisables.** Cada versión se partió en entregas con su rama, sus pruebas y su Pull Request, y la última de cada versión es una revisión total del código y de la documentación.
+- **Se mide antes de optimizar.** La suite pasó de unos 34 minutos a unos 4 (con unos 3000 tests) al medir que el 83 % del tiempo se iba en preparar y limpiar datos; el rendimiento de la aplicación se mide con 20 000 tickets, no se supone.
+- **Pruebas escalonadas.** En cada cambio, Ruff y las pruebas del área tocada; la suite completa, cuando se toca algo compartido (modelos, seguridad, rutas, plantillas base) y al cerrar cada versión.
+- **Cada error se convierte en una prueba.** Los hallazgos de abajo no quedaron en un arreglo: cada uno tiene su prueba, comprobada con una mutación.
+
+El relato de cada entrega, con sus decisiones y errores, está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md).
+
+### Errores reales y cómo se corrigieron
+
+Aparecieron al medir o al escribir las pruebas (el relato completo está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md)):
 
 - **El inicio de sesión delataba qué usuarios existían.** El mensaje de error era el mismo, pero una contraseña equivocada tardaba decenas de milisegundos más que un usuario inexistente, porque solo ella calculaba el hash. Ahora todos los caminos gastan el mismo tiempo.
 - **El bloqueo por intentos fallidos se podía saltar.** Con 20 intentos simultáneos el contador quedaba en 2 y la cuenta sin bloquear. Ahora la fila del usuario se bloquea antes de leer el contador.
@@ -251,6 +322,7 @@ Errores reales que aparecieron al medir o al escribir las pruebas, y cómo se co
 - **El proceso de respaldo heredaba la contraseña de la base.** Al lanzar `pg_dump`, el proceso hijo recibía en su entorno la dirección de conexión (con la contraseña dentro) y la clave de la aplicación. Ahora recibe un entorno limpio y la contraseña va en un archivo temporal privado.
 - **La rotación de logs fallaba en Windows** cuando la aplicación y el planificador escribían el mismo archivo: 16 rotaciones fallidas y un archivo perdido en la prueba. Ahora cada proceso escribe el suyo.
 - **La huella de la sesión confiaba en una cabecera que cualquiera puede inventar** (`X-Forwarded-For`). Ahora usa la dirección real de la conexión.
+- **Una auditoría de accesibilidad se saltaba lo que ya tenía el foco.** Por eso nunca midió la cruz que cierra el menú del celular, que tenía el anillo de foco casi invisible; la propia herramienta de medición se corrigió y apareció el fallo.
 
 ---
 
@@ -322,9 +394,12 @@ Entra con tu Administrador o con una persona de la demostración (con la contras
 | `valentina.pizarro` | Técnico | Una técnica con carga alta |
 | `lorena.torres` | Solicitante | La aplicación desde el lado de quien pide ayuda |
 
-Los avisos de plazo y el cierre automático los hace un proceso aparte: `python -m flask --app src.workdesk run-scheduler`, en otra terminal (ver [Ejecutar el planificador](docs/16_instalacion_y_operacion.md#ejecutar-el-planificador)). Para recorrer todo lo que hace WorkDesk, rol por rol, sigue el [recorrido de prueba](docs/18_guia_de_uso.md#recorrido-de-prueba).
+Los avisos de plazo y el cierre automático los hace un proceso aparte: `python -m flask --app src.workdesk run-scheduler`, en otra terminal (ver [Ejecutar el planificador](docs/16_instalacion_y_operacion.md#ejecutar-el-planificador)). Para recorrer todo lo que hace WorkDesk, rol por rol, sigue el [recorrido de prueba](docs/18_guia_de_uso.md#recorrido-de-prueba). El tema claro u oscuro se elige en el menú de tu nombre.
 
 ### Si algo falla
+
+<details>
+<summary><strong>Errores frecuentes y su solución</strong></summary>
 
 | Síntoma | Solución |
 | --- | --- |
@@ -336,9 +411,14 @@ Los avisos de plazo y el cierre automático los hace un proceso aparte: `python 
 | `SECRET_KEY tiene el valor de ejemplo` | Pegaste el texto de ejemplo: genera una clave con el comando del paso 3. |
 | `create-admin` no avanza después del correo | Estás en Git Bash: repite el comando en PowerShell o CMD. |
 
+</details>
+
 La lista completa está en [Solución de problemas](docs/16_instalacion_y_operacion.md#solución-de-problemas).
 
 ### Ejecutar las pruebas
+
+<details>
+<summary><strong>Cómo correr la suite en tu equipo</strong></summary>
 
 Crea también la base `workdesk_test` (las pruebas se niegan a usar cualquier otra), añade `TEST_DATABASE_URL` al `.env` e instala las dependencias de desarrollo:
 
@@ -347,6 +427,8 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -n 6
 ruff check src/workdesk tests scripts
 ```
+
+</details>
 
 Detalle en [`docs/17_calidad_y_pruebas.md`](docs/17_calidad_y_pruebas.md).
 
@@ -385,7 +467,7 @@ Después del tema oscuro (1.1), la hoja de ruta sigue con la gestión de activos
 
 ## Sobre el autor
 
-**Jonathan Castro** — diseñé, programé, probé y documenté WorkDesk como proyecto personal, de los requisitos a la versión publicada.
+**Jonathan Castro** — diseño, desarrollo, pruebas y documentación de WorkDesk, de los requisitos a la versión publicada.
 
 - GitHub: [github.com/joonathan-94](https://github.com/joonathan-94)
 - LinkedIn: [linkedin.com/in/jonathan-castro-iriarte](https://www.linkedin.com/in/jonathan-castro-iriarte/)
