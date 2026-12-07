@@ -311,7 +311,7 @@ DARK_THEME = {
     "--wd-border-control-hover": "#94a3b8",
     "--wd-border-hover": "#526079",
     "--wd-border-translucent": "rgb(255 255 255 / 15%)",
-    "--wd-control-bg": "#0f172a",
+    "--wd-control-bg": "#1e293b",
     "--wd-control-hover-bg": "#334155",
     "--wd-control-active-bg": "#475569",
     "--wd-control-focus-bg": "#1a2538",
@@ -333,7 +333,7 @@ DARK_THEME = {
     "--wd-warning-soft": "#451a03",
     "--wd-danger-soft": "#450a0a",
     "--wd-purple": "#a78bfa",
-    "--wd-purple-soft": "#2e1065",
+    "--wd-purple-soft": "#352452",
     "--wd-tone-gray-bg": "#334155",
     "--wd-tone-gray-text": "#cbd5e1",
     "--wd-tone-gray-strong": "#94a3b8",
@@ -433,6 +433,19 @@ def test_the_dark_theme_gives_every_colour_a_value_and_nothing_else():
     """Cada token de color del tema claro tiene su valor oscuro (aunque coincida: así uno nuevo
     no se puede olvidar), y el bloque oscuro no redefine tamaños, radios ni tiempos."""
     assert list(DARK_THEME) == list(LIGHT_THEME)
+
+
+@pytest.mark.parametrize("selector", [LIGHT_BLOCK, DARK_BLOCK])
+def test_a_secondary_button_is_never_painted_like_a_field(selector):
+    """Los campos de la aplicación toman el fondo (Bootstrap los pinta con `--bs-body-bg`, que
+    es `--wd-background`) y los botones secundarios, `--wd-control-bg`: el color de la
+    superficie, como el blanco del tema claro. En el oscuro llegó a valer lo mismo que el fondo
+    y un botón se confundía con un campo (`v1.1.0`, entrega 5)."""
+    tokens = _defined_tokens(selector)
+
+    assert "--bs-body-bg: var(--wd-background);" in _read(STATIC / "css" / "theme.css")
+    assert tokens["--wd-control-bg"] == tokens["--wd-surface"]
+    assert tokens["--wd-control-bg"] != tokens["--wd-background"]
 
 
 def test_templates_have_no_inline_javascript():

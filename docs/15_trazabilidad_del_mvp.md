@@ -352,7 +352,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RNF-054 | Retroalimentación de acciones | Hecho | avisos emergentes y «Guardando…» sin doble envío | `test_browser` |
 | RNF-055 | Confirmaciones para acciones críticas | Hecho | pantallas de confirmación, en un modal con JavaScript | `test_confirm_modals`, `test_browser` |
 | RNF-056 | Indicadores de carga | Hecho | progreso real de las subidas y botón «Guardando…» | `test_browser` |
-| RNF-057 | Accesibilidad inicial | Hecho | auditoría de accesibilidad propia en cada pantalla con cada rol | `test_browser`, `test_contrast`, `test_form_accessibility` |
+| RNF-057 | Accesibilidad inicial | Hecho | auditoría de accesibilidad propia en cada pantalla con cada rol (desde `v1.1.0`, en los dos temas) | `test_browser`, `test_contrast`, `test_form_accessibility` |
 | RNF-058 | Contraste | Hecho | contraste AA de cada texto, borde y foco | `test_contrast`, `test_browser` |
 | RNF-059 | Navegación por teclado | Hecho | navegación por teclado y «Saltar al contenido» | `test_browser` |
 | RNF-060 | Formularios accesibles | Hecho | etiqueta, ayuda y error asociados a cada campo (`aria-describedby`) | `test_form_accessibility` |

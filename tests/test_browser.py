@@ -14,6 +14,9 @@ ejecutarse.
   (User-Agent y pantalla táctil), cada opción del menú se abre sin perder la sesión.
 - **Cada color sale de un token** (el ensayo del tema oscuro): con otros valores en los
   tokens, nada visible queda pintado como antes.
+- **Cada pantalla pasa la auditoría en los dos temas** (`v1.1.0`): contraste AA, foco visible,
+  tamaño de los controles y campos con nombre, con los colores del claro y del oscuro; también
+  lo que aparece al abrir algo (los menús, un modal, el aviso de éxito, el visor de imágenes).
 - **Cada script propio hace lo que promete** (una prueba por script).
 - **Los estáticos se guardan:** al pasar a otra pantalla, el servidor no recibe ninguna
   petición de un estático (`static_assets.py`).
@@ -114,10 +117,15 @@ class Visit:
     errors: list[str] = field(default_factory=list)
 
 
-def open_page(browser, live_server):
-    """Una pestaña nueva (sin cookies ni caché de otro test) que anota los problemas."""
+def open_page(browser, live_server, theme=None):
+    """Una pestaña nueva (sin cookies ni caché de otro test) que anota los problemas. Con
+    `theme` (`"dark"`), el navegador tiene guardada esa elección de tema."""
     context = browser.new_context(base_url=live_server.url)
     context.add_init_script(_RECORD_VIOLATIONS)
+
+    if theme:
+        context.add_init_script(f"window.localStorage.setItem('workdesk.theme', '{theme}');")
+
     page = context.new_page()
     visit = Visit()
 
@@ -184,10 +192,13 @@ def _ticket_numbers(app) -> dict[str, str]:
 # --- Cada pantalla, con cada rol -----------------------------------------------------------
 
 
+@pytest.mark.parametrize("theme", ["light", "dark"])
 @pytest.mark.parametrize("role", ["SOLICITANTE", "TECNICO", "SUPERVISOR", "ADMINISTRADOR"])
-def test_every_screen_works_in_a_real_browser(seeded, app, live_server, browser, make_user, role):
-    page, problems = open_page(browser, live_server)
+def test_every_screen_works_in_a_real_browser(seeded, app, live_server, browser, make_user, role, theme):
+    page, problems = open_page(browser, live_server, theme)
     sign_in_as(page, role, make_user)
+
+    assert page.evaluate(THEME_ATTRIBUTES) == [theme, theme]
     tickets = _ticket_numbers(app)
     paths = list(ALLOWED[role])
 
@@ -218,9 +229,10 @@ def test_every_screen_works_in_a_real_browser(seeded, app, live_server, browser,
         assert response.status < 400, f"{path}: {response.status}"
         assert violations == [], f"{path}: la política de contenido bloqueó {violations}"
 
-        found = inspect(page)
+        found = inspect(page, theme)
 
-        if overflow := horizontal_overflow(page):
+        # El ancho no depende del tema: se mide una vez, en el claro.
+        if theme == "light" and (overflow := horizontal_overflow(page)):
             found["se desplaza de lado"] = overflow
 
         if found:
@@ -356,50 +368,59 @@ def bootstrap_dark_changes(page) -> list[str]:
 _AUDIT = (Path(__file__).with_name("accessibility_audit.js")).read_text(encoding="utf-8")
 
 
-def inspect(page) -> dict[str, list[str]]:
-    """Lo que no cumple en la página abierta: el ensayo del tema oscuro y la auditoría de
-    accesibilidad, solo con lo que encontró algo."""
-    found = {
-        "tema oscuro": repaint(page),
-        "modo oscuro de Bootstrap": bootstrap_dark_changes(page),
-        **page.evaluate(_AUDIT),
-    }
+def inspect(page, theme="light") -> dict[str, list[str]]:
+    """Lo que no cumple en la página abierta, solo con lo que encontró algo: la auditoría de
+    accesibilidad con los colores del tema que tiene y, en el claro, también el ensayo del
+    tema oscuro y el modo oscuro de Bootstrap (los dos miran de dónde sale cada color, que es
+    lo mismo en los dos temas)."""
+    found = page.evaluate(_AUDIT)
+
+    if theme == "light":
+        found = {
+            "tema oscuro": repaint(page),
+            "modo oscuro de Bootstrap": bootstrap_dark_changes(page),
+            **found,
+        }
 
     return {kind: items for kind, items in found.items() if items}
 
 
+@pytest.mark.parametrize("theme", ["light", "dark"])
 @pytest.mark.parametrize("width", [1280, 390])
-def test_the_screens_outside_the_tour_also_pass_the_checks(seeded, app, live_server, browser, width):
+def test_the_screens_outside_the_tour_also_pass_the_checks(seeded, app, live_server, browser, width, theme):
     """Lo que el recorrido de cada rol no visita: el inicio de sesión, la página de error, el
     contador de filtros del listado (solo aparece con un filtro aplicado), la solución que un
     solicitante confirma (el único botón verde), la barra lateral del móvil y todo, a 390 px."""
-    error_page = browser.new_page(base_url=live_server.url, viewport={"width": width, "height": 900})
+    error_page, _ = open_page(browser, live_server, theme)
+    error_page.set_viewport_size({"width": width, "height": 900})
     error_page.goto("/no-existe")
-    results = {"/no-existe": inspect(error_page)}
-    error_page.close()
+    results = {"/no-existe": inspect(error_page, theme)}
+    error_page.context.close()
 
-    page, problems = open_page(browser, live_server)
+    page, problems = open_page(browser, live_server, theme)
     page.set_viewport_size({"width": width, "height": 900})
     visit(page, "/login")
-    results["/login"] = inspect(page)
+    results["/login"] = inspect(page, theme)
     sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
     visit(page, "/tickets?vista=todos&prioridad=1")
     page.get_by_text("Más filtros").click()
     page.evaluate("document.getAnimations().forEach((animation) => animation.finish())")
-    results["/tickets?prioridad=1"] = inspect(page)
+    results["/tickets?prioridad=1"] = inspect(page, theme)
 
     if width < 992:
         page.click("[data-bs-toggle='offcanvas'][data-bs-target='#app-sidebar']")
-        expect(page.locator("#app-sidebar")).to_be_visible()
-        results["barra lateral"] = inspect(page)
+        # Abierta del todo: mientras se desliza, Bootstrap todavía mueve el foco a la barra.
+        expect(page.locator("#app-sidebar")).to_have_class(re.compile(r"\bshow\b"))
+        expect(page.locator("#app-sidebar")).not_to_have_class(re.compile(r"\bshowing\b"))
+        results["barra lateral"] = inspect(page, theme)
 
-    requester, problems_of_requester = open_page(browser, live_server)
+    requester, problems_of_requester = open_page(browser, live_server, theme)
     requester.set_viewport_size({"width": width, "height": 900})
     sign_in(requester, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
     # Cada solicitante de la demostración tiene una solución por revisar: su dashboard la enlaza.
     requester.get_by_role("link", name="Revisar resolución").click()
     expect(requester.locator(".btn-success")).to_be_visible()
-    results["solución por confirmar"] = inspect(requester)
+    results["solución por confirmar"] = inspect(requester, theme)
 
     assert results == {path: {} for path in results}
     assert problems.errors == problems_of_requester.errors == []
@@ -1529,6 +1550,85 @@ def test_the_components_that_open_take_no_color_from_bootstrap_dark(seeded, app,
     results["formulario con errores"] = bootstrap_dark_changes(page)
 
     assert results == {name: [] for name in results}
+    assert problems.errors == []
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_what_appears_after_opening_a_screen_passes_the_checks_in_both_themes(
+    seeded, app, live_server, browser, theme
+):
+    """El recorrido mira cada pantalla tal como se abre; esto, lo que aparece después: «Más
+    acciones», una confirmación en un modal, el editor teñido de nota interna, el aviso de
+    éxito con la nota ya publicada, el visor de imágenes, las sugerencias de la base de
+    conocimiento y un archivo rechazado. Con los colores de cada tema."""
+    from src.workdesk.knowledge.service import create_article, publish_article
+    from src.workdesk.models import ArticleVisibility, Categoria
+
+    number = _ticket_with_images(app)
+
+    with app.app_context():
+        technician = db.session.scalar(db.select(User).where(User.username == ROLE_USERS["TECNICO"]))
+        article = create_article(
+            actor=technician,
+            title="La impresora no imprime",
+            content="Revisa el papel y la cola de impresión.",
+            category_id=db.session.scalar(db.select(Categoria.id).limit(1)),
+            visibility=ArticleVisibility.PUBLICO,
+        )
+        supervisor = db.session.scalar(db.select(User).where(User.username == ROLE_USERS["SUPERVISOR"]))
+        publish_article(article, actor=supervisor, expected_version=article.version)
+        db.session.commit()
+
+    page, problems = open_page(browser, live_server, theme)
+    page.set_viewport_size({"width": 1280, "height": 900})
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    results = {}
+
+    def check(name):
+        page.evaluate("document.getAnimations().forEach((animation) => animation.finish())")
+        results[name] = inspect(page, theme)
+
+    visit(page, f"/tickets/{number}")
+    page.locator("details.action-menu > summary").click()
+    expect(page.locator(".action-menu__item").first).to_be_visible()
+    check("más acciones")
+
+    page.locator("details.action-menu a[data-confirm-modal]").first.click()
+    expect(page.locator("dialog.confirm-modal")).to_be_visible()
+    check("modal de confirmación")
+    page.keyboard.press("Escape")
+    expect(page.locator("dialog.confirm-modal")).to_be_hidden()
+
+    page.locator("label[for=tipo-interno]").click()
+    expect(page.locator("form.composer .composer__internal-note")).to_be_visible()
+    check("nota interna")
+
+    page.locator("form.composer textarea").fill("Revisé el teclado: falta el repuesto.")
+
+    with page.expect_navigation():
+        page.locator("form.composer button[type=submit]").click()
+
+    expect(page.locator(".wd-toast")).to_be_visible()
+    expect(page.locator(".comment--internal").first).to_be_visible()
+    check("aviso y nota publicada")
+
+    page.locator("#tab-archivos").click()
+    page.locator("#archivos a[data-viewer]").first.click()
+    expect(page.locator("dialog.viewer")).to_be_visible()
+    page.wait_for_function("document.querySelector('.viewer__image').naturalWidth > 0")
+    check("visor de imágenes")
+    page.keyboard.press("Escape")
+
+    visit(page, "/tickets/new")
+    page.locator("#titulo").press_sequentially("Mi impresora no funciona", delay=20)
+    expect(page.locator("[data-kb-suggest]")).to_be_visible(timeout=5000)
+    page.locator("[data-file-drop] .file-drop__input").set_input_files(
+        {"name": "programa.exe", "mimeType": "application/octet-stream", "buffer": b"MZ"}
+    )
+    expect(page.locator("[data-file-drop] [data-file-error]")).to_be_visible()
+    check("sugerencias y archivo rechazado")
+
+    assert results == {name: {} for name in results}
     assert problems.errors == []
 
 

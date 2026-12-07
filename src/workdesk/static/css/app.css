@@ -248,9 +248,12 @@
     --wd-border-hover: #526079;
     --wd-border-translucent: rgb(255 255 255 / 15%);
 
-    /* Controles: los campos, algo más hundidos que la tarjeta que los lleva. */
+    /* Controles: los botones secundarios, la paginación y los campos del Login, del color de
+       la superficie, como el blanco del tema claro (con el fondo de la aplicación, un botón se
+       confundía con un campo). Los campos de la aplicación toman el fondo (`--bs-body-bg`) y
+       quedan algo hundidos en la tarjeta, en los dos temas. */
 
-    --wd-control-bg: #0f172a;
+    --wd-control-bg: #1e293b;
     --wd-control-hover-bg: #334155;
     --wd-control-active-bg: #475569;
     --wd-control-focus-bg: #1a2538;
@@ -275,7 +278,9 @@
     --wd-warning-soft: #451a03;
     --wd-danger-soft: #450a0a;
     --wd-purple: #a78bfa;
-    --wd-purple-soft: #2e1065;
+    /* Un morado apagado: tiñe áreas grandes (el editor y cada nota interna), y el violeta
+       casi negro de antes pesaba mucho más que su tinte apenas visible del tema claro. */
+    --wd-purple-soft: #352452;
 
     /* Tonos: la insignia es un fondo oscuro del matiz con su texto claro; la barra, el matiz
        vivo; el aviso, un fondo casi negro del matiz con su borde. */

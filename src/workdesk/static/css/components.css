@@ -515,7 +515,12 @@
 .confirm-modal__header .btn-close {
     flex: none;
 
+    /* Medida en `rem` y no en `em`: con la letra del encabezado quedaba en 23 x 23 px, por
+       debajo de los 24 de WCAG 2.5.8. Ahora, 26. */
+    width: 1rem;
+    height: 1rem;
     margin-top: 2px;
+    padding: 0.3125rem;
 }
 
 .confirm-modal__body {
