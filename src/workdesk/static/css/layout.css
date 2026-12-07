@@ -908,6 +908,11 @@ a.hub-card:focus-visible {
 
 /* Nota interna: fondo y acento morados, nunca se muestra al Solicitante. */
 .comment--internal {
+    /* Sobre el morado suave, el gris secundario de las tarjetas no llega a AA en el tema
+       claro (4,34:1); el de sobre el fondo de la aplicación, sí. */
+    --wd-text-muted: var(--wd-text-secondary-on-background);
+    --bs-secondary-color: var(--wd-text-secondary-on-background);
+
     border-color: var(--wd-purple);
     border-left-width: 3px;
 

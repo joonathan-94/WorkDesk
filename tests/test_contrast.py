@@ -60,6 +60,8 @@ PAIRS = [
     ("--wd-primary", "--wd-row-hover-bg", TEXT, "un enlace en una fila bajo el ratón"),
     ("--wd-text-primary", "--wd-primary-soft", TEXT, "una notificación sin leer"),
     ("--wd-text-primary", "--wd-purple-soft", TEXT, "una nota interna"),
+    ("--wd-text-secondary-on-background", "--wd-purple-soft", TEXT, "texto secundario en una nota interna"),
+    ("--wd-tone-purple-text", "--wd-purple-soft", TEXT, "el aviso del editor en una nota interna"),
     ("--wd-purple", "--wd-surface", NON_TEXT, "el acento de una nota interna"),
     ("--wd-primary", "--wd-icon-bg", NON_TEXT, "el icono de una tarjeta del hub"),
 ]

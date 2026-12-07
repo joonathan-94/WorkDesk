@@ -401,6 +401,9 @@
     border-radius: var(--wd-radius-sm);
 
     background: var(--wd-sidebar-hover-bg);
+    /* Un botón no hereda el color: sin esto tomaba el del navegador (negro en el tema claro,
+       blanco en el oscuro), que no sale de ningún token. */
+    color: inherit;
 
     overflow: hidden;
 

@@ -341,6 +341,10 @@
    solicitante no lo verá. Funciona sin JavaScript (el radio marcado lo decide). */
 .composer:has(#tipo-interno:checked),
 .composer.is-internal:not(:has(#tipo-publico:checked)) {
+    /* El texto secundario (el contador), el de sobre el fondo: como en una nota interna. */
+    --wd-text-muted: var(--wd-text-secondary-on-background);
+    --bs-secondary-color: var(--wd-text-secondary-on-background);
+
     border-color: var(--wd-purple);
 
     background: var(--wd-purple-soft);

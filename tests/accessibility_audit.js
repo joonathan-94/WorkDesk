@@ -9,6 +9,9 @@
 //   contenido» y el espaciado);
 // - unlabeled: un campo de formulario sin nombre (ni etiqueta ni aria-label).
 () => {
+    // Los colores de llegada, no los de una transición a medias (al cambiar de tema, cada
+    // botón hace la suya).
+    document.getAnimations().forEach((a) => a.finish());
     const parse = (value) => {
         const match = value && value.match(/rgba?\(([^)]+)\)/);
         if (!match) return null;
@@ -43,6 +46,16 @@
             const color = parse(style.backgroundColor);
             if (color && color[3] > 0) layers.push(color);
             if (color && color[3] === 1) break;
+            // Un <dialog> modal está en la capa superior: debajo no tiene a sus antepasados,
+            // sino su velo (`::backdrop`) sobre la página. Sin esto, el visor de imágenes, que
+            // es transparente, se medía contra el fondo claro de la página.
+            if (node.matches('dialog:modal')) {
+                const veil = getComputedStyle(node, '::backdrop');
+                const tint = parse(veil.backgroundColor);
+                if (tint) layers.push([...tint.slice(0, 3), tint[3] * Number(veil.opacity)]);
+                layers.push(parse(getComputedStyle(document.body).backgroundColor));
+                break;
+            }
         }
         return layers.reverse().reduce((bottom, top) => over(top, bottom), [255, 255, 255, 1]);
     };
@@ -79,7 +92,14 @@
     const focusables = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
         .filter((el) => !hidden(el) && !inactive(el));
     for (const el of focusables) {
-        if (document.activeElement === el) continue;  // ya tenía el foco (autofocus)
+        // Si ya tenía el foco, primero se le quita, para comparar: lo tiene un campo con
+        // `autofocus`, y lo recupera la cruz de la barra lateral del celular cada vez que se
+        // enfoca algo de fuera (la trampa de foco de Bootstrap). Antes se saltaba, y así esa
+        // cruz nunca se medía. Al quitarlo empieza una transición: se termina antes de medir.
+        if (document.activeElement === el) {
+            el.blur();
+            document.getAnimations().forEach((a) => a.finish());
+        }
         const before = watched.map((p) => getComputedStyle(el).getPropertyValue(p));
         el.focus({ focusVisible: true });
         document.getAnimations().forEach((a) => a.finish());

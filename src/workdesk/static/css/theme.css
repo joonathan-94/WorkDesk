@@ -668,6 +668,12 @@ a {
     background: var(--wd-sidebar-text-strong);
 }
 
+/* La blanca cierra la barra lateral del celular, oscura en los dos temas: su anillo de foco
+   es el de la barra (el azul de la página daba 2,65:1 sobre ella en el tema claro). */
+.btn-close-white:focus-visible {
+    outline-color: var(--wd-sidebar-focus);
+}
+
 /* --- Lo que se despliega ------------------------------------------- */
 
 /* Un <details> («Más filtros», el detalle de una fila de la auditoría) se abre y se cierra
