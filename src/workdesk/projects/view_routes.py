@@ -3,8 +3,9 @@
 from flask import render_template, request, url_for
 from flask_login import current_user
 
-from ..models import FieldType
+from ..models import FieldType, ViewKind
 from ..models.tarea import MAX_TASK_TITLE_LENGTH
+from ..query_params import int_arg
 from ..security import current_actor
 from ..tasks.custom import field_people
 from ..tasks.queries import people_in_fields
@@ -32,23 +33,25 @@ from .access import staff_only, visible_project
 from .base import full_name
 from .fields import active_fields
 from .labels import active_labels
+from .queries import latest_event_id
 from .routes import page_context
+from .saved_views import CURRENT, load_menu, saved_view_url, view_params
 from .states import active_states
 
 
 @bp.get("/<int:public_id>/list")
 @staff_only
 def list_page(public_id: int):
-    return _view(public_id, "projects/list.html", rows=list_rows)
+    return _view(public_id, ViewKind.LISTA, "projects/list.html", rows=list_rows)
 
 
 @bp.get("/<int:public_id>/board")
 @staff_only
 def board_page(public_id: int):
-    return _view(public_id, "projects/board.html", lanes=board_lanes)
+    return _view(public_id, ViewKind.TABLERO, "projects/board.html", lanes=board_lanes)
 
 
-def _view(public_id: int, template: str, **loaders):
+def _view(public_id: int, kind: ViewKind, template: str, **loaders):
     project = visible_project(public_id)
     context = page_context(project)
     filters = read_filters(project)
@@ -56,7 +59,7 @@ def _view(public_id: int, template: str, **loaders):
     return render_template(
         template,
         **context,
-        **_view_context(project, filters),
+        **_view_context(project, filters, kind),
         **{
             name: load(
                 project,
@@ -77,9 +80,14 @@ def table_page(public_id: int):
     project = visible_project(public_id)
     context = page_context(project)
     filters = read_filters(project, custom_filters(project))
-    options = read_options(project)
+    options = read_options(project, filters)
     fields = active_fields(project)
-    params = _table_params(fields)
+    view = _view_context(project, filters, ViewKind.TABLA)
+    params = view["params"]
+
+    if view["saved_views"].current is not None:
+        # Filtrar u ordenar no cierra la vista guardada: se puede guardar encima.
+        params = {**params, CURRENT: [str(view["saved_views"].current.id)]}
 
     def link(**changes) -> str:
         """Esta misma vista con otros parámetros; None quita uno."""
@@ -88,7 +96,7 @@ def table_page(public_id: int):
     return render_template(
         "projects/table.html",
         **context,
-        **_view_context(project, filters),
+        **{**view, "params": params},
         table=load_table(
             project,
             filters,
@@ -106,25 +114,10 @@ def table_page(public_id: int):
             key: link(orden=f"-{key}" if options.order == key and not options.descending else key)
             for key in ["tarea", *(c.key for c in options.columns if c.sortable)]
         },
-        params=params,
         fields=fields,
         field_filters=_field_filters(fields),
         until=UNTIL,
     )
-
-
-def _table_params(fields) -> dict:
-    """Los parámetros de la dirección que la Tabla entiende. Los demás no pasan a sus enlaces."""
-    known = {"q", "responsable", "fecha", "estado", "etiqueta", "agrupar", "orden", "col"}
-
-    for item in fields:
-        known |= {item.clave, item.clave + UNTIL}
-
-    return {
-        name: values
-        for name, values in request.args.to_dict(flat=False).items()
-        if name in known and any(values)
-    }
 
 
 def _field_filters(fields) -> dict:
@@ -147,12 +140,23 @@ def _field_filters(fields) -> dict:
     }
 
 
-def _view_context(project, filters) -> dict:
+def _view_context(project, filters, kind: ViewKind) -> dict:
     """Lo que comparten las tres vistas."""
     labels = active_labels(project)
+    params = view_params(project, kind, request.args)
+    views = load_menu(
+        project, current_actor(), kind=kind, params=params, current_id=int_arg(CURRENT)
+    )
 
     return {
         "filters": filters,
+        # Antes de leer las tareas: lo que cambie mientras tanto se avisará.
+        "latest_event": latest_event_id(project),
+        "params": params,
+        "saved_views": views,
+        "saved_view_urls": {
+            view.id: saved_view_url(project, view) for view in (*views.shared, *views.own)
+        },
         # A dónde vuelve cada acción: esta misma vista, con sus filtros.
         "here": request.full_path.rstrip("?"),
         "people": [(NOBODY, "Sin responsable")]

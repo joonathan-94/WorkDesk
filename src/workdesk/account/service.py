@@ -62,6 +62,17 @@ def set_theme_preference(user: User, preference: str) -> bool:
     return True
 
 
+def set_shortcuts(user: User, enabled: bool) -> bool:
+    """Activa o desactiva los atajos de teclado de la persona (RN-201), como el tema. Devuelve
+    False si ya estaba así. No hace commit."""
+    if user.atajos_teclado == enabled:
+        return False
+
+    user.atajos_teclado = enabled
+
+    return True
+
+
 def theme_context() -> dict:
     """La elección de quien tiene sesión, para el `<html>` del layout base (`theme_choice`).
 

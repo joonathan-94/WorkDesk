@@ -1,5 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "projects/_macros.html" import avatar_group %}
+{% from "projects/_news.html" import news_latest, news_notice %}
 {% from "projects/_task_filters.html" import compact_select, task_filters %}
 {% from "tasks/_custom.html" import label_badges %}
 
@@ -71,11 +72,16 @@
     {% include "projects/_header.html" %}
 
     <div class="view-toolbar">
+        {% include "projects/_saved_views.html" %}
         {% set view_url = url_for('projects.board_page', public_id=project.public_id) %}
         {% call task_filters(view_url, filters, people, due_labels, labels, url_for('projects.board_page', public_id=project.public_id, carriles=filters.lanes or none)) %}
             {{ compact_select("carriles", "Carriles", lane_labels.items(), filters.lanes, "Sin carriles") }}
+            {% if saved_views.current %}<input type="hidden" name="vista" value="{{ saved_views.current.id }}">{% endif %}
         {% endcall %}
+        {% include "projects/_shortcuts.html" %}
     </div>
+
+    {{ news_notice(url_for('tasks.project_news', public_id=project.public_id)) }}
 
     {# Lo que projects/live-view.js reemplaza después de cada cambio. #}
     <div
@@ -83,6 +89,7 @@
         data-project="{{ project.public_id }}"
         data-panel-url="{{ url_for('tasks.panel', public_id=0, volver=here) }}"
     >
+        {{ news_latest(latest_event) }}
         {% if filters.narrowed and not lanes|sum(attribute='columns', start=[])|sum(attribute='total') %}
             <p class="text-secondary" role="status">Ninguna tarea coincide con los filtros.</p>
         {% endif %}
@@ -148,5 +155,7 @@
 {% block scripts %}
     <script type="module" src="{{ url_for('static', filename='js/projects/live-view.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='js/projects/task-panel.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/news.js') }}"></script>
+    {% if current_user.atajos_teclado %}<script type="module" src="{{ url_for('static', filename='js/projects/shortcuts.js') }}"></script>{% endif %}
     <script type="module" src="{{ url_for('static', filename='js/projects/board.js') }}"></script>
 {% endblock %}

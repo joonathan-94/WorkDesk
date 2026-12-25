@@ -36,13 +36,20 @@ class Change:
 
 
 def change_field(
-    task: Tarea, field: str, values: dict, *, actor: User, version: int | None
+    task: Tarea,
+    field: str,
+    values: dict,
+    *,
+    actor: User,
+    version: int | None,
+    notify: bool = True,
 ) -> Change:
     """Cambia `field`, uno de `FIELDS` o la clave de un campo personalizado, por lo que traen
     `values`.
 
     La versión se exige solo en lo que se escribe sobre un valor anterior; mover una tarea o
     informar su avance vale igual aunque otra persona haya cambiado, por ejemplo, su título.
+    Sin `notify`, avisa quien llama (`bulk.py`).
     """
     service.open_task(task)
     before = _current(task, field)
@@ -54,11 +61,11 @@ def change_field(
         changed = values["valor"] != task.estado_id
 
         if changed:
-            warning = service.change_state(task, values["valor"], actor=actor)
+            warning = service.change_state(task, values["valor"], actor=actor, notify=notify)
     elif field == "progress":
         changed = service.set_progress(task, values["valor"], actor=actor)
     else:
-        changed = _update(task, values, actor, version)
+        changed = _update(task, values, actor, version, notify=notify)
 
     if not changed:
         return Change(None)
@@ -93,7 +100,9 @@ def undo_change(task: Tarea, undo: dict, *, actor: User) -> None:
         _update(task, before, actor, task.version)
 
 
-def _update(task: Tarea, values: dict, actor: User, version: int | None) -> bool:
+def _update(
+    task: Tarea, values: dict, actor: User, version: int | None, *, notify: bool = True
+) -> bool:
     raw = current_raw(task)
 
     return service.update_task(
@@ -104,6 +113,7 @@ def _update(task: Tarea, values: dict, actor: User, version: int | None) -> bool
         expected_version=version,
         label_ids=values.get("etiquetas"),
         custom=values,
+        notify=notify,
     )
 
 

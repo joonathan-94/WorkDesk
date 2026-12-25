@@ -22,6 +22,23 @@
     margin-bottom: 1rem;
 }
 
+/* Los filtros pasan a otra línea dentro de su lado: lo demás se queda en la primera. */
+@media (min-width: 768px) {
+    .view-toolbar {
+        align-items: flex-start;
+        flex-wrap: nowrap;
+    }
+
+    .view-toolbar > .btn:not([hidden]),
+    .view-toolbar > .action-menu > .btn {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+
+        min-height: 40px;
+    }
+}
+
 .task-filters {
     display: flex;
     flex: 1 1 auto;
@@ -43,6 +60,190 @@
 .task-filters__select.is-set {
     border-color: var(--wd-primary);
 
+    font-weight: 600;
+}
+
+/* --- Vistas guardadas, atajos y novedades --------------------------------- */
+
+.saved-views > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    max-width: 260px;
+}
+
+.saved-views > summary.is-set {
+    border-color: var(--wd-primary);
+
+    font-weight: 600;
+}
+
+.saved-views__changed {
+    flex: none;
+
+    padding: 0 6px;
+
+    border-radius: var(--wd-radius-pill);
+
+    background: var(--wd-tone-amber-bg);
+    color: var(--wd-tone-amber-text);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Está a la izquierda de la barra: se abre hacia la derecha. */
+.saved-views__list {
+    right: auto;
+    left: 0;
+
+    max-width: min(340px, 86vw);
+    max-height: min(70vh, 520px);
+
+    overflow-y: auto;
+}
+
+.shortcuts-button {
+    flex: none;
+}
+
+.shortcuts > div {
+    display: flex;
+    gap: 12px;
+
+    padding: 6px 0;
+}
+
+.shortcuts dt {
+    flex: 0 0 72px;
+}
+
+.shortcuts dd {
+    margin: 0;
+}
+
+.shortcuts kbd {
+    border: 1px solid var(--wd-border-strong);
+
+    background: var(--wd-background);
+    color: var(--wd-text-primary);
+}
+
+/* Siempre a la vista, bajo la barra superior, sin mover lo que se está leyendo. */
+.news-region {
+    position: sticky;
+    top: 76px;
+    z-index: 1020;
+
+    height: 0;
+}
+
+.news-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 10px;
+
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 6px 8px 6px 14px;
+
+    border: 1px solid var(--wd-primary);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+    box-shadow: var(--wd-shadow-lg);
+
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.news-notice[hidden] {
+    display: none;
+}
+
+/* --- Seleccionar varias tareas -------------------------------------------- */
+
+.task-table__cell {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.task-table__cell > .task-table__title,
+.task-table__cell > span:last-child {
+    flex: 1 1 auto;
+
+    min-width: 0;
+}
+
+/* La casilla mide 18 px; su etiqueta, de 30, recibe el clic sin ocupar más lugar. */
+.task-select {
+    display: block;
+    flex: none;
+    align-self: center;
+
+    box-sizing: content-box;
+    width: 18px;
+    height: 18px;
+    margin: -6px;
+    padding: 6px;
+
+    cursor: pointer;
+}
+
+span.task-select {
+    cursor: auto;
+}
+
+.task-select > .form-check-input {
+    display: block;
+
+    width: 18px;
+    height: 18px;
+    margin: 0;
+
+    cursor: inherit;
+}
+
+.task-select > [hidden] {
+    display: none;
+}
+
+/* Aparece con la primera casilla marcada, también sin JavaScript, y no se pierde de vista. */
+.selection-bar {
+    position: sticky;
+    bottom: 16px;
+    z-index: 1020;
+
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: fit-content;
+    max-width: 100%;
+    margin: 16px auto 0;
+    padding: 10px 14px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
+    box-shadow: var(--wd-shadow-lg);
+}
+
+[data-live]:has(.task-select > :checked) .selection-bar {
+    display: flex;
+}
+
+.selection-bar__count {
+    font-size: 0.875rem;
     font-weight: 600;
 }
 
@@ -135,7 +336,10 @@
     font-weight: 600;
 }
 
-.task-table > tbody > .task-table__row.is-open > * {
+/* La que está abierta en el panel y las marcadas; el texto gris se oscurece para leerse encima. */
+.task-table > tbody > .task-table__row:is(.is-open, :has(.task-select > :checked)) > * {
+    --wd-text-muted: var(--wd-text-secondary-on-background);
+
     background: var(--wd-primary-soft);
 }
 
@@ -474,6 +678,16 @@
         grid-auto-columns: min(82vw, 300px);
     }
 
+    /* En el celular la fila es una ficha con su propio relleno: se pinta entera. */
+    .task-table > tbody > .task-table__row:is(.is-open, :has(.task-select > :checked)) {
+        background: var(--wd-primary-soft);
+    }
+
+    /* Sin teclado no hay atajos que explicar. */
+    .shortcuts-button {
+        display: none;
+    }
+
     .task-filters__search {
         flex: 1 1 100%;
     }
@@ -544,14 +758,6 @@
 .data-table:focus-visible {
     outline: 2px solid var(--wd-focus-ring);
     outline-offset: -2px;
-}
-
-/* Los filtros pasan a otra línea dentro de su lado: «Columnas» se queda a la derecha. */
-@media (min-width: 768px) {
-    .view-toolbar--table {
-        align-items: flex-start;
-        flex-wrap: nowrap;
-    }
 }
 
 .data-table__sort {
@@ -625,7 +831,7 @@
 
     /* Lo que pasa por debajo al desplazar no se transparenta. */
     .data-table .table > thead > tr > th:first-child,
-    .data-table .table > tbody > .task-table__row:not(.is-open) > th:first-child {
+    .data-table .table > tbody > .task-table__row:not(.is-open, :has(.task-select > :checked)) > th:first-child {
         background: var(--wd-surface);
     }
 

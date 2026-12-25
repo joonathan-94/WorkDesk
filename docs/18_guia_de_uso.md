@@ -261,6 +261,11 @@ Son tres formas de ver las mismas tareas. Los filtros quedan en la dirección de
 - **Cambiar un dato:** haz clic en el estado, las fechas, los responsables, el avance o cualquier celda de la Tabla. Solo se ofrecen en las tareas que puedes editar.
 - **Deshacer:** el aviso de cada cambio lo ofrece unos segundos. No deshace nada si otra persona modificó la tarea después.
 - **El título** abre la tarea a un lado, sin salir de la vista. **Abrir** lleva a su página completa y Escape cierra el panel.
+- **Buscar:** mira el título, la descripción y los comentarios. Con tilde encuentra más: «cotización» también trae «cotizaciones» y «cotizar».
+- **Vistas** guarda los filtros, los grupos y las columnas con un nombre. Una vista es solo tuya, salvo que gestiones el proyecto y la compartas. Si cambias algo, dice «Con cambios»: guárdalo encima o como una vista nueva.
+- **Varias tareas a la vez:** en la Lista o la Tabla, marca sus casillas y elige en la barra de abajo qué cambiar. El aviso dice cuántas cambiaron, y cuáles no y por qué. No se deshace en bloque.
+- **«Hay novedades»** aparece cuando otra persona cambió algo del proyecto. Pulsa **Recargar** cuando quieras.
+- **Atajos de teclado:** pulsa `?` para verlos. Se desactivan en **Mi cuenta**.
 
 ## La base de conocimiento
 
@@ -592,6 +597,15 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 7. Pon la etiqueta `Compras` a una tarea y filtra por ella en **Lista** y en **Tablero**.
 8. En **Configuración**, archiva `Costo`: desaparece de la Tabla y de los datos de cada tarea, y solo queda en su historial. Restáuralo: los valores siguen ahí.
 9. Como `diego.soto`, en **Tabla** solo cambias las tareas tuyas, y **Configuración** no aparece.
+
+**Las vistas guardadas, la búsqueda y los cambios en grupo:**
+
+1. Como `marcela.rojas`, abre la **Lista** del mismo proyecto. Crea `Contratar el camión` y escribe en su conversación `Falta la cotización del seguro`. Busca `cotización`: aparecen esa tarea y `Pedir cotizaciones`.
+2. Pulsa **Vistas → Guardar como vista nueva**, llámala `Cotizaciones`, marca **Compartirla con el proyecto** y guarda. Cambia la búsqueda: el botón dice «Con cambios», y el menú ofrece **Guardar los cambios**.
+3. Pulsa **Limpiar**, marca tres tareas y, en la barra de abajo, **Responsable**: agrega a `diego.soto`. Siguen marcadas: pulsa **Estado** y pásalas a «En curso».
+4. Como `diego.soto`, en otro navegador, tienes dos avisos, uno por la asignación y otro por el cambio de estado, y no seis. Ves la vista `Cotizaciones`, pero no la puedes cambiar ni eliminar.
+5. Deja abierto el **Tablero** como `marcela.rojas`. Como `diego.soto`, mueve una tarea. En menos de 30 segundos aparece «Hay novedades» en la otra ventana: pulsa **Recargar**.
+6. Pulsa `?` para ver los atajos. En la Lista, prueba `j`, `j`, `x` y `/`. En **Mi cuenta**, desactívalos: dejan de funcionar y el botón del teclado desaparece.
 
 ### 9. El detalle del ticket, los archivos y el celular
 

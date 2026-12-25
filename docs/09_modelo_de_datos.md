@@ -407,6 +407,7 @@ Representa las cuentas de usuario de WorkDesk.
 | `bloqueado_hasta` | TIMESTAMPTZ | Sí | Fin de bloqueo temporal de autenticación. |
 | `debe_cambiar_password` | BOOLEAN | No | TRUE cuando el usuario tiene una contraseña temporal y debe cambiarla antes de usar el sistema. Default FALSE. |
 | `preferencia_tema` | VARCHAR(10) | No | El tema que eligió la persona (`v1.1.0`): `SISTEMA` (sigue al equipo), `CLARO` u `OSCURO`. Default `SISTEMA`. |
+| `atajos_teclado` | BOOLEAN | No | Si usa los atajos de teclado de los proyectos (`v2.0.0`). Default `true`. |
 | `activo` | BOOLEAN | No | Indica si la cuenta está habilitada. |
 | `fecha_creacion` | TIMESTAMPTZ | No | Creación. |
 | `usuario_creacion_id` | BIGINT | Sí | Administrador creador; nullable para usuario inicial del sistema. |
@@ -1035,9 +1036,9 @@ Relación N:M entre tickets y activos (RN-188), como la de los artículos: `tick
 
 # 13 ter. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Diseño cerrado el 2026-12-25. Existen las tablas de las secciones 13 ter.1 a 13 ter.5 (migraciones `create_projects_tables`, `create_tasks_tables`, `create_ticket_tasks_and_task_links` y `create_project_labels_and_custom_fields`), salvo `vistas_guardadas`, que está planificada. Cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
+> Diseño cerrado el 2026-12-25. Existen las tablas de las secciones 13 ter.1 a 13 ter.5 (migraciones `create_projects_tables`, `create_tasks_tables`, `create_ticket_tasks_and_task_links`, `create_project_labels_and_custom_fields` y `create_saved_views_and_task_search`). Cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
 
-Reglas en `06_reglas_de_negocio.md`, RN-190 a RN-199. Todas las claves foráneas son `ON DELETE RESTRICT`, como en el resto del modelo.
+Reglas en `06_reglas_de_negocio.md`, RN-190 a RN-201. Todas las claves foráneas son `ON DELETE RESTRICT`, como en el resto del modelo.
 
 ```mermaid
 erDiagram
@@ -1136,20 +1137,23 @@ Más la creación y la modificación, con su autor.
 
 Que la tarea sea de un proyecto lo comprueba el servicio: una clave foránea no puede mirar una columna de la otra tabla.
 
-## 13 ter.5 Etiquetas y campos (entrega 6, implementado) y vistas guardadas (entrega 7, planificado)
+## 13 ter.5 Etiquetas y campos (entrega 6), vistas guardadas y búsqueda (entrega 7, implementado)
 
 | Tabla | Contenido |
 | --- | --- |
 | `etiquetas` y `tareas_etiquetas` | Etiquetas de cada proyecto, con su tono y su vigencia, y las tareas que tiene cada una. |
 | `campos_personalizados` y `opciones_campo` | Los campos de cada proyecto: nombre, `tipo`, orden y vigencia, con las opciones de las listas. |
 | `valores_campo` | Un valor por tarea y campo, en la columna de su tipo (`valor_texto`, `valor_numero`, `valor_fecha`, `valor_opcion_id`, `valor_usuario_id` o `valor_casilla`). Exactamente una tiene contenido (CHECK): sin valor no hay fila, y una casilla sin marcar tampoco la tiene. |
-| `vistas_guardadas` | Filtros, agrupación, orden y columnas en JSONB, de una persona o compartidos con un proyecto. |
+| `vistas_guardadas` | Una vista de un proyecto: `nombre`, `vista` (`lista`, `tablero` o `tabla`), sus `parametros` (filtros, agrupación, orden y columnas, en JSONB), quién la creó y si es `compartida`. |
 
 - **Cada cosa en su proyecto.** `tareas_etiquetas` y `valores_campo` repiten `proyecto_id`, y sus claves foráneas compuestas (`proyecto_id, tarea_id` y `proyecto_id, etiqueta_id` o `campo_id`) impiden que una tarea use algo de otro. Otra (`campo_id, valor_opcion_id`) exige que la opción sea de ese campo.
 - **Nombres:** únicos entre los vigentes del proyecto, sin distinguir mayúsculas (índice único parcial sobre `lower(nombre)`). Así el nombre de algo archivado queda libre.
 - **Un valor con su tipo** ordena y suma en la base sin conversiones: `valor_numero` es `NUMERIC(16,4)` y `valor_fecha`, `DATE`.
 
-La búsqueda de la entrega 7 usará en `tareas` una columna `tsvector` generada, con índice GIN.
+- **El nombre de una vista** no se repite entre las compartidas de un proyecto ni entre las personales de una persona en él (dos índices únicos parciales sobre `lower(nombre)`).
+
+**La búsqueda** usa dos columnas `tsvector` generadas, `tareas.vector_busqueda` (el título pesa más que la descripción) y `comentarios.vector_busqueda`, que PostgreSQL mantiene al día. La de los comentarios tiene un índice GIN parcial, `ix_comentarios_busqueda_tarea`, solo con los de las tareas. La de las tareas no lo tiene: ver «Medido en la entrega 7».
+
 
 ## 13 ter.6 Índices previstos
 
@@ -1164,6 +1168,8 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 **Medido en la entrega 4** con 10 proyectos de 2000 tareas: el Tablero usa `ix_tareas_estado` e `ix_tareas_padre` y su consulta más lenta tarda 22 ms; ninguna de la Lista pasa de 4 ms. No hizo falta ningún índice nuevo.
 
 **Medido en la entrega 6,** con los mismos proyectos, 80 campos, 106 666 valores y 40 000 etiquetas puestas: la consulta que ordena y agrupa la Tabla tarda entre 2 y 7 ms y usa `ix_valores_campo_campo_id` e `ix_tareas_etiquetas_etiqueta_id`.
+
+**Medido en la entrega 7,** con descripciones de 40 palabras y comentarios de 25: buscar una palabra poco común en un proyecto de 2000 tareas tarda 8 ms, y una que está en casi todas, 55 ms. Estaba previsto un índice GIN en `tareas` y no se creó: la búsqueda siempre es dentro de un proyecto y también mira partes del título, así que PostgreSQL recorre las tareas de ese proyecto y no lo usaría. El buscador global (`v2.4.0`) puede necesitarlo.
 
 ---
 

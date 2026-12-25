@@ -1,6 +1,8 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import empty_state %}
 {% from "projects/_macros.html" import avatar_group, blocked_badge, field_link, progress as progress_bar, task_dates, tone_badge %}
+{% from "projects/_news.html" import news_latest, news_notice %}
+{% from "projects/_selection.html" import select_all, select_box, selection_bar %}
 {% from "projects/_task_filters.html" import compact_select, task_filters %}
 
 {% block title %}Lista · {{ project.codigo }} {{ project.nombre }}{% endblock %}
@@ -22,7 +24,7 @@
 {% endmacro %}
 
 {# Aparte y con `{%-` para no enviar sangría de más: un proyecto grande tiene miles de filas. #}
-{% macro list_row(row) %}
+{% macro list_row(row, selectable) %}
     {%- set task = row.task %}
     <tr
         class="task-table__row task-table__row--{{ task.nivel }}{{ ' task-table__row--group' if row.has_children }}"
@@ -30,7 +32,8 @@
         data-task="{{ task.public_id }}"
         {%- if row.parent_id %} data-parent="{{ row.parent_id }}"{% endif %}
     >
-        <th scope="row">
+        <th scope="row"><span class="task-table__cell">
+            {%- if selectable %}{{ select_box(row) }}{% endif %}
             <span class="task-table__title">
                 {%- if row.has_children %}
                     <button class="task-table__toggle" type="button" data-toggle-task aria-expanded="true" aria-label="Subtareas de {{ task.codigo }}" hidden><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
@@ -41,7 +44,7 @@
                 <a class="task-table__link" href="{{ url_for('tasks.detail', public_id=task.public_id) }}" data-open-task="{{ task.public_id }}">{{ task.titulo }}</a>
                 {%- if task.bloqueada %}{{ blocked_badge(task) }}{% endif %}
             </span>
-        </th>
+        </span></th>
         <td>
             {%- if row.can_edit %}{% call field_link(task, 'assignees', 'Cambiar los responsables', here) %}{{ assignees(task) }}{% endcall %}
             {%- else %}{{ assignees(task) }}{% endif %}
@@ -63,20 +66,26 @@
 {%- endmacro %}
 
 {% block content %}
+    {% set selectable = rows|selectattr('can_edit')|first is defined %}
     {% set tab = 'lista' %}
     {% include "projects/_header.html" %}
 
     <div class="view-toolbar">
+        {% include "projects/_saved_views.html" %}
         {% set view_url = url_for('projects.list_page', public_id=project.public_id) %}
         {% call task_filters(view_url, filters, people, due_labels, labels, view_url) %}
             {{ compact_select("estado", "Estado", states, filters.state, "Todos los estados") }}
+            {% if saved_views.current %}<input type="hidden" name="vista" value="{{ saved_views.current.id }}">{% endif %}
         {% endcall %}
 
         {# Lo muestra projects/task-list.js, que es quien pliega. #}
         <button class="btn btn-outline-secondary btn-sm" type="button" data-collapse-all hidden>
             <i class="bi bi-arrows-collapse me-1" aria-hidden="true"></i><span>Plegar todo</span>
         </button>
+        {% include "projects/_shortcuts.html" %}
     </div>
+
+    {{ news_notice(url_for('tasks.project_news', public_id=project.public_id)) }}
 
     {# Lo que projects/live-view.js reemplaza después de cada cambio. #}
     <div
@@ -85,12 +94,13 @@
         data-panel-url="{{ url_for('tasks.panel', public_id=0, volver=here) }}"
         {% if filters.narrowed %}data-filtered{% endif %}
     >
+        {{ news_latest(latest_event) }}
         <div class="card task-table-card">
             {% if rows %}
                 <table class="table table-stack align-middle mb-0 task-table">
                     <thead>
                         <tr>
-                            <th scope="col">Tarea</th>
+                            <th scope="col"><span class="task-table__cell">{% if selectable %}{{ select_all() }}{% endif %}<span>Tarea</span></span></th>
                             <th scope="col">Responsable</th>
                             <th scope="col">Estado</th>
                             <th scope="col">Fechas</th>
@@ -99,7 +109,7 @@
                     </thead>
                     <tbody>
                         {% for row in rows %}
-                            {{- list_row(row) }}
+                            {{- list_row(row, selectable) }}
                         {% endfor %}
                     </tbody>
                 </table>
@@ -117,11 +127,16 @@
 
             {% if can_add_task %}{% include "projects/_quick_add.html" %}{% endif %}
         </div>
+
+        {% if selectable %}{{ selection_bar(project, here) }}{% endif %}
     </div>
 {% endblock %}
 
 {% block scripts %}
     <script type="module" src="{{ url_for('static', filename='js/projects/live-view.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='js/projects/task-panel.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/selection.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/news.js') }}"></script>
+    {% if current_user.atajos_teclado %}<script type="module" src="{{ url_for('static', filename='js/projects/shortcuts.js') }}"></script>{% endif %}
     <script type="module" src="{{ url_for('static', filename='js/projects/task-list.js') }}"></script>
 {% endblock %}

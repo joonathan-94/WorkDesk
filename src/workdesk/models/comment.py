@@ -5,6 +5,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Computed,
     DateTime,
     ForeignKey,
     Identity,
@@ -16,9 +17,11 @@ from sqlalchemy import (
     text,
     true,
 )
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..extensions import db
+from ..search import indexed_text_sql
 
 # Límite de caracteres de un comentario o nota (docs/09, 17.1). Lo comprueba el
 # servicio y el formulario; la base de datos guarda TEXT.
@@ -93,6 +96,12 @@ class Comment(db.Model):
             "ix_comentarios_tarea_fecha",
             "tarea_id",
             "fecha_creacion",
+            postgresql_where=text("tarea_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_comentarios_busqueda_tarea",
+            "vector_busqueda",
+            postgresql_using="gin",
             postgresql_where=text("tarea_id IS NOT NULL"),
         ),
     )
@@ -173,6 +182,11 @@ class Comment(db.Model):
         BigInteger,
         ForeignKey("usuarios.id", ondelete="RESTRICT"),
         nullable=True,
+    )
+
+    # Solo para buscar en los de las tareas: la calcula la base de datos y no se carga al leer.
+    vector_busqueda: Mapped[str] = mapped_column(
+        TSVECTOR, Computed(indexed_text_sql("contenido", "C"), persisted=True), deferred=True
     )
 
     ticket = relationship("Ticket")

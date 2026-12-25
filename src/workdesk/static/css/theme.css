@@ -66,6 +66,7 @@
 .hub-card,
 .dropdown-menu,
 .confirm-modal,
+.help-modal,
 .alert {
     --wd-text-muted: var(--wd-text-secondary);
     --bs-secondary-color: var(--wd-text-secondary);
@@ -104,6 +105,7 @@ summary:focus-visible,
 .page-link:focus-visible,
 .dropdown-item:focus-visible,
 .form-check-input:focus-visible,
+.action-menu__item:focus-visible,
 .btn-check:focus-visible + .btn {
     outline: 2px solid var(--wd-focus-ring);
     outline-offset: 2px;
@@ -376,7 +378,8 @@ a {
     color: var(--wd-text-primary);
 }
 
-.form-check-input:checked {
+.form-check-input:checked,
+.form-check-input[type="checkbox"]:indeterminate {
     border-color: var(--wd-primary);
 
     background-color: var(--wd-primary);

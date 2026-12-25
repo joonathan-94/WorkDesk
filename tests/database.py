@@ -253,6 +253,11 @@ def _snapshot_schema(name: str) -> str:
     return f"{worker_schema() or 'wd_test'}_snap_{name}"
 
 
+def _written_columns(table) -> str:
+    """Las columnas que se escriben: las que calcula la base de datos no admiten un valor."""
+    return ", ".join(f'"{column.name}"' for column in table.columns if column.computed is None)
+
+
 def has_snapshot(name: str) -> bool:
     return name in _SNAPSHOTS
 
@@ -276,7 +281,10 @@ def take_snapshot(name: str, extra: object = None) -> None:
         for table in tables:
             if table.name in non_empty:
                 connection.execute(
-                    text(f'CREATE TABLE "{schema}"."{table.name}" AS TABLE "{table.name}"')
+                    text(
+                        f'CREATE TABLE "{schema}"."{table.name}" AS '
+                        f'SELECT {_written_columns(table)} FROM "{table.name}"'
+                    )
                 )
 
         sequence_names = connection.execute(
@@ -313,8 +321,12 @@ def restore_snapshot(name: str) -> object:
     with db.engine.begin() as connection:
         for table in db.metadata.sorted_tables:
             if table.name in snapshot.tables:
+                columns = _written_columns(table)
                 connection.execute(
-                    text(f'INSERT INTO "{table.name}" SELECT * FROM "{snapshot.schema}"."{table.name}"')
+                    text(
+                        f'INSERT INTO "{table.name}" ({columns}) '
+                        f'SELECT {columns} FROM "{snapshot.schema}"."{table.name}"'
+                    )
                 )
 
         for sequence, last_value, is_called in snapshot.sequences:

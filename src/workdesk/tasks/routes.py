@@ -36,7 +36,7 @@ from ..projects.fields import active_fields
 from ..projects.forms import ActionForm, RowForm
 from ..projects.history import shown_event, task_events
 from ..projects.labels import active_labels
-from ..projects.queries import list_staff
+from ..projects.queries import latest_event_id, list_staff
 from ..projects.states import active_states
 from ..query_params import int_arg
 from ..responses import FETCH_HEADER
@@ -146,6 +146,8 @@ def panel(public_id: int):
 def _task_context(task) -> dict:
     """Lo que comparten la página de una tarea y su panel."""
     project = task.proyecto
+    # Antes que lo demás: lo que cambie mientras tanto se avisará.
+    latest_event = latest_event_id(project, task)
     open_project = not project.solo_lectura
     can_edit = open_project and can_edit_task(current_user, task)
     subtasks = list_subtasks(task)
@@ -154,6 +156,7 @@ def _task_context(task) -> dict:
     return {
         "task": task,
         "project": project,
+        "latest_event": latest_event,
         "today": local_day(current_time()),
         "can_edit": can_edit,
         "can_comment": open_project,

@@ -1,0 +1,23 @@
+{# Marcar varias tareas y cambiarlas juntas (docs/06, RN-200). Funciona sin JavaScript: la barra
+   aparece con CSS al marcar la primera y cada botón abre su página. projects/selection.js cuenta,
+   marca todas y conserva lo marcado cuando la vista se renueva. #}
+
+{# La casilla de una fila. La versión que se ve viaja con ella: no se escribe sobre un cambio de
+   otra persona. #}
+{% macro select_box(row) %}
+    {%- if row.can_edit %}<label class="task-select"><input class="form-check-input" type="checkbox" form="bulk-form" name="tarea" value="{{ row.task.public_id }}-{{ row.task.version }}" aria-label="Seleccionar {{ row.task.codigo }}" data-focus-key="{{ row.task.public_id }}-select" autocomplete="off"></label>
+    {%- else %}<span class="task-select"></span>{% endif -%}
+{% endmacro %}
+
+{% macro select_all() %}<label class="task-select"><input class="form-check-input" type="checkbox" data-select-all aria-label="Seleccionar todas las tareas a la vista" autocomplete="off" hidden></label>{% endmacro %}
+
+{% macro selection_bar(project, here) %}
+    <form class="selection-bar" id="bulk-form" method="get" action="{{ url_for('tasks.change_many', public_id=project.public_id, field='status') }}" aria-label="Cambiar las tareas seleccionadas">
+        <input type="hidden" name="volver" value="{{ here }}">
+        <span class="selection-bar__count" role="status" data-selection-count>Tareas seleccionadas</span>
+        {% for field, label in [('status', 'Estado'), ('assignees', 'Responsable'), ('priority', 'Prioridad'), ('labels', 'Etiquetas')] %}
+            <button class="btn btn-outline-secondary btn-sm" type="submit" formaction="{{ url_for('tasks.change_many', public_id=project.public_id, field=field) }}" data-confirm-modal="near" data-focus-key="bulk-{{ field }}">{{ label }}</button>
+        {% endfor %}
+        <button class="btn btn-link btn-sm" type="reset">Quitar selección</button>
+    </form>
+{% endmacro %}

@@ -168,9 +168,10 @@ if (region) {
         enqueue(() => send(form, event.submitter));
     });
 
-    // Una confirmación o un dato que se guardó en el modal y vuelve a esta vista.
+    // Una confirmación o un dato que se guardó en el modal y vuelve a esta vista. Lo que se abrió
+    // desde fuera (el menú de vistas guardadas) cambia algo que aquí no se renueva: se navega.
     document.addEventListener("wd:navigate", (event) => {
-        if (!sameView(event.detail.href)) return;
+        if (!sameView(event.detail.href) || !event.detail.opener?.closest(PLACES)) return;
 
         event.preventDefault();
         enqueue(refresh);

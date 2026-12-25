@@ -22,6 +22,7 @@ from ..models import (
     ProyectoFavorito,
     ProyectoMiembro,
     User,
+    VistaGuardada,
 )
 from ..models.proyecto import FINISHED_PROJECT_STATES
 from ..sla.periods import current_time
@@ -311,6 +312,7 @@ def delete_project(project: Proyecto, *, actor: User, reason=None) -> None:
                 EstadoTareaProyecto,
                 Etiqueta,
                 CampoPersonalizado,
+                VistaGuardada,
             ):
                 db.session.execute(
                     delete(model)

@@ -1,0 +1,64 @@
+{# El selector de vistas guardadas de las tres barras (docs/06, RN-197). #}
+{% macro view_links(title, views) %}
+    {% if views %}
+        <li class="action-menu__title">{{ title }}</li>
+        {% for view in views %}
+            {% set open = saved_views.current and saved_views.current.id == view.id %}
+            <li>
+                <a class="action-menu__item" href="{{ saved_view_urls[view.id] }}" {% if open %}aria-current="page"{% endif %}>
+                    <i class="bi bi-{{ {'lista': 'list-nested', 'tablero': 'kanban', 'tabla': 'table'}[view.vista] }}" aria-hidden="true"></i>
+                    <span class="action-menu__text">{{ view.nombre }}</span>
+                    <span class="visually-hidden">({{ view.vista }})</span>
+                </a>
+            </li>
+        {% endfor %}
+    {% endif %}
+{% endmacro %}
+
+{% set current = saved_views.current %}
+<details class="action-menu saved-views">
+    <summary class="btn btn-outline-secondary btn-sm{{ ' is-set' if current }}">
+        <i class="bi bi-bookmark{{ '-fill' if current }}" aria-hidden="true"></i>
+        <span class="action-menu__text">{% if current %}<span class="visually-hidden">Vista guardada: </span>{{ current.nombre }}{% else %}Vistas{% endif %}</span>
+        {% if saved_views.changed %}<span class="saved-views__changed">Con cambios</span>{% endif %}
+    </summary>
+
+    <ul class="action-menu__list saved-views__list">
+        {{ view_links("Del proyecto", saved_views.shared) }}
+        {{ view_links("Mías", saved_views.own) }}
+        {% if saved_views.shared or saved_views.own %}<li class="action-menu__separator" role="separator"></li>{% endif %}
+
+        {% if saved_views.can_change and saved_views.changed %}
+            <li>
+                <form method="post" action="{{ url_for('projects.view_update', public_id=project.public_id, view_id=current.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="volver" value="{{ here }}">
+                    <button class="action-menu__item" type="submit">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                        Guardar los cambios
+                    </button>
+                </form>
+            </li>
+        {% endif %}
+        <li>
+            <a class="action-menu__item" href="{{ url_for('projects.view_new', public_id=project.public_id, volver=here) }}" data-confirm-modal>
+                <i class="bi bi-bookmark-plus" aria-hidden="true"></i>
+                Guardar como vista nueva
+            </a>
+        </li>
+        {% if saved_views.can_change %}
+            <li>
+                <a class="action-menu__item" href="{{ url_for('projects.view_edit', public_id=project.public_id, view_id=current.id, volver=here) }}" data-confirm-modal>
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                    Cambiar el nombre
+                </a>
+            </li>
+            <li>
+                <a class="action-menu__item" href="{{ url_for('projects.view_delete', public_id=project.public_id, view_id=current.id, volver=here) }}" data-confirm-modal>
+                    <i class="bi bi-trash" aria-hidden="true"></i>
+                    Eliminar esta vista
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</details>

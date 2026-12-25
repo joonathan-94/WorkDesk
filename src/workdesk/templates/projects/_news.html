@@ -1,0 +1,13 @@
+{# «Hay novedades»: lo muestra projects/news.js cuando otra persona cambió algo de lo que se está
+   mirando. `url` responde cuál es el último cambio; el que ya se ve está en `data-news-latest`. #}
+{% macro news_notice(url) %}
+    <div class="news-region" role="status" data-news-url="{{ url }}" data-poll-seconds="30">
+        <div class="news-notice" hidden>
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            <span>Hay novedades<span data-news-draft hidden>. Al recargar se pierde lo que estás escribiendo</span></span>
+            <button class="btn btn-primary btn-sm" type="button">Recargar</button>
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro news_latest(event_id) %}<span data-news-latest="{{ event_id }}" hidden></span>{% endmacro %}

@@ -1,0 +1,36 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import checkbox_field, text_field %}
+
+{# Ponerle nombre a una vista. Con JavaScript se abre junto al selector
+   (common/confirm-modal.js). #}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, hint) }}
+
+    <form
+        data-confirm
+        class="card form-card"
+        method="post"
+        action="{{ request.full_path if request.query_string else request.path }}"
+        novalidate
+    >
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {{ text_field(form.nombre, required=True, maxlength=max_name, autofocus=True) }}
+            {% if can_share %}{{ checkbox_field(form.compartida, hint="La verá quien vea el proyecto. Si no, solo tú.") }}{% endif %}
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">Guardar</button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

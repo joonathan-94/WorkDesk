@@ -29,7 +29,7 @@ from ..models import (
 from ..models.tarea import FINISHED_CATEGORIES
 from ..projects.labels import active_labels
 from ..projects.states import active_states
-from ..search import escape_like
+from ..search import escape_like, text_search_query
 from ..security import can_edit_task
 from .progress import project_progress
 from .queries import ROW_OPTIONS
@@ -117,8 +117,12 @@ def task_conditions(filters: TaskFilters, today: date) -> list:
     if filters.text:
         # «T-12» o «12» encuentra la tarea por su número.
         number = parse_int(filters.text.upper().removeprefix("T-"))
-        title = Tarea.titulo.ilike(f"%{escape_like(filters.text)}%", escape="\\")
-        found.append(title if number is None else or_(title, Tarea.public_id == number))
+        matches = [_text_condition(filters.text)]
+
+        if number is not None:
+            matches.append(Tarea.public_id == number)
+
+        found.append(or_(*matches))
 
     if filters.assignee:
         assigned = db.exists().where(
@@ -153,6 +157,30 @@ def task_conditions(filters: TaskFilters, today: date) -> list:
         found.append(_label_condition(filters.label))
 
     return found + [condition for condition, _shown in filters.custom.values()]
+
+
+def _text_condition(text: str):
+    """Las palabras en el título, la descripción o un comentario, en cualquiera de sus formas
+    («impresoras» encuentra «impresora»), o una parte del título tal como se escribió."""
+    query = text_search_query(text)
+
+    return or_(
+        Tarea.vector_busqueda.op("@@")(query),
+        Tarea.titulo.ilike(f"%{escape_like(text)}%", escape="\\"),
+        Tarea.id.in_(
+            db.select(Comment.tarea_id).where(
+                Comment.tarea_id.is_not(None),
+                Comment.activo.is_(True),
+                Comment.vector_busqueda.op("@@")(query),
+            )
+        ),
+    )
+
+
+def text_relevance(text: str):
+    """Cuánto coincide una tarea: más en el título que en la descripción. Las que solo coinciden
+    en un comentario quedan al final."""
+    return func.ts_rank(Tarea.vector_busqueda, text_search_query(text))
 
 
 def _label_condition(label: int | str):

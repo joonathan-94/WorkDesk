@@ -513,7 +513,7 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
-Al pasar de `v1.2.0` a la versión en desarrollo (`v2.0.0`), aplica las migraciones `create_projects_tables`, `create_tasks_tables`, `create_ticket_tasks_and_task_links` y `create_project_labels_and_custom_fields` (paso 2) y ejecuta `seed-catalogs` (paso 3), que carga los tipos de proyecto y de tarea. Sin ellas falla **Proyectos**, y también abrir un ticket, las notificaciones y cambiar el rol de un usuario.
+Al pasar de `v1.2.0` a la versión en desarrollo (`v2.0.0`), aplica las migraciones `create_projects_tables`, `create_tasks_tables`, `create_ticket_tasks_and_task_links`, `create_project_labels_and_custom_fields` y `create_saved_views_and_task_search` (paso 2) y ejecuta `seed-catalogs` (paso 3), que carga los tipos de proyecto y de tarea. Sin ellas falla **Proyectos**, y también iniciar sesión, abrir un ticket, las notificaciones y cambiar el rol de un usuario.
 
 Al pasar de `v1.1.0` a `v1.2.0` conviene saber que:
 
@@ -702,6 +702,7 @@ GET       /dashboard
 GET POST  /account
 GET POST  /account/password
 POST      /account/theme
+POST      /account/shortcuts
 GET       /admin
 GET       /users
 GET POST  /users/new
@@ -794,6 +795,10 @@ GET POST  /projects/<id>/fields/<field_id>/edit
 POST      /projects/<id>/fields/<field_id>/move
 GET POST  /projects/<id>/fields/<field_id>/archive
 POST      /projects/<id>/fields/<field_id>/restore
+GET POST  /projects/<id>/views/new
+GET POST  /projects/<id>/views/<view_id>/edit
+POST      /projects/<id>/views/<view_id>/update
+GET POST  /projects/<id>/views/<view_id>/delete
 GET       /projects/<id>/files
 POST      /projects/<id>/files/add
 GET       /projects/<id>/files/archive
@@ -806,11 +811,14 @@ GET       /projects/<id>/board
 GET       /projects/<id>/table
 GET POST  /projects/<id>/tasks/new
 GET POST  /projects/<id>/tasks/from-assets
+GET POST  /projects/<id>/tasks/bulk/<field>
+GET       /projects/<id>/news
 GET       /tasks/<id>
 GET POST  /tasks/<id>/edit
 GET POST  /tasks/<id>/fields/<field>
 POST      /tasks/<id>/undo
 GET       /tasks/<id>/panel
+GET       /tasks/<id>/news
 GET POST  /tasks/<id>/block
 POST      /tasks/<id>/unblock
 POST      /tasks/<id>/follow

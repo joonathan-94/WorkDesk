@@ -5,6 +5,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Computed,
     Date,
     DateTime,
     ForeignKey,
@@ -23,9 +24,11 @@ from sqlalchemy import (
     text,
     true,
 )
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, attribute_keyed_dict, mapped_column, relationship
 
 from ..extensions import db
+from ..search import indexed_text_sql
 from ._modification import ModificationMixin
 from .proyecto import TaskCategory
 from .tipo_tarea import DEFAULT_TASK_ICON, MILESTONE_CODE
@@ -179,6 +182,17 @@ class Tarea(ModificationMixin, db.Model):
         BigInteger, ForeignKey("usuarios.id", ondelete="RESTRICT"), nullable=True
     )
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+
+    # Solo para buscar: la calcula la base de datos y no se carga al leer una tarea.
+    vector_busqueda: Mapped[str] = mapped_column(
+        TSVECTOR,
+        Computed(
+            f"{indexed_text_sql('titulo', 'A')} || "
+            + indexed_text_sql("coalesce(descripcion, '')", "B"),
+            persisted=True,
+        ),
+        deferred=True,
+    )
 
     proyecto = relationship("Proyecto")
     ticket = relationship("Ticket")

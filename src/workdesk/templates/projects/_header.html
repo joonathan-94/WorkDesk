@@ -102,7 +102,7 @@
         {% endif %}
 
         {% if can_add_task %}
-            <a class="btn btn-primary" href="{{ url_for('tasks.new_task', public_id=project.public_id, volver=here|default(none)) }}">
+            <a class="btn btn-primary" href="{{ url_for('tasks.new_task', public_id=project.public_id, volver=here|default(none)) }}" data-new-task>
                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                 Nueva tarea
             </a>

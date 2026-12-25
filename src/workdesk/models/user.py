@@ -138,6 +138,10 @@ class User(UserMixin, ModificationMixin, db.Model):
         default=ThemePreference.SISTEMA.value,
         server_default=ThemePreference.SISTEMA.value,
     )
+    # Igual: si las vistas de un proyecto responden a los atajos de teclado (RN-201).
+    atajos_teclado: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=true()
+    )
 
     activo: Mapped[bool] = mapped_column(
         Boolean,

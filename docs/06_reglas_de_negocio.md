@@ -2188,14 +2188,18 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 ## RN-197 — Comentarios, avisos y vistas guardadas (`v2.0.0`)
 
-Los comentarios, las menciones y los avisos existen desde la entrega 3, y «Mis tareas», desde la 5. Las vistas guardadas están planificadas para la 7.
+Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis tareas», desde la 5; y las vistas guardadas, desde la 7.
 
 * **Comentarios** en las tareas y **archivos** en las tareas y en el proyecto: las mismas reglas que en los tickets (plazo de edición, tipos y tamaños). Son siempre internos. La conversación ocurre en la tarea: el proyecto no tiene una aparte.
 * **Menciones.** `@usuario` avisa a esa persona solo si puede ver el proyecto. Editar el comentario avisa únicamente a quienes se agregaron.
 * **Avisos internos:** al ser asignado o mencionado, el día laboral anterior al vencimiento y cuando la tarea vence sin terminar. Quien la sigue recibe los cambios de estado y los comentarios. Nadie recibe avisos por lo que hizo.
 * Los de vencimiento se envían una vez por fecha, en un solo resumen por persona. Si la fecha cambia, se avisa de nuevo. Los de una tarea sin responsable los reciben los Responsables del proyecto o, si es de un ticket, sus técnicos. No se avisa de un proyecto terminado o archivado ni de un ticket resuelto o cerrado.
 * **«Mis tareas»** reúne las de proyectos y tickets en Vencidas, Hoy, Próximos 7 días y Más adelante. Las que no tienen fecha van al final de la última. Muestra lo que está por hacer: no aparecen las de un proyecto terminado o archivado ni las de un ticket resuelto o cerrado. Se termina una tarea marcándola; la de un proyecto pasa a su primer estado de la categoría *Hecha*, con las reglas de siempre.
-* **Vistas guardadas:** personales o compartidas con el proyecto. Las compartidas las crea y edita quien gestiona el proyecto. Una vista solo guarda filtros: nunca muestra algo que la persona no pueda ver.
+* **Vistas guardadas:** personales o compartidas con el proyecto. Guardan la vista (Lista, Tablero o Tabla) con sus filtros, grupos, orden y columnas. Nunca muestran algo que la persona no pueda ver.
+  * Una personal es solo de quien la creó: ni el Administrador la ve.
+  * Las compartidas las ven todos los del proyecto y las crea, cambia y elimina quien lo gestiona.
+  * El nombre no se repite entre las de una persona ni entre las compartidas de un proyecto. Hay un máximo de 30 de cada clase.
+  * Se eliminan de verdad y no quedan en el historial: son una preferencia, no un dato del trabajo.
 
 ## RN-198 — Lista, Tablero y «Deshacer» (`v2.0.0`)
 
@@ -2220,6 +2224,25 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3, y «Mis 
 * **La Tabla** muestra las columnas que se elijan, agrupa por estado, responsable, prioridad, tipo o cualquier campo, y ordena por casi todas las columnas. Una tarea con varios responsables va en el grupo del primero, así no se cuenta dos veces.
 * **Los totales** suman los números de todas las tareas del grupo que cumplen los filtros, aunque el grupo siga en otra página.
 * La Tabla no agrega permisos: cada persona ve y cambia lo mismo que en la Lista.
+
+## RN-200 — Búsqueda y acciones masivas (`v2.0.0`)
+
+* **La búsqueda** de las tres vistas mira el título, la descripción y los comentarios de cada tarea, y también su código. Todas las palabras deben aparecer. Encuentra las distintas formas de una palabra («impresoras» encuentra «impresora»). Escrita sin tilde, encuentra esa misma palabra con tilde.
+* Un comentario eliminado no cuenta.
+* En la Tabla van primero las que más coinciden: pesa más el título que la descripción, y las que solo coinciden en un comentario van al final. La Lista conserva su árbol y el Tablero, sus columnas.
+* **Cambiar varias tareas a la vez:** estado, responsables, prioridad o etiquetas de hasta 100, desde la Lista y la Tabla. Las personas y las etiquetas se agregan, se quitan o reemplazan a las que hay.
+* **Cada tarea se comprueba por separado,** con las mismas reglas y permisos que si se cambiara sola, y con la versión que se tenía a la vista. La que no se puede cambiar queda como estaba, no detiene a las demás, y el resultado dice cuál fue y por qué.
+* Si van juntas una tarea y sus subtareas, terminarlas funciona: primero se terminan las de dentro.
+* **Cada persona recibe un solo aviso** por acción, no uno por tarea.
+* Una acción masiva no ofrece «Deshacer». El historial de cada tarea muestra su cambio.
+
+## RN-201 — Novedades y atajos de teclado (`v2.0.0`)
+
+* **Aviso de novedades.** La Lista, el Tablero, la Tabla y la página de una tarea preguntan cada 30 segundos si algo cambió, solo con la pestaña a la vista. Si alguien cambió algo aparece «Hay novedades», con un botón para recargar. Nunca se recarga solo: podría perderse lo que la persona escribe.
+* Lo que cambia uno mismo desde esa página no es una novedad.
+* Esa consulta no cuenta como actividad: una pestaña olvidada no mantiene viva la sesión.
+* **Atajos:** `c` crear una tarea, `/` buscar, `j` y `k` pasar a la siguiente o la anterior, `x` seleccionarla y `?` la ayuda. No funcionan dentro de un campo ni con una ventana abierta, y nada depende de ellos.
+* Cada persona los puede desactivar en «Mi cuenta».
 
 ---
 

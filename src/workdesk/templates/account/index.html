@@ -1,6 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import page_header %}
-{% from "_form_macros.html" import text_field %}
+{% from "_form_macros.html" import checkbox_field, text_field %}
 
 {% block title %}Mi cuenta{% endblock %}
 
@@ -192,6 +192,23 @@
             ></p>
         </div>
     </form>
+
+    {% if shortcuts_form %}
+        <form
+            class="card form-card mb-4"
+            id="atajos"
+            method="post"
+            action="{{ url_for('account.shortcuts') }}"
+            aria-labelledby="shortcuts-title"
+        >
+            <div class="card-body">
+                {{ shortcuts_form.csrf_token }}
+                <h2 class="h6 mb-3" id="shortcuts-title">Atajos de teclado</h2>
+                {{ checkbox_field(shortcuts_form.atajos_teclado, hint="En la Lista, el Tablero y la Tabla de un proyecto, «?» muestra cuáles son.") }}
+                <button class="btn btn-primary" type="submit">Guardar</button>
+            </div>
+        </form>
+    {% endif %}
 
     <section
         class="card form-card"

@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import HiddenField, StringField, TextAreaField
+from wtforms import BooleanField, HiddenField, StringField, TextAreaField
 from wtforms.validators import Length, Optional
 
 from ..catalogs.forms import OptionalIntegerField
@@ -74,6 +74,11 @@ class CustomFieldForm(RuledForm):
     nombre = StringField("Nombre")
     tipo = StringField("Tipo")
     nuevas = TextAreaField("Opciones")
+
+
+class SavedViewForm(RuledForm):
+    nombre = StringField("Nombre")
+    compartida = BooleanField("Compartirla con el proyecto")
 
 
 class MemberForm(FlaskForm):

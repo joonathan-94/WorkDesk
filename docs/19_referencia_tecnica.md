@@ -989,7 +989,19 @@ Reglas en `docs/06` (RN-199) y tablas en `docs/09` (13 ter.5).
 - **Números:** `parse_decimal` (`cleaning.py`) lee «1.234,5» y `format_number` (`formatting.py`) lo escribe. La estimación de una tarea usa los mismos.
 - **`tasks/table.py`:** una consulta liviana trae ordenadas todas las tareas que cumplen los filtros, con el valor por el que se agrupa; de ahí salen los grupos y los totales. Después se cargan completas solo las 100 de la página. El número de consultas no depende de las tareas.
 - **`_lens`** es el único lugar que sabe cómo ordenar y agrupar por cada columna. Una columna nueva se agrega ahí y en `BASE_COLUMNS`.
-- **Los enlaces de la Tabla** llevan solo los parámetros que ella conoce (`_table_params`, `projects/view_routes.py`): `url_for` interpreta algunos, como `_external`, y no deben llegar desde la dirección.
+- **Los enlaces de la Tabla** llevan solo los parámetros que ella conoce (`view_params`, `projects/saved_views.py`): `url_for` interpreta algunos, como `_external`, y no deben llegar desde la dirección.
+
+### Vistas guardadas, búsqueda, selección y novedades (`v2.0.0`)
+
+Reglas en `docs/06` (RN-197, RN-200 y RN-201) y tablas en `docs/09` (13 ter.5).
+
+- **`projects/saved_views.py`:** `view_params` es la lista cerrada de parámetros que se guardan de cada vista; lo demás se descarta. Lo que se guarda sale de `volver`, la dirección que la persona tenía abierta. `load_menu` dice cuál está abierta (`?vista=<id>`) y si tiene cambios. Quién la puede cambiar lo decide `can_change_saved_view`.
+- **La búsqueda** usa las mismas funciones que la base de conocimiento (`search.py`) sobre `vector_busqueda`. `_text_condition` (`tasks/views.py`) reúne las formas de coincidir y `text_relevance` ordena la Tabla.
+- **`tasks/bulk.py`:** `change_tasks` cambia cada tarea con `change_field`, dentro de su propio punto de guardado (`SAVEPOINT`), y devuelve un `BulkResult` con las cambiadas, las que ya estaban así y las que no se pudieron, por motivo. Con `notify=False` cada cambio calla su aviso, y al final sale uno por persona.
+- **`tasks/bulk_routes.py`:** la página que elige el valor nuevo (`/projects/<n>/tasks/bulk/<dato>`) y las dos de novedades. Cada casilla envía `<número>-<versión>`.
+- **Novedades:** `latest_event_id` es el último evento de `historial_proyecto`, que recibe todo lo que cambia una vista. Las rutas `/news` están en `PASSIVE_ENDPOINTS` (`auth/session.py`): no cuentan como actividad.
+- **Scripts:** `projects/selection.js` cuenta y conserva lo marcado cuando la vista se renueva; `projects/news.js` pregunta y muestra el aviso; `projects/shortcuts.js`, los atajos. La barra de selección aparece con CSS (`:has`), así que no depende de ellos.
+- **Una vista guardada se abre recargando la página:** cambia la barra y las pestañas, que están fuera de `[data-live]`. Por eso `live-view.js` deja pasar un `wd:navigate` que empezó fuera de esa zona.
 
 ### Mis tareas, tickets y activos (`v2.0.0`)
 
@@ -1013,6 +1025,7 @@ Reglas en `docs/06` (RN-195 a RN-197) y tablas en `docs/09` (13 ter.2 y 13 ter.4
 - **Información de contacto:** el usuario edita su teléfono, cargo y departamento o área. `account/service.py` (`update_own_contact`) delega en `users.service.update_profile`, así que reutiliza su validación y su auditoría (`USUARIO_MODIFICADO` con el propio usuario como actor y solo los campos cambiados). Aunque el formulario reciba nombre, apellido, correo, username o rol, se ignoran.
 - La pantalla no recibe el identificador de ningún usuario: solo edita la cuenta de la sesión actual.
 - **Apariencia** (`v1.1.0`): «Según el sistema», «Claro» u «Oscuro», en un formulario que envía a `POST /account/theme` (`ThemeForm`, `account/forms.py`). `set_theme_preference` (`account/service.py`) guarda `usuarios.preferencia_tema` sin auditoría ni fecha de modificación (es una preferencia propia). Sin JavaScript vuelve a «Mi cuenta» con el aviso «Tu tema se guardó.»; con él, `static/js/common/theme-switch.js` cambia el tema al instante y guarda en segundo plano (el servidor responde 204 a su envío, que lleva `X-WorkDesk-Fetch`). El mismo selector está en el menú del usuario, como tres botones con `aria-pressed`.
+- **Atajos de teclado** (`v2.0.0`), solo para el personal: un botón los activa o los desactiva (`POST /account/shortcuts`, `usuarios.atajos_teclado`). Apagados, ni la ayuda ni el script llegan a la página.
 - **Seguridad:** enlace al cambio de contraseña.
 - Con el cambio de contraseña obligatorio pendiente, `/account` se redirige a `/account/password` (guardia de `auth/routes.py`).
 - `ContactForm` (`users/forms.py`) comparte los campos de contacto con el formulario de edición del Administrador.

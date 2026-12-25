@@ -121,6 +121,23 @@ def followers(task: Tarea) -> list[User]:
     )
 
 
+def followed_by_person(tasks: list[Tarea]) -> dict[User, list[Tarea]]:
+    """Cuáles de esas tareas sigue cada persona activa."""
+    by_id = {task.id: task for task in tasks}
+    found: dict[User, list[Tarea]] = {}
+
+    for task_id, person in db.session.execute(
+        db.select(TareaObservador.tarea_id, User)
+        .join(User, User.id == TareaObservador.usuario_id)
+        .where(TareaObservador.tarea_id.in_(by_id), User.activo.is_(True))
+        .options(joinedload(User.rol))
+        .order_by(User.id, TareaObservador.tarea_id)
+    ):
+        found.setdefault(person, []).append(by_id[task_id])
+
+    return found
+
+
 def editable_tasks_condition(user):
     """Las tareas que `user` puede cambiar: el equivalente de `can_edit_task`. Necesita la unión
     con `Proyecto`."""

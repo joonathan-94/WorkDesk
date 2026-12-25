@@ -40,12 +40,20 @@ from ..security import can_edit_task
 from .custom import CHECKED, CUSTOM_OPTIONS
 from .progress import project_progress
 from .queries import ROW_OPTIONS
-from .views import WITHOUT, TaskFilters, project_tasks, task_conditions
+from .views import (
+    WITHOUT,
+    TaskFilters,
+    project_tasks,
+    task_conditions,
+    text_relevance,
+)
 
 PAGE_SIZE = 100
 NO_GROUP = "no"
 DEFAULT_GROUP = "estado"
 DEFAULT_ORDER = "termino"
+# El de una búsqueda, mientras no se elija otro.
+RELEVANCE = "relevancia"
 UNTIL = "-hasta"
 
 
@@ -113,7 +121,7 @@ class TableOptions:
     descending: bool
 
 
-def read_options(project: Proyecto) -> TableOptions:
+def read_options(project: Proyecto, filters: TaskFilters) -> TableOptions:
     """Las columnas, el grupo y el orden de la URL. Lo que no corresponde se ignora."""
     columns = all_columns(project)
     by_key = {column.key: column for column in columns}
@@ -134,7 +142,7 @@ def read_options(project: Proyecto) -> TableOptions:
     return TableOptions(
         columns=[column for column in columns if column.key in chosen],
         group=group,
-        order=key if known else DEFAULT_ORDER,
+        order=key if known else RELEVANCE if filters.text else DEFAULT_ORDER,
         descending=known and order.startswith("-"),
     )
 
@@ -287,8 +295,11 @@ def _ordered(project: Proyecto, filters: TaskFilters, options: TableOptions, tod
         # Lo que no tiene valor, al final.
         group_order = [expression.asc().nulls_last() for expression in (group_order, group)]
 
-    statement, _value, order = _lens(statement, project, options.order)
-    order = order.desc() if options.descending else order.asc()
+    if options.order == RELEVANCE:
+        order = text_relevance(filters.text).desc()
+    else:
+        statement, _value, order = _lens(statement, project, options.order)
+        order = order.desc() if options.descending else order.asc()
 
     return db.session.execute(
         statement.add_columns(group.label("grupo"), Tarea.estimacion)
