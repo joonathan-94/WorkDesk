@@ -80,6 +80,46 @@
         </div>
     </form>
 
+    {# Los equipos que la persona tiene ahora: solo los suyos, y sin lo que es del personal
+       (observaciones, IP e historial). #}
+    {% if assets %}
+        <section
+            class="card form-card mb-4"
+            aria-labelledby="assets-title"
+        >
+            <div class="card-body">
+                <h2 class="h6 mb-1" id="assets-title">Mis equipos</h2>
+
+                <p class="text-secondary small mb-3">
+                    Los que tienes asignados. Si algo no corresponde, avisa con un ticket.
+                </p>
+
+                <div class="table-responsive">
+                    <table class="table table-stack align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Código</th>
+                                <th scope="col">Equipo</th>
+                                <th scope="col">Número de serie</th>
+                                <th scope="col">Desde</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for asset in assets %}
+                                <tr>
+                                    <td class="text-break">{{ asset.codigo }}</td>
+                                    <td class="text-break">{{ asset.descripcion_corta }}</td>
+                                    <td class="text-break">{{ asset.numero_serie or '—' }}</td>
+                                    <td>{{ asset.asignacion_vigente.fecha_inicio|local_datetime }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
     {# El tema de la interfaz: funciona sin JavaScript (guarda y vuelve aquí); con él, cambia al
        instante (common/theme-switch.js). #}
     <form

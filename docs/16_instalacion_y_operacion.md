@@ -725,6 +725,14 @@ GET POST  /admin/settings/<grupo>
 POST      /admin/settings/<grupo>/reset/<variable>
 GET POST  /admin/notifications
 GET       /admin/audit
+GET       /assets
+GET POST  /assets/new
+GET       /assets/<id>
+GET POST  /assets/<id>/edit
+POST      /assets/<id>/assign
+GET POST  /assets/<id>/return
+GET POST  /assets/<id>/retire
+GET POST  /assets/<id>/restore
 GET       /reports
 GET       /reports/export
 GET       /tickets/export

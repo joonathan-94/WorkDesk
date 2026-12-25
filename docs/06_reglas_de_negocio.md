@@ -2066,6 +2066,19 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 ---
 
+## RN-186 — Activos tecnológicos (`v1.2.0`)
+
+* **Qué es un activo.** Un equipo con un **código de inventario** que lo identifica para siempre: no se repite, sin distinguir mayúsculas, ni siquiera con el de uno dado de baja. El número de serie, si se escribe, tampoco se repite. Solo el código, el tipo y la condición son obligatorios.
+* **Condición.** Operativo, En reparación o Extraviado. Si está **asignado o disponible no es una condición**: se deduce de la asignación vigente, así los dos datos no pueden contradecirse.
+* **Asignación.** Lo tiene una sola persona a la vez, que puede ser de cualquier rol con la cuenta activa. Solo se asigna un activo operativo; si después pasa a reparación, quien lo tenía lo conserva. Asignarlo a otra persona cierra la asignación anterior en el mismo acto. Una asignación cerrada no se modifica y ninguna se elimina.
+* **Baja.** Un activo no se borra: se da de baja, conserva su ficha y su historial, y se puede reactivar. Si alguien lo tenía, su asignación se cierra. Dado de baja no se edita ni se asigna.
+* **Quién.** El personal ve el inventario, da de alta, edita, asigna y registra devoluciones. Dar de baja y reactivar es del Supervisor y del Administrador.
+* **Quién ve qué.** Quien no es del personal ve únicamente **los equipos que tiene ahora**, en «Mi cuenta», sin las observaciones, la dirección IP ni el historial.
+* **Dos personas a la vez.** Editar una ficha que otra persona ya cambió, o asignar un equipo que ya cambió de manos, no guarda nada y avisa.
+* **Trazabilidad.** Alta, edición, asignación, devolución, baja y reactivación quedan en la auditoría administrativa.
+
+---
+
 # 24. Auditoría administrativa
 
 ## RN-118 — Acciones administrativas

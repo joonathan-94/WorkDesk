@@ -301,6 +301,9 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Gestionar configuración administrativa    |        ❌       |    ❌    |      ❌     |       ✅       |
 | Administrar estados y transiciones        |        ❌       |    ❌    |      ❌     |       ✅       |
 | Consultar auditoría                       |        ❌       |    ❌    |      ❌     |       ✅       |
+| Ver los equipos propios (en «Mi cuenta»)  |        ✅       |    ✅    |      ✅     |       ✅       |
+| Ver y gestionar los activos (alta, edición, asignación y devolución) | ❌ |  ✅  |  ✅  |  ✅  |
+| Dar de baja y reactivar un activo         |        ❌       |    ❌    |      ✅     |       ✅       |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
 >

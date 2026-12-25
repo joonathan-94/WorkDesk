@@ -1,0 +1,56 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+{% from "_form_macros.html" import text_field %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Activos", url_for('assets.list_assets_page')),
+        (asset.codigo, url_for('assets.detail', asset_id=asset.id)),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, asset.codigo ~ " · " ~ asset.descripcion_corta) }}
+
+    <form
+        data-confirm
+        class="card form-card"
+        method="post"
+        action="{{ request.path }}"
+        novalidate
+    >
+        <div class="card-body">
+            {{ form.csrf_token }}
+
+            {% if assignment_id %}
+                <input type="hidden" name="asignacion" value="{{ assignment_id }}">
+            {% endif %}
+
+            <div class="alert {{ 'alert-warning' if danger else 'alert-info' }}">{{ message }}</div>
+
+            {{ text_field(
+                form.motivo,
+                maxlength=500,
+                hint="Opcional. Queda registrado en la auditoría.",
+            ) }}
+
+            <div class="d-flex gap-2 mt-4">
+                <button
+                    class="btn {{ 'btn-danger' if danger else 'btn-primary' }}"
+                    type="submit"
+                >
+                    {{ button }}
+                </button>
+
+                <a
+                    class="btn btn-outline-secondary"
+                    data-modal-dismiss
+                    href="{{ url_for('assets.detail', asset_id=asset.id) }}"
+                >
+                    Cancelar
+                </a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

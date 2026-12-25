@@ -134,6 +134,20 @@ def can_link_articles(user) -> bool:
     return has_any_role(user, *STAFF_ROLES)
 
 
+# --- Activos (docs/06, RN-186) ---------------------------------------------------------
+
+
+def can_manage_assets(user) -> bool:
+    """Ver el inventario, dar de alta, editar, asignar y registrar devoluciones: el personal.
+    Quien no es del personal solo ve sus equipos, en «Mi cuenta»."""
+    return has_any_role(user, *STAFF_ROLES)
+
+
+def can_retire_assets(user) -> bool:
+    """Dar de baja y reactivar un activo: Supervisor y Administrador."""
+    return has_any_role(user, RoleCode.SUPERVISOR, RoleCode.ADMINISTRADOR)
+
+
 def can_create_ticket(user) -> bool:
     """Los cuatro roles pueden crear tickets (docs/06, RN-09)."""
     return has_any_role(user, *RoleCode)

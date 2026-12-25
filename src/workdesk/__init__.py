@@ -6,6 +6,7 @@ from flask_login.signals import session_protected
 from .account import bp as account_bp
 from .account.service import theme_context
 from .admin import bp as admin_bp
+from .assets import bp as assets_bp
 from .auth import bp as auth_bp
 from .auth.session import (
     load_user,
@@ -118,6 +119,7 @@ def create_app(
     app.register_blueprint(auth_bp)
     app.register_blueprint(account_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(assets_bp)
     app.register_blueprint(catalogs_bp)
     app.register_blueprint(groups_bp)
     app.register_blueprint(knowledge_bp)

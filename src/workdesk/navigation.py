@@ -124,6 +124,14 @@ MAIN_NAVIGATION = (
         icon="book",
         active_prefixes=("knowledge.",),
     ),
+    # El inventario de equipos: solo el personal. Cada persona ve los suyos en «Mi cuenta».
+    NavItem(
+        label="Activos",
+        endpoint="assets.list_assets_page",
+        icon="pc-display",
+        roles=STAFF_ROLES,
+        active_prefixes=("assets.",),
+    ),
     # Los reportes son del personal (RF-098, RN-179); un Técnico ve las cifras del equipo
     # pero en la tabla por técnico solo la suya.
     NavItem(

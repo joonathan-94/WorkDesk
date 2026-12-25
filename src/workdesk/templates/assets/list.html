@@ -1,0 +1,113 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, empty_state, pagination_nav %}
+{% from "assets/_macros.html" import condition_badge, person_name %}
+
+{% block title %}Activos{% endblock %}
+
+{% macro filter_select(name, label, options, selected, all="Todos") %}
+    <div class="col-sm-6 col-lg">
+        <label class="form-label" for="{{ name }}">{{ label }}</label>
+        <select class="form-select" id="{{ name }}" name="{{ name }}">
+            {% if all %}<option value="">{{ all }}</option>{% endif %}
+            {% for value, text in options %}
+                <option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ text }}</option>
+            {% endfor %}
+        </select>
+    </div>
+{% endmacro %}
+
+{% block content %}
+    {% call page_header("Activos", "Los equipos de la organización y quién tiene cada uno.") %}
+        <a class="btn btn-primary" href="{{ url_for('assets.new_asset') }}">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+            Nuevo activo
+        </a>
+    {% endcall %}
+
+    <form
+        class="card card-body mb-3"
+        method="get"
+        action="{{ url_for('assets.list_assets_page') }}"
+        role="search"
+    >
+        <div class="row g-3 align-items-end">
+            <div class="col-12">
+                <label class="form-label" for="q">Buscar</label>
+                <input
+                    class="form-control"
+                    id="q"
+                    name="q"
+                    type="search"
+                    value="{{ filters.text }}"
+                    maxlength="100"
+                    placeholder="Código, marca, modelo, serie, IP o persona"
+                >
+            </div>
+
+            {{ filter_select("tipo", "Tipo", types.items(), filters.kind) }}
+            {{ filter_select("condicion", "Condición", conditions.items(), filters.condition, all="Todas") }}
+            {{ filter_select("asignacion", "Asignación", [("asignado", "Asignados"), ("disponible", "Sin asignar")], filters.assignment) }}
+            {{ filter_select("ubicacion", "Ubicación", location_options, filters.location_id, all="Todas") }}
+            {{ filter_select("estado", "Inventario", [("activo", "En servicio"), ("inactivo", "Dados de baja"), ("todos", "Todos")], filters.status, all=None) }}
+
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Filtrar</button>
+                <a class="btn btn-link" href="{{ url_for('assets.list_assets_page') }}">Limpiar</a>
+            </div>
+        </div>
+    </form>
+
+    {% if pagination.items %}
+        <p class="small text-secondary mb-2" aria-live="polite">
+            {{ pagination.total }} {{ 'activo' if pagination.total == 1 else 'activos' }}
+        </p>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-stack table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Código</th>
+                            <th scope="col">Equipo</th>
+                            <th scope="col">Condición</th>
+                            <th scope="col">Asignado a</th>
+                            <th scope="col">Ubicación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for asset in pagination.items %}
+                            <tr>
+                                <td>
+                                    <a
+                                        class="fw-semibold text-break"
+                                        href="{{ url_for('assets.detail', asset_id=asset.id) }}"
+                                    >{{ asset.codigo }}</a>
+                                </td>
+                                <td class="text-break">{{ asset.descripcion_corta }}</td>
+                                <td>{{ condition_badge(asset) }}</td>
+                                <td>
+                                    {% if asset.asignacion_vigente %}
+                                        {{ person_name(asset.asignacion_vigente.usuario) }}
+                                    {% else %}
+                                        <span class="text-secondary">Sin asignar</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ asset.ubicacion.nombre if asset.ubicacion else '—' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {{ pagination_nav(pagination, 'assets.list_assets_page', filters.params()) }}
+    {% elif filtered %}
+        {% call empty_state("No se encontraron activos con esos criterios.", "Prueba con otro texto o quita algún filtro.", icon="search", boxed=True) %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('assets.list_assets_page') }}">Limpiar filtros</a>
+        {% endcall %}
+    {% else %}
+        {% call empty_state("Todavía no hay activos.", "Registra el primer equipo para saber quién lo tiene y dónde está.", icon="pc-display", boxed=True) %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('assets.new_asset') }}">Nuevo activo</a>
+        {% endcall %}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% from "_form_macros.html" import described_by, field_errors %}
+
+{# La condición de un activo; dado de baja, solo eso: su condición anterior ya no importa. #}
+{% macro condition_badge(asset) %}
+    {% if not asset.activo %}
+        <span class="badge badge-soft badge-soft-neutral">Dado de baja</span>
+    {% else %}
+        {% set style = {
+            'OPERATIVO': 'success',
+            'EN_REPARACION': 'warning',
+            'EXTRAVIADO': 'danger',
+        }[asset.estado] %}
+        <span class="badge badge-soft badge-soft-{{ style }}">{{ asset.estado_nombre }}</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro person_name(person) %}
+    {{- person.nombre }} {{ person.apellido }}
+    {%- if not person.activo %} <span class="small text-secondary">(cuenta inactiva)</span>{% endif -%}
+{% endmacro %}
+
+{% macro date_field(field, hint=None) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ field.id }}">{{ field.label.text }}</label>
+        <input
+            class="form-control{% if field.errors %} is-invalid{% endif %}"
+            id="{{ field.id }}"
+            name="{{ field.name }}"
+            type="date"
+            value="{{ field.data or '' }}"
+            {{ described_by(field, hint) }}
+        >
+        {% if hint %}
+            <div class="form-text" id="{{ field.id }}-hint">{{ hint }}</div>
+        {% endif %}
+        {{ field_errors(field) }}
+    </div>
+{% endmacro %}

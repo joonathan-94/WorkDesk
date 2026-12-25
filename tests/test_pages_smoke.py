@@ -68,6 +68,9 @@ PAGES_FOR_EVERYONE = [
 ]
 # La carga de trabajo es del personal: el Solicitante recibe 403.
 STAFF_PAGES = [
+    "/assets",
+    "/assets?q=a&tipo=PORTATIL&condicion=OPERATIVO&asignacion=asignado&estado=todos",
+    "/assets/new",
     "/knowledge/manage",
     "/knowledge/new",
     "/workload",

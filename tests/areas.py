@@ -89,6 +89,8 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_groups_service",
         "test_groups_screens",
     ),
+    # Los activos tecnológicos (v1.2.0).
+    "assets": ("test_assets_service", "test_assets_screens"),
     # Los dashboards por rol y la carga de trabajo (v0.6.0).
     "dashboards": (
         "test_dashboard_requester",

@@ -80,10 +80,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v110-closing
+feature/v120-assets
 ```
 
-El cierre de `v1.1.0` (entrega 7): las tres capturas en oscuro, la versión `1.1.0`, la revisión del código y de la documentación de la versión y la suite completa. **Sin migraciones ni dependencias nuevas.** La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La primera entrega de `v1.2.0`: la ficha de los activos y su asignación (`/assets`, RN-186). **Una migración** (`create_assets_tables`) y ninguna dependencia nueva. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -296,6 +296,7 @@ Cada área es un paquete de `src/workdesk/` con sus rutas, formularios y servici
 | `sla` | Calendario laboral, políticas por prioridad, períodos y su evaluación en Python y en SQL |
 | `notifications` | Avisos internos, su catálogo configurable y la campana |
 | `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y reportes |
+| `assets` | Activos tecnológicos: ficha, asignación con historial y baja (`v1.2.0`) |
 | `knowledge` | Base de conocimiento, vínculos con tickets y sugerencias |
 | `audit`, `backups`, `system`, `admin` | Auditoría, respaldos y restauración, estado del sistema, hub y configuración |
 | `cli`, `seeds`, `scheduler.py` | Comandos, datos iniciales y de demostración, y el planificador |
@@ -318,6 +319,7 @@ WorkDesk/
 │   └── workdesk/
 │       ├── account/
 │       ├── admin/
+│       ├── assets/
 │       ├── audit/
 │       ├── auth/
 │       ├── backups/
@@ -363,6 +365,7 @@ WorkDesk/
 │       ├── templates/
 │       │   ├── account/
 │       │   ├── admin/
+│       │   ├── assets/
 │       │   ├── auth/
 │       │   ├── catalogs/
 │       │   ├── errors/
@@ -562,7 +565,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente treinta y una migraciones:
+Existen actualmente treinta y dos migraciones:
 
 ```text
 create_roles_table
@@ -596,6 +599,7 @@ create_auth_events_table
 add_file_purge_date_to_attachments
 replace_state_and_priority_colors_with_tones
 add_theme_preference_to_users
+create_assets_tables
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) antes de la tabla que la usa, y la elimina en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -827,6 +831,14 @@ GET, POST  /admin/settings/<grupo>
 POST       /admin/settings/<grupo>/reset/<variable>
 GET, POST  /admin/notifications
 GET        /admin/audit
+GET        /assets
+GET, POST  /assets/new
+GET        /assets/<id>
+GET, POST  /assets/<id>/edit
+POST       /assets/<id>/assign
+GET, POST  /assets/<id>/return
+GET, POST  /assets/<id>/retire
+GET, POST  /assets/<id>/restore
 GET        /reports
 GET        /reports/export
 GET        /tickets/export

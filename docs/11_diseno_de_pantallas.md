@@ -3239,6 +3239,14 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 
 ---
 
+## 41.1 bis. Pantallas de los activos (`v1.2.0`)
+
+- **Listado** (`/assets`, opción «Activos» del menú del personal): búsqueda por código, marca, modelo, serie, IP o persona, y filtros por tipo, condición, asignación, ubicación e inventario (empieza por los que están en servicio). Vacío guiado y, en el celular, tarjetas.
+- **Ficha** (`/assets/<id>`): los datos a la izquierda, quién lo tiene y el formulario para asignar o reasignar a la derecha, y debajo el historial de asignaciones. La devolución, la baja y la reactivación se confirman en el modal, con un motivo opcional.
+- **Alta y edición:** tres bloques (identificación, características, ubicación y ciclo de vida); solo el código, el tipo y la condición son obligatorios. Todos los errores aparecen a la vez, cada uno junto a su campo.
+- **Condición:** verde operativo, ámbar en reparación, rojo extraviado y gris dado de baja, siempre con su nombre.
+- **«Mis equipos»**, en «Mi cuenta»: aparece solo si la persona tiene alguno.
+
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
 Una pasada sobre todo el sistema para que se sienta como un producto terminado: serio, sobrio y sutil. Sin fuentes nuevas (se mantiene la del sistema), sin librerías y sin nada externo: HTML, CSS, el Bootstrap que ya estaba y JavaScript propio, todo como mejora progresiva.

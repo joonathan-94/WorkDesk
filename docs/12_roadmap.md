@@ -2067,6 +2067,10 @@ Cada versión se trabaja como las fases del MVP (sección 33): entregas pequeña
 
 **Lo que no está en la hoja de ruta.** Se evaluarán con un caso real el tiempo real (abajo), las excepciones manuales de SLA, la visibilidad del personal que el Administrador podría restringir, la vista previa de PDF, LDAP y las pruebas en Firefox y Safari, entre otras (`13`, sección 3). Quedan descartados de forma permanente el multidioma, la multiempresa, el correo, la nube, el inicio de sesión externo y la inteligencia artificial.
 
+### Activos (`v1.2.0`)
+
+El alcance está en `13`, sección 7, y las reglas en `06`, RN-186. **Entregas:** 1 la ficha del activo y su asignación ✓ · 2 el importador CSV de activos y usuarios · 3 los equipos del solicitante en el ticket y el vínculo ticket-activo · 4 el historial por activo, «revisar reemplazo» y los avisos de vida útil y de garantía · 5 el cierre.
+
 ### Tiempo real: evaluación posterior al MVP
 
 El MVP no utiliza WebSockets (RNF-095 y ARQ-022): las notificaciones se actualizan por polling cada 30 segundos y al navegar entre páginas. Después de `v1.0.0` conviene evaluar si hace falta empujar eventos al navegador (comentarios, cambios de estado, avisos) y con qué mecanismo:
@@ -2129,7 +2133,7 @@ main
 → v1.1.0 integrado (PR #98 a #104) y etiquetado: el tema oscuro
 ```
 
-El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). Lo siguiente, según la hoja de ruta (sección 32), es `v1.2.0`, los activos. En cada versión se repite lo que funcionó en las diez fases del MVP:
+El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). Está en curso `v1.2.0`, los activos (sección 32), que empezó por la ficha y su asignación (`feature/v120-assets`). En cada versión se repite lo que funcionó en las diez fases del MVP:
 
 ```text
 1. medir la base de partida (tests, tiempos, escala);
