@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from src.workdesk.seeds.demo import DEMO_USERS
+from src.workdesk.seeds.demo_assets_data import DEMO_ASSETS
 
 ROOT = Path(__file__).resolve().parent.parent
 SHOTS = ROOT / "docs" / "assets" / "screenshots"
@@ -48,6 +49,7 @@ def test_the_accounts_the_scripts_use_exist_in_the_demonstration_with_the_right_
     assert demo_role(capture.SUPERVISOR) == "SUPERVISOR"
     assert demo_role(capture.TECHNICIAN) == "TECNICO"
     assert demo_role(capture.REQUESTER) == "SOLICITANTE"
+    assert capture.EXAMPLE_ASSET in {asset.code for asset in DEMO_ASSETS}
     assert demo_role(flow.REQUESTER) == "SOLICITANTE"
     assert demo_role(flow.TECHNICIAN) == "TECNICO"
 

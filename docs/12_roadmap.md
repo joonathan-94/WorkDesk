@@ -2069,7 +2069,9 @@ Cada versión se trabaja como las fases del MVP (sección 33): entregas pequeña
 
 ### Activos (`v1.2.0`)
 
-El alcance está en `13`, sección 7, y las reglas en `06`, RN-186. **Entregas:** 1 la ficha del activo y su asignación ✓ (PR #107) · 2 el importador CSV de activos y usuarios ✓ (PR #108) · 3 los equipos del solicitante en el ticket y el vínculo ticket-activo ✓ (PR #109) · 4 el historial por activo, «revisar reemplazo» y los avisos de vida útil y de garantía ✓ · 5 el cierre.
+El alcance está en `13`, sección 7, y las reglas en `06`, RN-186. **Entregas:** 1 la ficha del activo y su asignación ✓ (PR #107) · 2 el importador CSV de activos y usuarios ✓ (PR #108) · 3 los equipos del solicitante en el ticket y el vínculo ticket-activo ✓ (PR #109) · 4 el historial por activo, «revisar reemplazo» y los avisos de vida útil y de garantía ✓ (PR #110) · 5 el cierre ✓.
+
+**Cierre de la versión.** `v1.2.0` cumple lo planificado: el inventario se llena a mano o desde un CSV, cada equipo dice quién lo tiene y quién lo tuvo, un ticket anota cuál falló, y con eso WorkDesk sabe cuáles conviene reemplazar. Se sumó la garantía, que era una opción por decidir. Las licencias de software y la etiqueta con código QR quedan para evaluar con un caso real (`13`, sección 7). El relato está en `docs/14` (hito `v1.2.0`).
 
 ### Tiempo real: evaluación posterior al MVP
 
@@ -2091,7 +2093,7 @@ Adoptar cualquiera de las dos cambia una decisión arquitectónica vigente, así
 
 **Decisión (2026-12-05): sigue pospuesto, a evaluar con un caso real.** En su lugar llega el aviso de novedades (`13`, EVO-41): la página abierta pregunta cada 30 segundos si hubo cambios y muestra «Hay novedades — Recargar». Cubre el caso de dos personas con el mismo ticket o el mismo tablero abiertos sin cambiar la arquitectura.
 
-El tiempo real tampoco es la respuesta a la lentitud: una conexión persistente no hace más rápida ninguna consulta y, con muchas personas conectadas, pesa más que preguntar de vez en cuando. Si algo se vuelve lento, se mide y se optimiza: las consultas y sus índices (`EXPLAIN`), las consultas por página (que ya vigila `test_pages_smoke`) y los procesos del servidor. La última medición (`v1.0.0`, entrega 10, con 20 088 tickets) dio una mediana de 61 ms y un p95 de 296 ms por pantalla.
+El tiempo real tampoco es la respuesta a la lentitud: una conexión persistente no hace más rápida ninguna consulta y, con muchas personas conectadas, pesa más que preguntar de vez en cuando. Si algo se vuelve lento, se mide y se optimiza: las consultas y sus índices (`EXPLAIN`), las consultas por página (que ya vigila `test_pages_smoke`) y los procesos del servidor. La última medición (`v1.2.0`, entrega 5, con 20 088 tickets y 2016 activos) dio una mediana de 64 ms y un p95 de 429 ms por pantalla.
 
 ### Tema oscuro (`v1.1.0`)
 
@@ -2114,7 +2116,7 @@ La regla para el desarrollo de interfaz sigue siendo usar siempre tokens (`docs/
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v1.1.0` están integradas en `main` y etiquetadas:
+`v0.1.0` a `v1.2.0` están integradas en `main` y etiquetadas (la de `v1.2.0`, al integrar su cierre):
 
 ```text
 main
@@ -2131,9 +2133,10 @@ main
 → v1.0.0 integrado (PR #87 a #96) y etiquetado: el MVP
 → plan posterior al MVP (PR #97)
 → v1.1.0 integrado (PR #98 a #104) y etiquetado: el tema oscuro
+→ v1.2.0 integrado (PR #107 a #111): los activos
 ```
 
-El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). Está en curso `v1.2.0`, los activos (sección 32), que empezó por la ficha y su asignación (`feature/v120-assets`, PR #107) y siguió con el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109) y el ciclo de vida de cada activo (`feature/v120-asset-lifecycle`). En cada versión se repite lo que funcionó en las diez fases del MVP:
+El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). Lo siguiente es `v2.0.0`, el núcleo de los proyectos (sección 32 y `13`, sección 8). En cada versión se repite lo que funcionó en las diez fases del MVP:
 
 ```text
 1. medir la base de partida (tests, tiempos, escala);

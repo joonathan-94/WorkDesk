@@ -12,9 +12,10 @@ Qué hace:
    de nadie: la base sale de `TEST_DATABASE_URL`, pasada por la misma protección que usan
    las pruebas (`tests/database.py`, `checked_database_url`).
 2. Carga lo mismo que una instalación de demostración (roles, catálogos, el equipo, los
-   108 tickets y un Administrador) y **multiplica los tickets** copiando, con SQL, cada
-   ticket con su historial, solicitantes, técnicos, comentarios y períodos de SLA hasta
-   llegar al total pedido.
+   108 tickets, los activos y un Administrador) y **multiplica los tickets** copiando, con
+   SQL, cada ticket con su historial, solicitantes, técnicos, comentarios y períodos de SLA
+   hasta llegar al total pedido. También multiplica los activos (`--assets`), con sus
+   entregas, y vincula un equipo a uno de cada dos tickets.
 3. Recorre las pantallas principales con un usuario de cada rol, con la aplicación en el
    mismo proceso (sin red ni servidor web), y para cada una anota el tiempo de respuesta
    (mediana y percentil 95 de las repeticiones) y las consultas a la base que hace.
@@ -51,6 +52,7 @@ from src.workdesk.models import Role, User
 from src.workdesk.security import hash_password
 from src.workdesk.seeds import (
     seed_catalogs,
+    seed_demo_assets,
     seed_demo_groups,
     seed_demo_tickets,
     seed_demo_users,
@@ -110,6 +112,7 @@ def load_demo_data() -> int:
     seed_demo_users(PASSWORD)
     seed_demo_groups()
     seed_demo_tickets()
+    seed_demo_assets()
 
     admin_role = db.session.scalar(db.select(Role).where(Role.codigo == "ADMINISTRADOR"))
     db.session.add(
@@ -184,6 +187,46 @@ def multiply_tickets(target: int) -> int:
     return db.session.scalar(text("SELECT count(*) FROM tickets"))
 
 
+def multiply_assets(target: int) -> int:
+    """Copia los activos con su asignación vigente hasta llegar a `target` y vincula un equipo
+    a uno de cada dos tickets."""
+    original = db.session.scalar(text("SELECT count(*) FROM activos"))
+    copies = max(0, math.ceil((target - original) / original))
+
+    if copies:
+        cols = ", ".join(columns_of("activos", skip=("id", "codigo", "numero_serie")))
+        db.session.execute(
+            text(
+                f"INSERT INTO activos (codigo, {cols}) SELECT codigo || '-' || n, {cols} "
+                "FROM activos CROSS JOIN generate_series(1, :copies) AS n"
+            ),
+            {"copies": copies},
+        )
+        db.session.execute(
+            text(
+                "INSERT INTO activos_asignaciones (activo_id, usuario_id, fecha_inicio) "
+                "SELECT c.id, s.usuario_id, s.fecha_inicio FROM activos_asignaciones s "
+                "JOIN activos a ON a.id = s.activo_id AND s.fecha_fin IS NULL "
+                "JOIN activos c ON c.codigo LIKE a.codigo || '-%'"
+            )
+        )
+
+    # Los identificadores de los activos son consecutivos: el resto reparte los tickets.
+    db.session.execute(
+        text(
+            "INSERT INTO tickets_activos (ticket_id, activo_id, usuario_creacion_id) "
+            "SELECT t.id, a.id, t.creado_por_usuario_id FROM tickets t "
+            "JOIN activos a ON a.id = 1 + (t.id / 2) % (SELECT count(*) FROM activos) "
+            "WHERE t.id % 2 = 0 ON CONFLICT DO NOTHING"
+        )
+    )
+    db.session.commit()
+    db.session.execute(text("ANALYZE"))
+    db.session.commit()
+
+    return db.session.scalar(text("SELECT count(*) FROM activos"))
+
+
 def pick_users() -> dict[str, tuple[str, list[str]]]:
     """Un usuario por rol y las pantallas que recorre."""
 
@@ -226,6 +269,12 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
             "GROUP BY t.public_id ORDER BY count(*) DESC LIMIT 1"
         )
     )
+    busiest_asset = db.session.scalar(
+        text(
+            "SELECT activo_id FROM tickets_activos GROUP BY activo_id "
+            "ORDER BY count(*) DESC LIMIT 1"
+        )
+    )
 
     return {
         "Solicitante": (
@@ -250,6 +299,10 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
                 "/workload",
                 "/reports",
                 "/knowledge",
+                "/assets",
+                "/assets?ciclo=revisar",
+                "/assets?q=torres",
+                f"/assets/{busiest_asset}",
             ],
         ),
         "Supervisor": (
@@ -332,9 +385,12 @@ def measure(app, repeats: int) -> tuple[list[tuple], list[float], list[str]]:
     return rows, all_times, errors
 
 
-def print_report(tickets: int, events: int, rows, all_times, repeats: int) -> None:
+def print_report(tickets: int, events: int, assets: int, rows, all_times, repeats: int) -> None:
     print()
-    print(f"Tickets: {tickets:,}  ·  eventos de historial: {events:,}  ·  repeticiones: {repeats}")
+    print(
+        f"Tickets: {tickets:,}  ·  eventos de historial: {events:,}  ·  activos: {assets:,}  ·  "
+        f"repeticiones: {repeats}"
+    )
     print()
     print(f"{'Rol':<14}{'Pantalla':<46}{'HTTP':>5}{'Mediana':>10}{'p95':>9}{'Consultas':>11}")
 
@@ -352,6 +408,7 @@ def print_report(tickets: int, events: int, rows, all_times, repeats: int) -> No
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--tickets", type=int, default=20000, help="total de tickets (20000)")
+    parser.add_argument("--assets", type=int, default=2000, help="total de activos (2000)")
     parser.add_argument("--repeats", type=int, default=5, help="repeticiones por pantalla (5)")
     parser.add_argument("--keep", action="store_true", help="no borrar el esquema al terminar")
     args = parser.parse_args()
@@ -373,13 +430,14 @@ def main() -> int:
             print(f"Multiplicando {demo_tickets} tickets hasta {args.tickets:,}...", flush=True)
             start = time.perf_counter()
             tickets = multiply_tickets(args.tickets)
+            assets = multiply_assets(args.assets)
             events = db.session.scalar(text("SELECT count(*) FROM historial_ticket"))
             print(f"Listo en {time.perf_counter() - start:.1f} s. Midiendo...", flush=True)
 
         rows, all_times, errors = measure(app, args.repeats)
 
         if all_times:
-            print_report(tickets, events, rows, all_times, args.repeats)
+            print_report(tickets, events, assets, rows, all_times, args.repeats)
 
         for error in errors:
             print(f"ERROR: {error}")

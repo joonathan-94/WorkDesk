@@ -1,7 +1,8 @@
 """Genera las capturas de pantalla de la documentación (`docs/assets/screenshots/`).
 
 Con WorkDesk en marcha sobre una instalación de demostración (`seed-demo`,
-`seed-demo-tickets`, `seed-demo-articles` y `seed-demo-notifications`, más un Administrador):
+`seed-demo-tickets`, `seed-demo-articles`, `seed-demo-assets` y `seed-demo-notifications`, más un
+Administrador):
 
     python scripts/capture_screenshots.py --base http://127.0.0.1:5000 \\
         --demo-password CONTRASEÑA_DEMO --admin elliot.alderson --admin-password CONTRASEÑA_ADMIN
@@ -51,6 +52,7 @@ TECHNICIAN = "valentina.pizarro"
 REQUESTER = "lorena.torres"
 EXAMPLE_TICKET = "64"  # conversación, nota interna, archivos y un historial completo
 ATTACHMENT_NAME = "captura-error-contabilidad.png"
+EXAMPLE_ASSET = "IMP-0401"  # acumuló tres fallas: «Revisar reemplazo» (`seed-demo-assets`)
 
 # --- Presentación ---------------------------------------------------------------------------
 
@@ -290,10 +292,14 @@ def ensure_error_attached(cap: Capture, page) -> None:
     image = error_attachment(cap)
     # La pestaña también tiene el adjunto del compositor: se usa el de la pestaña a la vista.
     page.locator("[role=tabpanel]:visible input[type=file]").first.set_input_files(str(image))
-    page.get_by_role("button", name="Subir").click()
-    # La subida va con progreso y después recarga la página: se espera a ver el archivo.
-    page.get_by_text(ATTACHMENT_NAME).first.wait_for(timeout=20000)
+    # La subida va con progreso y después recarga la página: se espera esa recarga, porque el
+    # nombre del archivo ya aparece antes, en la fila del progreso.
+    with page.expect_navigation(timeout=20000):
+        page.get_by_role("button", name="Subir").click()
+
     page.wait_for_load_state("networkidle")
+    open_example_ticket(page, cap.base, "Archivos")
+    page.get_by_text(ATTACHMENT_NAME).first.wait_for()
 
 
 def capture_supervisor(cap: Capture, password: str, shots: dict[str, Path]) -> None:
@@ -353,6 +359,18 @@ def capture_technician(cap: Capture, password: str, shots: dict[str, Path]) -> N
     shots["history"] = cap.take(technician, "history")
 
 
+def capture_assets(cap: Capture, password: str, shots: dict[str, Path]) -> None:
+    """Los activos (`v1.2.0`): el inventario y la ficha de un equipo que falla seguido."""
+    technician = cap.login(TECHNICIAN, password)
+    technician.goto(f"{cap.base}/assets")
+    shots["assets"] = cap.take(technician, "assets")
+
+    technician.goto(f"{cap.base}/assets?q={EXAMPLE_ASSET}")
+    technician.get_by_role("link", name=EXAMPLE_ASSET).first.click()
+    technician.wait_for_url(re.compile(r"/assets/\d+$"))
+    shots["asset"] = cap.take(technician, "asset")
+
+
 def capture_admin(cap: Capture, username: str, password: str, shots: dict[str, Path]) -> None:
     base = cap.base
     admin = cap.login(username, password)
@@ -399,6 +417,7 @@ def capture(cap: Capture, args) -> dict[str, Path]:
     capture_supervisor(cap, args.demo_password, shots)
     capture_requester(cap, args.demo_password, shots)
     capture_technician(cap, args.demo_password, shots)
+    capture_assets(cap, args.demo_password, shots)
     capture_admin(cap, args.admin, args.admin_password, shots)
     capture_phone(cap, args.demo_password, shots)
     capture_dark(cap, args.demo_password, shots)
@@ -425,6 +444,8 @@ FRAMED = (
     ("16-auditoria", "audit", "/admin/audit"),
     ("18-dashboard-oscuro", "dark_dashboard", "/dashboard"),
     ("19-ticket-oscuro", "dark_ticket", f"/tickets/{EXAMPLE_TICKET}"),
+    ("21-activos", "assets", "/assets"),
+    ("22-ficha-de-un-activo", "asset", "/assets"),
 )
 
 
@@ -482,14 +503,17 @@ def main() -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    for old in out.iterdir():
-        if old.suffix in (".png", ".jpg"):
-            old.unlink()
-
     with tempfile.TemporaryDirectory(prefix="wd-capturas-") as raw, sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="msedge", headless=True)
         cap = Capture(browser, args.base.rstrip("/"), Path(raw), out)
-        present(cap, capture(cap, args))
+        shots = capture(cap, args)
+
+        # Las anteriores se borran cuando las nuevas ya están: un fallo no deja la carpeta vacía.
+        for old in out.iterdir():
+            if old.suffix in (".png", ".jpg"):
+                old.unlink()
+
+        present(cap, shots)
         browser.close()
 
     total = sum(path.stat().st_size for path in cap.saved)

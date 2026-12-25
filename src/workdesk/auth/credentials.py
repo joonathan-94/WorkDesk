@@ -68,9 +68,9 @@ def set_temporary_password(
 ) -> None:
     """Asigna una contraseña temporal y marca el cambio obligatorio.
 
-    `password_hash` es su hash, si ya se calculó. Pensada para crear un usuario: no invalida sesiones ni audita (la
-    creación del usuario ya se audita como un único evento). Para un
-    usuario existente se usa `reset_password`.
+    `password_hash` es su hash, si ya se calculó. Pensada para crear un usuario:
+    no invalida sesiones ni audita (la creación del usuario ya se audita como un
+    único evento). Para un usuario existente se usa `reset_password`.
 
     No hace commit.
     """

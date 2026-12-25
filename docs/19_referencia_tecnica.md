@@ -910,7 +910,7 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 
 `src/workdesk/assets/`, reglas en `docs/06` (RN-186 y RN-189) y tablas en `docs/09` (13 bis).
 
-- **`validation.py`** (`clean_asset_data`) es la única fuente de las reglas de la ficha: recibe textos y devuelve los valores limpios o un `AssetDataError` con todos los problemas por campo. El formulario no lleva validadores; el importador usará la misma función.
+- **`validation.py`** (`clean_asset_data`) es la única fuente de las reglas de la ficha: recibe textos y devuelve los valores limpios o un `AssetDataError` con todos los problemas por campo. El formulario no lleva validadores y el importador usa la misma función.
 - **`service.py`:** alta, edición, asignación, devolución, baja y reactivación. Cada operación bloquea primero la fila del activo. Editar compara `version`; asignar y devolver, la asignación que mostraba la pantalla. Un código o una serie repetidos los decide el índice único (por su nombre se sabe qué campo es), así que dos altas simultáneas tampoco los repiten.
 - **`queries.py`:** el listado trae en una consulta quién tiene cada activo y dónde está; `assets_of` es lo único que se muestra a quien no es del personal.
 - **`lifecycle.py`** (RN-189): la frecuencia de tickets, «revisar reemplazo» y lo que vence. La regla está en SQL (`cycle_condition`, el filtro) y en Python (`cycles_of`, lo que muestra cada fila, con una consulta para toda la página); un test comprueba que coinciden.
@@ -1080,6 +1080,8 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 ## Detalle de los comandos
 
 `seed-demo-articles` (`seeds/demo_articles.py` y `demo_articles_data.py`, entrega 5 de `v0.7.0`) carga 11 artículos de ejemplo con los servicios reales y, si están los tickets de `seed-demo-tickets`, vincula cinco de ellos con su ticket (también en artículos ya cargados): publicados y borradores, públicos y privados, destacados y de distintas categorías, con fechas de publicación repartidas en el tiempo. Necesita `seed-demo` y `seed-catalogs`, usa las categorías Redes, Hardware, Correo e Impresoras si existen (si no, la de respaldo y lo avisa), no repite un artículo del mismo título y no se ejecuta en producción.
+
+`seed-demo-assets` (`seeds/demo_assets.py` y `demo_assets_data.py`, entrega 5 de `v1.2.0`) carga 32 activos con los servicios reales (alta, entregas, devoluciones, condición y baja) y, si están los tickets de `seed-demo-tickets`, los vincula (también en activos ya cargados). Las fechas de las entregas son relativas al día en que se ejecuta y se escriben aparte, porque los servicios sellan la hora actual. Necesita `seed-demo`; sin las ubicaciones de la demostración, los activos quedan sin ubicación y lo avisa. No repite un activo con el mismo código y no se ejecuta en producción.
 
 `sla-rebuild` y `sla-status` calculan y muestran los períodos de SLA de los tickets (ver "Períodos de SLA").
 
