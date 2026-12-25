@@ -25,6 +25,14 @@
     </span>
 {% endmacro %}
 
+{# Las primeras `shown` personas y cuántas más hay. #}
+{% macro avatar_group(users, shown=3) %}
+    <span class="avatar-group">
+        {%- for user in users[:shown] %}{{ avatar(user, label=True) }}{% endfor %}
+        {%- if users|length > shown %}<span class="avatar avatar--more">+{{ users|length - shown }}<span class="visually-hidden"> personas más</span></span>{% endif -%}
+    </span>
+{% endmacro %}
+
 {% macro tone_badge(state) %}
     <span class="badge badge-soft badge-dot badge-tone-{{ state.tono }}">{{ state.nombre }}</span>
 {% endmacro %}
@@ -32,16 +40,7 @@
 {# El avance: la barra y su número. `label` dice de qué es, para quien no la ve. #}
 {% macro progress(percent, label) %}
     <span class="task-progress">
-        <span
-            class="progress"
-            role="progressbar"
-            aria-label="{{ label }}"
-            aria-valuenow="{{ percent }}"
-            aria-valuemin="0"
-            aria-valuemax="100"
-        >
-            <span class="progress-bar bg-{{ 'success' if percent == 100 else 'primary' }} wd-w-{{ percent|pct }}"></span>
-        </span>
+        <span class="progress" role="progressbar" aria-label="{{ label }}" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><span class="progress-bar bg-{{ 'success' if percent == 100 else 'primary' }} wd-w-{{ percent|pct }}"></span></span>
         <span class="task-progress__value">{{ percent }} %</span>
     </span>
 {% endmacro %}
@@ -76,11 +75,19 @@
             </span>
         </span>
         {% if percent is not none %}{{ progress(percent, "Avance de " ~ task.codigo) }}{% endif %}
-        <span class="avatar-group">
-            {% for assignment in task.responsables_vigentes[:3] %}{{ avatar(assignment.usuario, label=True) }}{% endfor %}
-            {% if task.responsables_vigentes|length > 3 %}<span class="avatar avatar--more">+{{ task.responsables_vigentes|length - 3 }}<span class="visually-hidden"> personas más</span></span>{% endif %}
-        </span>
+        {{ avatar_group(task.responsables_vigentes|map(attribute='usuario')|list) }}
     </li>
+{% endmacro %}
+
+{# La marca de una tarea bloqueada, siempre con su nombre. #}
+{% macro blocked_badge(task) %}
+    <span class="badge badge-soft badge-tone-red" title="{{ task.motivo_bloqueo }}"><i class="bi bi-slash-circle" aria-hidden="true"></i> Bloqueada</span>
+{% endmacro %}
+
+{# Un dato que se cambia sin salir de la vista. Es un enlace a su página pequeña
+   (`tasks/field.html`); con JavaScript se abre junto a él. `caller` es lo que se ve. #}
+{% macro field_link(task, field, action, volver, key=none) %}
+    <a class="field-link" href="{{ url_for('tasks.change_task_field', public_id=task.public_id, field=field, volver=volver) }}" data-confirm-modal="near" data-focus-key="{{ key or (task.public_id ~ '-' ~ field) }}" title="{{ action }}"><span class="visually-hidden">{{ action }} de {{ task.codigo }}: </span>{{ caller() }}</a>
 {% endmacro %}
 
 {# El historial de un proyecto o de una tarea (`projects/history.py`, `shown_event`). Con

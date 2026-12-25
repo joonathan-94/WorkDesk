@@ -1035,7 +1035,7 @@ Relación N:M entre tickets y activos (RN-188), como la de los artículos: `tick
 
 > Diseño cerrado el 2026-12-25. Existen las tablas de las secciones 13 ter.1 a 13 ter.3 (migraciones `create_projects_tables` y `create_tasks_tables`); las demás están planificadas. Cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
 
-Reglas en `06_reglas_de_negocio.md`, RN-190 a RN-197. Todas las claves foráneas son `ON DELETE RESTRICT`, como en el resto del modelo.
+Reglas en `06_reglas_de_negocio.md`, RN-190 a RN-198. Todas las claves foráneas son `ON DELETE RESTRICT`, como en el resto del modelo.
 
 ```mermaid
 erDiagram
@@ -1150,6 +1150,8 @@ La búsqueda usa en `tareas` una columna `tsvector` generada, con índice GIN.
 - `proyectos_miembros (usuario_id)`, parcial sobre las vigentes, para la visibilidad.
 
 Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en un proyecto y 500 tarjetas en un tablero.
+
+**Medido en la entrega 4** con 10 proyectos de 2000 tareas: el Tablero usa `ix_tareas_estado` e `ix_tareas_padre` y su consulta más lenta tarda 22 ms; ninguna de la Lista pasa de 4 ms. No hizo falta ningún índice nuevo.
 
 ---
 

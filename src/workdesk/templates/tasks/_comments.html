@@ -2,37 +2,7 @@
 <section class="tab-panel" id="actividad" role="tabpanel" aria-labelledby="tab-actividad" tabindex="0">
     <h2 class="tab-panel__title">Conversación <span class="text-secondary fw-normal">({{ comments|length }})</span></h2>
 
-    {% if comments %}
-        <ul class="comment-thread">
-            {% for row in comments %}
-                {% set comment = row.comment %}
-                <li class="comment" id="comentario-{{ comment.id }}">
-                    <span class="comment__avatar" aria-hidden="true">{{ comment.autor|initials }}</span>
-
-                    <div class="comment__body">
-                        <div class="comment__meta">
-                            <span class="comment__author">{{ comment.autor.nombre }} {{ comment.autor.apellido }}</span>
-                            <span>{{ comment.fecha_creacion|local_datetime }}</span>
-                            {% if comment.editado %}<span>(editado)</span>{% endif %}
-                        </div>
-
-                        <p class="ticket-text">{{ row.text }}</p>
-
-                        {{ file_list(files_by_comment.get(comment.id, [])) }}
-
-                        {% if row.can_edit or row.can_delete %}
-                            <div class="comment__actions">
-                                {% if row.can_edit %}<a href="{{ url_for('tasks.comment_edit', public_id=task.public_id, comment_id=comment.id) }}">Editar</a>{% endif %}
-                                {% if row.can_delete %}<a class="text-danger" href="{{ url_for('tasks.comment_delete', public_id=task.public_id, comment_id=comment.id) }}" data-confirm-modal>Eliminar</a>{% endif %}
-                            </div>
-                        {% endif %}
-                    </div>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        {% call empty_state("Todavía no hay comentarios", icon="chat-left-text") %}{% endcall %}
-    {% endif %}
+    {% include "tasks/_comment_list.html" %}
 
     {% if can_comment %}
         <form

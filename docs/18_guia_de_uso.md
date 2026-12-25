@@ -215,13 +215,24 @@ Al importar usuarios, la última pantalla muestra la contraseña temporal de cad
 **Nueva tarea**, en el encabezado del proyecto, pide solo el título. Quien participa en el proyecto crea tareas y edita las que creó o tiene asignadas; las demás las edita quien gestiona el proyecto.
 
 - **Subtareas:** hasta tres niveles. El avance de una tarea dividida se calcula con sus partes, según lo que dura cada una; el de las demás se informa en su página.
-- **Estado y avance** se cambian en la columna de la derecha. Una tarea con subtareas se termina cuando todas lo están: WorkDesk lo sugiere.
+- **Estado, avance, fechas, prioridad y responsables** se cambian con un clic sobre cada dato. Una tarea con subtareas se termina cuando todas lo están: WorkDesk lo sugiere.
 - **Lista de verificación:** pasos cortos que se marcan con un clic.
 - **Bloquear** deja escrito qué impide avanzar, sin cambiar el estado.
 - **Conversación:** nombra a alguien con `@usuario` para avisarle. Siempre es interna: ningún Solicitante la ve.
 - **Seguir** una tarea avisa de sus comentarios y cambios de estado. Quien la crea o la tiene asignada ya la sigue.
 - **Vencimientos:** el planificador avisa el día laboral anterior y cuando la fecha pasó sin terminarla. Si no tiene responsable, avisa a los del proyecto.
 - Una tarea no se elimina: se pasa a «Cancelada» y deja de contar en el avance.
+
+### La Lista y el Tablero
+
+Son dos formas de ver las mismas tareas. Los filtros quedan en la dirección de la página: guárdala o compártela.
+
+- **Lista:** todas las tareas, con las subtareas dentro de cada una. La flecha pliega una y **Plegar todo**, el resto. En la última fila, escribe un título y pulsa Enter para crear una tarea.
+- **Tablero:** una columna por estado. Arrastra una tarjeta para cambiar su estado o usa su botón de flechas, que también sirve con el teclado. **Carriles** separa las tarjetas por responsable, prioridad o tarea principal.
+- **Límite en curso:** si una columna supera el suyo, el número cambia de color. Es un aviso y no impide mover tareas.
+- **Cambiar un dato:** haz clic en el estado, las fechas, los responsables o el avance. Solo se ofrecen en las tareas que puedes editar.
+- **Deshacer:** el aviso de cada cambio lo ofrece unos segundos. No deshace nada si otra persona modificó la tarea después.
+- **El título** abre la tarea a un lado, sin salir de la vista. **Abrir** lleva a su página completa y Escape cierra el panel.
 
 ## La base de conocimiento
 
@@ -520,6 +531,16 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 4. En otra terminal, ejecuta `run-scheduler --once`: dice `Avisos de tareas: 1`. Repítelo: `0`, porque ya avisó.
 5. Como `marcela.rojas`, en **Configuración**, quita a `diego.soto`: la ventana muestra su tarea y pide a quién pasarla.
 6. **Completar** el proyecto avisa cuántas tareas quedan sin terminar. Después, la tarea se puede consultar pero no cambiar.
+
+**La Lista y el Tablero:**
+
+1. Como `marcela.rojas`, crea otro proyecto **Kanban** con `diego.soto` y abre **Lista**. Escribe `Pedir cotizaciones` en la última fila y pulsa Enter. Repite con `Comparar precios` y `Comprar`: el cursor queda listo para la siguiente.
+2. Haz clic en «Sin responsable» de la primera, elige a `diego.soto` y guarda. El aviso ofrece **Deshacer**: púlsalo y la tarea vuelve a quedar sin responsable.
+3. En **Tablero**, arrastra `Pedir cotizaciones` a «En curso». Con el teclado, llega con Tab al botón de flechas de otra tarjeta, pulsa Enter y elige el estado.
+4. Haz clic en el título de una tarjeta: se abre a la derecha. Agrega un paso y un comentario, y recarga la página: el panel sigue abierto.
+5. En **Configuración**, pon el límite 1 a «En curso» y mueve ahí una segunda tarea: la columna dice `2 / 1`.
+6. Elige **Carriles → Responsable** y filtra. Copia la dirección y ábrela en otra pestaña: se ve lo mismo.
+7. Como `diego.soto`, solo se mueven las tarjetas que tienes asignadas o que creaste.
 
 ### 9. El detalle del ticket, los archivos y el celular
 

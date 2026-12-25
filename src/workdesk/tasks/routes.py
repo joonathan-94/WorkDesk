@@ -6,7 +6,16 @@ proyecto recibe un 404; quien lo ve y no puede cambiar la tarea, un 403.
 
 from datetime import UTC, datetime
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from flask_login import current_user
 from flask_wtf import FlaskForm
 
@@ -20,7 +29,7 @@ from ..models.tarea import (
     MAX_TASK_DESCRIPTION_LENGTH,
     MAX_TASK_TITLE_LENGTH,
 )
-from ..projects.access import require_module_on, staff_only, visible_project
+from ..projects.access import require_module_on, return_url, staff_only, visible_project
 from ..projects.base import ProjectDataError, ProjectRuleError, full_name
 from ..projects.content_routes import file_rows, save_files, upload_context
 from ..projects.forms import ActionForm, RowForm
@@ -28,6 +37,7 @@ from ..projects.history import shown_event, task_events
 from ..projects.queries import list_staff
 from ..projects.states import active_states
 from ..query_params import int_arg
+from ..responses import FETCH_HEADER
 from ..security import (
     can_create_task,
     can_delete_comment,
@@ -39,6 +49,7 @@ from ..security import (
 )
 from ..sla.periods import current_time
 from . import service
+from .changes import FIELDS, change_field, undo_change
 from .comments import (
     add_comment,
     delete_comment,
@@ -47,7 +58,7 @@ from .comments import (
     list_comments,
 )
 from .files import add_task_files, list_task_files
-from .forms import NumberForm, TaskCommentForm, TaskForm, TextForm
+from .forms import FieldForm, TaskCommentForm, TaskForm, TextForm
 from .mentions import highlight, mentioned_names
 from .progress import project_progress
 from .queries import (
@@ -57,6 +68,7 @@ from .queries import (
     list_subtasks,
     list_task_types,
 )
+from .upkeep import person_name
 from .validation import shown_estimate
 
 bp = Blueprint("tasks", __name__)
@@ -92,6 +104,12 @@ def _url(task, anchor: str | None = None) -> str:
     return url_for("tasks.detail", public_id=task.public_id, _anchor=anchor)
 
 
+def _back(task, anchor: str | None = None) -> str:
+    """A dónde se vuelve después de una acción: a la vista desde la que se pidió o, si no, a la
+    página de la tarea."""
+    return return_url(task.proyecto) or _url(task, anchor)
+
+
 # --- La página de una tarea ------------------------------------------------------------------
 
 
@@ -101,36 +119,69 @@ def detail(public_id: int):
     return _render_detail(_visible_task(public_id), TaskCommentForm())
 
 
-def _render_detail(task, comment_form):
+@bp.get("/tasks/<int:public_id>/panel")
+@staff_only
+def panel(public_id: int):
+    """La tarea para el panel lateral: un trozo de página que pide `projects/task-panel.js`.
+
+    Abierta a mano, lleva a la página completa.
+    """
+    task = _visible_task(public_id)
+
+    if request.headers.get(FETCH_HEADER) != "1":
+        return redirect(_url(task))
+
+    view = return_url(task.proyecto)
+
+    return render_template(
+        "tasks/panel.html",
+        **_task_context(task),
+        parent=task.padre,
+        # Las acciones del panel vuelven a la vista, con el panel abierto en esta tarea.
+        volver=None if view is None else f"{view.split('#')[0]}#tarea-{public_id}",
+    )
+
+
+def _task_context(task) -> dict:
+    """Lo que comparten la página de una tarea y su panel."""
     project = task.proyecto
     open_project = not project.solo_lectura
     can_edit = open_project and can_edit_task(current_user, task)
     subtasks = list_subtasks(task)
+
+    return {
+        "task": task,
+        "project": project,
+        "today": local_day(current_time()),
+        "can_edit": can_edit,
+        "can_comment": open_project,
+        "can_add_subtask": open_project
+        and can_create_task(current_user, project)
+        and service.subtask_blocker(task) is None,
+        "progress": project_progress(project),
+        "progress_blocker": service.progress_blocker(task, with_subtasks=bool(subtasks)),
+        "estimate": None if task.estimacion is None else shown_estimate(task.estimacion),
+        "subtasks": subtasks,
+        # Todo lo de dentro está terminado y la tarea no: se sugiere, no se hace solo.
+        "finish_state": _suggested_finish(task, subtasks) if can_edit else None,
+        "following": is_following(current_user, task),
+        "comments": _comment_rows(task),
+        "max_comment": MAX_COMMENT_LENGTH,
+        "max_step": MAX_STEP_LENGTH,
+    }
+
+
+def _render_detail(task, comment_form):
+    project = task.proyecto
     files = file_rows(list_task_files(task), project)
 
     return render_template(
         "tasks/detail.html",
-        task=task,
-        project=project,
+        **_task_context(task),
+        volver=None,
         parent_links=[(parent.codigo, _url(parent)) for parent in _ancestors(task)],
-        today=local_day(current_time()),
-        can_edit=can_edit,
-        can_comment=open_project,
-        can_add_subtask=open_project
-        and can_create_task(current_user, project)
-        and service.subtask_blocker(task) is None,
-        progress=project_progress(project),
-        progress_blocker=service.progress_blocker(task, with_subtasks=bool(subtasks)),
-        estimate=None if task.estimacion is None else shown_estimate(task.estimacion),
         states=[state for state in active_states(project) if state.id != task.estado_id],
-        subtasks=subtasks,
-        # Todo lo de dentro está terminado y la tarea no: se sugiere, no se hace solo.
-        finish_state=_suggested_finish(task, subtasks) if can_edit else None,
-        following=is_following(current_user, task),
-        comments=_comment_rows(task),
         comment_form=comment_form,
-        max_comment=MAX_COMMENT_LENGTH,
-        max_step=MAX_STEP_LENGTH,
         mentionable=[
             member.usuario
             for member in project.miembros_vigentes
@@ -200,7 +251,10 @@ def new_task(public_id: int):
         abort(403)
 
     parent = _parent_or_404(project)
-    back = url_for("projects.detail", public_id=public_id) if parent is None else _url(parent)
+    view = return_url(project)
+    back = view or (
+        url_for("projects.detail", public_id=public_id) if parent is None else _url(parent)
+    )
 
     if project.solo_lectura:
         flash(READ_ONLY_MESSAGE, "error")
@@ -247,10 +301,11 @@ def new_task(public_id: int):
                         "tasks.new_task",
                         public_id=public_id,
                         en=None if parent is None else parent.public_id,
+                        volver=view,
                     )
                 )
 
-            return redirect(_url(task))
+            return redirect(view or _url(task))
 
     return _form_page(form, project, back, parent=parent)
 
@@ -278,7 +333,7 @@ def edit_task(public_id: int):
     if task.proyecto.solo_lectura:
         flash(READ_ONLY_MESSAGE, "error")
 
-        return redirect(_url(task))
+        return redirect(_back(task))
 
     form = TaskForm(obj=task, responsables=assigned)
     del form.estado
@@ -303,16 +358,16 @@ def edit_task(public_id: int):
             db.session.rollback()
             flash(str(error), "error")
 
-            return redirect(_url(task))
+            return redirect(_back(task))
         else:
             if changed:
                 flash("La tarea se actualizó.", "success")
             else:
                 flash("No había cambios que guardar.", "warning")
 
-            return redirect(_url(task))
+            return redirect(_back(task))
 
-    return _form_page(form, task.proyecto, _url(task), task=task)
+    return _form_page(form, task.proyecto, _back(task), task=task)
 
 
 def _form_page(form: TaskForm, project, back: str, *, task=None, parent=None):
@@ -360,38 +415,159 @@ def _assignable_people(project, task) -> list[tuple[int, str]]:
     return list(people.items())
 
 
-# --- Estado, avance, bloqueo y seguimiento ---------------------------------------------------
+# --- Un solo dato, y deshacerlo --------------------------------------------------------------
+
+# Dónde se guarda el último cambio, para poder deshacerlo. La sesión va firmada: nadie puede
+# escribir ahí otra cosa.
+UNDO_KEY = "deshacer"
+
+# Los campos del formulario que lleva cada dato.
+_FIELD_INPUTS = {
+    "title": ("titulo",),
+    "status": ("valor",),
+    "assignees": ("responsables",),
+    "dates": ("fecha_inicio", "fecha_fin"),
+    "priority": ("prioridad_id",),
+    "progress": ("valor",),
+}
 
 
-@bp.post("/tasks/<int:public_id>/status")
+@bp.route("/tasks/<int:public_id>/fields/<field>", methods=["GET", "POST"])
 @staff_only
-def change_status(public_id: int):
+def change_task_field(public_id: int, field: str):
+    """Cambia un solo dato. La página es pequeña; con JavaScript se abre junto al dato."""
     task = _editable_task(public_id)
-    form = _number_form()
 
-    def operation():
-        warning = service.change_state(task, form.valor.data, actor=current_actor())
+    if field not in FIELDS:
+        abort(404)
 
-        if warning:
-            flash(warning, "warning")
+    if task.proyecto.solo_lectura:
+        flash(READ_ONLY_MESSAGE, "error")
 
-        return f"La tarea pasó a «{task.estado.nombre}»."
+        return redirect(_back(task))
 
-    return _run(task, operation)
+    blocker = (
+        service.progress_blocker(task, with_subtasks=service.has_subtasks(task))
+        if field == "progress"
+        else None
+    )
+
+    if blocker is not None:
+        flash(blocker, "error")
+
+        return redirect(_back(task))
+
+    if request.method == "POST":
+        form = FieldForm()
+        # El token CSRF ya se comprobó; los valores los valida el servicio.
+        form.validate()
+
+        try:
+            change = change_field(
+                task,
+                field,
+                {name: form[name].data for name in _FIELD_INPUTS[field]},
+                actor=current_actor(),
+                version=form.version.data,
+            )
+            db.session.commit()
+        except ProjectDataError as error:
+            db.session.rollback()
+            form.add_problems(error)
+        except ProjectRuleError as error:
+            db.session.rollback()
+            flash(str(error), "error")
+
+            return redirect(_back(task))
+        else:
+            if change.undo is not None:
+                session[UNDO_KEY] = change.undo
+                flash(_change_message(task, field), "undo")
+
+            if change.warning:
+                flash(change.warning, "warning")
+
+            return redirect(_back(task))
+    else:
+        form = FieldForm(
+            obj=task,
+            valor=task.avance,
+            responsables=[assignment.usuario_id for assignment in task.responsables_vigentes],
+        )
+
+    return render_template(
+        "tasks/field.html",
+        task=task,
+        project=task.proyecto,
+        form=form,
+        field=field,
+        label=FIELDS[field],
+        back=_back(task),
+        states=active_states(task.proyecto) if field == "status" else (),
+        priorities=list_priorities(task.prioridad_id) if field == "priority" else (),
+        people=_assignable_people(task.proyecto, task) if field == "assignees" else (),
+        max_title=MAX_TASK_TITLE_LENGTH,
+    )
 
 
-@bp.post("/tasks/<int:public_id>/progress")
+def _change_message(task, field: str) -> str:
+    code = task.codigo
+
+    if field == "title":
+        return f"{code} ahora se llama «{task.titulo}»."
+
+    if field == "status":
+        return f"{code} pasó a «{task.estado.nombre}»."
+
+    if field == "assignees":
+        names = [person_name(a.usuario) for a in task.responsables_vigentes]
+
+        return f"{code} quedó a cargo de {' y '.join(names)}." if names else (
+            f"{code} quedó sin responsable."
+        )
+
+    if field == "dates":
+        return f"{code} cambió de fecha."
+
+    if field == "priority":
+        level = task.prioridad
+
+        return f"{code} quedó " + (
+            "sin prioridad." if level is None else f"con prioridad {level.nombre}."
+        )
+
+    return f"{code} quedó en {task.avance} %."
+
+
+@bp.post("/tasks/<int:public_id>/undo")
 @staff_only
-def change_progress(public_id: int):
-    task = _editable_task(public_id)
-    form = _number_form()
+def undo(public_id: int):
+    """Deshace el último cambio que hizo la persona, si es el del aviso que pulsó y nadie cambió
+    la tarea después."""
+    task = _visible_task(public_id)
+    last = session.pop(UNDO_KEY, None)
 
-    def operation():
-        changed = service.set_progress(task, form.valor.data, actor=current_actor())
+    if (
+        last is None
+        or last["tarea"] != public_id
+        or str(last["version"]) != request.form.get("version")
+    ):
+        flash("Ese cambio ya no se puede deshacer.", "warning")
 
-        return f"El avance quedó en {task.avance} %." if changed else None
+        return redirect(_back(task))
 
-    return _run(task, operation)
+    # Quien se quitó de la tarea puede haber perdido el permiso con ese mismo cambio.
+    if last["campo"] != "assignees" and not can_edit_task(current_user, task):
+        abort(403)
+
+    return _run(
+        task,
+        lambda: undo_change(task, last, actor=current_actor())
+        or f"Se deshizo el cambio de {task.codigo}.",
+    )
+
+
+# --- Bloqueo y seguimiento -------------------------------------------------------------------
 
 
 @bp.route("/tasks/<int:public_id>/block", methods=["GET", "POST"])
@@ -448,7 +624,7 @@ def follow(public_id: int):
     service.set_following(task, form.valor.data == "si", user=current_actor())
     db.session.commit()
 
-    return redirect(_url(task))
+    return redirect(_back(task))
 
 
 # --- Lista de verificación -------------------------------------------------------------------
@@ -518,7 +694,7 @@ def comment_add(public_id: int):
         if task.proyecto.solo_lectura:
             flash(str(error), "error")
 
-            return redirect(_url(task))
+            return redirect(_back(task))
 
         # Se vuelve a la página con lo que ya se había escrito.
         form.contenido.errors = [str(error)]
@@ -532,7 +708,7 @@ def comment_add(public_id: int):
 
     flash("Comentario publicado.", "success")
 
-    return redirect(_url(task, f"comentario-{comment.id}"))
+    return redirect(_back(task, f"comentario-{comment.id}"))
 
 
 @bp.route("/tasks/<int:public_id>/comments/<int:comment_id>/edit", methods=["GET", "POST"])
@@ -559,7 +735,7 @@ def comment_edit(public_id: int, comment_id: int):
             else:
                 flash("No había cambios que guardar.", "warning")
 
-            return redirect(_url(task, f"comentario-{comment_id}"))
+            return redirect(_back(task, f"comentario-{comment_id}"))
 
     return render_template(
         "tasks/comment_edit.html",
@@ -567,7 +743,7 @@ def comment_edit(public_id: int, comment_id: int):
         project=task.proyecto,
         form=form,
         max_comment=MAX_COMMENT_LENGTH,
-        back=_url(task, f"comentario-{comment_id}"),
+        back=_back(task, f"comentario-{comment_id}"),
     )
 
 
@@ -629,16 +805,8 @@ def files_add(public_id: int):
 # --- Piezas comunes --------------------------------------------------------------------------
 
 
-def _number_form() -> NumberForm:
-    """El token CSRF ya se comprobó; el valor lo valida el servicio."""
-    form = NumberForm()
-    form.validate()
-
-    return form
-
-
 def _run(task, operation, *, anchor: str | None = None):
-    """Ejecuta una acción y vuelve a la tarea."""
+    """Ejecuta una acción y vuelve a la vista de la que se pidió o a la tarea."""
     try:
         message = operation()
         db.session.commit()
@@ -649,7 +817,7 @@ def _run(task, operation, *, anchor: str | None = None):
         if message:
             flash(message, "success")
 
-    return redirect(_url(task, anchor))
+    return redirect(_back(task, anchor))
 
 
 def _confirm(task, form, *, anchor: str | None = None, **texts):
@@ -658,6 +826,6 @@ def _confirm(task, form, *, anchor: str | None = None, **texts):
         project=task.proyecto,
         task=task,
         form=form,
-        back=_url(task, anchor),
+        back=_back(task, anchor),
         **texts,
     )

@@ -1,0 +1,14 @@
+{# A qué vista vuelve una acción pedida desde ella (`projects/access.py`, `return_url`). #}
+{% macro return_field(volver) %}
+    {% if volver %}<input type="hidden" name="volver" value="{{ volver }}">{% endif %}
+{% endmacro %}
+
+{# Un formulario de un solo valor hacia una acción de la tarea. Lo demás son datos de la ruta. #}
+{% macro action_form(task, endpoint, value, volver=none) %}
+    <form method="post" action="{{ url_for(endpoint, public_id=task.public_id, **kwargs) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="valor" value="{{ value }}">
+        {{ return_field(volver) }}
+        {{ caller() }}
+    </form>
+{% endmacro %}

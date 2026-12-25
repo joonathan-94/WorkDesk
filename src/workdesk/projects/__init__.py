@@ -10,3 +10,4 @@ bp.before_request(require_module_on)
 from . import content_routes as content_routes
 from . import routes as routes
 from . import settings_routes as settings_routes
+from . import view_routes as view_routes

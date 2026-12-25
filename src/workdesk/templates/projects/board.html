@@ -1,0 +1,149 @@
+{% extends "layouts/app.html" %}
+{% from "projects/_macros.html" import avatar_group %}
+{% from "projects/_task_filters.html" import compact_select, task_filters %}
+
+{% block title %}Tablero · {{ project.codigo }} {{ project.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-views.css') }}">
+{% endblock %}
+
+{# Una tarjeta. Todo lo que muestra con un icono lleva también su texto. #}
+{% macro board_card(card) %}
+    {% set task = card.task %}
+    <li
+        class="board-card{{ ' board-card--blocked' if task.bloqueada }}"
+        id="tarea-{{ task.public_id }}"
+        data-task="{{ task.public_id }}"
+        {% if card.can_edit %}
+            draggable="true"
+            data-move-url="{{ url_for('tasks.change_task_field', public_id=task.public_id, field='status') }}"
+        {% endif %}
+    >
+        {% if task.padre %}<span class="board-card__parent">{{ task.padre.titulo }}</span>{% endif %}
+
+        <a class="board-card__title" href="{{ url_for('tasks.detail', public_id=task.public_id) }}" data-open-task="{{ task.public_id }}" draggable="false">{{ task.titulo }}</a>
+
+        {% if task.bloqueada %}
+            <span class="board-card__blocked"><i class="bi bi-slash-circle" aria-hidden="true"></i><span><span class="visually-hidden">Bloqueada: </span>{{ task.motivo_bloqueo }}</span></span>
+        {% endif %}
+
+        <span class="board-card__foot">
+            <span class="project-code">{% if task.es_hito %}<i class="bi bi-{{ task.icono }}" aria-hidden="true"></i><span class="visually-hidden">Hito </span> {% endif %}{{ task.codigo }}</span>
+
+            {% if task.fecha_fin %}
+                {% set pending = not task.terminada %}
+                <span class="{{ 'project-late' if pending and task.fecha_fin < today else ('task-today' if pending and task.fecha_fin == today) }}">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    <span class="visually-hidden">Término: </span>
+                    {%- if pending and task.fecha_fin == today %}Hoy{% else %}{{ task.fecha_fin.strftime('%d-%m') }}{% endif -%}
+                    {%- if pending and task.fecha_fin < today %}<span class="visually-hidden">, atrasada</span>{% endif -%}
+                </span>
+            {% endif %}
+
+            {% if card.steps %}<span title="Pasos hechos"><i class="bi bi-check2-all" aria-hidden="true"></i><span class="visually-hidden">Pasos hechos: </span> {{ card.steps_done }}/{{ card.steps }}</span>{% endif %}
+            {% if card.comments %}<span title="Comentarios"><i class="bi bi-chat" aria-hidden="true"></i><span class="visually-hidden">Comentarios: </span> {{ card.comments }}</span>{% endif %}
+
+            <span class="board-card__people">{% if task.responsables_vigentes %}{{ avatar_group(task.responsables_vigentes|map(attribute='usuario')|list) }}{% endif %}</span>
+        </span>
+
+        {% if card.can_edit %}
+            {# La alternativa a arrastrar: con el teclado, en el celular y sin JavaScript. #}
+            <a
+                class="board-card__move"
+                href="{{ url_for('tasks.change_task_field', public_id=task.public_id, field='status', volver=here) }}"
+                data-confirm-modal="near"
+                data-focus-key="{{ task.public_id }}-status"
+                title="Mover a…"
+                draggable="false"
+            ><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span class="visually-hidden">Mover {{ task.codigo }} a otro estado</span></a>
+        {% endif %}
+    </li>
+{% endmacro %}
+
+{% block content %}
+    {% set tab = 'tablero' %}
+    {% include "projects/_header.html" %}
+
+    <div class="view-toolbar">
+        {% set view_url = url_for('projects.board_page', public_id=project.public_id) %}
+        {% call task_filters(view_url, filters, people, due_labels, url_for('projects.board_page', public_id=project.public_id, carriles=filters.lanes or none)) %}
+            {{ compact_select("carriles", "Carriles", lane_labels.items(), filters.lanes, "Sin carriles") }}
+        {% endcall %}
+    </div>
+
+    {# Lo que projects/live-view.js reemplaza después de cada cambio. #}
+    <div
+        data-live
+        data-project="{{ project.public_id }}"
+        data-panel-url="{{ url_for('tasks.panel', public_id=0, volver=here) }}"
+    >
+        {% if filters.narrowed and not lanes|sum(attribute='columns', start=[])|sum(attribute='total') %}
+            <p class="text-secondary" role="status">Ninguna tarea coincide con los filtros.</p>
+        {% endif %}
+
+        <div class="board" data-keep-scroll="board" tabindex="0" role="group" aria-label="Tablero">
+            {% for lane in lanes %}
+                <section class="board-lane" {% if lane.label %}aria-label="{{ lane.label }}"{% endif %}>
+                    {% if lane.label %}<h2 class="board-lane__title">{{ lane.label }}</h2>{% endif %}
+
+                    <div class="board__columns">
+                        {% for column in lane.columns %}
+                            {% set state = column.state %}
+                            <section class="board-column" data-drop-state="{{ state.id }}" aria-label="{{ state.nombre }}">
+                                <header class="board-column__header">
+                                    <span class="board-column__dot wd-fill-{{ state.tono }}" aria-hidden="true"></span>
+                                    <h3 class="board-column__title">{{ state.nombre }}</h3>
+                                    {% if column.limit %}
+                                        <span class="board-column__count{{ ' board-column__count--over' if column.over_limit }}" title="Tareas en este estado y su límite">
+                                            {%- if column.over_limit %}<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% endif -%}
+                                            {{ column.in_progress }} / {{ column.limit }}
+                                            {%- if column.over_limit %}<span class="visually-hidden">, sobre el límite</span>{% endif -%}
+                                        </span>
+                                    {% else %}
+                                        <span class="board-column__count">{{ column.total }}</span>
+                                    {% endif %}
+                                </header>
+
+                                <ul class="board-column__cards">
+                                    {% for card in column.cards %}{{ board_card(card) }}{% endfor %}
+                                </ul>
+
+                                {% if column.total > column.cards|length %}
+                                    <a class="btn btn-link btn-sm" href="{{ url_for('projects.list_page', public_id=project.public_id, estado=state.id, q=filters.text or none, responsable=filters.assignee, fecha=filters.due or none) }}">Ver las {{ column.total }} en la Lista</a>
+                                {% endif %}
+
+                                {% if can_add_task and column.takes_new and not filters.lanes %}
+                                    <form class="quick-add" method="post" action="{{ url_for('tasks.new_task', public_id=project.public_id) }}" data-busy-label="Creando…">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="volver" value="{{ here }}">
+                                        <input type="hidden" name="estado" value="{{ state.id }}">
+                                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                        <label class="visually-hidden" for="quick-{{ state.id }}">Título de la tarea nueva en {{ state.nombre }}</label>
+                                        <input class="quick-add__input" id="quick-{{ state.id }}" name="titulo" type="text" maxlength="{{ max_title }}" placeholder="Agregar tarea" autocomplete="off" data-focus-key="quick-{{ state.id }}" required>
+                                        <button class="btn btn-outline-secondary btn-sm quick-add__button" type="submit">Crear</button>
+                                    </form>
+                                {% endif %}
+                            </section>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endfor %}
+        </div>
+
+        {# Lo envía projects/board.js al soltar una tarjeta: el mismo cambio que «Mover a…». #}
+        <form method="post" data-move-form hidden>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="volver" value="{{ here }}">
+            <input type="hidden" name="valor">
+        </form>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/live-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/task-panel.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/board.js') }}"></script>
+{% endblock %}

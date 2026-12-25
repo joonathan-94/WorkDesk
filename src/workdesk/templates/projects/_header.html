@@ -1,6 +1,6 @@
 {# La cabecera común de las pantallas de un proyecto: `tab` es la pestaña actual. #}
 {% from "_ui_macros.html" import breadcrumb %}
-{% from "projects/_macros.html" import project_state %}
+{% from "projects/_macros.html" import avatar_group, day, method_icon, project_state %}
 
 {{ breadcrumb([("Proyectos", url_for('projects.index')), (project.codigo, None)]) }}
 
@@ -13,6 +13,17 @@
             {{ project_state(project) }}
             {% if project.archivado %}<span class="badge badge-soft badge-soft-neutral">Archivado</span>{% endif %}
             {% if project.sin_responsable_activo %}<span class="badge badge-soft badge-soft-warning">Sin responsable activo</span>{% endif %}
+            <span>{{ method_icon(project.metodologia) }} {{ project.metodologia_nombre }}</span>
+            {% if project.fecha_inicio or project.fecha_fin %}
+                <span>
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    {% if project.fecha_inicio and project.fecha_fin %}{{ day(project.fecha_inicio) }} a {{ day(project.fecha_fin) }}
+                    {% elif project.fecha_fin %}Hasta el {{ day(project.fecha_fin) }}
+                    {% else %}Desde el {{ day(project.fecha_inicio) }}{% endif %}
+                </span>
+            {% endif %}
+            <span><i class="bi bi-{{ 'people' if project.es_de_equipo else 'lock' }}" aria-hidden="true"></i> {{ project.visibilidad_nombre }}</span>
+            {{ avatar_group(project.miembros_vigentes|map(attribute='usuario')|list, 6) }}
         </p>
     </div>
 
@@ -91,7 +102,7 @@
         {% endif %}
 
         {% if can_add_task %}
-            <a class="btn btn-primary" href="{{ url_for('tasks.new_task', public_id=project.public_id) }}">
+            <a class="btn btn-primary" href="{{ url_for('tasks.new_task', public_id=project.public_id, volver=here|default(none)) }}">
                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                 Nueva tarea
             </a>
@@ -115,6 +126,8 @@
 <nav class="page-tabs" aria-label="Secciones del proyecto">
     {% for key, label, icon, endpoint in [
         ('resumen', 'Resumen', 'info-circle', 'projects.detail'),
+        ('lista', 'Lista', 'list-nested', 'projects.list_page'),
+        ('tablero', 'Tablero', 'kanban', 'projects.board_page'),
         ('archivos', 'Archivos', 'paperclip', 'projects.files_page'),
         ('historial', 'Historial', 'clock-history', 'projects.history_page'),
     ] + ([('configuracion', 'Configuración', 'sliders', 'projects.settings_page')] if can_manage else []) %}

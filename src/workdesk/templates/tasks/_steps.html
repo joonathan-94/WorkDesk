@@ -1,0 +1,43 @@
+{# La lista de verificación de una tarea. `volver` es la vista a la que vuelven las acciones. #}
+{% from "tasks/_macros.html" import action_form, return_field %}
+
+<h2 class="h6 mb-2" id="steps-title">
+    Lista de verificación
+    {% if task.pasos %}<span class="text-secondary fw-normal">{{ task.pasos|selectattr('hecho')|list|length }} de {{ task.pasos|length }}</span>{% endif %}
+</h2>
+
+{% if task.pasos %}
+    <ul class="step-list">
+        {% for step in task.pasos %}
+            <li class="step{% if step.hecho %} step--done{% endif %}">
+                {% if can_edit %}
+                    {% call action_form(task, 'tasks.step_toggle', 'no' if step.hecho else 'si', volver, step_id=step.id) %}
+                        <button class="step__check" type="submit" data-focus-key="step-{{ step.id }}" role="checkbox" aria-checked="{{ 'true' if step.hecho else 'false' }}">
+                            <i class="bi bi-{{ 'check-square-fill' if step.hecho else 'square' }}" aria-hidden="true"></i>
+                            <span class="step__text">{{ step.texto }}</span>
+                        </button>
+                    {% endcall %}
+                    {% call action_form(task, 'tasks.step_remove', '', volver, step_id=step.id) %}
+                        <button class="btn btn-sm btn-link step__remove" type="submit" aria-label="Quitar {{ step.texto }}" title="Quitar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                    {% endcall %}
+                {% else %}
+                    <span class="step__check">
+                        <i class="bi bi-{{ 'check-square-fill' if step.hecho else 'square' }}" aria-hidden="true"></i>
+                        <span class="step__text">{{ step.texto }}</span>
+                        <span class="visually-hidden">({{ 'hecho' if step.hecho else 'pendiente' }})</span>
+                    </span>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+{% if can_edit %}
+    <form class="step-add" method="post" action="{{ url_for('tasks.step_add', public_id=task.public_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ return_field(volver) }}
+        <label class="visually-hidden" for="new-step">Nuevo paso</label>
+        <input class="form-control form-control-sm" id="new-step" data-focus-key="new-step" name="texto" type="text" maxlength="{{ max_step }}" placeholder="Agregar un paso" autocomplete="off" required>
+        <button class="btn btn-outline-secondary btn-sm" type="submit">Agregar</button>
+    </form>
+{% endif %}

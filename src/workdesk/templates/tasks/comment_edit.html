@@ -14,7 +14,7 @@
 
     {{ page_header("Editar comentario", task.codigo ~ " · " ~ task.titulo) }}
 
-    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+    <form class="card form-card" method="post" action="{{ request.full_path if request.query_string else request.path }}" novalidate>
         <div class="card-body">
             {{ form.csrf_token }}
             {{ textarea_field(

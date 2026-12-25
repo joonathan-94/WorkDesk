@@ -13,6 +13,12 @@
 // - cualquier otra cosa (sin permiso, un error del servidor) se resuelve como sin
 //   JavaScript: se abre la pantalla o se envía el formulario de la forma normal.
 //
+// Con `data-confirm-modal="near"` el cuadro es pequeño y se abre junto al enlace: así se cambia
+// un dato de una tarea sin salir de su vista.
+//
+// Antes de navegar avisa con `wd:navigate`: una vista que sabe renovarse sola
+// (projects/live-view.js) lo cancela y no hace falta recargar.
+//
 // Mejora progresiva: sin JavaScript, el enlace abre la pantalla de confirmación.
 
 const FETCH = { "X-WorkDesk-Fetch": "1" };
@@ -91,6 +97,14 @@ const close = () => {
 // esa dirección), el navegador no recargaría: se fija la dirección y se recarga, para que
 // la página muestre lo nuevo y su aviso.
 const navigate = (href) => {
+    const asked = new CustomEvent("wd:navigate", { cancelable: true, detail: { href } });
+
+    if (!document.dispatchEvent(asked)) {
+        sending = false;
+        dialog.close();
+        return;
+    }
+
     const sameDocument = href.split("#")[0] === window.location.href.split("#")[0];
 
     if (sameDocument && href.includes("#")) {
@@ -153,8 +167,27 @@ const loadScripts = async (page) => {
 
 const firstField = (root) =>
     root.querySelector(".is-invalid") ??
+    root.querySelector("[autofocus]") ??
     root.querySelector("textarea, select, input:not([type=hidden]):not([type=checkbox]):not([type=radio])") ??
     root.querySelector("[data-modal-dismiss]");
+
+// Junto al enlace que lo abrió, debajo o, si no cabe, encima. En el celular, donde siempre.
+const place = () => {
+    const near = opener?.dataset.confirmModal === "near";
+
+    dialog.classList.toggle("confirm-modal--near", near);
+    dialog.style.removeProperty("left");
+    dialog.style.removeProperty("top");
+
+    if (!near || window.matchMedia("(max-width: 575.98px)").matches) return;
+
+    const anchor = opener.getBoundingClientRect();
+    const below = anchor.bottom + 6;
+    const top = below + dialog.offsetHeight > window.innerHeight - 8 ? anchor.top - dialog.offsetHeight - 6 : below;
+
+    dialog.style.left = `${Math.max(8, Math.min(anchor.left, window.innerWidth - dialog.offsetWidth - 8))}px`;
+    dialog.style.top = `${Math.max(8, top)}px`;
+};
 
 // Pone en el modal el formulario de una pantalla de confirmación. Devuelve `false` si la
 // página no lo trae.
@@ -183,6 +216,8 @@ const show = async (html) => {
     document.dispatchEvent(new CustomEvent("wd:content", { detail: { root: content } }));
 
     if (!dialog.open) dialog.showModal();
+
+    place();
 
     firstField(content)?.focus();
 

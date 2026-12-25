@@ -1,0 +1,27 @@
+{# Los filtros de una vista de tareas. `caller` pone lo propio de cada vista. #}
+{% macro task_filters(action, filters, people, due_labels, clear) %}
+    <form class="task-filters" method="get" action="{{ action }}" role="search" aria-label="Filtrar las tareas">
+        <div class="task-filters__search">
+            <label class="visually-hidden" for="q">Buscar en las tareas</label>
+            <input class="form-control form-control-sm" id="q" name="q" type="search" value="{{ filters.text }}" maxlength="100" placeholder="Buscar en las tareas">
+        </div>
+
+        {{ compact_select("responsable", "Responsable", people, filters.assignee, "Todos los responsables") }}
+        {{ compact_select("fecha", "Fecha", due_labels.items(), filters.due, "Cualquier fecha") }}
+        {{ caller() }}
+
+        <button class="btn btn-outline-secondary btn-sm" type="submit">Filtrar</button>
+        {% if filters.narrowed %}<a class="btn btn-link btn-sm" href="{{ clear }}">Limpiar</a>{% endif %}
+    </form>
+{% endmacro %}
+
+{# Un selector sin etiqueta a la vista: su primera opción ya dice qué filtra. #}
+{% macro compact_select(name, label, options, selected, all) %}
+    <label class="visually-hidden" for="{{ name }}">{{ label }}</label>
+    <select class="form-select form-select-sm task-filters__select{{ ' is-set' if selected }}" id="{{ name }}" name="{{ name }}">
+        <option value="">{{ all }}</option>
+        {% for value, text in options %}
+            <option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ text }}</option>
+        {% endfor %}
+    </select>
+{% endmacro %}

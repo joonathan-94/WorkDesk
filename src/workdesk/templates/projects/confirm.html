@@ -21,7 +21,7 @@
         data-confirm
         class="card form-card"
         method="post"
-        action="{{ request.path }}"
+        action="{{ request.full_path if request.query_string else request.path }}"
         novalidate
     >
         <div class="card-body">

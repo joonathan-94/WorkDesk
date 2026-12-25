@@ -4,7 +4,10 @@ Quien no puede verlo recibe un 404, como si no existiera; quien lo ve y no puede
 acción, un 403 (docs/03, sección 17 bis).
 """
 
-from flask import abort
+import re
+from urllib.parse import urlsplit
+
+from flask import abort, request, url_for
 from flask_login import current_user
 
 from .. import settings
@@ -38,3 +41,30 @@ def managed_project(public_id: int) -> Proyecto:
         abort(403)
 
     return project
+
+
+def return_url(project: Proyecto) -> str | None:
+    """La vista del proyecto desde la que se pidió la acción (`volver`), con sus filtros, o None.
+
+    Solo se acepta la dirección de una vista de este mismo proyecto: `volver` llega del
+    navegador y no puede llevar a otro sitio. Con `#tarea-12` se conserva la tarea abierta en el
+    panel lateral.
+    """
+    try:
+        target = urlsplit(request.values.get("volver", ""))
+    except ValueError:
+        return None
+
+    views = {
+        url_for(endpoint, public_id=project.public_id)
+        for endpoint in ("projects.list_page", "projects.board_page")
+    }
+
+    if target.scheme or target.netloc or target.path not in views:
+        return None
+
+    return (
+        target.path
+        + (f"?{target.query}" if target.query else "")
+        + (f"#{target.fragment}" if re.fullmatch(r"tarea-\d{1,19}", target.fragment) else "")
+    )
