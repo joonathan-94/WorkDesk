@@ -38,7 +38,7 @@
 
         {% if actions %}
             <a
-                class="btn btn-primary"
+                class="btn {{ 'btn-outline-secondary' if can_add_task else 'btn-primary' }}"
                 href="{{ url_for('projects.change_status', public_id=project.public_id, slug=actions[0].slug) }}"
                 data-confirm-modal
             >
@@ -89,6 +89,13 @@
                 </ul>
             </details>
         {% endif %}
+
+        {% if can_add_task %}
+            <a class="btn btn-primary" href="{{ url_for('tasks.new_task', public_id=project.public_id) }}">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                Nueva tarea
+            </a>
+        {% endif %}
     </div>
 </header>
 
@@ -105,17 +112,16 @@
     </div>
 {% endif %}
 
-{% if can_manage %}
-    <nav class="page-tabs" aria-label="Secciones del proyecto">
-        {% for key, label, endpoint in [
-            ('resumen', 'Resumen', 'projects.detail'),
-            ('configuracion', 'Configuración', 'projects.settings_page'),
-        ] %}
-            <a
-                class="page-tabs__tab"
-                href="{{ url_for(endpoint, public_id=project.public_id) }}"
-                {% if tab == key %}aria-current="page"{% endif %}
-            >{{ label }}</a>
-        {% endfor %}
-    </nav>
-{% endif %}
+<nav class="page-tabs" aria-label="Secciones del proyecto">
+    {% for key, label, icon, endpoint in [
+        ('resumen', 'Resumen', 'info-circle', 'projects.detail'),
+        ('archivos', 'Archivos', 'paperclip', 'projects.files_page'),
+        ('historial', 'Historial', 'clock-history', 'projects.history_page'),
+    ] + ([('configuracion', 'Configuración', 'sliders', 'projects.settings_page')] if can_manage else []) %}
+        <a
+            class="page-tabs__tab"
+            href="{{ url_for(endpoint, public_id=project.public_id) }}"
+            {% if tab == key %}aria-current="page"{% endif %}
+        ><i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ label }}</a>
+    {% endfor %}
+</nav>

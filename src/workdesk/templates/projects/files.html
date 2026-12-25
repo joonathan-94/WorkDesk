@@ -1,0 +1,51 @@
+{% extends "layouts/app.html" %}
+{% from "_file_macros.html" import file_browser %}
+{% from "_form_macros.html" import file_drop %}
+{% from "_ui_macros.html" import empty_state %}
+{% from "projects/_macros.html" import uploader %}
+
+{% block title %}Archivos de {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/files.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% block content %}
+    {% set tab = 'archivos' %}
+    {% include "projects/_header.html" %}
+
+    <section class="card" id="archivos" aria-labelledby="files-title">
+        <div class="card-body">
+            <h2 class="h6 mb-3" id="files-title">
+                Archivos <span class="text-secondary fw-normal">({{ files|length }})</span>
+            </h2>
+
+            {% if files %}
+                {{ file_browser(files, file_kinds, url_for('projects.files_archive', public_id=project.public_id)) }}
+            {% else %}
+                {% call empty_state("Todavía no hay archivos", "Aquí se reúnen los del proyecto y los de todas sus tareas.", icon="paperclip") %}{% endcall %}
+            {% endif %}
+
+            {% if not project.solo_lectura %}
+                {% call uploader(url_for('projects.file_add', public_id=project.public_id)) %}
+                    {{ file_drop(
+                        "project-files",
+                        "Adjuntar archivos al proyecto",
+                        "Hasta " ~ max_files ~ " archivos de " ~ (max_upload|filesize) ~ " cada uno. Los ve quien ve el proyecto. Los de una tarea se suben en su página.",
+                        max_files,
+                        max_upload,
+                        allowed_extensions,
+                    ) }}
+                {% endcall %}
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/file-drop.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/common/image-viewer.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/tickets/file-filter.js') }}"></script>
+{% endblock %}

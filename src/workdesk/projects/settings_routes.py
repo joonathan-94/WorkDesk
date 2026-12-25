@@ -12,6 +12,7 @@ from ..models.proyecto import (
 )
 from ..models.tone import STATE_TONES, TONE_LABELS
 from ..security import current_actor
+from ..tasks.upkeep import tasks_per_state, unfinished_tasks_of
 from . import bp, queries
 from .access import managed_project, staff_only
 from .base import ProjectDataError, ProjectRuleError, full_name
@@ -22,6 +23,7 @@ from .members import (
     change_member_role,
     removal_blocker,
     remove_member,
+    successors,
 )
 from .routes import after_change, confirm_page, page_context
 from .states import (
@@ -30,6 +32,7 @@ from .states import (
     deactivate_state,
     deactivation_blocker,
     move_state,
+    replacement_states,
     update_state,
 )
 
@@ -42,6 +45,7 @@ def settings_page(public_id: int):
     project = managed_project(public_id)
     editable = not project.solo_lectura
     current = {member.usuario_id for member in project.miembros_vigentes}
+    tasks = tasks_per_state(project)
 
     return render_template(
         "projects/settings.html",
@@ -63,7 +67,11 @@ def settings_page(public_id: int):
             if m.es_responsable or (m.usuario.activo and can_be_lead(project, m.usuario))
         },
         member_blockers={m.id: removal_blocker(project, m) for m in project.miembros_vigentes},
-        state_blockers={s.id: deactivation_blocker(project, s) for s in project.estados_tarea},
+        state_tasks=tasks,
+        state_blockers={
+            s.id: deactivation_blocker(project, s, tasks=tasks.get(s.id, 0))
+            for s in project.estados_tarea
+        },
     )
 
 
@@ -109,15 +117,28 @@ def member_remove(public_id: int, member_id: int):
     project = managed_project(public_id)
     member = _member_or_404(project, member_id)
     name = full_name(member.usuario)
+    message = f"{name} deja de participar en el proyecto. Lo que hizo se conserva."
+    tasks = unfinished_tasks_of(project, member.usuario)
+    choice = None
+
+    if tasks:
+        count = "una tarea" if len(tasks) == 1 else f"{len(tasks)} tareas"
+        message += f" Tiene {count} sin terminar: elige quién sigue con ese trabajo."
+        choice = {
+            "label": "Pasar sus tareas a",
+            "options": [(user.id, full_name(user)) for user in successors(project, member)],
+            "names": [f"{task.codigo} {task.titulo}" for task in tasks],
+        }
 
     return confirm_page(
         project,
         heading="Quitar persona",
-        message=f"{name} deja de participar en el proyecto. Lo que hizo se conserva.",
+        message=message,
         button="Quitar",
         danger=True,
-        operation=lambda reason: remove_member(
-            project, member, actor=current_actor(), reason=reason
+        choice=choice,
+        operation=lambda reason, reassign_to=None: remove_member(
+            project, member, actor=current_actor(), reason=reason, reassign_to=reassign_to
         ),
         success=f"{name} ya no participa en el proyecto.",
         back=SETTINGS,
@@ -231,14 +252,24 @@ def state_move(public_id: int, state_id: int):
 def state_deactivate(public_id: int, state_id: int):
     project = managed_project(public_id)
     state = _state_or_404(project, state_id)
+    message = f"«{state.nombre}» deja de usarse en el proyecto. Se puede reactivar."
+    tasks = tasks_per_state(project).get(state.id, 0)
+    options = [(other.id, other.nombre) for other in replacement_states(project, state)]
+    choice = None
+
+    if tasks and options:
+        count = "Tiene una tarea" if tasks == 1 else f"Tiene {tasks} tareas"
+        message += f" {count}: elige a qué estado de la misma categoría pasan."
+        choice = {"label": "Pasar sus tareas a", "options": options}
 
     return confirm_page(
         project,
         heading="Desactivar estado",
-        message=f"«{state.nombre}» deja de usarse en el proyecto. Se puede reactivar.",
+        message=message,
         button="Desactivar",
-        operation=lambda reason: deactivate_state(
-            project, state, actor=current_actor(), reason=reason
+        choice=choice,
+        operation=lambda reason, move_to=None: deactivate_state(
+            project, state, actor=current_actor(), reason=reason, move_to=move_to
         ),
         success=f"El estado «{state.nombre}» quedó desactivado.",
         back=SETTINGS,

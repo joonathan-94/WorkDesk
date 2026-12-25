@@ -43,14 +43,15 @@
     autocomplete="off",
     hint=None,
     autofocus=False,
-    maxlength=None
+    maxlength=None,
+    label=None
 ) %}
     <div class="mb-3">
         <label
             class="form-label"
             for="{{ field.id }}"
         >
-            {{ field.label.text }}
+            {{ label or field.label.text }}
             {% if required %}{{ required_mark() }}{% endif %}
         </label>
 
@@ -189,6 +190,31 @@
 
         {{ field_errors(field) }}
     </div>
+{% endmacro %}
+
+{# Un tono de la paleta (`models/tone.py`): `tones` son pares (código, nombre). #}
+{% macro tone_field(field, tones) %}
+    <fieldset class="mb-3" {{ described_by(field) }}>
+        <legend class="form-label fs-6">Tono</legend>
+        <div class="tone-options">
+            {% for tone, label in tones %}
+                <div class="form-check">
+                    <input
+                        class="form-check-input"
+                        type="radio"
+                        id="tono-{{ tone }}"
+                        name="{{ field.name }}"
+                        value="{{ tone }}"
+                        {% if tone == field.data %}checked{% endif %}
+                    >
+                    <label class="form-check-label" for="tono-{{ tone }}">
+                        <span class="badge badge-soft badge-dot badge-tone-{{ tone }}">{{ label }}</span>
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+        {{ field_errors(field) }}
+    </fieldset>
 {% endmacro %}
 
 {# Casilla única (un BooleanField). La etiqueta va junto a la casilla; con

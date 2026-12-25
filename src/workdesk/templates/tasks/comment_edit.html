@@ -1,0 +1,39 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import textarea_field %}
+
+{% block title %}Editar comentario{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        (task.codigo, back),
+        ("Editar comentario", None),
+    ]) }}
+
+    {{ page_header("Editar comentario", task.codigo ~ " · " ~ task.titulo) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {{ textarea_field(
+                form.contenido,
+                required=True,
+                maxlength=max_comment,
+                rows=6,
+                counter=True,
+                hint="Si nombras a alguien más con @usuario, recibe un aviso.",
+            ) }}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">Guardar cambios</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/char-counter.js') }}"></script>
+{% endblock %}

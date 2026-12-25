@@ -16,6 +16,7 @@ from .authorization import can_close_directly as can_close_directly
 from .authorization import can_close_exceptionally as can_close_exceptionally
 from .authorization import can_comment_publicly as can_comment_publicly
 from .authorization import can_create_article as can_create_article
+from .authorization import can_create_task as can_create_task
 from .authorization import can_create_ticket as can_create_ticket
 from .authorization import can_deactivate_article as can_deactivate_article
 from .authorization import can_delete_attachment as can_delete_attachment
@@ -23,6 +24,7 @@ from .authorization import can_delete_comment as can_delete_comment
 from .authorization import can_delete_projects as can_delete_projects
 from .authorization import can_edit_article as can_edit_article
 from .authorization import can_edit_comment as can_edit_comment
+from .authorization import can_edit_task as can_edit_task
 from .authorization import can_edit_ticket as can_edit_ticket
 from .authorization import can_lead_team_projects as can_lead_team_projects
 from .authorization import can_link_articles as can_link_articles

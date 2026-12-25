@@ -1,18 +1,12 @@
-from flask import Blueprint, abort
+from flask import Blueprint
 
-from .. import settings
-from ..configuration import value_of
+from .access import require_module_on
 
 # Proyectos del personal (docs/06, RN-190 a RN-192). Un proyecto no cambia nada de los tickets.
 bp = Blueprint("projects", __name__, url_prefix="/projects")
+bp.before_request(require_module_on)
 
 
-@bp.before_request
-def _require_module_on() -> None:
-    """Con el módulo apagado sus pantallas no existen; los datos se conservan."""
-    if not value_of(settings.PROJECTS_ENABLED):
-        abort(404)
-
-
+from . import content_routes as content_routes
 from . import routes as routes
 from . import settings_routes as settings_routes

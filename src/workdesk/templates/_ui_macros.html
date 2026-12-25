@@ -103,12 +103,13 @@
 
 {# Tarjeta de indicador de un dashboard (docs/11, 17.2): etiqueta, valor principal y un
    indicador secundario. Toda la superficie es un enlace al listado que explica la cifra
-   (docs/11, 17.3). `tone` es primary, purple, warning, success o danger; con `alert` la
+   (docs/11, 17.3); sin `href`, la tarjeta solo informa. `tone` es primary, purple, warning, success o danger; con `alert` la
    tarjeta se tiñe (algo que requiere atención). #}
 {% macro kpi_card(label, value, hint=None, href=None, icon='circle', tone='primary', alert=False) %}
-    <a
+    {% set tag = 'a' if href else 'div' %}
+    <{{ tag }}
         class="kpi-card{% if alert %} kpi-card--{{ tone }}{% endif %}"
-        href="{{ href }}"
+        {% if href %}href="{{ href }}"{% endif %}
     >
         <span class="kpi-icon kpi-icon--{{ tone }}">
             <i
@@ -127,11 +128,13 @@
         </span>
 
         {# La tarjeta entera lleva al listado que explica la cifra. #}
-        <i
-            class="bi bi-arrow-up-right kpi-go"
-            aria-hidden="true"
-        ></i>
-    </a>
+        {% if href %}
+            <i
+                class="bi bi-arrow-up-right kpi-go"
+                aria-hidden="true"
+            ></i>
+        {% endif %}
+    </{{ tag }}>
 {% endmacro %}
 
 {# Insignia de vigencia de un registro de catálogo. #}

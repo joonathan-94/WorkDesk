@@ -45,6 +45,12 @@ class NotificationEvent(StrEnum):
     SLA_PRIORIDAD_BAJADA = "SLA_PRIORIDAD_BAJADA"
     ACTIVO_VIDA_UTIL_CUMPLIDA = "ACTIVO_VIDA_UTIL_CUMPLIDA"
     ACTIVO_GARANTIA_POR_VENCER = "ACTIVO_GARANTIA_POR_VENCER"
+    TAREA_ASIGNADA = "TAREA_ASIGNADA"
+    TAREA_MENCION = "TAREA_MENCION"
+    TAREA_COMENTARIO = "TAREA_COMENTARIO"
+    TAREA_ESTADO_CAMBIADO = "TAREA_ESTADO_CAMBIADO"
+    TAREA_POR_VENCER = "TAREA_POR_VENCER"
+    TAREA_VENCIDA = "TAREA_VENCIDA"
 
 
 NOTIFICATION_EVENT_LABELS = {
@@ -64,6 +70,12 @@ NOTIFICATION_EVENT_LABELS = {
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "Prioridad bajada con el SLA en riesgo",
     NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: "Vida útil de un activo cumplida",
     NotificationEvent.ACTIVO_GARANTIA_POR_VENCER: "Garantía de un activo por vencer",
+    NotificationEvent.TAREA_ASIGNADA: "Tarea asignada",
+    NotificationEvent.TAREA_MENCION: "Mención en una tarea",
+    NotificationEvent.TAREA_COMENTARIO: "Comentario en una tarea",
+    NotificationEvent.TAREA_ESTADO_CAMBIADO: "Cambio de estado de una tarea",
+    NotificationEvent.TAREA_POR_VENCER: "Tarea por vencer",
+    NotificationEvent.TAREA_VENCIDA: "Tarea vencida",
 }
 
 # Icono de Bootstrap Icons de cada evento (docs/11, sección 12).
@@ -84,6 +96,12 @@ NOTIFICATION_EVENT_ICONS = {
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "arrow-down-circle",
     NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: "pc-display",
     NotificationEvent.ACTIVO_GARANTIA_POR_VENCER: "shield-exclamation",
+    NotificationEvent.TAREA_ASIGNADA: "check2-square",
+    NotificationEvent.TAREA_MENCION: "at",
+    NotificationEvent.TAREA_COMENTARIO: "chat-left-text",
+    NotificationEvent.TAREA_ESTADO_CAMBIADO: "arrow-repeat",
+    NotificationEvent.TAREA_POR_VENCER: "calendar-event",
+    NotificationEvent.TAREA_VENCIDA: "calendar-x",
 }
 
 # Los avisos de activos: sin un activo concreto, son de varios a la vez.
@@ -92,6 +110,12 @@ ASSET_NOTIFICATION_EVENTS = frozenset(
         NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA,
         NotificationEvent.ACTIVO_GARANTIA_POR_VENCER,
     }
+)
+
+
+# Los de tareas: sin una tarea concreta, son un resumen de varias.
+TASK_NOTIFICATION_EVENTS = frozenset(
+    event for event in NotificationEvent if event.name.startswith("TAREA_")
 )
 
 
@@ -104,6 +128,7 @@ _CONTENT_COLUMNS = (
     "usuario_id",
     "ticket_id",
     "activo_id",
+    "tarea_id",
     "tipo_evento",
     "titulo",
     "mensaje",
@@ -168,6 +193,13 @@ class Notificacion(db.Model):
         nullable=True,
     )
 
+    # La tarea de la que habla el aviso (RN-197), si es de una sola.
+    tarea_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("tareas.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+
     tipo_evento: Mapped[str] = mapped_column(
         String,
         nullable=False,
@@ -204,14 +236,16 @@ class Notificacion(db.Model):
 
     ticket = relationship("Ticket")
     activo = relationship("Activo")
+    tarea = relationship("Tarea")
 
     @property
     def se_abre(self) -> bool:
-        """Si lleva a alguna pantalla: su ticket, su activo o el listado de activos."""
+        """Si lleva a alguna pantalla: su ticket, su activo, su tarea o un listado."""
         return (
             self.ticket_id is not None
             or self.activo_id is not None
-            or self.tipo_evento in ASSET_NOTIFICATION_EVENTS
+            or self.tarea_id is not None
+            or self.tipo_evento in ASSET_NOTIFICATION_EVENTS | TASK_NOTIFICATION_EVENTS
         )
 
     @property

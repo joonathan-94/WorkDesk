@@ -12,8 +12,9 @@ from collections.abc import Iterable
 
 from ..audit import record_admin_event
 from ..extensions import db
-from ..models import Proyecto, Role, User
+from ..models import ProjectEvent, Proyecto, Role, User
 from ..security import STAFF_ROLES
+from .history import has_content, record_event
 
 ENTITY = "proyecto"
 
@@ -87,6 +88,7 @@ def full_name(user: User) -> str:
 
 
 def audit_project(action, project: Proyecto, actor, *, old=None, new=None, reason=None) -> None:
+    """Anota un cambio del proyecto en la auditoría y, si ya tiene contenido, en su historial."""
     record_admin_event(
         action,
         actor=actor,
@@ -97,3 +99,13 @@ def audit_project(action, project: Proyecto, actor, *, old=None, new=None, reaso
         new_value=new,
         reason=reason,
     )
+
+    if action.value in ProjectEvent and has_content(project):
+        record_event(
+            ProjectEvent(action.value),
+            project=project,
+            actor=actor,
+            old=old,
+            new=new,
+            context={"motivo": reason} if reason else None,
+        )

@@ -112,7 +112,7 @@ MAIN_NAVIGATION = (
         endpoint="projects.index",
         icon="kanban",
         roles=STAFF_ROLES,
-        active_prefixes=("projects.",),
+        active_prefixes=("projects.", "tasks."),
         switch=settings.PROJECTS_ENABLED,
     ),
     # La carga de trabajo del equipo: solo el personal (la ruta lo vuelve a comprobar).

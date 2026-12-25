@@ -21,10 +21,12 @@ from ..models import (
     StateAction,
     TipoProyecto,
     TipoRelacionTicket,
+    TipoTarea,
     TransicionEstado,
 )
 from ..models.categoria import FALLBACK_CATEGORY_CODE
-from ..models.tone import PRIORITY_TONE_BY_CODE, STATE_TONE_BY_CODE
+from ..models.tipo_tarea import DEFAULT_TASK_ICON, MILESTONE_CODE
+from ..models.tone import PRIORITY_TONE_BY_CODE, STATE_TONE_BY_CODE, Tone
 from .codes import insert_missing_by_code
 
 # Estructurales protegidos. El tono de cada uno sigue docs/11 (27.2 y 28).
@@ -218,6 +220,23 @@ INITIAL_PROJECT_TYPES = tuple(
     )
 )
 
+# Qué clase de tarea es (docs/09, 13 ter.2). El hito es el único con reglas propias.
+INITIAL_TASK_TYPES = tuple(
+    {"codigo": code, "nombre": name, "icono": icon, "tono": tone.value, "orden": order}
+    for order, (code, name, icon, tone) in enumerate(
+        (
+            ("TAREA", "Tarea", DEFAULT_TASK_ICON, Tone.BLUE),
+            (MILESTONE_CODE, "Hito", "flag", Tone.PURPLE),
+            ("ENTREGABLE", "Entregable", "box-seam", Tone.GREEN),
+            ("EPICA", "Épica", "layers", Tone.SLATE),
+            ("HISTORIA", "Historia", "bookmark", Tone.BLUE),
+            ("ERROR", "Error", "bug", Tone.ORANGE),
+            ("MEJORA", "Mejora", "stars", Tone.AMBER),
+        ),
+        start=1,
+    )
+)
+
 # Tipos de relación entre tickets (docs/09, 19.1). `DUPLICADO` va del ticket
 # duplicado al principal; `RELACIONADO` no tiene dirección.
 INITIAL_RELATION_TYPES = (
@@ -350,7 +369,7 @@ def _seed_sla_policies() -> int:
 def seed_catalogs() -> dict[str, int]:
     """Carga estados, sus transiciones, prioridades con sus políticas de SLA,
     categoría de respaldo, motivos de cierre, motivos de espera, tipos de
-    relación entre tickets y tipos de proyecto.
+    relación entre tickets, tipos de proyecto y tipos de tarea.
 
     Devuelve cuántos registros creó de cada catálogo. Confirma una sola vez
     al final: o se cargan todos o ninguno.
@@ -365,6 +384,7 @@ def seed_catalogs() -> dict[str, int]:
         "motivos_espera": insert_missing_by_code(MotivoEspera, INITIAL_WAIT_REASONS),
         "tipos_relacion": insert_missing_by_code(TipoRelacionTicket, INITIAL_RELATION_TYPES),
         "tipos_proyecto": insert_missing_by_code(TipoProyecto, INITIAL_PROJECT_TYPES),
+        "tipos_tarea": insert_missing_by_code(TipoTarea, INITIAL_TASK_TYPES),
     }
 
     db.session.commit()

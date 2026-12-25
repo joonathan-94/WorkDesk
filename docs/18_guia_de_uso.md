@@ -199,15 +199,29 @@ Al importar usuarios, la última pantalla muestra la contraseña temporal de cad
 
 ## Los proyectos
 
-**Proyectos**, en el menú del personal, reúne el trabajo planificado: lo que tiene un objetivo, un plazo y varias personas. Por ahora incluye la ficha, las personas y los estados; las tareas llegan en la siguiente entrega.
+**Proyectos**, en el menú del personal, reúne el trabajo planificado: lo que tiene un objetivo, un plazo y varias personas. El trabajo se divide en tareas.
 
 - **Nuevo proyecto** pide solo el nombre y la forma de trabajo: Clásico, Kanban, Scrum o Personal. De ella salen los estados de partida, que después se cambian. Quien lo crea queda como Responsable.
 - **Quién lo ve.** Uno *privado*, sus participantes y los Administradores. Uno *de equipo*, además, los Supervisores de su grupo. Solo un Supervisor o el Administrador crea proyectos de equipo.
 - **Empezar, Pausar, Completar y Cancelar** están en el encabezado. Cancelar pide un motivo. Un proyecto terminado no admite cambios hasta **Reabrir**.
+- **El resumen** dice cuánto avanzó, qué está atrasado o bloqueado y qué pasó últimamente. **Archivos** reúne los del proyecto y los de sus tareas, e **Historial**, todo lo que ocurrió.
 - **Archivar** lo saca del listado sin cambiar su estado. Se encuentra con la vista **Archivados**.
 - **La estrella** pone un proyecto primero en tu lista. Nadie más la ve.
 - **Configuración**, solo para quien gestiona el proyecto, agrega y quita personas y ordena los estados de las tareas. Siempre queda un Responsable, y al menos un estado «Por hacer», uno «Hecha» y uno «Cancelada».
 - **Eliminar** solo lo puede hacer el Administrador, y solo si el proyecto nunca tuvo contenido. Es para uno creado por error; los demás se cancelan o se archivan.
+
+### Las tareas
+
+**Nueva tarea**, en el encabezado del proyecto, pide solo el título. Quien participa en el proyecto crea tareas y edita las que creó o tiene asignadas; las demás las edita quien gestiona el proyecto.
+
+- **Subtareas:** hasta tres niveles. El avance de una tarea dividida se calcula con sus partes, según lo que dura cada una; el de las demás se informa en su página.
+- **Estado y avance** se cambian en la columna de la derecha. Una tarea con subtareas se termina cuando todas lo están: WorkDesk lo sugiere.
+- **Lista de verificación:** pasos cortos que se marcan con un clic.
+- **Bloquear** deja escrito qué impide avanzar, sin cambiar el estado.
+- **Conversación:** nombra a alguien con `@usuario` para avisarle. Siempre es interna: ningún Solicitante la ve.
+- **Seguir** una tarea avisa de sus comentarios y cambios de estado. Quien la crea o la tiene asignada ya la sigue.
+- **Vencimientos:** el planificador avisa el día laboral anterior y cuando la fecha pasó sin terminarla. Si no tiene responsable, avisa a los del proyecto.
+- Una tarea no se elimina: se pasa a «Cancelada» y deja de contar en el avance.
 
 ## La base de conocimiento
 
@@ -497,6 +511,15 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 4. Como `diego.soto`, el proyecto aparece en su lista, pero sin **Editar** ni **Configuración**. Otro Técnico no lo ve: su dirección le responde 404.
 5. Como `marcela.rojas`, **Más acciones → Cancelar proyecto** sin motivo muestra el error en la misma ventana. Escríbelo y confirma: el proyecto queda de solo lectura, con el motivo a la vista.
 6. Como Administrador, apaga el módulo en **Administración → Proyectos**: la opción desaparece del menú de todos. Al encenderlo, el proyecto sigue ahí. Después puedes eliminarlo, porque nunca tuvo tareas.
+
+**Las tareas:**
+
+1. Como `marcela.rojas`, crea otro proyecto con `diego.soto`, elige **Clásico**, pulsa **Empezar** y después **Nueva tarea**: `Instalar los equipos`, con la fecha de ayer como término y `diego.soto` de responsable.
+2. En su página, **Subtareas → Agregar** y crea `Preparar la imagen` y `Etiquetar`. Pasa la primera a «Hecha»: la tarea principal queda en 50 % sin que nadie lo escriba. Intenta pasar la principal a «Hecha»: no se puede, falta «Etiquetar».
+3. Escribe `@diego.soto revisa esto` en la conversación, con un archivo. Como `diego.soto`, **Notificaciones** muestra que te asignaron la tarea y que te mencionaron.
+4. En otra terminal, ejecuta `run-scheduler --once`: dice `Avisos de tareas: 1`. Repítelo: `0`, porque ya avisó.
+5. Como `marcela.rojas`, en **Configuración**, quita a `diego.soto`: la ventana muestra su tarea y pide a quién pasarla.
+6. **Completar** el proyecto avisa cuántas tareas quedan sin terminar. Después, la tarea se puede consultar pero no cambiar.
 
 ### 9. El detalle del ticket, los archivos y el celular
 

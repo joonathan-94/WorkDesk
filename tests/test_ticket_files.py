@@ -17,9 +17,9 @@ from types import SimpleNamespace
 
 import pytest
 
+from src.workdesk import attached_files
 from src.workdesk.models import CommentType, TicketEvent
 from src.workdesk.models.tone import Tone
-from src.workdesk.tickets import attachments as attachment_service
 from src.workdesk.tickets import storage
 from src.workdesk.tickets.history import EVENT_STYLES, event_style
 from src.workdesk.tickets.queries import requester_ticket_counts
@@ -237,7 +237,7 @@ def test_a_too_large_set_is_refused_with_a_message(client, app, catalog, team, m
     with app.app_context():
         attach(public_id, team)
 
-    monkeypatch.setattr(attachment_service, "MAX_ARCHIVE_BYTES", 10)
+    monkeypatch.setattr(attached_files, "MAX_ARCHIVE_BYTES", 10)
     login(client, team["req"])
 
     response = client.get(_archive(public_id))
@@ -260,11 +260,11 @@ def test_a_stranger_cannot_download_the_set(client, app, catalog, team):
 def test_repeated_names_get_a_number():
     used: set[str] = set()
 
-    assert attachment_service._unique_name("Informe.pdf", used) == "Informe.pdf"
-    assert attachment_service._unique_name("informe.PDF", used) == "informe (2).PDF"
-    assert attachment_service._unique_name("informe.pdf", used) == "informe (3).pdf"
-    assert attachment_service._unique_name("LEEME", used) == "LEEME"
-    assert attachment_service._unique_name("leeme", used) == "leeme (2)"
+    assert attached_files._unique_name("Informe.pdf", used) == "Informe.pdf"
+    assert attached_files._unique_name("informe.PDF", used) == "informe (2).PDF"
+    assert attached_files._unique_name("informe.pdf", used) == "informe (3).pdf"
+    assert attached_files._unique_name("LEEME", used) == "LEEME"
+    assert attached_files._unique_name("leeme", used) == "leeme (2)"
 
 
 # --- El solicitante en el detalle y su filtro del listado ---------------------

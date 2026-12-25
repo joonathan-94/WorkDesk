@@ -499,7 +499,7 @@ Reglas completas en `docs/06` (RN-161) y `docs/09` (16.1). Todas las acciones so
 
 ### Archivos adjuntos (entrega 8 de `v0.4.0`)
 
-Reglas completas en `docs/06` (RN-160), `docs/09` (18.1) y `docs/10` (secciones 61 a 69). Los archivos se tratan en `tickets/storage.py` (sin base de datos) y los metadatos y reglas en `tickets/attachments.py`; las rutas solo orquestan. **Incluye una migración** (`create_attachments_table`).
+Reglas completas en `docs/06` (RN-160), `docs/09` (18.1) y `docs/10` (secciones 61 a 69). Los archivos se tratan en `tickets/storage.py` (sin base de datos); lo común a tickets, tareas y proyectos (guardar, descargar, previsualizar y el ZIP), en `attached_files.py` desde `v2.0.0`; y las reglas de los tickets, en `tickets/attachments.py`; las rutas solo orquestan. **Incluye una migración** (`create_attachments_table`).
 
 **Modelo** (`models/attachment.py`, `Attachment`, tabla `archivos`): `ticket_id`, `comentario_id` (opcional: el adjunto de un comentario o nota hereda su visibilidad), `nombre_original` (depurado, solo metadato), `nombre_interno` (UUID, único), `ruta_archivo` (relativa), `mime_type` (deducido de la extensión), `tamano_bytes`, `hash` (SHA-256), `usuario_subida_id`, `fecha_subida`, y la eliminación lógica (`activo`, `fecha_eliminacion`, `usuario_eliminacion_id`). `CHECK` de tamaño y de coherencia de la eliminación.
 
@@ -935,18 +935,34 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 
 ### Proyectos (`v2.0.0`, en curso)
 
-`src/workdesk/projects/`, reglas en `docs/06` (RN-190 a RN-193) y tablas en `docs/09` (13 ter.1).
+`src/workdesk/projects/`, reglas en `docs/06` (RN-190 a RN-193) y tablas en `docs/09` (13 ter).
 
 - **`queries.py`:** `visible_projects_condition` decide en SQL qué proyectos ve cada persona; `can_view_project` es la misma regla en Python y un test comprueba que coinciden. El listado, los indicadores y los filtros parten de esa condición.
 - **`access.py`:** `visible_project` responde 404 si no se ve; `managed_project`, además, 403 si no se gestiona (`can_manage_project`).
 - **`service.py`:** alta, edición, estado, archivo, eliminación y favoritos. `change_state` es el único camino que escribe el estado y las fechas reales, y `ACTIONS` describe cada cambio: de dónde a dónde, su texto y si pide motivo.
-- **`members.py`:** agregar, cambiar el papel y quitar. `adjust_memberships` ajusta las participaciones cuando cambia el rol de la cuenta; la llama `users/service.py` en la misma transacción.
-- **`states.py`:** los estados de partida de cada metodología (`DEFAULT_STATES`) y su alta, edición, orden, desactivación y reactivación.
+- **`members.py`:** agregar, cambiar el papel y quitar. Quitar a quien tiene tareas sin terminar exige `reassign_to`. `adjust_memberships` ajusta las participaciones cuando cambia el rol de la cuenta; la llama `users/service.py` en la misma transacción.
+- **`states.py`:** los estados de partida de cada metodología (`DEFAULT_STATES`) y su alta, edición, orden, desactivación y reactivación. Desactivar uno con tareas exige `move_to`, de la misma categoría.
 - **`validation.py`** (`clean_project_data`): la única fuente de las reglas de los datos. El formulario no lleva validadores.
 - **Concurrencia:** toda operación bloquea primero el proyecto (`lock_project`) y después a las personas (`lock_staff`), siempre en ese orden. Editar compara `version`.
-- **Eliminar** borra la configuración y después el proyecto. No consulta si tuvo contenido: las claves foráneas `RESTRICT` lo rechazan, así que la regla no puede quedar desactualizada.
-- **Interruptor:** con `PROJECTS_ENABLED` apagado, un `before_request` del blueprint responde 404 y `navigation.py` quita la opción del menú.
-- **Auditoría:** cada cambio queda en `auditoria_administrativa` (acciones `PROYECTO_*`). El historial propio llega con las tareas.
+- **Eliminar** borra la configuración y después el proyecto. Se ofrece solo si `has_content` es falso, y las claves foráneas `RESTRICT` lo rechazarían igual.
+- **Interruptor:** con `PROJECTS_ENABLED` apagado, un `before_request` de los blueprints `projects` y `tasks` responde 404 (`require_module_on`) y `navigation.py` quita la opción del menú.
+- **Auditoría:** cada cambio queda en `auditoria_administrativa` (acciones `PROYECTO_*`) y, desde que el proyecto tiene contenido, también en su historial.
+- **`history.py`:** escribe y muestra `historial_proyecto`, el de solo añadir del proyecto y de sus tareas. Cada `ProjectEvent` tiene su frase, icono y tono en `STYLES`; un test exige que no falte ninguno.
+- **`content_routes.py`:** las pestañas Archivos e Historial.
+
+### Tareas (`v2.0.0`)
+
+`src/workdesk/tasks/`, reglas en `docs/06` (RN-193, RN-194 y RN-197) y tablas en `docs/09` (13 ter.2 y 13 ter.3).
+
+- **Autorización:** quien ve el proyecto ve sus tareas y puede comentarlas; `can_create_task` y `can_edit_task` deciden lo demás. En un proyecto de solo lectura, `open_project` rechaza cualquier cambio.
+- **`service.py`:** crear, editar, estado, avance, bloqueo, pasos y seguir. `change_state` es el único camino que escribe el estado y las fechas reales. Todo bloquea primero el proyecto; editar compara `version` (`TaskConflictError`).
+- **`progress.py`:** `project_progress` lee una vez las tareas del proyecto, arma el árbol y calcula. El calendario laboral solo se consulta si hay que comparar tareas con fechas. `progress_of` hace lo mismo para varios proyectos (la portada).
+- **`upkeep.py`:** abrir y cerrar asignaciones, pasar las tareas de una persona a otra y mover las de un estado. Lo usan también `projects/members.py`, `projects/states.py` y `users/service.py`.
+- **`comments.py` y `mentions.py`:** solo cuenta como mención el `@usuario` de alguien que puede ver el proyecto. `menciones` guarda a quién se avisó: editar el comentario avisa solo a los nuevos. `highlight` escapa el texto antes de resaltar.
+- **`files.py`:** los archivos de una tarea y los del proyecto; los de un comentario eliminado dejan de verse.
+- **`due.py`:** `claim_due_soon` y `claim_overdue` toman las que vencen con `SKIP LOCKED` y guardan la fecha avisada, como los activos. `run_task_notices` (`scheduler.py`) las agrupa en un aviso por persona.
+- **Avisos:** los seis de `TASK_NOTIFICATION_EVENTS`, con el destinatario `PROYECTO` en el catálogo. Quién recibe cada uno se decide en `notifications/events.py`.
+- **Sin JavaScript** todo funciona con formularios; `tasks/mentions.js` solo agrega los botones de mención.
 
 ### Mi cuenta
 
@@ -1065,7 +1081,7 @@ Se define en `src/workdesk/navigation.py` (`MAIN_NAVIGATION` y `ACCOUNT_NAVIGATI
 
 ### Hub de administración
 
-`GET /admin` muestra las cuatro secciones del diseño (UI-014), definidas en `src/workdesk/admin/hub.py`: Personas y organización, Configuración de tickets, Operación y políticas, y Sistema y seguridad. Están implementadas y enlazadas "Usuarios", "Grupos", "Categorías", "Prioridades", "Ubicaciones", "Motivos de espera", "Estados y transiciones", "Comentarios y edición", "Creación de tickets", "SLA", "Cierre y reapertura", "Notificaciones", "Archivos", "Carga y planificador", "Retención", "Activos", "Proyectos", "Tipos de proyecto", "Seguridad y sesión", "Auditoría", "Respaldos" y "Estado del sistema": todas las del diseño. Una sección futura se mostraría atenuada, con la etiqueta "Próximamente" y sin enlace, hasta indicar su ruta en `hub.py`.
+`GET /admin` muestra las cuatro secciones del diseño (UI-014), definidas en `src/workdesk/admin/hub.py`: Personas y organización, Configuración de tickets, Operación y políticas, y Sistema y seguridad. Están implementadas y enlazadas "Usuarios", "Grupos", "Categorías", "Prioridades", "Ubicaciones", "Motivos de espera", "Estados y transiciones", "Comentarios y edición", "Creación de tickets", "SLA", "Cierre y reapertura", "Notificaciones", "Archivos", "Carga y planificador", "Retención", "Activos", "Proyectos", "Tipos de proyecto", "Tipos de tarea", "Seguridad y sesión", "Auditoría", "Respaldos" y "Estado del sistema": todas las del diseño. Una sección futura se mostraría atenuada, con la etiqueta "Próximamente" y sin enlace, hasta indicar su ruta en `hub.py`.
 
 ---
 

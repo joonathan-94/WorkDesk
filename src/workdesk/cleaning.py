@@ -92,6 +92,22 @@ def normalize_newlines(value):
     return value.replace("\r\n", "\n").replace("\r", "\n").strip()
 
 
+def clean_long_text(value: str | None, error: type[Exception], *, what: str, maximum: int) -> str:
+    """Un texto obligatorio de varias líneas. Lanza `error` si queda vacío o pasa de `maximum`.
+
+    `what` lo nombra en el mensaje: «el comentario».
+    """
+    text = normalize_newlines(value or "")
+
+    if not text:
+        raise error(f"Escribe {what}.")
+
+    if len(text) > maximum:
+        raise error(f"{what.capitalize()} no puede superar los {maximum} caracteres.")
+
+    return text
+
+
 def clean_optional_reason(reason: str | None, error: type[Exception]) -> str | None:
     """Recorta un motivo opcional: None si queda vacío y `error` si supera el máximo.
 

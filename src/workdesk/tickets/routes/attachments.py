@@ -1,33 +1,26 @@
 """Archivos adjuntos: subir, descargar, ver y eliminar (docs/06, RN-160).
 """
 
-from flask import (
-    abort,
-    current_app,
-    flash,
-    redirect,
-    render_template,
-    request,
-    send_file,
-    url_for,
-)
+from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from flask_wtf import FlaskForm
 
+from ...attached_files import (
+    discard_files,
+    download_response,
+    preview_response,
+    zip_response,
+)
 from ...extensions import db
 from ...security import can_attach_files, can_delete_attachment, current_actor
-from ...security.headers import ATTACHMENT_POLICY
 from .. import bp
 from ..attachments import (
     add_attachments,
-    attachment_path,
     build_archive,
     delete_attachment,
-    discard_files,
     get_attachment,
 )
 from ..service import TicketRuleError
-from ..storage import is_previewable
 from .common import (
     CLOSED_MODIFY_MESSAGE,
     closed_redirect,
@@ -94,55 +87,17 @@ def download_ticket_attachment(public_id: str, attachment_id: int):
     ticket = visible_ticket_or_404(public_id)
     attachment = _visible_attachment_or_404(ticket, attachment_id)
 
-    path = _physical_file_or_404(attachment)
-    response = send_file(
-        path,
-        mimetype=attachment.mime_type,
-        as_attachment=True,
-        download_name=attachment.nombre_original,
-    )
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Cache-Control"] = "private, no-store"
-    # Más estricta que la general: el contenido lo subió una persona (`security/headers.py`).
-    response.headers["Content-Security-Policy"] = ATTACHMENT_POLICY
-
-    return response
+    return download_response(attachment)
 
 
 @bp.get("/<public_id>/attachments/<int:attachment_id>/preview")
 @login_required
 def preview_ticket_attachment(public_id: str, attachment_id: int):
-    """La imagen tal cual, para verla en el ticket (miniaturas y visor). Solo las imágenes
-    que el navegador sabe mostrar (`PREVIEWABLE_TYPES`), con las mismas comprobaciones que
-    la descarga: cualquier otro archivo responde 404.
-
-    - Se sirve con el tipo guardado (validado al subir por su firma) y `nosniff`: el
-      navegador no puede tomarla por otra cosa. La política `default-src 'none'; sandbox`
-      impide que haga nada aunque alguien la abra sola.
-    - `private, no-cache` con la huella guardada como `ETag`: el navegador la conserva,
-      pero pregunta cada vez. Si no cambió, la respuesta es un 304 vacío y la autorización
-      se comprueba igual en cada petición.
-    """
+    """La imagen tal cual, para verla en el ticket, con las mismas comprobaciones que la
+    descarga."""
     ticket = visible_ticket_or_404(public_id)
-    attachment = _visible_attachment_or_404(ticket, attachment_id)
 
-    if not is_previewable(attachment.mime_type):
-        abort(404)
-
-    path = _physical_file_or_404(attachment)
-    response = send_file(
-        path,
-        mimetype=attachment.mime_type,
-        as_attachment=False,
-        etag=attachment.hash,
-        conditional=True,
-        max_age=0,
-    )
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Cache-Control"] = "private, no-cache"
-    response.headers["Content-Security-Policy"] = ATTACHMENT_POLICY
-
-    return response
+    return preview_response(_visible_attachment_or_404(ticket, attachment_id))
 
 
 @bp.get("/<public_id>/attachments/archive")
@@ -159,16 +114,7 @@ def download_ticket_archive(public_id: str):
 
         return redirect(url_for("tickets.detail", public_id=public_id, _anchor="archivos"))
 
-    response = send_file(
-        archive,
-        mimetype="application/zip",
-        as_attachment=True,
-        download_name=f"ticket-{ticket.public_id}-archivos.zip",
-    )
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Cache-Control"] = "private, no-store"
-
-    return response
+    return zip_response(archive, f"ticket-{ticket.public_id}-archivos.zip")
 
 
 @bp.route(
@@ -207,22 +153,6 @@ def delete_ticket_attachment(public_id: str, attachment_id: int):
         attachment=attachment,
         form=form,
     )
-
-
-def _physical_file_or_404(attachment):
-    """La ruta del archivo de un adjunto; 404 si no está (y se anota en el log)."""
-    try:
-        path = attachment_path(attachment)
-    except ValueError:
-        abort(404)
-
-    if not path.is_file():
-        current_app.logger.error(
-            "Adjunto sin archivo físico: archivo_id=%s", attachment.id
-        )
-        abort(404)
-
-    return path
 
 
 def _visible_attachment_or_404(ticket, attachment_id: int):

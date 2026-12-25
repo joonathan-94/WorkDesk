@@ -154,6 +154,12 @@ HUB_SECTIONS = (
                 endpoint="catalogs.project_types_list",
             ),
             HubCard(
+                title="Tipos de tarea",
+                description="Clasificación de las tareas, con su icono.",
+                icon="check2-square",
+                endpoint="catalogs.task_types_list",
+            ),
+            HubCard(
                 title="Retención",
                 description="Conservación de la información.",
                 icon="archive",

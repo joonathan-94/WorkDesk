@@ -1,8 +1,9 @@
 """Reglas de la administración de catálogos de tickets.
 
 Cubre categorías, prioridades, ubicaciones, motivos de espera (docs/06,
-RN-152) y tipos de proyecto. Todos comparten las operaciones de crear, editar, desactivar y reactivar; lo que
-cambia de uno a otro son sus campos y algunas protecciones.
+RN-152), tipos de proyecto y tipos de tarea. Todos comparten las operaciones de crear,
+editar, desactivar y reactivar; lo que cambia de uno a otro son sus campos y algunas
+protecciones.
 
 Ninguna función hace commit: el cambio y su evento de auditoría se
 confirman o se revierten juntos, y el commit lo realiza quien llama.
@@ -19,10 +20,13 @@ from ..models import (
     MotivoEspera,
     Prioridad,
     TipoProyecto,
+    TipoTarea,
     Ubicacion,
     User,
 )
 from ..models.categoria import FALLBACK_CATEGORY_CODE
+from ..models.tipo_tarea import TASK_ICONS
+from ..models.tone import STATE_TONES
 from ..models.ubicacion import LocationType
 from ..status_filter import STATUS_ACTIVE, STATUS_INACTIVE
 
@@ -33,6 +37,7 @@ ENTITY_TYPES = {
     Ubicacion: "ubicacion",
     MotivoEspera: "motivo_espera",
     TipoProyecto: "tipo_proyecto",
+    TipoTarea: "tipo_tarea",
 }
 
 _DUPLICATE_MESSAGE = "Ya existe un registro con ese nombre."
@@ -108,6 +113,15 @@ def list_project_types(status: str = "") -> list[TipoProyecto]:
         status,
         TipoProyecto.orden.asc().nulls_last(),
         db.func.lower(TipoProyecto.nombre),
+    )
+
+
+def list_task_types(status: str = "") -> list[TipoTarea]:
+    return _list(
+        TipoTarea,
+        status,
+        TipoTarea.orden.asc().nulls_last(),
+        db.func.lower(TipoTarea.nombre),
     )
 
 
@@ -302,6 +316,50 @@ def update_project_type(
             "orden": orden,
         },
     )
+
+
+def create_task_type(
+    *,
+    actor: User,
+    nombre: str,
+    icono: str,
+    tono: str,
+    descripcion: str | None = None,
+    orden: int | None = None,
+) -> TipoTarea:
+    """Crea un tipo de tarea activo, sin código (solo lo llevan los iniciales)."""
+    return _create_item(
+        TipoTarea, actor, _task_type_values(nombre, descripcion, icono, tono, orden)
+    )
+
+
+def update_task_type(
+    kind: TipoTarea,
+    *,
+    actor: User,
+    nombre: str,
+    descripcion: str | None,
+    icono: str,
+    tono: str,
+    orden: int | None,
+) -> bool:
+    """Edita el tipo de tarea. Devuelve False, sin auditar, si nada cambió."""
+    return _update_item(
+        kind, actor, _task_type_values(nombre, descripcion, icono, tono, orden)
+    )
+
+
+def _task_type_values(nombre, descripcion, icono, tono, orden) -> dict:
+    if icono not in TASK_ICONS or tono not in STATE_TONES:
+        raise CatalogRuleError("Elige el icono y el tono de la lista.")
+
+    return {
+        "nombre": _clean_name(nombre),
+        "descripcion": blank_to_none(descripcion),
+        "icono": icono,
+        "tono": tono,
+        "orden": orden,
+    }
 
 
 # --- Activación y desactivación ---------------------------------------

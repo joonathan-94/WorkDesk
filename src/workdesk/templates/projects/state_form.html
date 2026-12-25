@@ -1,6 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import breadcrumb, page_header %}
-{% from "_form_macros.html" import described_by, field_errors, number_field, select_field, text_field %}
+{% from "_form_macros.html" import number_field, select_field, text_field, tone_field %}
 
 {% set heading = "Editar estado" if state else "Nuevo estado" %}
 {% block title %}{{ heading }}{% endblock %}
@@ -38,27 +38,7 @@
                 ) }}
             {% endif %}
 
-            <fieldset class="mb-3" {{ described_by(form.tono) }}>
-                <legend class="form-label fs-6">Tono</legend>
-                <div class="tone-options">
-                    {% for tone, label in tones %}
-                        <div class="form-check">
-                            <input
-                                class="form-check-input"
-                                type="radio"
-                                id="tono-{{ tone }}"
-                                name="tono"
-                                value="{{ tone }}"
-                                {% if tone == form.tono.data %}checked{% endif %}
-                            >
-                            <label class="form-check-label" for="tono-{{ tone }}">
-                                <span class="badge badge-soft badge-dot badge-tone-{{ tone }}">{{ label }}</span>
-                            </label>
-                        </div>
-                    {% endfor %}
-                </div>
-                {{ field_errors(form.tono) }}
-            </fieldset>
+            {{ tone_field(form.tono, tones) }}
 
             {% if not state or state.categoria == 'EN_CURSO' %}
                 {{ number_field(

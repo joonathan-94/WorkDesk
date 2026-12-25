@@ -1,17 +1,21 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import page_header, breadcrumb %}
-{% from "_form_macros.html" import text_field %}
+{% from "_form_macros.html" import select_field, text_field %}
 
+{# Confirmar una acción sobre un proyecto, o sobre una de sus tareas si llega `task`. #}
 {% block title %}{{ heading }}{% endblock %}
 
 {% block content %}
-    {{ breadcrumb([
-        ("Proyectos", url_for('projects.index')),
-        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
-        (heading, None),
-    ]) }}
+    {{ breadcrumb(
+        [
+            ("Proyectos", url_for('projects.index')),
+            (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ]
+        + ([(task.codigo, url_for('tasks.detail', public_id=task.public_id))] if task else [])
+        + [(heading, None)]
+    ) }}
 
-    {{ page_header(heading, project.codigo ~ " · " ~ project.nombre) }}
+    {{ page_header(heading, task.codigo ~ " · " ~ task.titulo if task else project.codigo ~ " · " ~ project.nombre) }}
 
     <form
         data-confirm
@@ -23,15 +27,30 @@
         <div class="card-body">
             {{ form.csrf_token }}
 
-            <div class="alert {{ 'alert-warning' if danger else 'alert-info' }}">{{ message }}</div>
+            <div class="alert {{ 'alert-warning' if danger else 'alert-info' }} text-break">{{ message }}</div>
 
-            {{ text_field(
-                form.motivo,
-                required=reason_required,
-                maxlength=500,
-                hint="Se muestra en el proyecto y queda en la auditoría." if reason_required
-                else "Opcional. Queda registrado en la auditoría.",
-            ) }}
+            {% if choice %}
+                {% if choice.names %}
+                    <ul class="small">
+                        {% for item in choice.names[:10] %}<li class="text-break">{{ item }}</li>{% endfor %}
+                        {% if choice.names|length > 10 %}<li>y {{ choice.names|length - 10 }} más</li>{% endif %}
+                    </ul>
+                {% endif %}
+                {{ select_field(form.destino, choice.options, label=choice.label, placeholder="Elige una opción", required=True) }}
+            {% endif %}
+
+            {% if ask_reason %}
+                {{ text_field(
+                    form.motivo,
+                    label=reason_label,
+                    required=reason_required,
+                    maxlength=500,
+                    hint=reason_hint or (
+                        "Se muestra en el proyecto y queda en la auditoría." if reason_required
+                        else "Opcional. Queda registrado en la auditoría."
+                    ),
+                ) }}
+            {% endif %}
 
             <div class="d-flex gap-2 mt-4">
                 <button class="btn {{ 'btn-danger' if danger else 'btn-primary' }}" type="submit">{{ button }}</button>

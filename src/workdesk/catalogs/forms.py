@@ -8,7 +8,8 @@ from wtforms.validators import (
 )
 
 from ..cleaning import INTEGER_MAX, is_integer_text, parse_int, strip_text
-from ..models.tone import STATE_TONES
+from ..models.tipo_tarea import DEFAULT_TASK_ICON, TASK_ICONS
+from ..models.tone import STATE_TONES, Tone
 from ..models.ubicacion import LocationType
 
 MAX_NAME_LENGTH = 100
@@ -119,6 +120,19 @@ class CategoryForm(_OrderedItemForm):
 
 class ProjectTypeForm(_OrderedItemForm):
     pass
+
+
+class TaskTypeForm(_OrderedItemForm):
+    icono = StringField("Icono", filters=[strip_text], default=DEFAULT_TASK_ICON)
+    tono = StringField("Tono", filters=[strip_text], default=Tone.BLUE.value)
+
+    def validate_icono(self, field):
+        if field.data not in TASK_ICONS:
+            raise ValidationError("Elige un icono de la lista.")
+
+    def validate_tono(self, field):
+        if field.data not in STATE_TONES:
+            raise ValidationError("Elige uno de los tonos de la lista.")
 
 
 class WaitReasonForm(_OrderedItemForm):

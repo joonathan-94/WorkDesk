@@ -244,7 +244,7 @@ Con las bases de datos creadas y el archivo `.env` configurado (secciones anteri
 | --- | --- | --- |
 | 1 | `db upgrade` | Crea las tablas en PostgreSQL. |
 | 2 | `seed-roles` | Carga los cuatro roles del sistema. |
-| 3 | `seed-catalogs` | Carga estados y sus transiciones, prioridades con sus objetivos de SLA, la categoría de respaldo, los motivos de cierre, los motivos de espera, los tipos de relación entre tickets y los tipos de proyecto. |
+| 3 | `seed-catalogs` | Carga estados y sus transiciones, prioridades con sus objetivos de SLA, la categoría de respaldo, los motivos de cierre, los motivos de espera, los tipos de relación entre tickets y los tipos de proyecto y de tarea. |
 | 4 | `create-admin` | Crea tu cuenta de Administrador. |
 | 5 | `seed-demo` (opcional) | Carga un equipo de soporte ficticio para probar el sistema. |
 | 6 | `run` | Arranca WorkDesk. |
@@ -282,6 +282,8 @@ Las migraciones actuales crean estas tablas:
 - `tickets_sla_periodos`: los períodos de SLA de cada ticket (los tramos de su vida bajo unas mismas condiciones de SLA, con lo consumido, los vencimientos y cuándo se alcanza el umbral de aviso).
 - `notificaciones`: los avisos internos de cada usuario (su contenido no se reescribe; solo cambia si ya los leyó).
 - `proyectos`, `proyectos_miembros`, `proyectos_favoritos`, `estados_tarea_proyecto` y `tipos_proyecto`: los proyectos, quién participa en cada uno, los favoritos de cada persona, los estados de sus tareas y el catálogo de tipos.
+- `tareas`, `tareas_responsables`, `tareas_verificacion`, `tareas_observadores`, `menciones` y `tipos_tarea`: las tareas de los proyectos, quién las hace y quién las sigue, sus listas de verificación, a quién nombra cada comentario y el catálogo de tipos.
+- `historial_proyecto`: lo que pasó en cada proyecto y en sus tareas, de solo añadir.
 
 Para comprobar que se aplicaron:
 
@@ -399,7 +401,7 @@ Abre esa dirección en el navegador e inicia sesión con el Administrador que cr
 
 ## Ejecutar el planificador
 
-Los avisos de SLA («próximo a vencer» y «vencido»), el cierre automático de los tickets Resueltos que nadie valida y los avisos de los activos (vida útil cumplida y garantía por vencer) los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de WorkDesk, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses WorkDesk:
+Los avisos de SLA («próximo a vencer» y «vencido»), el cierre automático de los tickets Resueltos que nadie valida los avisos de los activos (vida útil cumplida y garantía por vencer) y los de las tareas de un proyecto (por vencer y vencidas) los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de WorkDesk, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses WorkDesk:
 
 ```bash
 python -m flask --app src.workdesk run-scheduler
@@ -511,7 +513,7 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
-Al pasar de `v1.2.0` a la versión en desarrollo (`v2.0.0`), aplica la migración `create_projects_tables` (paso 2) y ejecuta `seed-catalogs` (paso 3), que carga los tipos de proyecto. Sin la migración falla **Proyectos**, y también cambiar el rol de un usuario.
+Al pasar de `v1.2.0` a la versión en desarrollo (`v2.0.0`), aplica las migraciones `create_projects_tables` y `create_tasks_tables` (paso 2) y ejecuta `seed-catalogs` (paso 3), que carga los tipos de proyecto y de tarea. Sin ellas falla **Proyectos**, y también abrir un ticket, las notificaciones y cambiar el rol de un usuario.
 
 Al pasar de `v1.1.0` a `v1.2.0` conviene saber que:
 
@@ -735,6 +737,11 @@ GET POST  /admin/project-types/new
 GET POST  /admin/project-types/<id>/edit
 GET POST  /admin/project-types/<id>/deactivate
 GET POST  /admin/project-types/<id>/activate
+GET       /admin/task-types
+GET POST  /admin/task-types/new
+GET POST  /admin/task-types/<id>/edit
+GET POST  /admin/task-types/<id>/deactivate
+GET POST  /admin/task-types/<id>/activate
 GET       /admin/states
 GET POST  /admin/states/<id>/edit
 GET POST  /admin/transitions/<id>/deactivate
@@ -778,6 +785,28 @@ GET POST  /projects/<id>/states/<state_id>/edit
 POST      /projects/<id>/states/<state_id>/move
 GET POST  /projects/<id>/states/<state_id>/deactivate
 POST      /projects/<id>/states/<state_id>/activate
+GET       /projects/<id>/files
+POST      /projects/<id>/files/add
+GET       /projects/<id>/files/archive
+GET       /projects/<id>/files/<file_id>/download
+GET       /projects/<id>/files/<file_id>/preview
+GET POST  /projects/<id>/files/<file_id>/delete
+GET       /projects/<id>/history
+GET POST  /projects/<id>/tasks/new
+GET       /tasks/<id>
+GET POST  /tasks/<id>/edit
+POST      /tasks/<id>/status
+POST      /tasks/<id>/progress
+GET POST  /tasks/<id>/block
+POST      /tasks/<id>/unblock
+POST      /tasks/<id>/follow
+POST      /tasks/<id>/steps/add
+POST      /tasks/<id>/steps/<step_id>/toggle
+POST      /tasks/<id>/steps/<step_id>/remove
+POST      /tasks/<id>/comments
+GET POST  /tasks/<id>/comments/<comment_id>/edit
+GET POST  /tasks/<id>/comments/<comment_id>/delete
+POST      /tasks/<id>/files
 GET       /reports
 GET       /reports/export
 GET       /tickets/export

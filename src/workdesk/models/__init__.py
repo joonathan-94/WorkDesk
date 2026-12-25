@@ -23,6 +23,8 @@ from .estado import Estado as Estado
 from .grupo import Grupo as Grupo
 from .grupo import GrupoSupervisor as GrupoSupervisor
 from .grupo import UsuarioGrupo as UsuarioGrupo
+from .historial_proyecto import ProjectEvent as ProjectEvent
+from .historial_proyecto import ProjectHistory as ProjectHistory
 from .motivo_cierre import MotivoCierre as MotivoCierre
 from .motivo_espera import MotivoEspera as MotivoEspera
 from .notificacion import Notificacion as Notificacion
@@ -40,6 +42,11 @@ from .proyecto import ProyectoFavorito as ProyectoFavorito
 from .proyecto import ProyectoMiembro as ProyectoMiembro
 from .proyecto import TaskCategory as TaskCategory
 from .role import Role as Role
+from .tarea import Mencion as Mencion
+from .tarea import Tarea as Tarea
+from .tarea import TareaObservador as TareaObservador
+from .tarea import TareaPaso as TareaPaso
+from .tarea import TareaResponsable as TareaResponsable
 from .ticket import Ticket as Ticket
 from .ticket_history import HistoryVisibility as HistoryVisibility
 from .ticket_history import TicketEvent as TicketEvent
@@ -50,6 +57,7 @@ from .ticket_technician import TicketTechnician as TicketTechnician
 from .tipo_proyecto import TipoProyecto as TipoProyecto
 from .tipo_relacion import RelationType as RelationType
 from .tipo_relacion import TipoRelacionTicket as TipoRelacionTicket
+from .tipo_tarea import TipoTarea as TipoTarea
 from .transicion_estado import StateAction as StateAction
 from .transicion_estado import TransicionEstado as TransicionEstado
 from .ubicacion import Ubicacion as Ubicacion

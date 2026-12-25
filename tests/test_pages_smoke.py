@@ -98,6 +98,8 @@ ADMIN_PAGES = [
     "/admin/wait-reasons",
     "/admin/project-types",
     "/admin/project-types/new",
+    "/admin/task-types",
+    "/admin/task-types/new",
     "/admin/settings/proyectos",
     "/admin/sla/deactivate",
     "/admin/settings/seguridad",

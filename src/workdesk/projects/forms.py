@@ -8,7 +8,7 @@ from .base import ProjectDataError
 from .validation import FIELDS
 
 
-class _RuledForm(FlaskForm):
+class RuledForm(FlaskForm):
     """Un formulario sin validadores propios: las reglas están en el servicio, que devuelve
     cada problema con el nombre de su campo."""
 
@@ -30,7 +30,7 @@ class IdListField(StringField):
         self.data = [number for number in map(parse_int, valuelist) if number]
 
 
-class ProjectForm(_RuledForm):
+class ProjectForm(RuledForm):
     nombre = StringField("Nombre")
     objetivo = TextAreaField("Objetivo")
     tipo_id = StringField("Tipo")
@@ -49,7 +49,7 @@ class ProjectForm(_RuledForm):
         return {name: self[name].data for name in FIELDS}
 
 
-class StateForm(_RuledForm):
+class StateForm(RuledForm):
     nombre = StringField("Nombre")
     categoria = StringField("Categoría")
     tono = StringField("Tono")
@@ -65,7 +65,8 @@ class MemberForm(FlaskForm):
 
 
 class ActionForm(FlaskForm):
-    """Confirmación de una acción. Si el motivo es obligatorio lo decide el servicio."""
+    """Confirmación de una acción. Si el motivo es obligatorio lo decide el servicio; `destino`
+    es a quién o a dónde pasan las tareas, cuando la acción lo pide."""
 
     motivo = StringField(
         "Motivo",
@@ -75,6 +76,7 @@ class ActionForm(FlaskForm):
             Length(max=MAX_REASON_LENGTH, message=f"Máximo {MAX_REASON_LENGTH} caracteres."),
         ],
     )
+    destino = OptionalIntegerField("Destino")
 
 
 class RowForm(FlaskForm):

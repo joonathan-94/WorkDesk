@@ -16,6 +16,7 @@ from ..models.proyecto import (
     TASK_CATEGORY_LABELS,
 )
 from ..models.tone import STATE_TONES, Tone
+from ..tasks.upkeep import move_tasks, tasks_per_state
 from .base import (
     ProjectDataError,
     ProjectRuleError,
@@ -81,15 +82,32 @@ def active_states(project: Proyecto) -> list[EstadoTareaProyecto]:
     return [state for state in project.estados_tarea if state.activo]
 
 
-def deactivation_blocker(project: Proyecto, state: EstadoTareaProyecto) -> str | None:
-    """Por qué el estado no se puede desactivar, o None si se puede."""
-    if state.categoria not in REQUIRED_CATEGORIES:
+def replacement_states(
+    project: Proyecto, state: EstadoTareaProyecto
+) -> list[EstadoTareaProyecto]:
+    """Los otros estados en uso de su categoría: a uno de ellos pasan sus tareas."""
+    return [
+        s for s in active_states(project) if s.id != state.id and s.categoria == state.categoria
+    ]
+
+
+def deactivation_blocker(
+    project: Proyecto, state: EstadoTareaProyecto, *, tasks: int
+) -> str | None:
+    """Por qué el estado, que tiene `tasks` tareas, no se puede desactivar, o None si se puede."""
+    if replacement_states(project, state):
         return None
 
-    if any(s.id != state.id and s.categoria == state.categoria for s in active_states(project)):
-        return None
+    if state.categoria in REQUIRED_CATEGORIES:
+        return f"Debe quedar al menos un estado de la categoría «{state.categoria_nombre}»."
 
-    return f"Debe quedar al menos un estado de la categoría «{state.categoria_nombre}»."
+    if tasks:
+        return (
+            f"Tiene tareas y es el único de la categoría «{state.categoria_nombre}»: crea otro "
+            "antes, para que pasen a él."
+        )
+
+    return None
 
 
 def add_state(project: Proyecto, raw: dict, *, actor) -> EstadoTareaProyecto:
@@ -159,17 +177,34 @@ def move_state(project: Proyecto, state: EstadoTareaProyecto, *, up: bool, actor
 
 
 def deactivate_state(
-    project: Proyecto, state: EstadoTareaProyecto, *, actor, reason=None
+    project: Proyecto,
+    state: EstadoTareaProyecto,
+    *,
+    actor,
+    reason=None,
+    move_to: int | None = None,
 ) -> None:
+    """Desactiva el estado. Sus tareas, si tiene, pasan a `move_to`, de la misma categoría."""
     _lock_editable(project, state)
 
     if not state.activo:
         raise ProjectRuleError("Este estado ya está desactivado.")
 
-    blocker = deactivation_blocker(project, state)
+    tasks = tasks_per_state(project).get(state.id, 0)
+    blocker = deactivation_blocker(project, state, tasks=tasks)
 
     if blocker is not None:
         raise ProjectRuleError(blocker)
+
+    if tasks:
+        target = next((s for s in replacement_states(project, state) if s.id == move_to), None)
+
+        if target is None:
+            raise ProjectRuleError(
+                f"«{state.nombre}» tiene tareas: elige a qué estado pasan."
+            )
+
+        move_tasks(project, state, target, actor=actor)
 
     state.activo = False
     _audit(project, actor, new={"desactivado": state.nombre}, reason=reason)

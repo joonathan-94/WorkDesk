@@ -86,6 +86,7 @@ ENTITY_LABELS: dict[str, str] = {
     "activo": "Activo",
     "proyecto": "Proyecto",
     "tipo_proyecto": "Tipo de proyecto",
+    "tipo_tarea": "Tipo de tarea",
     "ticket": "Ticket",
     "tecnico": "Técnico",
     "exportacion": "Exportación",

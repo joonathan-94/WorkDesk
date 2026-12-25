@@ -10,6 +10,7 @@
         'orden': 'Orden',
         'nivel': 'Nivel',
         'tono': 'Tono',
+        'icono': 'Icono',
         'tipo': 'Tipo',
         'texto_libre': 'Texto libre',
         'estado': 'Estado',
@@ -28,6 +29,8 @@
         {% elif key == 'tono' %}
             {# El tono se ve tal como lo usa la aplicación: en la insignia de la prioridad. #}
             {{ priority_badge(item) }}
+        {% elif key == 'icono' %}
+            <span class="badge badge-soft badge-tone-{{ item.tono }}"><i class="bi bi-{{ item.icono }}" aria-hidden="true"></i> {{ task_icons[item.icono] }}</span>
         {% elif key == 'tipo' %}
             {{ item.tipo_nombre or '—' }}
         {% elif key == 'texto_libre' %}

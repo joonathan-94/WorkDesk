@@ -35,6 +35,7 @@ class Audience(StrEnum):
     TECNICOS = "TECNICOS"
     SUPERVISORES = "SUPERVISORES"
     ADMINISTRADORES = "ADMINISTRADORES"
+    PROYECTO = "PROYECTO"
 
 
 AUDIENCE_LABELS = {
@@ -42,10 +43,11 @@ AUDIENCE_LABELS = {
     Audience.TECNICOS: "Técnicos asignados",
     Audience.SUPERVISORES: "Supervisores",
     Audience.ADMINISTRADORES: "Administradores",
+    Audience.PROYECTO: "Personas del proyecto",
 }
 
 S, T, V = Audience.SOLICITANTES, Audience.TECNICOS, Audience.SUPERVISORES
-A = Audience.ADMINISTRADORES
+A, P = Audience.ADMINISTRADORES, Audience.PROYECTO
 
 
 @dataclass(frozen=True)
@@ -117,6 +119,12 @@ RULES: tuple[NotificationRule, ...] = (
         )
         for audience in (V, A)
     ),
+    NotificationRule(E.TAREA_ASIGNADA, P, "Se le asigna una tarea."),
+    NotificationRule(E.TAREA_MENCION, P, "Alguien la nombra en un comentario."),
+    NotificationRule(E.TAREA_COMENTARIO, P, "Se comenta una tarea que sigue."),
+    NotificationRule(E.TAREA_ESTADO_CAMBIADO, P, "Cambia el estado de una tarea que sigue."),
+    NotificationRule(E.TAREA_POR_VENCER, P, "Una tarea suya vence el próximo día laboral."),
+    NotificationRule(E.TAREA_VENCIDA, P, "Una tarea suya vence sin terminar."),
 )
 
 RULES_BY_KEY = {rule.key: rule for rule in RULES}

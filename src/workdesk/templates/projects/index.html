@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import page_header, empty_state, kpi_card, pagination_nav %}
 {% from "_form_macros.html" import filter_select %}
-{% from "projects/_macros.html" import avatar, day, method_icon, project_state %}
+{% from "projects/_macros.html" import avatar, day, method_icon, progress as progress_bar, project_state %}
 
 {% block title %}Proyectos{% endblock %}
 
@@ -109,6 +109,14 @@
                             {{ project.visibilidad_nombre }}
                         </span>
                     </span>
+
+                    {% set done = progress[project.id] %}
+                    {% if done.total %}
+                        <span class="project-card__progress">
+                            {{ progress_bar(done.percent, "Avance") }}
+                            <span class="small">{{ done.done }} de {{ done.total }} {{ 'tarea hecha' if done.total == 1 else 'tareas hechas' }}</span>
+                        </span>
+                    {% endif %}
 
                     <span class="project-card__foot">
                         <span class="{{ 'project-late' if late }}">
