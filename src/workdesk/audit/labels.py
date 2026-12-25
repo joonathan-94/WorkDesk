@@ -53,6 +53,7 @@ AUDIT_ACTION_LABELS: dict[AuditAction, str] = {
     AuditAction.REASIGNACION_MASIVA: "Reasignación masiva",
     AuditAction.SLA_RECALCULADO: "SLA recalculado desde la consola",
     AuditAction.DATOS_EXPORTADOS: "Datos exportados",
+    AuditAction.IMPORTACION_REALIZADA: "Datos importados",
     AuditAction.RESPALDO_CREADO: "Respaldo creado",
     AuditAction.RESPALDO_RESTAURADO: "Respaldo restaurado",
     AuditAction.RETENCION_APLICADA: "Retención aplicada",
@@ -76,6 +77,7 @@ ENTITY_LABELS: dict[str, str] = {
     "ticket": "Ticket",
     "tecnico": "Técnico",
     "exportacion": "Exportación",
+    "importacion": "Importación",
     "respaldo": "Respaldo",
 }
 

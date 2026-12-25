@@ -3,6 +3,7 @@ from flask_login import current_user
 
 from ..cleaning import parse_int
 from ..extensions import db
+from ..imports.views import import_page, template_response
 from ..models.activo import (
     ASSET_CONDITION_LABELS,
     ASSET_TYPE_LABELS,
@@ -20,6 +21,7 @@ from ..status_filter import STATUS_ACTIVE, VALID_STATUSES
 from ..users.forms import ReasonForm
 from . import bp
 from .forms import AssetForm, AssignForm
+from .importer import ASSET_IMPORT, build_context
 from .queries import (
     ASSIGNMENT_FILTERS,
     AssetFilters,
@@ -180,6 +182,34 @@ def _form_page(form: AssetForm, asset=None):
             for location in list_locations(asset)
         ],
     )
+
+
+# --- Importar desde un CSV (EVO-48) ---------------------------------------------------------
+
+
+@bp.route("/import", methods=["GET", "POST"])
+@staff_only
+def import_assets():
+    def done(outcome, _context):
+        total = len(outcome.created)
+        flash("Se importó 1 activo." if total == 1 else f"Se importaron {total} activos.", "success")
+
+        return redirect(url_for("assets.list_assets_page"))
+
+    return import_page(
+        ASSET_IMPORT,
+        crumbs=[("Activos", url_for("assets.list_assets_page")), ("Importar", None)],
+        template_url=url_for("assets.import_assets_template"),
+        dry_context=build_context,
+        real_context=build_context,
+        done=done,
+    )
+
+
+@bp.get("/import/template")
+@staff_only
+def import_assets_template():
+    return template_response(ASSET_IMPORT)
 
 
 # --- Asignación -----------------------------------------------------------------------------

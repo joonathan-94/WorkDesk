@@ -183,6 +183,14 @@ Desde **Administración**, el Administrador cambia sin tocar el `.env` los plazo
 - Un equipo que no sirve más no se borra: un Supervisor o el Administrador lo **da de baja** y sigue consultable con el filtro **Inventario → Dados de baja**.
 - Cada persona ve los equipos que tiene en **Mi cuenta → Mis equipos**.
 
+**Importar muchos de una vez.** En **Activos** y en **Administración → Usuarios**, el botón **Importar** crea hasta 500 activos o 200 cuentas desde un CSV:
+
+1. Pulsa **Descargar plantilla**, ábrela en Excel y completa una fila por equipo o por persona. La misma pantalla explica cada columna; las opcionales se pueden borrar.
+2. Guárdala como CSV, súbela y pulsa **Revisar archivo**. Todavía no se guarda nada: si algo no vale, verás la fila, la columna y el motivo de cada problema.
+3. Si todo está bien, **Importar**. Se guarda todo o nada.
+
+Al importar usuarios, la última pantalla muestra la contraseña temporal de cada persona **una sola vez**: cópialas antes de salir.
+
 ## La base de conocimiento
 
 **Base de conocimiento**, en el menú lateral, la ven los cuatro roles:

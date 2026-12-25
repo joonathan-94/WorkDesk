@@ -1,0 +1,78 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+
+{% set heading = "Importar " ~ spec.label|lower %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb(crumbs) }}
+
+    {% call page_header(heading, "Desde un archivo CSV. Antes de guardar nada verás una vista previa.") %}
+        <a class="btn btn-outline-secondary" href="{{ template_url }}">
+            <i class="bi bi-download me-1" aria-hidden="true"></i>
+            Descargar plantilla
+        </a>
+    {% endcall %}
+
+    <form
+        class="card form-card mb-4"
+        method="post"
+        enctype="multipart/form-data"
+        action="{{ request.path }}"
+        data-busy-label="Revisando…"
+        novalidate
+    >
+        <div class="card-body">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="form-label" for="archivo">Archivo CSV</label>
+            <input
+                class="form-control{% if error %} is-invalid{% endif %}"
+                id="archivo"
+                name="archivo"
+                type="file"
+                accept=".csv,text/csv"
+                {% if error %}aria-invalid="true"{% endif %}
+                aria-describedby="archivo-hint{% if error %} archivo-error{% endif %}"
+            >
+            {% if error %}
+                <div class="invalid-feedback d-block" id="archivo-error" role="alert">{{ error }}</div>
+            {% endif %}
+            <div class="form-text" id="archivo-hint">
+                Hasta {{ spec.max_rows }} filas. Vale el CSV de Excel, separado por comas o por punto y coma.
+            </div>
+
+            <button class="btn btn-primary mt-4" type="submit">Revisar archivo</button>
+        </div>
+    </form>
+
+    <section class="card" aria-labelledby="columns-title">
+        <div class="card-body pb-0">
+            <h2 class="h6 mb-1" id="columns-title">Columnas del archivo</h2>
+            <p class="small text-secondary mb-3">
+                La primera fila lleva los títulos. El orden da igual y las opcionales se pueden quitar.
+            </p>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-stack align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Columna</th>
+                        <th scope="col">¿Obligatoria?</th>
+                        <th scope="col">Qué va</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for column in spec.columns %}
+                        <tr>
+                            <td class="fw-semibold">{{ column.header }}</td>
+                            <td>{{ 'Sí' if column.required else 'No' }}</td>
+                            <td>{{ column.help }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

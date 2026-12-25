@@ -1,0 +1,64 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+
+{% block title %}Usuarios importados{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Administración", url_for('admin.index')),
+        ("Usuarios", url_for('users.list_users_page')),
+        ("Usuarios importados", None),
+    ]) }}
+
+    {% call page_header(
+        "Usuarios importados",
+        "1 cuenta creada." if accounts|length == 1 else accounts|length ~ " cuentas creadas.",
+    ) %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('users.list_users_page') }}">Ver usuarios</a>
+    {% endcall %}
+
+    <div class="alert alert-warning">
+        <strong>Guarda estas contraseñas ahora: no se podrán consultar después.</strong>
+        Entrega a cada persona solo la suya; deberá cambiarla en su primer inicio de sesión. Si
+        alguna se pierde, restablécela desde la ficha de la cuenta.
+    </div>
+
+    {# Oculto sin JavaScript (common/copy.js): la tabla se puede seleccionar y copiar igual. #}
+    <button
+        class="btn btn-outline-secondary btn-sm mb-3"
+        type="button"
+        data-copy="{% for user, password in accounts %}{{ user.username }}&#9;{{ password }}&#10;{% endfor %}"
+        aria-label="Copiar todas las contraseñas"
+        hidden
+    >
+        <i class="bi bi-copy me-1" aria-hidden="true"></i>
+        Copiar todas
+    </button>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-stack align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Usuario</th>
+                        <th scope="col">Contraseña temporal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user, password in accounts %}
+                        <tr>
+                            <td>{{ user.nombre }} {{ user.apellido }}</td>
+                            <td class="text-break">{{ user.username }}</td>
+                            <td><code class="text-break">{{ password }}</code></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/copy.js') }}"></script>
+{% endblock %}

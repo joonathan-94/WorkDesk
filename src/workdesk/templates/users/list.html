@@ -10,6 +10,10 @@
     ]) }}
 
     {% call page_header("Usuarios", "Consulta y administra las cuentas de WorkDesk.") %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('users.import_users') }}">
+            <i class="bi bi-upload me-1" aria-hidden="true"></i>
+            Importar
+        </a>
         <a
             class="btn btn-primary"
             href="{{ url_for('users.new_user') }}"

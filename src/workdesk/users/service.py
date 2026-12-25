@@ -154,8 +154,12 @@ def create_user(
     telefono: str | None = None,
     cargo: str | None = None,
     departamento_area: str | None = None,
+    password_hash: str | None = None,
 ) -> User:
     """Crea un usuario con una contraseña temporal.
+
+    `password_hash` es el hash de esa contraseña ya calculado: la importación los prepara
+    antes de abrir su transacción (`users/importer.py`).
 
     El usuario queda activo y con el cambio de contraseña pendiente. La
     creación se audita (`USUARIO_CREADO`) en la misma transacción.
@@ -176,7 +180,7 @@ def create_user(
     user.usuario_creacion_id = actor.id
 
     # Valida la política antes de tocar la base de datos.
-    set_temporary_password(user, temporary_password)
+    set_temporary_password(user, temporary_password, password_hash=password_hash)
 
     _insert_and_audit(user, role, actor=actor)
 

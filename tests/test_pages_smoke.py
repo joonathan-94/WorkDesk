@@ -71,6 +71,7 @@ STAFF_PAGES = [
     "/assets",
     "/assets?q=a&tipo=PORTATIL&condicion=OPERATIVO&asignacion=asignado&estado=todos",
     "/assets/new",
+    "/assets/import",
     "/knowledge/manage",
     "/knowledge/new",
     "/workload",
@@ -84,6 +85,7 @@ GROUP_PAGES = ["/groups", "/reassign"]
 ADMIN_PAGES = [
     "/admin",
     "/users",
+    "/users/import",
     "/admin/sla",
     "/admin/sla/calendar",
     "/admin/states",
