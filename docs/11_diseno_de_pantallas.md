@@ -3336,9 +3336,21 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **Equipos del ticket:** en el detalle, una tarjeta «Equipos» solo para el personal, con los vinculados y, bajo «De quien lo solicita», los que tiene esa persona con un botón «Vincular». «Gestionar» abre `/tickets/<n>/assets`, con el buscador para cualquier otro y «Desvincular», que se confirma en el modal.
 - **Importar** (`/assets/import` y `/users/import`, desde el botón de cada listado): subir el archivo, con la plantilla y la explicación de cada columna; revisar, con la vista previa o la tabla de problemas; y confirmar. Los usuarios terminan en una pantalla con las contraseñas temporales y «Copiar todas», que avisa de que no se verán de nuevo.
 
-## 41.1 ter. Pantallas de los proyectos (`v2.0.0`, planificado)
+## 41.1 ter. Pantallas de los proyectos (`v2.0.0`, en curso)
 
 > Diseño del 2026-12-25, antes de programar. Las maquetas están en la sección 39 (14 a 25) y las reglas en `06`, RN-190 a RN-197. Los datos son ficticios: «hoy» es el 13 de enero de 2027.
+
+**Lo que existe (entrega 2).** El resto de esta sección sigue planificado:
+
+- **Menú:** «Proyectos». «Mis tareas» llega con la entrega 5.
+- **Portada:** cuatro indicadores de proyectos (En curso, Por empezar, En pausa y Atrasados), que abren el listado que cuentan; búsqueda, cinco filtros y siete vistas rápidas; y tarjetas, 12 por página, con los favoritos primero. Se abre en «Abiertos». El avance y los bloques de tareas y de hitos se suman con las tareas.
+- **Crear y editar:** los tres bloques de la maqueta. La metodología se elige en tarjetas con su botón de opción a la vista. A un Técnico no se le muestran «Quién lo ve» ni «Grupo».
+- **El proyecto:** encabezado con la estrella, «Editar», la acción que corresponde al estado y «Más acciones». Un proyecto terminado o archivado muestra un aviso con la fecha y, si se canceló, el motivo. Pestañas: **Resumen** (objetivo, personas y datos) y **Configuración** (personas y estados).
+- **Confirmaciones:** completar, pausar, cancelar, archivar, eliminar, quitar a una persona y desactivar un estado usan el modal común y tienen su página sin JavaScript.
+- **Administración:** «Proyectos» (el interruptor) y «Tipos de proyecto».
+- **Tono de un estado:** no se ofrece el rojo, reservado para lo vencido y lo bloqueado.
+
+**El diseño completo:**
 
 - **Menú.** «Proyectos» y «Mis tareas», después de «Crear ticket» y solo para el personal.
 - **Portada** (`/projects`, maqueta 14): cuatro indicadores, los proyectos en tarjetas con su avance, y a la derecha las próximas tareas de la persona y los hitos cercanos. Empieza por los que están en curso, con los favoritos primero.

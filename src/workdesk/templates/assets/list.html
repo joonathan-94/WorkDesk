@@ -1,20 +1,9 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import page_header, empty_state, pagination_nav %}
+{% from "_form_macros.html" import filter_select %}
 {% from "assets/_macros.html" import condition_badge, person_name, review_badge %}
 
 {% block title %}Activos{% endblock %}
-
-{% macro filter_select(name, label, options, selected, all="Todos") %}
-    <div class="col-sm-6 col-lg">
-        <label class="form-label" for="{{ name }}">{{ label }}</label>
-        <select class="form-select" id="{{ name }}" name="{{ name }}">
-            {% if all %}<option value="">{{ all }}</option>{% endif %}
-            {% for value, text in options %}
-                <option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ text }}</option>
-            {% endfor %}
-        </select>
-    </div>
-{% endmacro %}
 
 {% block content %}
     {% call page_header("Activos", "Los equipos de la organización y quién tiene cada uno.") %}

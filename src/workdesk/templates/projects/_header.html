@@ -1,0 +1,121 @@
+{# La cabecera común de las pantallas de un proyecto: `tab` es la pestaña actual. #}
+{% from "_ui_macros.html" import breadcrumb %}
+{% from "projects/_macros.html" import project_state %}
+
+{{ breadcrumb([("Proyectos", url_for('projects.index')), (project.codigo, None)]) }}
+
+<header class="page-header">
+    <div>
+        <h1 class="page-title text-break">{{ project.nombre }}</h1>
+
+        <p class="page-description d-flex flex-wrap align-items-center gap-2">
+            <span class="project-code">{{ project.codigo }}</span>
+            {{ project_state(project) }}
+            {% if project.archivado %}<span class="badge badge-soft badge-soft-neutral">Archivado</span>{% endif %}
+            {% if project.sin_responsable_activo %}<span class="badge badge-soft badge-soft-warning">Sin responsable activo</span>{% endif %}
+        </p>
+    </div>
+
+    {# Cada ruta comprueba la autorización por su cuenta. #}
+    <div class="d-flex flex-wrap gap-2">
+        <form method="post" action="{{ url_for('projects.favorite', public_id=project.public_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="valor" value="{{ 'no' if is_favorite else 'si' }}">
+            <button
+                class="btn btn-outline-secondary{% if is_favorite %} project-star{% endif %}"
+                type="submit"
+                aria-label="{{ 'Quitar de favoritos' if is_favorite else 'Agregar a favoritos' }}"
+                title="{{ 'Quitar de favoritos' if is_favorite else 'Agregar a favoritos' }}"
+            ><i class="bi bi-star{{ '-fill' if is_favorite }}" aria-hidden="true"></i></button>
+        </form>
+
+        {% if can_manage and not project.solo_lectura %}
+            <a class="btn btn-outline-secondary" href="{{ url_for('projects.edit_project', public_id=project.public_id) }}">
+                <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                Editar
+            </a>
+        {% endif %}
+
+        {% if actions %}
+            <a
+                class="btn btn-primary"
+                href="{{ url_for('projects.change_status', public_id=project.public_id, slug=actions[0].slug) }}"
+                data-confirm-modal
+            >
+                <i class="bi bi-{{ actions[0].icon }} me-1" aria-hidden="true"></i>
+                {{ actions[0].label }}
+            </a>
+        {% endif %}
+
+        {% if can_manage %}
+            <details class="action-menu">
+                <summary class="btn btn-outline-secondary">
+                    <i class="bi bi-three-dots" aria-hidden="true"></i>
+                    Más acciones
+                </summary>
+
+                <ul class="action-menu__list">
+                    {% for action in actions[1:] %}
+                        <li>
+                            <a
+                                class="action-menu__item"
+                                href="{{ url_for('projects.change_status', public_id=project.public_id, slug=action.slug) }}"
+                                data-confirm-modal
+                            >
+                                <i class="bi bi-{{ action.icon }}" aria-hidden="true"></i>
+                                {{ action.label }}
+                            </a>
+                        </li>
+                    {% endfor %}
+
+                    {% if actions|length > 1 %}<li class="action-menu__separator" role="separator"></li>{% endif %}
+
+                    <li>
+                        {% set archive_route = 'projects.unarchive' if project.archivado else 'projects.archive' %}
+                        <a class="action-menu__item" href="{{ url_for(archive_route, public_id=project.public_id) }}" data-confirm-modal>
+                            <i class="bi bi-archive" aria-hidden="true"></i>
+                            {{ 'Desarchivar' if project.archivado else 'Archivar' }}
+                        </a>
+                    </li>
+
+                    {% if can_delete %}
+                        <li>
+                            <a class="action-menu__item" href="{{ url_for('projects.delete', public_id=project.public_id) }}" data-confirm-modal>
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                Eliminar proyecto
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </details>
+        {% endif %}
+    </div>
+</header>
+
+{% if project.archivado %}
+    <div class="alert alert-secondary">
+        Archivado el {{ project.fecha_archivado|local_datetime }}. Se puede consultar, pero no
+        admite cambios{{ ' hasta desarchivarlo' if can_manage }}.
+    </div>
+{% elif project.terminado %}
+    <div class="alert alert-secondary">
+        {{ project.estado_nombre }} el {{ project.fecha_fin_real.strftime('%d-%m-%Y') }}.
+        No admite cambios{{ ' hasta reabrirlo' if can_manage }}.
+        {% if project.motivo_cancelacion %}<span class="d-block text-break">Motivo: {{ project.motivo_cancelacion }}</span>{% endif %}
+    </div>
+{% endif %}
+
+{% if can_manage %}
+    <nav class="page-tabs" aria-label="Secciones del proyecto">
+        {% for key, label, endpoint in [
+            ('resumen', 'Resumen', 'projects.detail'),
+            ('configuracion', 'Configuración', 'projects.settings_page'),
+        ] %}
+            <a
+                class="page-tabs__tab"
+                href="{{ url_for(endpoint, public_id=project.public_id) }}"
+                {% if tab == key %}aria-current="page"{% endif %}
+            >{{ label }}</a>
+        {% endfor %}
+    </nav>
+{% endif %}

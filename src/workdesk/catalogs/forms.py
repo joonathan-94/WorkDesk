@@ -117,6 +117,10 @@ class CategoryForm(_OrderedItemForm):
     pass
 
 
+class ProjectTypeForm(_OrderedItemForm):
+    pass
+
+
 class WaitReasonForm(_OrderedItemForm):
     # Casilla: sin ella en la petición el valor es False, que es lo correcto
     # para un checkbox HTML sin marcar.

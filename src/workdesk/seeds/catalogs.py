@@ -19,6 +19,7 @@ from ..models import (
     PoliticaSla,
     Prioridad,
     StateAction,
+    TipoProyecto,
     TipoRelacionTicket,
     TransicionEstado,
 )
@@ -201,6 +202,22 @@ INITIAL_WAIT_REASONS = (
     },
 )
 
+# De qué trata un proyecto (docs/09, 13 ter.1).
+INITIAL_PROJECT_TYPES = tuple(
+    {"codigo": code, "nombre": name, "orden": order}
+    for order, (code, name) in enumerate(
+        (
+            ("TI", "TI"),
+            ("INFRAESTRUCTURA", "Infraestructura"),
+            ("DESARROLLO", "Desarrollo"),
+            ("LOGISTICA", "Logística"),
+            ("PERSONAL", "Personal"),
+            ("OTRO", "Otro"),
+        ),
+        start=1,
+    )
+)
+
 # Tipos de relación entre tickets (docs/09, 19.1). `DUPLICADO` va del ticket
 # duplicado al principal; `RELACIONADO` no tiene dirección.
 INITIAL_RELATION_TYPES = (
@@ -332,8 +349,8 @@ def _seed_sla_policies() -> int:
 
 def seed_catalogs() -> dict[str, int]:
     """Carga estados, sus transiciones, prioridades con sus políticas de SLA,
-    categoría de respaldo, motivos de cierre, motivos de espera y tipos de
-    relación entre tickets.
+    categoría de respaldo, motivos de cierre, motivos de espera, tipos de
+    relación entre tickets y tipos de proyecto.
 
     Devuelve cuántos registros creó de cada catálogo. Confirma una sola vez
     al final: o se cargan todos o ninguno.
@@ -347,6 +364,7 @@ def seed_catalogs() -> dict[str, int]:
         "motivos_cierre": insert_missing_by_code(MotivoCierre, INITIAL_CLOSE_REASONS),
         "motivos_espera": insert_missing_by_code(MotivoEspera, INITIAL_WAIT_REASONS),
         "tipos_relacion": insert_missing_by_code(TipoRelacionTicket, INITIAL_RELATION_TYPES),
+        "tipos_proyecto": insert_missing_by_code(TipoProyecto, INITIAL_PROJECT_TYPES),
     }
 
     db.session.commit()

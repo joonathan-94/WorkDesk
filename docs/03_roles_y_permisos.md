@@ -304,6 +304,11 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Ver los equipos propios (en «Mi cuenta»)  |        ✅       |    ✅    |      ✅     |       ✅       |
 | Ver y gestionar los activos (alta, edición, asignación y devolución) | ❌ |  ✅  |  ✅  |  ✅  |
 | Dar de baja y reactivar un activo         |        ❌       |    ❌    |      ✅     |       ✅       |
+| Crear un proyecto privado                 |        ❌       |    ✅    |      ✅     |       ✅       |
+| Crear un proyecto de equipo               |        ❌       |    ❌    |      ✅     |       ✅       |
+| Ver un proyecto                           |        ❌       |  ✅ (4)  |  ✅ (4)    |       ✅       |
+| Gestionar un proyecto (datos, personas, estados, completar, cancelar y archivar) | ❌ | ✅ (5) | ✅ (5) | ✅ |
+| Eliminar un proyecto que nunca tuvo contenido |    ❌       |    ❌    |      ❌     |       ✅       |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
 >
@@ -312,6 +317,10 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 > **(2)** Solo un solicitante vigente del ticket valida la solución mientras el ticket está resuelto. El personal no confirma ni rechaza en nombre del solicitante: si este no responde o no existe, el Supervisor o el Administrador cierra el ticket con el cierre excepcional.
 >
 > **(3)** El Solicitante reabre un ticket cerrado solo si es solicitante vigente y dentro del plazo de reapertura (`REOPEN_WINDOW_DAYS`); el personal puede reabrir sin plazo.
+>
+> **(4)** Si participa en él. El Supervisor ve además los proyectos de equipo de los grupos que supervisa.
+>
+> **(5)** El Técnico, como Responsable de un proyecto privado. El Supervisor, como Responsable o, si es de equipo, si supervisa su grupo.
 
 ---
 
@@ -605,9 +614,9 @@ Esto es consistente con la visión de WorkDesk como una plataforma que podrá ev
 
 ---
 
-# 17 bis. Proyectos y tareas (`v2.0.0`, planificado)
+# 17 bis. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Todavía no existe en el código. Las reglas están en `06_reglas_de_negocio.md`, RN-190 a RN-197. Cada entrega de `v2.0.0` pasará sus filas a la matriz de la sección 5, que una prueba compara con las políticas.
+> Los proyectos, sus personas y sus estados existen desde la entrega 2. Las tareas, los comentarios, los archivos y las tareas de un ticket siguen planificados. Las reglas están en `06_reglas_de_negocio.md`, RN-190 a RN-197. Cada entrega de `v2.0.0` pasa sus filas a la matriz de la sección 5, que una prueba compara con las políticas.
 
 El módulo es solo para el personal: el Solicitante no accede a los proyectos ni ve las tareas de un ticket.
 

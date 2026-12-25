@@ -250,6 +250,19 @@ GROUPS = (
         ),
     ),
     SettingsGroup(
+        slug="proyectos",
+        title="Proyectos",
+        description="El módulo de proyectos del personal.",
+        fields=(
+            SettingField(
+                settings.PROJECTS_ENABLED,
+                "Usar el módulo de proyectos",
+                "Apagado desaparece del menú y nadie puede abrir sus pantallas. Los proyectos se "
+                "conservan y vuelven a verse al encenderlo.",
+            ),
+        ),
+    ),
+    SettingsGroup(
         slug="retencion",
         title="Retención",
         description=(

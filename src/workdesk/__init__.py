@@ -35,6 +35,7 @@ from .logging_config import assign_request_id, configure_logging
 from .main import bp as main_bp
 from .navigation import layout_context, user_initials
 from .notifications import bp as notifications_bp
+from .projects import bp as projects_bp
 from .query_params import IdConverter
 from .reassignment import bp as reassignment_bp
 from .reports import bp as reports_bp
@@ -128,6 +129,7 @@ def create_app(
     app.register_blueprint(reports_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(notifications_bp)
+    app.register_blueprint(projects_bp)
     app.register_blueprint(sla_bp)
     app.register_blueprint(system_bp)
     app.register_blueprint(tickets_bp)

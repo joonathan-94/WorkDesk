@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from flask import request
 from flask_login import current_user
 
+from . import settings
+from .configuration import value_of
 from .notifications.service import count_unread
 from .security import STAFF_ROLES, RoleCode, current_actor, has_any_role
 
@@ -32,6 +34,8 @@ class NavItem:
     icon: str
     roles: tuple[RoleCode, ...] | None = None
     active_prefixes: tuple[str, ...] = ()
+    # El interruptor del módulo: apagado, la opción no se muestra (ver `layout_context`).
+    switch: settings.BoolSetting | None = None
 
 
 @dataclass(frozen=True)
@@ -101,6 +105,15 @@ MAIN_NAVIGATION = (
         endpoint="tickets.new_ticket",
         icon="plus-circle",
         active_prefixes=("tickets.new_ticket",),
+    ),
+    # Los proyectos: solo el personal, y cuáles ve cada persona lo decide la consulta (RN-190).
+    NavItem(
+        label="Proyectos",
+        endpoint="projects.index",
+        icon="kanban",
+        roles=STAFF_ROLES,
+        active_prefixes=("projects.",),
+        switch=settings.PROJECTS_ENABLED,
     ),
     # La carga de trabajo del equipo: solo el personal (la ruta lo vuelve a comprobar).
     NavItem(
@@ -227,7 +240,7 @@ def layout_context() -> dict:
     return {
         "main_navigation": build_links(
             current_user,
-            MAIN_NAVIGATION,
+            _switched_on(MAIN_NAVIGATION),
             endpoint,
         ),
         "account_navigation": build_links(
@@ -239,6 +252,16 @@ def layout_context() -> dict:
         # El contador de la campana: se vuelve a calcular en cada página.
         "unread_notifications": count_unread(current_actor()),
     }
+
+
+def _switched_on(items: tuple[NavItem, ...]) -> tuple[NavItem, ...]:
+    """Las opciones cuyo módulo está encendido. Solo consulta la configuración si la persona
+    podría ver una opción con interruptor."""
+    return tuple(
+        item
+        for item in items
+        if item.switch is None or not _is_visible(current_user, item) or value_of(item.switch)
+    )
 
 
 def _is_visible(user, item: NavItem) -> bool:

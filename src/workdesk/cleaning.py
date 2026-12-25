@@ -65,6 +65,11 @@ def blank_to_none(value: str | None) -> str | None:
     return value or None
 
 
+def single_line(value) -> str | None:
+    """Un texto de una sola línea, sin espacios de más; None si queda vacío."""
+    return " ".join(str(value or "").split()) or None
+
+
 def strip_text(value):
     """Filtro de WTForms: recorta los espacios de los extremos de un texto.
 

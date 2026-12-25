@@ -247,6 +247,13 @@ def test_the_assets_area_is_closed_to_requesters(client, app, make_user, catalog
     assert area_violations(client, app, ("assets.",), "SOLICITANTE") == []
 
 
+def test_the_projects_area_is_closed_to_requesters(client, app, make_user, catalog):
+    """Los proyectos son del personal (docs/03, sección 17 bis)."""
+    login(client, make_user("SOLICITANTE", username="persona"))
+
+    assert area_violations(client, app, ("projects.",), "SOLICITANTE") == []
+
+
 def test_the_reports_area_is_closed_to_requesters(client, app, make_user, catalog):
     """Los reportes son del personal (RN-179): el Solicitante nunca entra."""
     login(client, make_user("SOLICITANTE", username="persona"))

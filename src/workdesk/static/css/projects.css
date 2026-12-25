@@ -1,0 +1,308 @@
+/* Proyectos (docs/11, 41.1 ter). Solo tokens --wd-*. */
+
+/* --- Portada -------------------------------------------------------------- */
+
+.project-filters {
+    margin-bottom: 1rem;
+}
+
+.project-filters__search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.project-filters__search .form-control {
+    flex: 1 1 220px;
+
+    max-width: 420px;
+}
+
+.project-filters__more {
+    margin-top: 10px;
+}
+
+.project-filters__more > summary {
+    width: fit-content;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.project-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+.project-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    min-width: 0;
+    padding: 18px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
+    box-shadow: var(--wd-shadow-sm);
+    color: var(--wd-text-primary);
+
+    text-decoration: none;
+
+    transition:
+        border-color var(--wd-duration-fast) ease,
+        box-shadow var(--wd-duration-fast) ease;
+}
+
+.project-card:hover {
+    border-color: var(--wd-border-strong);
+
+    box-shadow: var(--wd-shadow-lg);
+    color: var(--wd-text-primary);
+}
+
+.project-card:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}
+
+.project-card__top,
+.project-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.project-card__name {
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.project-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}
+
+/* El pie queda abajo aunque la tarjeta vecina sea más alta. */
+.project-card__foot {
+    margin-top: auto;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}
+
+.project-code {
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.project-star,
+.btn.project-star {
+    color: var(--wd-tone-amber-text);
+}
+
+.project-late {
+    color: var(--wd-danger-text);
+
+    font-weight: 600;
+}
+
+/* --- Personas ------------------------------------------------------------- */
+
+.avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    border: 2px solid var(--wd-surface);
+    border-radius: 50%;
+
+    background: var(--wd-tone-blue-bg);
+    color: var(--wd-tone-blue-text);
+
+    font-size: 0.6875rem;
+    font-weight: 700;
+}
+
+.avatar--more {
+    background: var(--wd-tone-gray-bg);
+    color: var(--wd-tone-gray-text);
+}
+
+.avatar-group {
+    display: inline-flex;
+}
+
+.avatar-group .avatar + .avatar {
+    margin-left: -6px;
+}
+
+/* --- Pestañas que son páginas --------------------------------------------- */
+
+.page-tabs {
+    display: flex;
+    gap: 4px;
+
+    margin-bottom: 1.25rem;
+
+    border-bottom: 1px solid var(--wd-border);
+
+    overflow-x: auto;
+}
+
+.page-tabs__tab {
+    padding: 10px 14px;
+
+    border-bottom: 2px solid transparent;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.page-tabs__tab:hover {
+    color: var(--wd-text-primary);
+}
+
+.page-tabs__tab:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: -2px;
+}
+
+.page-tabs__tab[aria-current="page"] {
+    border-color: var(--wd-primary);
+
+    color: var(--wd-primary);
+}
+
+/* --- Listas con acciones -------------------------------------------------- */
+
+.row-list {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.row-list > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+
+    padding: 10px 0;
+
+    border-bottom: 1px solid var(--wd-border);
+
+    font-size: 0.875rem;
+}
+
+.row-list > li:last-child {
+    border-bottom: 0;
+}
+
+.row-list__main {
+    flex: 1 1 140px;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.row-list__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.project-goal {
+    margin: 0;
+
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+/* --- Forma de trabajo ----------------------------------------------------- */
+
+.method-options {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.method-option {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    padding: 14px;
+
+    border: 1px solid var(--wd-border-control);
+    border-radius: var(--wd-radius);
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+    cursor: pointer;
+}
+
+.method-option:hover {
+    background: var(--wd-control-hover-bg);
+}
+
+.method-option:has(:checked) {
+    border-color: var(--wd-primary);
+
+    background: var(--wd-primary-soft);
+    box-shadow: 0 0 0 1px var(--wd-primary);
+    color: var(--wd-text-primary);
+}
+
+.method-option__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.method-option__top .bi {
+    color: var(--wd-primary);
+
+    font-size: 1.125rem;
+}
+
+.method-option__top .form-check-input {
+    margin: 0 0 0 auto;
+}
+
+.method-option__name {
+    color: var(--wd-text-primary);
+
+    font-size: 0.9375rem;
+    font-weight: 600;
+}

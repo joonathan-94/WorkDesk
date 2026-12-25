@@ -109,7 +109,7 @@
 {% endmacro %}
 
 {# Selector de opciones (rol). `choices` son pares (código, nombre). #}
-{% macro select_field(field, choices, label=None, placeholder=None, required=False) %}
+{% macro select_field(field, choices, label=None, placeholder=None, required=False, hint=None) %}
     <div class="mb-3">
         <label
             class="form-label"
@@ -124,7 +124,7 @@
             id="{{ field.id }}"
             name="{{ field.name }}"
             {% if required %}required{% endif %}
-            {{ described_by(field, False) }}
+            {{ described_by(field, hint) }}
         >
             {% if placeholder %}
                 <option value="">{{ placeholder }}</option>
@@ -139,6 +139,10 @@
                 </option>
             {% endfor %}
         </select>
+
+        {% if hint %}
+            <div class="form-text" id="{{ field.id }}-hint">{{ hint }}</div>
+        {% endif %}
 
         {{ field_errors(field) }}
     </div>
@@ -565,5 +569,37 @@
                 data-file-progress-text
             ></span>
         </div>
+    </div>
+{% endmacro %}
+
+{# Una fecha. El valor es el texto recibido o una fecha: los dos se escriben AAAA-MM-DD. #}
+{% macro date_field(field, hint=None) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ field.id }}">{{ field.label.text }}</label>
+        <input
+            class="form-control{% if field.errors %} is-invalid{% endif %}"
+            id="{{ field.id }}"
+            name="{{ field.name }}"
+            type="date"
+            value="{{ field.data or '' }}"
+            {{ described_by(field, hint) }}
+        >
+        {% if hint %}
+            <div class="form-text" id="{{ field.id }}-hint">{{ hint }}</div>
+        {% endif %}
+        {{ field_errors(field) }}
+    </div>
+{% endmacro %}
+
+{# Un selector de los filtros de un listado: `options` son pares (valor, texto). #}
+{% macro filter_select(name, label, options, selected, all="Todos") %}
+    <div class="col-sm-6 col-lg">
+        <label class="form-label" for="{{ name }}">{{ label }}</label>
+        <select class="form-select" id="{{ name }}" name="{{ name }}">
+            {% if all %}<option value="">{{ all }}</option>{% endif %}
+            {% for value, text in options %}
+                <option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ text }}</option>
+            {% endfor %}
+        </select>
     </div>
 {% endmacro %}

@@ -64,6 +64,9 @@ ROLE_POLICIES = {
     "Consultar auditoría": security.can_view_audit,
     "Ver y gestionar los activos": security.can_manage_assets,
     "Dar de baja y reactivar un activo": security.can_retire_assets,
+    "Crear un proyecto privado": security.can_use_projects,
+    "Crear un proyecto de equipo": security.can_lead_team_projects,
+    "Eliminar un proyecto": security.can_delete_projects,
 }
 
 # Fila -> las rutas que la aplican con `roles_required`.
@@ -95,6 +98,8 @@ OBJECT_ROWS = {
     "Editar datos de contacto propios": "tests/test_account_profile.py",
     "Gestionar membresías de grupos propios": "tests/test_groups_service.py",
     "Ver los equipos propios": "tests/test_assets_screens.py",
+    "Ver un proyecto": "tests/test_projects_members.py",
+    "Gestionar un proyecto": "tests/test_projects_members.py",
 }
 
 

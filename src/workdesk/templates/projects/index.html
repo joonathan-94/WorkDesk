@@ -1,0 +1,151 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, empty_state, kpi_card, pagination_nav %}
+{% from "_form_macros.html" import filter_select %}
+{% from "projects/_macros.html" import avatar, day, method_icon, project_state %}
+
+{% block title %}Proyectos{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% block content %}
+    {% call page_header(
+        "Proyectos",
+        "Todos los proyectos del personal." if sees_all
+        else "Los proyectos en los que participas y los de tus equipos.",
+    ) %}
+        <a class="btn btn-primary" href="{{ url_for('projects.new_project') }}">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+            Nuevo proyecto
+        </a>
+    {% endcall %}
+
+    <section class="kpi-grid" aria-label="Resumen de proyectos">
+        {{ kpi_card("En curso", totals.active, "Con trabajo en marcha", url_for('projects.index', estado='EN_CURSO'), icon="play-circle") }}
+        {{ kpi_card("Por empezar", totals.planned, "Planificados", url_for('projects.index', estado='PLANIFICADO'), icon="calendar-event", tone="purple") }}
+        {{ kpi_card("En pausa", totals.paused, "Detenidos por ahora", url_for('projects.index', estado='EN_PAUSA'), icon="pause-circle", tone="warning") }}
+        {{ kpi_card("Atrasados", totals.late, "Pasó su término previsto", url_for('projects.index', vista='atrasados'), icon="exclamation-triangle", tone="danger", alert=totals.late > 0) }}
+    </section>
+
+    <form class="project-filters" method="get" action="{{ url_for('projects.index') }}" role="search">
+        {% if filters.view != 'abiertos' %}
+            <input type="hidden" name="vista" value="{{ filters.view }}">
+        {% endif %}
+
+        <div class="project-filters__search">
+            <label class="visually-hidden" for="q">Buscar proyecto</label>
+            <input
+                class="form-control"
+                id="q"
+                name="q"
+                type="search"
+                value="{{ filters.text }}"
+                maxlength="100"
+                placeholder="Nombre, objetivo o número"
+            >
+            <button class="btn btn-primary" type="submit">Buscar</button>
+            {% if filters.narrowed %}
+                <a class="btn btn-link" href="{{ url_for('projects.index', vista=filters.params().vista) }}">Limpiar</a>
+            {% endif %}
+        </div>
+
+        <details class="project-filters__more" {% if filters.state or filters.method or filters.visibility or filters.type_id or filters.lead_id %}open{% endif %}>
+            <summary>Más filtros</summary>
+
+            <div class="row g-3 align-items-end pt-3">
+                {{ filter_select("estado", "Estado", states.items(), filters.state) }}
+                {{ filter_select("tipo", "Tipo", type_options, filters.type_id) }}
+                {{ filter_select("metodologia", "Forma de trabajo", methods.items(), filters.method, all="Todas") }}
+                {{ filter_select("visibilidad", "Quién lo ve", visibilities.items(), filters.visibility) }}
+                {{ filter_select("responsable", "Responsable", lead_options, filters.lead_id) }}
+            </div>
+        </details>
+    </form>
+
+    <nav class="chip-group mb-3" aria-label="Vistas de proyectos">
+        {% for view, label in views.items() %}
+            <a
+                class="chip"
+                href="{{ url_for('projects.index', **filters.params(view=view)) }}"
+                {% if view == filters.view %}aria-current="true"{% endif %}
+            >{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if pagination.items %}
+        <p class="small text-secondary mb-2" aria-live="polite">
+            {{ pagination.total }} {{ 'proyecto' if pagination.total == 1 else 'proyectos' }}
+        </p>
+
+        <div class="project-grid">
+            {% for project in pagination.items %}
+                {% set late = project.fecha_fin and project.fecha_fin < today and not project.terminado %}
+                <a class="project-card" href="{{ url_for('projects.detail', public_id=project.public_id) }}">
+                    <span class="project-card__top">
+                        <span class="project-code">{{ project.codigo }}</span>
+                        {% if project.id in favorites %}
+                            <span class="project-star">
+                                <i class="bi bi-star-fill" aria-hidden="true"></i>
+                                <span class="visually-hidden">Favorito</span>
+                            </span>
+                        {% endif %}
+                    </span>
+
+                    <span class="project-card__name">{{ project.nombre }}</span>
+
+                    <span class="project-card__meta">
+                        {{ project_state(project) }}
+                        {% if project.archivado %}<span class="badge badge-soft badge-soft-neutral">Archivado</span>{% endif %}
+                        {% if project.sin_responsable_activo %}<span class="badge badge-soft badge-soft-warning">Sin responsable activo</span>{% endif %}
+                    </span>
+
+                    <span class="project-card__meta">
+                        <span>{{ method_icon(project.metodologia) }} {{ project.metodologia_nombre }}</span>
+                        {% if project.tipo %}<span>{{ project.tipo.nombre }}</span>{% endif %}
+                        <span>
+                            <i class="bi bi-{{ 'people' if project.es_de_equipo else 'lock' }}" aria-hidden="true"></i>
+                            {{ project.visibilidad_nombre }}
+                        </span>
+                    </span>
+
+                    <span class="project-card__foot">
+                        <span class="{{ 'project-late' if late }}">
+                            {% if project.fecha_fin_real %}
+                                {{ project.estado_nombre }} el {{ day(project.fecha_fin_real) }}
+                            {% elif late %}
+                                Debía terminar el {{ day(project.fecha_fin) }}
+                            {% elif project.fecha_fin %}
+                                Termina el {{ day(project.fecha_fin) }}
+                            {% else %}
+                                Sin fecha de término
+                            {% endif %}
+                        </span>
+
+                        <span class="avatar-group">
+                            {% for member in project.miembros_vigentes[:4] %}{{ avatar(member.usuario, label=True) }}{% endfor %}
+                            {% if project.miembros_vigentes|length > 4 %}
+                                <span class="avatar avatar--more">+{{ project.miembros_vigentes|length - 4 }}<span class="visually-hidden"> personas más</span></span>
+                            {% endif %}
+                        </span>
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+
+        {{ pagination_nav(pagination, 'projects.index', filters.params()) }}
+    {% elif filters.narrowed %}
+        {% call empty_state("No se encontraron proyectos con esos criterios.", "Prueba con otro texto o quita algún filtro.", icon="search", boxed=True) %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.index', vista=filters.params().vista) }}">Limpiar filtros</a>
+        {% endcall %}
+    {% elif filters.view != 'abiertos' %}
+        {% call empty_state("No hay proyectos en esta vista.", icon="kanban", boxed=True) %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.index') }}">Ver los abiertos</a>
+        {% endcall %}
+    {% else %}
+        {% call empty_state("Todavía no tienes proyectos abiertos.", "Crea uno para organizar un trabajo con objetivo, fechas y personas.", icon="kanban", boxed=True) %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('projects.new_project') }}">Nuevo proyecto</a>
+        {% endcall %}
+    {% endif %}
+{% endblock %}

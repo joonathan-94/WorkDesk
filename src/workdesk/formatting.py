@@ -14,6 +14,11 @@ def app_zone():
         return UTC
 
 
+def local_day(now: datetime) -> date:
+    """Qué día es en la zona horaria de la aplicación."""
+    return now.astimezone(app_zone()).date()
+
+
 def start_of_local_day(value: date) -> datetime:
     """Primer instante del día `value` en la zona horaria de la aplicación.
 

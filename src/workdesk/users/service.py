@@ -12,6 +12,7 @@ from ..configuration import value_of
 from ..extensions import db
 from ..groups.service import close_user_group_links
 from ..models import Role, User
+from ..projects.members import adjust_memberships
 from ..search import escape_like
 from ..security import RoleCode, hash_password, validate_password_policy
 from ..status_filter import STATUS_ACTIVE, STATUS_INACTIVE
@@ -418,6 +419,9 @@ def change_role(
         members=previous_code == RoleCode.TECNICO,
         supervisors=previous_code == RoleCode.SUPERVISOR,
     )
+
+    # Los proyectos en los que participa se ajustan a lo que permite el rol nuevo (RN-191).
+    adjust_memberships(user, actor=actor, reason="Cambio de rol.")
 
     record_admin_event(
         AuditAction.CAMBIO_ROL,

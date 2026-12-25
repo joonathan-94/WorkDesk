@@ -43,9 +43,10 @@ from flask import current_app
 from sqlalchemy import and_, or_
 
 from . import settings
-from .assets.lifecycle import claim_life_over, claim_warranty_due, local_day
+from .assets.lifecycle import claim_life_over, claim_warranty_due
 from .configuration import forget_cached_settings, initial_value, value_of
 from .extensions import db
+from .formatting import local_day
 from .models import Estado, PeriodoSla, Ticket, TicketEvent
 from .notifications.events import (
     notify_assets_life_over,

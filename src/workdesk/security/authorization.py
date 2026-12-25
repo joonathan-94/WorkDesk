@@ -148,6 +148,78 @@ def can_retire_assets(user) -> bool:
     return has_any_role(user, RoleCode.SUPERVISOR, RoleCode.ADMINISTRADOR)
 
 
+# --- Proyectos (docs/03, sección 17 bis; docs/06, RN-190 a RN-192) -----------------------
+
+# Repiten los de `models/proyecto.py` para que este módulo no dependa de los modelos; un test
+# comprueba que coinciden.
+TEAM_PROJECT = "DE_EQUIPO"
+PROJECT_LEAD = "RESPONSABLE"
+
+
+def can_use_projects(user) -> bool:
+    """Entrar al módulo y crear proyectos privados: el personal."""
+    return has_any_role(user, *STAFF_ROLES)
+
+
+def can_lead_team_projects(user) -> bool:
+    """Crear un proyecto de equipo y ser su Responsable: Supervisor y Administrador."""
+    return has_any_role(user, RoleCode.SUPERVISOR, RoleCode.ADMINISTRADOR)
+
+
+def can_delete_projects(user) -> bool:
+    """Eliminar un proyecto que nunca tuvo contenido: solo el Administrador."""
+    return has_any_role(user, RoleCode.ADMINISTRADOR)
+
+
+def _supervises_project(user, project) -> bool:
+    return (
+        project.visibilidad == TEAM_PROJECT
+        and project.grupo is not None
+        and is_responsible_supervisor(user, project.grupo)
+    )
+
+
+def can_view_project(user, project) -> bool:
+    """El Administrador ve todos; el resto del personal, los proyectos en los que participa; y
+    el Supervisor, además, los de equipo de los grupos que supervisa.
+
+    `visible_projects_condition` (`projects/queries.py`) es su equivalente en SQL y un test
+    comprueba que coinciden.
+    """
+    if has_any_role(user, RoleCode.ADMINISTRADOR):
+        return True
+
+    if not can_use_projects(user):
+        return False
+
+    return any(
+        member.usuario_id == user.id for member in project.miembros_vigentes
+    ) or _supervises_project(user, project)
+
+
+def can_manage_project(user, project) -> bool:
+    """Editar un proyecto, sus miembros y sus estados, y completarlo, cancelarlo o archivarlo.
+
+    El papel de Responsable no amplía el rol de la cuenta: en un proyecto de equipo hace falta,
+    además, ser Supervisor o Administrador.
+    """
+    if has_any_role(user, RoleCode.ADMINISTRADOR):
+        return True
+
+    if not can_use_projects(user):
+        return False
+
+    leads = any(
+        member.usuario_id == user.id and member.rol == PROJECT_LEAD
+        for member in project.miembros_vigentes
+    )
+
+    if leads and (project.visibilidad != TEAM_PROJECT or can_lead_team_projects(user)):
+        return True
+
+    return _supervises_project(user, project)
+
+
 def can_create_ticket(user) -> bool:
     """Los cuatro roles pueden crear tickets (docs/06, RN-09)."""
     return has_any_role(user, *RoleCode)

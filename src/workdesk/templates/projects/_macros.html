@@ -1,0 +1,30 @@
+{% macro project_state(project) %}
+    <span class="badge badge-soft badge-dot badge-tone-{{ project.estado_tono }}">{{ project.estado_nombre }}</span>
+{% endmacro %}
+
+{% macro day(value) %}{{ value.strftime('%d-%m-%Y') }}{% endmacro %}
+
+{# El icono de cada metodología, siempre junto a su nombre. #}
+{% macro method_icon(code) %}
+    {%- set icon = {
+        'CLASICO': 'diagram-2',
+        'KANBAN': 'kanban',
+        'SCRUM': 'arrow-repeat',
+        'PERSONAL': 'person',
+    }[code] -%}
+    <i class="bi bi-{{ icon }}" aria-hidden="true"></i>
+{%- endmacro %}
+
+{# Las iniciales de una persona. El nombre va escrito al lado o en `label`. #}
+{% macro avatar(user, label=False) %}
+    <span
+        class="avatar"
+        {% if label %}title="{{ user.nombre }} {{ user.apellido }}"{% endif %}
+    ><span aria-hidden="true">{{ user|initials }}</span>
+        {%- if label %}<span class="visually-hidden">{{ user.nombre }} {{ user.apellido }}</span>{% endif -%}
+    </span>
+{% endmacro %}
+
+{% macro tone_badge(state) %}
+    <span class="badge badge-soft badge-dot badge-tone-{{ state.tono }}">{{ state.nombre }}</span>
+{% endmacro %}

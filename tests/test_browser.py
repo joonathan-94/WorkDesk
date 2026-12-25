@@ -1721,6 +1721,102 @@ def test_the_screens_of_an_asset_pass_the_checks_with_real_data(seeded, app, liv
     assert problems.errors == requester_problems.errors == []
 
 
+@pytest.mark.parametrize("width", [1280, 390])
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_the_screens_of_a_project_pass_the_checks_with_real_data(
+    seeded, app, live_server, browser, width, theme
+):
+    """El recorrido abre la portada vacía; aquí hay proyectos en cada estado, con nombres largos,
+    personas y estados desactivados, y un proyecto se crea desde el formulario."""
+    from src.workdesk.projects.base import full_name
+    from src.workdesk.projects.queries import list_staff
+    from src.workdesk.projects.service import (
+        ACTIONS,
+        change_state,
+        create_project,
+        set_favorite,
+    )
+    from src.workdesk.projects.states import deactivate_state
+
+    with app.app_context():
+        lead = db.session.scalar(db.select(User).where(User.username == ROLE_USERS["SUPERVISOR"]))
+        others = [person for person in list_staff() if person.id != lead.id]
+        colleague, members = full_name(others[0]), [person.id for person in others[:5]]
+
+        def build(name, *steps, **changes):
+            project = create_project(
+                {"nombre": name, "metodologia": "CLASICO", **changes}, actor=lead, member_ids=members
+            )
+
+            for slug in steps:
+                change_state(project, ACTIONS[slug], actor=lead, reason="Sin presupuesto")
+
+            return project
+
+        main = build(
+            "Renovación de los equipos de la sucursal", "start",
+            objetivo="Reemplazar los equipos.\nSin detener el trabajo.",
+            fecha_inicio="2026-01-05", fecha_fin="2026-02-05",
+        )
+        set_favorite(main, True, user=lead)
+        deactivate_state(main, main.estados_tarea[0], actor=lead)
+        build("Mantención" + "MuyLarga" * 12, metodologia="KANBAN")
+        build("Portal interno", "start", "pause", metodologia="SCRUM")
+        cancelled = build("Capacitación", "cancel", metodologia="PERSONAL")
+        db.session.commit()
+        url, closed = f"/projects/{main.public_id}", f"/projects/{cancelled.public_id}"
+
+    page, problems = open_page(browser, live_server, theme)
+    page.set_viewport_size({"width": width, "height": 900})
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    results = {}
+
+    def check(name):
+        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+
+    for path in (
+        "/projects",
+        "/projects?vista=todos&metodologia=SCRUM",
+        url,
+        f"{url}/settings",
+        f"{url}/edit",
+        f"{url}/states/new",
+        closed,
+        "/projects/new",
+    ):
+        visit(page, path)
+        check(path)
+
+    # Las tarjetas de la forma de trabajo son botones de opción: se eligen también con el teclado.
+    page.get_by_label("Nombre").fill("Inventario anual")
+    page.get_by_role("radio", name="Clásico").focus()
+    page.keyboard.press("ArrowRight")
+    expect(page.get_by_role("radio", name="Kanban")).to_be_checked()
+    page.get_by_label(colleague).check()
+
+    with page.expect_navigation():
+        page.get_by_role("button", name="Crear proyecto").click()
+
+    expect(page.locator("main")).to_contain_text("Inventario anual")
+    expect(page.locator("main")).to_contain_text(colleague)
+    page.locator(".action-menu summary").click()
+    check("menú de acciones")
+    page.get_by_role("link", name="Cancelar proyecto").click()
+    modal = page.locator("dialog.confirm-modal")
+    modal.get_by_role("button", name="Cancelar proyecto").click()
+    expect(modal).to_contain_text("Escribe el motivo.")
+    check("modal")
+    modal.get_by_label("Motivo").fill("Se creó por error")
+
+    with page.expect_navigation():
+        modal.get_by_role("button", name="Cancelar proyecto").click()
+
+    expect(page.locator("main")).to_contain_text("Motivo: Se creó por error")
+
+    assert {name: found for name, found in results.items() if any(found.values())} == {}
+    assert problems.errors == []
+
+
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_a_csv_is_reviewed_and_imported_in_the_browser(seeded, live_server, browser, make_user, theme):
     """De punta a punta con un archivo de Windows: el texto va y vuelve en el formulario, con sus

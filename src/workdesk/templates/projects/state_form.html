@@ -1,0 +1,78 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import described_by, field_errors, number_field, select_field, text_field %}
+
+{% set heading = "Editar estado" if state else "Nuevo estado" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {% set back = url_for('projects.settings_page', public_id=project.public_id) %}
+
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Configuración", back),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, project.codigo ~ " · " ~ project.nombre) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+
+            {{ text_field(form.nombre, required=True, maxlength=max_name, autofocus=True) }}
+
+            {% if state %}
+                <p class="small text-secondary">
+                    Categoría: <strong>{{ state.categoria_nombre }}</strong>. No se cambia, porque el
+                    avance del proyecto depende de ella.
+                </p>
+            {% else %}
+                {{ select_field(
+                    form.categoria,
+                    categories,
+                    placeholder="Elige una categoría",
+                    required=True,
+                    hint="Dice en qué punto está el trabajo, se llame como se llame el estado. Después no se cambia.",
+                ) }}
+            {% endif %}
+
+            <fieldset class="mb-3" {{ described_by(form.tono) }}>
+                <legend class="form-label fs-6">Tono</legend>
+                <div class="tone-options">
+                    {% for tone, label in tones %}
+                        <div class="form-check">
+                            <input
+                                class="form-check-input"
+                                type="radio"
+                                id="tono-{{ tone }}"
+                                name="tono"
+                                value="{{ tone }}"
+                                {% if tone == form.tono.data %}checked{% endif %}
+                            >
+                            <label class="form-check-label" for="tono-{{ tone }}">
+                                <span class="badge badge-soft badge-dot badge-tone-{{ tone }}">{{ label }}</span>
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+                {{ field_errors(form.tono) }}
+            </fieldset>
+
+            {% if not state or state.categoria == 'EN_CURSO' %}
+                {{ number_field(
+                    form.limite_en_curso,
+                    min=1,
+                    max=max_limit,
+                    hint="Opcional y solo para la categoría «En curso». Avisa cuando hay más tareas de las que conviene; no impide moverlas.",
+                ) }}
+            {% endif %}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if state else 'Crear estado' }}</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

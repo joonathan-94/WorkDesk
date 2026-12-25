@@ -12,7 +12,7 @@ La marca existe dos veces, como condición SQL (el filtro del listado y los avis
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from sqlalchemy import Date, cast, false, func, update
 from sqlalchemy.orm import joinedload
@@ -20,7 +20,7 @@ from sqlalchemy.orm import joinedload
 from .. import settings
 from ..configuration import value_of
 from ..extensions import db
-from ..formatting import app_zone, start_of_local_day
+from ..formatting import start_of_local_day
 from ..models import Activo, MotivoCierre, Ticket, TicketAsset
 from ..models.activo import AssetCondition
 from ..models.motivo_cierre import DUPLICATE_CLOSE_REASON
@@ -34,10 +34,6 @@ CYCLE_FILTERS = {
     CYCLE_REVIEW: "Revisar reemplazo",
     CYCLE_WARRANTY: "Garantía por vencer",
 }
-
-
-def local_day(now: datetime) -> date:
-    return now.astimezone(app_zone()).date()
 
 
 # --- En SQL ---------------------------------------------------------------------------------
