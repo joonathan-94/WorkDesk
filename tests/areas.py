@@ -104,6 +104,12 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_projects_members",
         "test_projects_states",
         "test_projects_screens",
+        "test_tasks_service",
+        "test_tasks_progress",
+        "test_tasks_conversation",
+        "test_tasks_notices",
+        "test_tasks_upkeep",
+        "test_tasks_screens",
     ),
     # Los dashboards por rol y la carga de trabajo (v0.6.0).
     "dashboards": (

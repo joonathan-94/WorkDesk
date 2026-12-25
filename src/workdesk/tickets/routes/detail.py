@@ -7,10 +7,11 @@ comentario que no pasa la validación).
 
 from datetime import UTC, datetime
 
-from flask import render_template
+from flask import render_template, url_for
 from flask_login import current_user, login_required
 
 from ... import settings
+from ...attached_files import shown_file
 from ...catalogs.service import list_priorities
 from ...configuration import value_of
 from ...models import StateAction
@@ -52,10 +53,7 @@ from ..service import list_ticket_history
 from ..storage import (
     MAX_FILES_PER_REQUEST,
     allowed_extensions,
-    file_icon,
-    file_kind,
     file_kinds,
-    is_previewable,
 )
 from .common import my_assignment, ticket_is_closed, visible_ticket_or_404
 
@@ -80,7 +78,12 @@ def render_detail(ticket, comment_form):
     now = datetime.now(UTC)
 
     comments = _comment_rows(ticket, now)
-    files = _attachment_rows(ticket, now, {row["comment"].id: row["comment"] for row in comments})
+    files = _attachment_rows(
+        ticket,
+        now,
+        {row["comment"].id: row["comment"] for row in comments},
+        is_closed=is_closed,
+    )
     files_by_comment = _group_by_comment(files)
     history = _history_rows(ticket, is_staff)
     header_actions, validation_actions = _split_state_actions(
@@ -181,19 +184,31 @@ def _comment_rows(ticket, now) -> list[dict]:
     ]
 
 
-def _attachment_rows(ticket, now, comments: dict) -> list[dict]:
+def _attachment_rows(ticket, now, comments: dict, *, is_closed: bool) -> list[dict]:
     """Archivos del ticket (ya filtrados por la consulta, igual que los
-    comentarios) con si el usuario puede eliminarlos y cómo mostrarlos: su
-    grupo, su icono, si tiene vista previa y de dónde viene. `comments` son
+    comentarios) con cómo mostrarlos, sus enlaces (`delete` solo si esta persona
+    puede eliminarlo) y de dónde viene. `comments` son
     los comentarios que esta persona ve, por id (el origen se lee de ahí, sin
     una consulta por archivo)."""
+
+    def url(action: str, attachment) -> str:
+        return url_for(
+            f"tickets.{action}_ticket_attachment",
+            public_id=ticket.public_id,
+            attachment_id=attachment.id,
+        )
+
     return [
         {
-            "file": attachment,
-            "can_delete": can_delete_attachment(current_user, attachment, now=now),
-            "kind": file_kind(attachment.nombre_original),
-            "icon": file_icon(attachment.nombre_original),
-            "previewable": is_previewable(attachment.mime_type),
+            **shown_file(attachment),
+            "download": url("download", attachment),
+            "preview": url("preview", attachment),
+            "delete": (
+                url("delete", attachment)
+                if not is_closed
+                and can_delete_attachment(current_user, attachment, now=now)
+                else None
+            ),
             "origin": _origin(attachment, comments),
         }
         for attachment in list_attachments(ticket, current_actor())

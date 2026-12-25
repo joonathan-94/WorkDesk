@@ -1,4 +1,4 @@
-{% from "tickets/detail/_file_list.html" import file_card %}
+{% from "_file_macros.html" import file_browser %}
 {% from "_form_macros.html" import file_drop %}
 {% from "_ui_macros.html" import empty_state %}
 
@@ -18,80 +18,7 @@
     </h2>
 
     {% if all_files %}
-        <div class="file-toolbar">
-            <div
-                class="file-toolbar__filters"
-                data-file-filter
-                hidden
-            >
-                <label
-                    class="visually-hidden"
-                    for="file-search"
-                >
-                    Buscar un archivo por su nombre
-                </label>
-                <div class="file-toolbar__search">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                    <input
-                        class="form-control form-control-sm"
-                        id="file-search"
-                        type="search"
-                        placeholder="Buscar por nombre"
-                        data-file-search
-                    >
-                </div>
-
-                <div
-                    class="chip-group"
-                    role="group"
-                    aria-label="Tipo de archivo"
-                >
-                    <button
-                        class="chip is-active"
-                        type="button"
-                        data-file-kind=""
-                        aria-pressed="true"
-                    >
-                        Todos
-                    </button>
-                    {% for code, label in file_kinds %}
-                        <button
-                            class="chip"
-                            type="button"
-                            data-file-kind="{{ code }}"
-                            aria-pressed="false"
-                        >
-                            {{ label }}
-                        </button>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <a
-                class="btn btn-sm btn-outline-secondary ms-auto"
-                href="{{ url_for('tickets.download_ticket_archive', public_id=ticket.public_id) }}"
-            >
-                <i class="bi bi-file-earmark-zip" aria-hidden="true"></i>
-                Descargar todo (.zip)
-            </a>
-        </div>
-
-        <ul
-            class="file-grid"
-            data-file-grid
-        >
-            {% for row in all_files %}
-                {{ file_card(row, is_closed) }}
-            {% endfor %}
-        </ul>
-
-        <p
-            class="file-grid__none"
-            data-file-none
-            hidden
-        >
-            Ningún archivo coincide con la búsqueda.
-        </p>
+        {{ file_browser(all_files, file_kinds, url_for('tickets.download_ticket_archive', public_id=ticket.public_id)) }}
     {% else %}
         {% call empty_state("Todavía no hay archivos", "Las capturas, los registros o los documentos que ayuden a resolver el ticket se suben aquí.", icon="paperclip") %}{% endcall %}
     {% endif %}

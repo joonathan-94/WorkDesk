@@ -297,7 +297,8 @@ El modelo se organiza en los siguientes dominios:
 | Recuperación | `historial_backups` |
 | Activos (`v1.2.0`) | `activos`, `activos_asignaciones`, `tickets_activos` |
 | Proyectos (`v2.0.0`) | `tipos_proyecto`, `proyectos`, `proyectos_miembros`, `proyectos_favoritos`, `estados_tarea_proyecto` |
-| Tareas (`v2.0.0`, planificado) | Las de la sección 13 ter, desde la 13 ter.2 |
+| Tareas (`v2.0.0`) | `tipos_tarea`, `tareas`, `tareas_responsables`, `tareas_verificacion`, `tareas_observadores`, `menciones`, `historial_proyecto` |
+| Vínculos, etiquetas, campos y vistas (`v2.0.0`, planificado) | Las de la sección 13 ter, desde la 13 ter.4 |
 
 ---
 
@@ -1032,7 +1033,7 @@ Relación N:M entre tickets y activos (RN-188), como la de los artículos: `tick
 
 # 13 ter. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Diseño cerrado el 2026-12-25. Existen las tablas de la sección 13 ter.1 (migración `create_projects_tables`); las demás están planificadas. Cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
+> Diseño cerrado el 2026-12-25. Existen las tablas de las secciones 13 ter.1 a 13 ter.3 (migraciones `create_projects_tables` y `create_tasks_tables`); las demás están planificadas. Cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
 
 Reglas en `06_reglas_de_negocio.md`, RN-190 a RN-197. Todas las claves foráneas son `ON DELETE RESTRICT`, como en el resto del modelo.
 
@@ -1062,7 +1063,7 @@ erDiagram
 | `proyectos_miembros` | Relación temporal: proyecto, persona, `rol` (`RESPONSABLE` o `MIEMBRO`), inicio y fin, y quién agregó y quitó. |
 | `proyectos_favoritos` | Los proyectos que cada persona marcó con una estrella. |
 | `estados_tarea_proyecto` | Los estados de cada proyecto: nombre, `categoria`, `tono`, orden, `limite_en_curso` y vigencia. |
-| `historial_proyecto` | **Entrega 3.** Eventos de solo añadir. Empieza con el primer contenido (RN-192), y hasta que haya tareas no puede haberlo: por ahora los cambios quedan en `auditoria_administrativa`. |
+| `historial_proyecto` | Desde la entrega 3. Eventos de solo añadir del proyecto y de sus tareas (`tarea_id` opcional). Empieza con el primer contenido (RN-192): mientras no lo hay, los cambios quedan solo en `auditoria_administrativa`. |
 
 - `metodologia`, `estado`, `visibilidad`, `rol` y `categoria` son listas cerradas con su CHECK.
 - El término previsto no es anterior al inicio. Un proyecto cancelado siempre tiene motivo, y uno completado o cancelado, su fecha real de término.
@@ -1074,36 +1075,35 @@ erDiagram
 - Que siempre quede un Responsable lo comprueba el servicio con el proyecto bloqueado: una restricción no puede contar filas.
 - **Eliminar un proyecto vacío** borra en una transacción su configuración (miembros, favoritos, estados, etiquetas, campos y vistas compartidas) y después el proyecto. Es la única eliminación física del módulo. Si hubiera una fila en `historial_proyecto`, la clave foránea la impediría.
 
-## 13 ter.2 `tareas` (entrega 3)
+## 13 ter.2 `tareas` (entrega 3, implementado)
 
-Una sola tabla para las tareas de un proyecto y las de un ticket.
+Una sola tabla para las tareas de un proyecto y, desde la entrega 5, las de un ticket.
 
 | Campo | Tipo | Nulo | Descripción |
 | --- | --- | --- | --- |
 | `public_id` | BIGINT | No | Secuencia propia; se muestra `T-112`. |
-| `proyecto_id`, `ticket_id` | BIGINT | Sí | El contenedor: exactamente uno de los dos. |
+| `proyecto_id` | BIGINT | No | El proyecto que la contiene. |
 | `tarea_padre_id`, `nivel` | BIGINT, SMALLINT | Sí, No | Hasta tres niveles. |
 | `titulo` | VARCHAR(200) | No | |
 | `descripcion` | TEXT | Sí | |
 | `tipo_id` | BIGINT | Sí | FK a `tipos_tarea`. |
-| `estado_id` | BIGINT | Sí | Obligatorio en un proyecto; vacío en un ticket. |
+| `estado_id` | BIGINT | No | Uno de los estados de su proyecto. |
 | `prioridad_id` | BIGINT | Sí | El catálogo de los tickets. |
 | `posicion` | INTEGER | No | Orden entre sus hermanas. |
 | `fecha_inicio`, `fecha_fin` | DATE | Sí | Previstas. |
-| `fecha_inicio_real`, `fecha_fin_real` | DATE | Sí | |
-| `estimacion` | NUMERIC(8,2) | Sí | En puntos u horas, según el proyecto. |
+| `fecha_inicio_real`, `fecha_fin_real` | DATE | Sí | Las pone el sistema al empezarla y al terminarla. |
+| `estimacion` | NUMERIC(8,2) | Sí | En puntos si el proyecto es Scrum y en horas en los demás: la unidad sale de la metodología, no de una columna. |
 | `avance` | SMALLINT | No | De 0 a 100. En una tarea con subtareas no se usa: se calcula. |
 | `motivo_bloqueo` | VARCHAR(500) | Sí | Con texto, la tarea está bloqueada. |
-| `hecha`, `activo` | BOOLEAN | No | Solo para las tareas de un ticket: terminada y no quitada. |
-| `vencimiento_avisado` | DATE | Sí | La fecha de la que ya se avisó. |
+| `proximidad_avisada`, `vencimiento_avisado` | DATE | Sí | La fecha de término de la que ya se avisó, antes y después de cumplirse. Dos marcas, porque son dos avisos. |
 | `version` | INTEGER | No | Detecta ediciones simultáneas. |
 
 Más la creación y la modificación, con su autor.
 
-- `num_nonnulls(proyecto_id, ticket_id) = 1`.
 - Dos claves foráneas compuestas, `(proyecto_id, estado_id)` y `(proyecto_id, tarea_padre_id)`, garantizan que el estado y la tarea padre son **del mismo proyecto**.
-- Una tarea de un ticket no tiene padre, estado, estimación ni avance (CHECK).
-- La jerarquía se lee con una consulta recursiva. El avance no se guarda (RN-194).
+- `nivel` va de 1 a 3 y solo el nivel 1 no tiene tarea superior (CHECK).
+- El avance no se guarda (RN-194): se calcula con una sola lectura de las tareas del proyecto.
+- **Entrega 5.** Las tareas de un ticket suman `ticket_id`, `hecha` y `activo`; `proyecto_id` y `estado_id` pasan a admitir NULL, con un solo contenedor por fila (CHECK). No se crearon antes porque nada las usaría.
 
 | Tabla | Contenido |
 | --- | --- |
@@ -1112,13 +1112,15 @@ Más la creación y la modificación, con su autor.
 | `tareas_verificacion` | Los pasos de la lista de verificación: texto, marcado y orden. |
 | `tareas_observadores` | Quién sigue cada tarea. |
 | `menciones` | A quién se mencionó en cada comentario; evita avisar dos veces. |
-| `historial_tarea` | Eventos de solo añadir. |
 
-## 13 ter.3 Comentarios, archivos y avisos (entrega 3)
+**Un solo historial.** El diseño preveía `historial_tarea` aparte. Con una sola tabla, `historial_proyecto`, la actividad del proyecto y la de una tarea se leen con la misma consulta y ningún evento se escribe dos veces.
 
-`comentarios` y `archivos` pasan a servir también a las tareas y los proyectos, en lugar de duplicarse:
+## 13 ter.3 Comentarios, archivos y avisos (entrega 3, implementado)
 
-- `ticket_id` admite NULL y se suman `tarea_id` y `proyecto_id`, con `num_nonnulls(ticket_id, tarea_id, proyecto_id) = 1`;
+`comentarios` y `archivos` sirven también a las tareas y los proyectos, en lugar de duplicarse:
+
+- en `comentarios`, `ticket_id` admite NULL y se suma `tarea_id`: un comentario es de un ticket o de una tarea;
+- en `archivos` se suman `tarea_id` y `proyecto_id`: exactamente uno de los tres tiene valor (CHECK);
 - un comentario que no es de un ticket es siempre `INTERNO` (CHECK), de modo que cualquier consulta que filtre por visibilidad lo protege;
 - las filas actuales no cambian.
 
@@ -1142,7 +1144,8 @@ La búsqueda usa en `tareas` una columna `tsvector` generada, con índice GIN.
 ## 13 ter.6 Índices previstos
 
 - `tareas (proyecto_id, estado_id, posicion)` para el tablero y `tareas (proyecto_id, tarea_padre_id, posicion)` para la lista;
-- `tareas (ticket_id)`, parcial, para el detalle de un ticket;
+- `tareas (fecha_fin)`, parcial, para los avisos de vencimiento;
+- `tareas (ticket_id)`, parcial, para el detalle de un ticket (entrega 5);
 - `tareas_responsables (usuario_id)`, parcial sobre las vigentes, para «Mis tareas»;
 - `proyectos_miembros (usuario_id)`, parcial sobre las vigentes, para la visibilidad.
 

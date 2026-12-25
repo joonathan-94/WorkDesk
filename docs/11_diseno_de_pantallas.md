@@ -3340,14 +3340,18 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 
 > Diseño del 2026-12-25, antes de programar. Las maquetas están en la sección 39 (14 a 25) y las reglas en `06`, RN-190 a RN-197. Los datos son ficticios: «hoy» es el 13 de enero de 2027.
 
-**Lo que existe (entrega 2).** El resto de esta sección sigue planificado:
+**Lo que existe (entregas 2 y 3).** El resto de esta sección sigue planificado:
 
 - **Menú:** «Proyectos». «Mis tareas» llega con la entrega 5.
-- **Portada:** cuatro indicadores de proyectos (En curso, Por empezar, En pausa y Atrasados), que abren el listado que cuentan; búsqueda, cinco filtros y siete vistas rápidas; y tarjetas, 12 por página, con los favoritos primero. Se abre en «Abiertos». El avance y los bloques de tareas y de hitos se suman con las tareas.
+- **Portada:** cuatro indicadores de proyectos (En curso, Por empezar, En pausa y Atrasados), que abren el listado que cuentan; búsqueda, cinco filtros y siete vistas rápidas; y tarjetas, 12 por página, con los favoritos primero. Se abre en «Abiertos». Cada tarjeta muestra su avance. Los bloques de próximas tareas y de hitos llegan con «Mis tareas» (entrega 5).
 - **Crear y editar:** los tres bloques de la maqueta. La metodología se elige en tarjetas con su botón de opción a la vista. A un Técnico no se le muestran «Quién lo ve» ni «Grupo».
-- **El proyecto:** encabezado con la estrella, «Editar», la acción que corresponde al estado y «Más acciones». Un proyecto terminado o archivado muestra un aviso con la fecha y, si se canceló, el motivo. Pestañas: **Resumen** (objetivo, personas y datos) y **Configuración** (personas y estados).
-- **Confirmaciones:** completar, pausar, cancelar, archivar, eliminar, quitar a una persona y desactivar un estado usan el modal común y tienen su página sin JavaScript.
-- **Administración:** «Proyectos» (el interruptor) y «Tipos de proyecto».
+- **El proyecto:** encabezado con la estrella, «Editar», la acción que corresponde al estado y «Más acciones». Un proyecto terminado o archivado muestra un aviso con la fecha y, si se canceló, el motivo. Pestañas: **Resumen**, **Archivos**, **Historial** y **Configuración** (personas y estados).
+- **Resumen:** cuatro indicadores (avance, tareas hechas, las que vencen hoy con las atrasadas, y bloqueadas), «Necesitan atención» (atrasadas, que vencen hoy o bloqueadas), «Avance por tarea principal» (la maqueta decía «por fase», pero no todos los proyectos tienen fases), la actividad reciente, los datos y las personas. Mientras no existan la Lista y el Tablero, es también la entrada a las tareas.
+- **La tarea** (`/tasks/<n>`): una página completa. Descripción, subtareas, lista de verificación y, en pestañas, la conversación, los archivos y el historial; a la derecha, los datos, con el cambio de estado y el avance a mano. El panel lateral llega con la entrega 4.
+- **Menciones:** se escribe `@usuario`; con JavaScript, un botón por persona lo escribe en la conversación.
+- **Un paso de la verificación** es un botón con papel de casilla: se marca con un clic o con Enter y funciona sin JavaScript.
+- **Confirmaciones:** completar, pausar, cancelar, archivar, eliminar, quitar a una persona, desactivar un estado, bloquear una tarea y eliminar un comentario o un archivo usan el modal común y tienen su página sin JavaScript.
+- **Administración:** «Proyectos» (el interruptor), «Tipos de proyecto» y «Tipos de tarea».
 - **Tono de un estado:** no se ofrece el rojo, reservado para lo vencido y lo bloqueado.
 
 **El diseño completo:**

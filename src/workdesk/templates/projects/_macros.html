@@ -28,3 +28,111 @@
 {% macro tone_badge(state) %}
     <span class="badge badge-soft badge-dot badge-tone-{{ state.tono }}">{{ state.nombre }}</span>
 {% endmacro %}
+
+{# El avance: la barra y su número. `label` dice de qué es, para quien no la ve. #}
+{% macro progress(percent, label) %}
+    <span class="task-progress">
+        <span
+            class="progress"
+            role="progressbar"
+            aria-label="{{ label }}"
+            aria-valuenow="{{ percent }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+        >
+            <span class="progress-bar bg-{{ 'success' if percent == 100 else 'primary' }} wd-w-{{ percent|pct }}"></span>
+        </span>
+        <span class="task-progress__value">{{ percent }} %</span>
+    </span>
+{% endmacro %}
+
+{# Las fechas previstas de una tarea, con «Vence hoy» o «Venció» si no está terminada. #}
+{% macro task_dates(task, today) %}
+    {%- if task.fecha_inicio and task.fecha_fin and task.fecha_inicio != task.fecha_fin -%}
+        {{ day(task.fecha_inicio) }} a {{ day(task.fecha_fin) }}
+    {%- elif task.fecha_fin -%}
+        {{ day(task.fecha_fin) }}
+    {%- elif task.fecha_inicio -%}
+        Desde el {{ day(task.fecha_inicio) }}
+    {%- endif -%}
+    {%- if task.fecha_fin and not task.terminada -%}
+        {%- if task.fecha_fin < today %} <span class="project-late">Atrasada</span>
+        {%- elif task.fecha_fin == today %} <span class="task-today">Vence hoy</span>
+        {%- endif -%}
+    {%- endif -%}
+{% endmacro %}
+
+{# Una tarea en una lista. `percent` es None en un hito, que no tiene avance. #}
+{% macro task_row(task, percent, today) %}
+    <li>
+        <i class="bi bi-{{ task.icono }} task-row__icon" aria-hidden="true"></i>
+        <span class="row-list__main">
+            <a class="task-row__title" href="{{ url_for('tasks.detail', public_id=task.public_id) }}">{{ task.titulo }}</a>
+            <span class="task-row__meta">
+                <span class="project-code">{{ task.codigo }}</span>
+                {{ tone_badge(task.estado) }}
+                {% if task.bloqueada %}<span class="project-late"><i class="bi bi-slash-circle" aria-hidden="true"></i> Bloqueada</span>{% endif %}
+                {% if task.fecha_inicio or task.fecha_fin %}<span>{{ task_dates(task, today) }}</span>{% endif %}
+            </span>
+        </span>
+        {% if percent is not none %}{{ progress(percent, "Avance de " ~ task.codigo) }}{% endif %}
+        <span class="avatar-group">
+            {% for assignment in task.responsables_vigentes[:3] %}{{ avatar(assignment.usuario, label=True) }}{% endfor %}
+            {% if task.responsables_vigentes|length > 3 %}<span class="avatar avatar--more">+{{ task.responsables_vigentes|length - 3 }}<span class="visually-hidden"> personas más</span></span>{% endif %}
+        </span>
+    </li>
+{% endmacro %}
+
+{# El historial de un proyecto o de una tarea (`projects/history.py`, `shown_event`). Con
+   `with_task`, cada evento nombra su tarea. #}
+{% macro event_list(events, with_task=True) %}
+    <ol class="timeline">
+        {% for event in events %}
+            {% set entry = event.entry %}
+            <li class="timeline__item">
+                <span class="timeline__icon timeline__icon--{{ event.tone }}" aria-hidden="true">
+                    <i class="bi bi-{{ event.icon }}"></i>
+                </span>
+
+                <div class="timeline__body">
+                    <span class="timeline__event">
+                        <strong>{{ entry.actor.nombre }} {{ entry.actor.apellido }}</strong>
+                        {{ event.phrase }}
+                        {% if entry.tarea and with_task %}
+                            <a href="{{ url_for('tasks.detail', public_id=entry.tarea.public_id) }}">{{ entry.tarea.codigo }} {{ entry.tarea.titulo }}</a>
+                        {% elif entry.tarea %}
+                            la tarea
+                        {% elif entry.tipo_evento.startswith('ARCHIVO') %}
+                            el proyecto
+                        {% endif %}
+                    </span>
+                    {% for line in event.lines %}<span class="timeline__line text-break">{{ line }}</span>{% endfor %}
+                    {% if event.reason %}<span class="timeline__line timeline__line--muted text-break">Motivo: {{ event.reason }}</span>{% endif %}
+                    <span class="timeline__meta">
+                        <time datetime="{{ entry.fecha_hora.isoformat() }}">{{ entry.fecha_hora|local_datetime }}</time>
+                    </span>
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+{% endmacro %}
+
+{# El formulario para adjuntar archivos. `action` es a dónde se envían. #}
+{% macro uploader(action) %}
+    <form
+        class="file-upload"
+        method="post"
+        action="{{ action }}"
+        enctype="multipart/form-data"
+        data-return-hash="#archivos"
+        data-busy-label="Subiendo…"
+        novalidate
+    >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ caller() }}
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-upload" aria-hidden="true"></i>
+            Subir
+        </button>
+    </form>
+{% endmacro %}

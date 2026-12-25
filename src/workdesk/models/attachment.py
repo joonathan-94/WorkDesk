@@ -10,6 +10,7 @@ from sqlalchemy import (
     Index,
     String,
     func,
+    text,
     true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -18,7 +19,8 @@ from ..extensions import db
 
 
 class Attachment(db.Model):
-    """Metadatos de un archivo adjunto a un ticket (docs/09, 18.1).
+    """Metadatos de un archivo adjunto a un ticket, a una tarea o a un proyecto (docs/09, 18.1
+    y 13 ter): uno solo de los tres.
 
     El binario no vive en la base de datos: está en el almacenamiento local
     (`instance/uploads`, fuera de `static/`) con un nombre interno
@@ -52,7 +54,23 @@ class Attachment(db.Model):
             "OR (NOT activo AND fecha_purga_archivo >= fecha_eliminacion)",
             name="ck_archivos_purga_coherente",
         ),
+        CheckConstraint(
+            "num_nonnulls(ticket_id, tarea_id, proyecto_id) = 1",
+            name="ck_archivos_un_solo_dueno",
+        ),
         Index("ix_archivos_ticket_fecha", "ticket_id", "fecha_subida"),
+        Index(
+            "ix_archivos_tarea_fecha",
+            "tarea_id",
+            "fecha_subida",
+            postgresql_where=text("tarea_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_archivos_proyecto_fecha",
+            "proyecto_id",
+            "fecha_subida",
+            postgresql_where=text("proyecto_id IS NOT NULL"),
+        ),
         Index("ix_archivos_comentario_id", "comentario_id"),
         Index("uq_archivos_nombre_interno", "nombre_interno", unique=True),
     )
@@ -63,10 +81,22 @@ class Attachment(db.Model):
         primary_key=True,
     )
 
-    ticket_id: Mapped[int] = mapped_column(
+    ticket_id: Mapped[int | None] = mapped_column(
         BigInteger,
         ForeignKey("tickets.id", ondelete="RESTRICT"),
-        nullable=False,
+        nullable=True,
+    )
+
+    tarea_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("tareas.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+
+    proyecto_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("proyectos.id", ondelete="RESTRICT"),
+        nullable=True,
     )
 
     comentario_id: Mapped[int | None] = mapped_column(
@@ -149,5 +179,6 @@ class Attachment(db.Model):
     )
 
     ticket = relationship("Ticket")
+    tarea = relationship("Tarea")
     comentario = relationship("Comment")
     subido_por = relationship("User", foreign_keys=[usuario_subida_id])

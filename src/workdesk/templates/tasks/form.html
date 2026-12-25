@@ -1,0 +1,76 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import checkbox_list_field, date_field, select_field, text_field, textarea_field %}
+
+{% set heading = "Editar tarea" if task else ("Nueva subtarea" if parent else "Nueva tarea") %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {% set within = task or parent %}
+
+    {{ breadcrumb(
+        [
+            ("Proyectos", url_for('projects.index')),
+            (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ]
+        + ([(within.codigo, url_for('tasks.detail', public_id=within.public_id))] if within else [])
+        + [(heading, None)]
+    ) }}
+
+    {{ page_header(
+        heading,
+        task.codigo ~ " · " ~ task.titulo if task
+        else ("Dentro de " ~ parent.codigo ~ " " ~ parent.titulo ~ "." if parent
+        else "Solo el título es obligatorio. El resto se puede completar después."),
+    ) }}
+
+    <form
+        class="card form-card form-card--wide"
+        method="post"
+        action="{{ request.full_path if request.query_string else request.path }}"
+        novalidate
+    >
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {% if task %}<input type="hidden" name="version" value="{{ form.version.data }}">{% endif %}
+
+            {{ text_field(form.titulo, required=True, maxlength=max_title, autofocus=True) }}
+            {{ textarea_field(form.descripcion, maxlength=max_description, rows=5, counter=True) }}
+
+            <div class="row">
+                <div class="col-sm-6">{{ select_field(form.tipo_id, types, placeholder="Sin tipo", hint="Un hito es una fecha importante: solo lleva término.") }}</div>
+                <div class="col-sm-6">{{ select_field(form.prioridad_id, priorities, placeholder="Sin prioridad", hint="Solo ordena el trabajo: no activa ningún SLA.") }}</div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-4">{{ date_field(form.fecha_inicio) }}</div>
+                <div class="col-sm-4">{{ date_field(form.fecha_fin) }}</div>
+                <div class="col-sm-4">{{ text_field(form.estimacion, maxlength=12, hint="En " ~ project.unidad_estimacion ~ ". Por ejemplo, 4 o 2,5.") }}</div>
+            </div>
+
+            {% if not task %}
+                <div class="row">
+                    <div class="col-sm-6">{{ select_field(form.estado, states) }}</div>
+                </div>
+            {% endif %}
+
+            {{ checkbox_list_field(
+                form.responsables,
+                people,
+                "Responsables",
+                hint="Reciben un aviso y siguen la tarea.",
+            ) }}
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if task else 'Crear tarea' }}</button>
+                {% if not task %}<button class="btn btn-outline-primary" type="submit" name="otra" value="si">Crear y agregar otra</button>{% endif %}
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/char-counter.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/common/checklist-filter.js') }}"></script>
+{% endblock %}

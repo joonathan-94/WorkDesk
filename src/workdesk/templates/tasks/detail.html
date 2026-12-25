@@ -1,0 +1,327 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, empty_state, priority_badge %}
+{% from "_file_macros.html" import file_browser, file_list %}
+{% from "_form_macros.html" import file_drop, textarea_field %}
+{% from "projects/_macros.html" import avatar, day, event_list, progress as progress_bar, task_dates, task_row, tone_badge, uploader %}
+
+{% block title %}{{ task.codigo }} {{ task.titulo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/files.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{# Un formulario de un solo valor hacia una acción de la tarea. #}
+{% macro action_form(endpoint, value) %}
+    <form method="post" action="{{ url_for(endpoint, public_id=task.public_id, **kwargs) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="valor" value="{{ value }}">
+        {{ caller() }}
+    </form>
+{% endmacro %}
+
+{% block content %}
+    {{ breadcrumb(
+        [
+            ("Proyectos", url_for('projects.index')),
+            (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ]
+        + parent_links
+        + [(task.codigo, None)]
+    ) }}
+
+    <header class="page-header">
+        <div>
+            <h1 class="page-title text-break">{{ task.titulo }}</h1>
+            <p class="page-description d-flex flex-wrap align-items-center gap-2">
+                <span class="project-code">{{ task.codigo }}</span>
+                {{ tone_badge(task.estado) }}
+                {% if task.tipo %}<span><i class="bi bi-{{ task.icono }}" aria-hidden="true"></i> {{ task.tipo.nombre }}</span>{% endif %}
+                <span>{{ project.nombre }}</span>
+            </p>
+        </div>
+
+        {# Cada ruta comprueba la autorización por su cuenta. #}
+        <div class="d-flex flex-wrap gap-2">
+            {% call action_form('tasks.follow', 'no' if following else 'si') %}
+                <button class="btn btn-outline-secondary" type="submit" title="{{ 'Dejar de recibir avisos de esta tarea' if following else 'Recibir avisos de sus comentarios y cambios de estado' }}">
+                    <i class="bi bi-eye{{ '-fill' if following }} me-1" aria-hidden="true"></i>
+                    {{ 'Siguiendo' if following else 'Seguir' }}
+                </button>
+            {% endcall %}
+
+            {% if can_edit %}
+                {% if task.bloqueada %}
+                    {% call action_form('tasks.unblock', '') %}
+                        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-unlock me-1" aria-hidden="true"></i>Desbloquear</button>
+                    {% endcall %}
+                {% elif not task.terminada %}
+                    <a class="btn btn-outline-secondary" href="{{ url_for('tasks.block', public_id=task.public_id) }}" data-confirm-modal>
+                        <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>Bloquear
+                    </a>
+                {% endif %}
+                <a class="btn btn-primary" href="{{ url_for('tasks.edit_task', public_id=task.public_id) }}">
+                    <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if project.solo_lectura %}
+        <div class="alert alert-secondary">
+            El proyecto está {{ 'archivado' if project.archivado else project.estado_nombre|lower }}: la tarea se puede consultar, pero no cambiar.
+        </div>
+    {% endif %}
+
+    {% if task.bloqueada %}
+        <div class="alert alert-danger text-break">
+            <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>
+            <strong>Bloqueada:</strong> {{ task.motivo_bloqueo }}
+        </div>
+    {% endif %}
+
+    {% if finish_state %}
+        <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span>Todas sus subtareas están terminadas. ¿Está lista esta también?</span>
+            {% call action_form('tasks.change_status', finish_state.id) %}
+                <button class="btn btn-primary btn-sm" type="submit">Pasar a «{{ finish_state.nombre }}»</button>
+            {% endcall %}
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="card mb-4" aria-labelledby="description-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-3" id="description-title">Descripción</h2>
+                    {% if task.descripcion %}
+                        <p class="project-goal">{{ task.descripcion }}</p>
+                    {% else %}
+                        <p class="text-secondary mb-0">Sin descripción.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            {% if subtasks or can_add_subtask %}
+                <section class="card mb-4" aria-labelledby="subtasks-title">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                            <h2 class="h6 mb-0" id="subtasks-title">
+                                Subtareas
+                                {% if subtasks %}<span class="text-secondary fw-normal">{{ subtasks|selectattr('terminada')|list|length }} de {{ subtasks|length }}</span>{% endif %}
+                            </h2>
+                            {% if can_add_subtask %}
+                                <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('tasks.new_task', public_id=project.public_id, en=task.public_id) }}">
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Agregar
+                                </a>
+                            {% endif %}
+                        </div>
+                        {% if subtasks %}
+                            <ul class="row-list">
+                                {% for child in subtasks %}
+                                    {{ task_row(child, none if child.es_hito else progress.percent_of(child.id), today) }}
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="small text-secondary mb-0">Si la tarea es grande, divídela en partes.</p>
+                        {% endif %}
+                    </div>
+                </section>
+            {% endif %}
+
+            {% if task.pasos or can_edit %}
+                <section class="card mb-4" id="verificacion" aria-labelledby="steps-title">
+                    <div class="card-body">
+                        <h2 class="h6 mb-2" id="steps-title">
+                            Lista de verificación
+                            {% if task.pasos %}<span class="text-secondary fw-normal">{{ task.pasos|selectattr('hecho')|list|length }} de {{ task.pasos|length }}</span>{% endif %}
+                        </h2>
+
+                        {% if task.pasos %}
+                            <ul class="step-list">
+                                {% for step in task.pasos %}
+                                    <li class="step{% if step.hecho %} step--done{% endif %}">
+                                        {% if can_edit %}
+                                            {% call action_form('tasks.step_toggle', 'no' if step.hecho else 'si', step_id=step.id) %}
+                                                <button class="step__check" type="submit" role="checkbox" aria-checked="{{ 'true' if step.hecho else 'false' }}">
+                                                    <i class="bi bi-{{ 'check-square-fill' if step.hecho else 'square' }}" aria-hidden="true"></i>
+                                                    <span class="step__text">{{ step.texto }}</span>
+                                                </button>
+                                            {% endcall %}
+                                            {% call action_form('tasks.step_remove', '', step_id=step.id) %}
+                                                <button class="btn btn-sm btn-link step__remove" type="submit" aria-label="Quitar {{ step.texto }}" title="Quitar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                                            {% endcall %}
+                                        {% else %}
+                                            <span class="step__check">
+                                                <i class="bi bi-{{ 'check-square-fill' if step.hecho else 'square' }}" aria-hidden="true"></i>
+                                                <span class="step__text">{{ step.texto }}</span>
+                                                <span class="visually-hidden">({{ 'hecho' if step.hecho else 'pendiente' }})</span>
+                                            </span>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        {% if can_edit %}
+                            <form class="step-add" method="post" action="{{ url_for('tasks.step_add', public_id=task.public_id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <label class="visually-hidden" for="new-step">Nuevo paso</label>
+                                <input class="form-control form-control-sm" id="new-step" name="texto" type="text" maxlength="{{ max_step }}" placeholder="Agregar un paso" autocomplete="off" required>
+                                <button class="btn btn-outline-secondary btn-sm" type="submit">Agregar</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </section>
+            {% endif %}
+
+            {# Pestañas con JavaScript (tickets/detail-tabs.js); sin él, tres secciones seguidas. #}
+            <div class="card ticket-tabs" data-tabs>
+                <div class="ticket-tabs__nav" role="tablist" aria-label="Secciones de la tarea" hidden>
+                    {% for id, label, icon, count in [
+                        ('actividad', 'Conversación', 'chat-left-text', comments|length),
+                        ('archivos', 'Archivos', 'paperclip', all_files|length),
+                        ('historial', 'Historial', 'clock-history', none),
+                    ] %}
+                        <button
+                            class="ticket-tabs__tab"
+                            id="tab-{{ id }}"
+                            type="button"
+                            role="tab"
+                            aria-controls="{{ id }}"
+                            aria-selected="{{ 'true' if loop.first else 'false' }}"
+                            {% if not loop.first %}tabindex="-1"{% endif %}
+                        >
+                            <i class="bi bi-{{ icon }}" aria-hidden="true"></i>
+                            {{ label }}
+                            {% if count is not none %}<span class="ticket-tabs__count">{{ count }}</span>{% endif %}
+                        </button>
+                    {% endfor %}
+                </div>
+
+                <div class="card-body">
+                    {% include "tasks/_comments.html" %}
+
+                    <section class="tab-panel" id="archivos" role="tabpanel" aria-labelledby="tab-archivos" tabindex="0">
+                        <h2 class="tab-panel__title">Archivos <span class="text-secondary fw-normal">({{ all_files|length }})</span></h2>
+
+                        {% if all_files %}
+                            {{ file_browser(all_files, file_kinds, none) }}
+                        {% else %}
+                            {% call empty_state("Todavía no hay archivos", icon="paperclip") %}{% endcall %}
+                        {% endif %}
+
+                        {% if can_comment %}
+                            {% call uploader(url_for('tasks.files_add', public_id=task.public_id)) %}
+                                {{ file_drop(
+                                    "task-files",
+                                    "Adjuntar archivos",
+                                    "Hasta " ~ max_files ~ " archivos de " ~ (max_upload|filesize) ~ " cada uno. Los ve quien ve el proyecto.",
+                                    max_files,
+                                    max_upload,
+                                    allowed_extensions,
+                                ) }}
+                            {% endcall %}
+                        {% endif %}
+                    </section>
+
+                    <section class="tab-panel" id="historial" role="tabpanel" aria-labelledby="tab-historial" tabindex="0">
+                        <h2 class="tab-panel__title">Historial</h2>
+                        {{ event_list(events, with_task=False) }}
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="card" aria-labelledby="data-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-3" id="data-title">Datos de la tarea</h2>
+
+                    {% if can_edit %}
+                        <form class="task-inline" method="post" action="{{ url_for('tasks.change_status', public_id=task.public_id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label class="form-label" for="new-state">Pasar a otro estado</label>
+                            <div class="task-inline__controls">
+                                <select class="form-select form-select-sm" id="new-state" name="valor">
+                                    {% for state in states %}<option value="{{ state.id }}">{{ state.nombre }}</option>{% endfor %}
+                                </select>
+                                <button class="btn btn-outline-primary btn-sm" type="submit">Cambiar</button>
+                            </div>
+                        </form>
+                    {% endif %}
+
+                    {% if not task.es_hito %}
+                        <div class="mb-3">
+                            <span class="form-label d-block">Avance</span>
+                            {{ progress_bar(progress.percent_of(task.id), "Avance de la tarea") }}
+                            {% if can_edit and not progress_blocker %}
+                                <form class="task-inline mt-2" method="post" action="{{ url_for('tasks.change_progress', public_id=task.public_id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <label class="visually-hidden" for="new-progress">Avance, de 0 a 100</label>
+                                    <div class="task-inline__controls">
+                                        <input class="form-control form-control-sm" id="new-progress" name="valor" type="number" min="0" max="100" step="5" value="{{ task.avance }}">
+                                        <button class="btn btn-outline-secondary btn-sm" type="submit">Actualizar</button>
+                                    </div>
+                                </form>
+                            {% elif subtasks %}
+                                <span class="small text-secondary">Se calcula con sus subtareas.</span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <h3 class="form-label fs-6">Responsables</h3>
+                    {% if task.responsables_vigentes %}
+                        <ul class="row-list mb-3">
+                            {% for assignment in task.responsables_vigentes %}
+                                <li>
+                                    {{ avatar(assignment.usuario) }}
+                                    <span class="row-list__main">
+                                        {{ assignment.usuario.nombre }} {{ assignment.usuario.apellido }}
+                                        {% if not assignment.usuario.activo %}<span class="small text-secondary">(cuenta inactiva)</span>{% endif %}
+                                    </span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="small text-secondary">Sin responsable.</p>
+                    {% endif %}
+
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5 text-secondary fw-normal">{{ 'Fecha' if task.es_hito else 'Fechas' }}</dt>
+                        <dd class="col-sm-7">{% if task.fecha_inicio or task.fecha_fin %}{{ task_dates(task, today) }}{% else %}Sin fecha{% endif %}</dd>
+                        <dt class="col-sm-5 text-secondary fw-normal">Prioridad</dt>
+                        <dd class="col-sm-7">{% if task.prioridad %}{{ priority_badge(task.prioridad) }}{% else %}—{% endif %}</dd>
+                        {% if estimate %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Estimación</dt>
+                            <dd class="col-sm-7">{{ estimate }} {{ project.unidad_estimacion }}</dd>
+                        {% endif %}
+                        {% if task.fecha_inicio_real %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Empezó</dt>
+                            <dd class="col-sm-7">{{ day(task.fecha_inicio_real) }}</dd>
+                        {% endif %}
+                        {% if task.fecha_fin_real %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Terminó</dt>
+                            <dd class="col-sm-7">{{ day(task.fecha_fin_real) }}</dd>
+                        {% endif %}
+                        <dt class="col-sm-5 text-secondary fw-normal">Creada por</dt>
+                        <dd class="col-sm-7 mb-0">
+                            {{ task.creador.nombre }} {{ task.creador.apellido }}
+                            <span class="d-block small text-secondary">{{ task.fecha_creacion|local_datetime }}</span>
+                        </dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/char-counter.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/common/file-drop.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/common/image-viewer.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/tickets/detail-tabs.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/tickets/file-filter.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/tasks/mentions.js') }}"></script>
+{% endblock %}

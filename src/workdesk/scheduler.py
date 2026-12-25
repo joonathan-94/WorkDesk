@@ -7,7 +7,7 @@ tareas de esta fase son consultas a la base de datos que se pueden repetir sin r
 o en un bucle simple que se deja en un proceso aparte, con el mismo código que la
 aplicación web y la misma base de datos.
 
-Hay tres tareas:
+Hay cuatro tareas:
 
 - **Avisos de SLA** (`run_sla_notices`): cuando un período de SLA en marcha alcanza su
   umbral de aviso o vence, avisa **una sola vez** a quien corresponde
@@ -19,6 +19,9 @@ Hay tres tareas:
 - **Avisos de activos** (`run_asset_notices`): la vida útil cumplida y la garantía por vencer
   (`assets/lifecycle.py`, RN-189), en un solo aviso aunque sean muchos. Aquí la unidad no es
   el elemento sino el aviso: los activos que nombra y sus marcas van en una transacción.
+- **Avisos de tareas** (`run_task_notices`): las que vencen el próximo día laboral y las que
+  vencieron sin terminar (`tasks/due.py`, RN-197), con un resumen por persona, igual que los de
+  activos.
 
 **Idempotencia.** Ejecutar una tarea dos veces, o dos planificadores a la vez, no
 duplica nada. Cada elemento se procesa en **su propia transacción**: se bloquea el
@@ -53,11 +56,13 @@ from .notifications.events import (
     notify_assets_warranty_due,
     notify_sla_breach,
     notify_sla_warning,
+    notify_tasks_due,
 )
 from .retention import run_retention
 from .security.authorization import RESOLVED_STATE
 from .sla.periods import current_time, sla_enabled
 from .system.heartbeat import record_heartbeat
+from .tasks.due import claim_due_soon, claim_overdue
 from .tickets.lifecycle import close_automatically
 from .tickets.service import record_ticket_event
 from .tickets.storage import remove_stale_temp_files
@@ -84,6 +89,8 @@ class SchedulerResult:
     failures: int = 0
     # Activos avisados por su vida útil o su garantía.
     assets: int = 0
+    # Tareas avisadas porque vencen o vencieron.
+    tasks: int = 0
     # Lo que borró la retención (`retention.py`), sumando todas sus políticas.
     retained: int = 0
 
@@ -302,6 +309,34 @@ def run_asset_notices(now: datetime | None = None) -> tuple[int, int]:
     return announced, failures
 
 
+# --- Avisos de tareas ---------------------------------------------------------
+
+
+def run_task_notices(now: datetime | None = None) -> tuple[int, int]:
+    """Avisa de las tareas que vencen y de las que vencieron. Devuelve de cuántas avisó y
+    cuántos avisos fallaron. Con el módulo apagado no avisa: nadie podría abrirlas."""
+    if not value_of(settings.PROJECTS_ENABLED):
+        return 0, 0
+
+    today = local_day(now or current_time())
+    announced = failures = 0
+
+    for claim, overdue in ((claim_due_soon, False), (claim_overdue, True)):
+        try:
+            tasks = claim(today)
+            notify_tasks_due(tasks, overdue=overdue)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            failures += 1
+            logger.exception("No se pudo avisar de las tareas (%s).", claim.__name__)
+            continue
+
+        announced += len(tasks)
+
+    return announced, failures
+
+
 # --- Ejecución ----------------------------------------------------------------
 
 
@@ -315,14 +350,18 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
     notices, notice_failures = run_sla_notices(now)
     closed, close_failures = run_auto_close(now)
     assets, asset_failures = run_asset_notices(now)
+    tasks, task_failures = run_task_notices(now)
     _remove_stale_uploads()
     retention = run_retention(now)
     result = SchedulerResult(
         warnings=notices.warnings,
         breaches=notices.breaches,
         closed=closed,
-        failures=notice_failures + close_failures + asset_failures + retention.failures,
+        failures=sum(
+            (notice_failures, close_failures, asset_failures, task_failures, retention.failures)
+        ),
         assets=assets,
+        tasks=tasks,
         retained=retention.removed,
     )
     _beat(result)

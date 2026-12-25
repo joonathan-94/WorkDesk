@@ -309,6 +309,9 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Ver un proyecto                           |        ❌       |  ✅ (4)  |  ✅ (4)    |       ✅       |
 | Gestionar un proyecto (datos, personas, estados, completar, cancelar y archivar) | ❌ | ✅ (5) | ✅ (5) | ✅ |
 | Eliminar un proyecto que nunca tuvo contenido |    ❌       |    ❌    |      ❌     |       ✅       |
+| Crear tareas en un proyecto               |        ❌       |  ✅ (4)  |  ✅ (4)    |       ✅       |
+| Editar una tarea (datos, estado, avance, pasos y bloqueo) | ❌ | ✅ (6) | ✅ (6) |  ✅  |
+| Comentar, adjuntar archivos y seguir una tarea | ❌         |  ✅ (4)  |  ✅ (4)    |       ✅       |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
 >
@@ -321,6 +324,8 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 > **(4)** Si participa en él. El Supervisor ve además los proyectos de equipo de los grupos que supervisa.
 >
 > **(5)** El Técnico, como Responsable de un proyecto privado. El Supervisor, como Responsable o, si es de equipo, si supervisa su grupo.
+>
+> **(6)** Si la creó, si la tiene asignada o si gestiona el proyecto. En un proyecto terminado, cancelado o archivado, nadie.
 
 ---
 
@@ -616,7 +621,7 @@ Esto es consistente con la visión de WorkDesk como una plataforma que podrá ev
 
 # 17 bis. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Los proyectos, sus personas y sus estados existen desde la entrega 2. Las tareas, los comentarios, los archivos y las tareas de un ticket siguen planificados. Las reglas están en `06_reglas_de_negocio.md`, RN-190 a RN-197. Cada entrega de `v2.0.0` pasa sus filas a la matriz de la sección 5, que una prueba compara con las políticas.
+> Los proyectos, sus personas y sus estados existen desde la entrega 2, y las tareas, con sus comentarios y archivos, desde la entrega 3. Las etiquetas, los campos y las tareas de un ticket siguen planificados. Las reglas están en `06_reglas_de_negocio.md`, RN-190 a RN-197. Cada entrega de `v2.0.0` pasa sus filas a la matriz de la sección 5, que una prueba compara con las políticas.
 
 El módulo es solo para el personal: el Solicitante no accede a los proyectos ni ve las tareas de un ticket.
 

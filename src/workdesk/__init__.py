@@ -7,6 +7,7 @@ from .account import bp as account_bp
 from .account.service import theme_context
 from .admin import bp as admin_bp
 from .assets import bp as assets_bp
+from .attached_files import upload_request_limit
 from .auth import bp as auth_bp
 from .auth.session import (
     load_user,
@@ -54,8 +55,8 @@ from .sla import bp as sla_bp
 from .sla.periods import sla_enabled
 from .static_assets import register_static_caching
 from .system import bp as system_bp
+from .tasks.routes import bp as tasks_bp
 from .tickets import bp as tickets_bp
-from .tickets.attachments import upload_request_limit
 from .tickets.storage import MAX_FILES_PER_REQUEST
 from .users import bp as users_bp
 from .workload import bp as workload_bp
@@ -117,23 +118,27 @@ def create_app(
     # Los estáticos llevan la huella de su contenido y se guardan un año (`static_assets.py`).
     register_static_caching(app)
 
-    app.register_blueprint(auth_bp)
-    app.register_blueprint(account_bp)
-    app.register_blueprint(admin_bp)
-    app.register_blueprint(assets_bp)
-    app.register_blueprint(catalogs_bp)
-    app.register_blueprint(groups_bp)
-    app.register_blueprint(knowledge_bp)
-    app.register_blueprint(workload_bp)
-    app.register_blueprint(reassignment_bp)
-    app.register_blueprint(reports_bp)
-    app.register_blueprint(main_bp)
-    app.register_blueprint(notifications_bp)
-    app.register_blueprint(projects_bp)
-    app.register_blueprint(sla_bp)
-    app.register_blueprint(system_bp)
-    app.register_blueprint(tickets_bp)
-    app.register_blueprint(users_bp)
+    for blueprint in (
+        auth_bp,
+        account_bp,
+        admin_bp,
+        assets_bp,
+        catalogs_bp,
+        groups_bp,
+        knowledge_bp,
+        workload_bp,
+        reassignment_bp,
+        reports_bp,
+        main_bp,
+        notifications_bp,
+        projects_bp,
+        sla_bp,
+        system_bp,
+        tasks_bp,
+        tickets_bp,
+        users_bp,
+    ):
+        app.register_blueprint(blueprint)
 
     _register_template_helpers(app)
 

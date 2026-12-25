@@ -29,6 +29,7 @@ Reglas que conviene tener presentes:
 from sqlalchemy import false, func
 from sqlalchemy.orm import joinedload
 
+from ..cleaning import clean_long_text
 from ..extensions import db
 from ..models import (
     Comment,
@@ -233,23 +234,11 @@ def delete_comment(ticket: Ticket, comment_id: int, *, actor: User) -> None:
 
 
 def clean_comment_content(content: str | None) -> str:
-    """Recorta y valida el contenido de un comentario.
-
-    Unifica los saltos de línea (los navegadores envían CRLF y el límite debe
-    coincidir con el contador que ve la persona). Lanza `TicketRuleError` con un
-    mensaje para el usuario.
-    """
-    content = (content or "").replace("\r\n", "\n").replace("\r", "\n").strip()
-
-    if not content:
-        raise TicketRuleError("Escribe el comentario.")
-
-    if len(content) > MAX_COMMENT_LENGTH:
-        raise TicketRuleError(
-            f"El comentario no puede superar los {MAX_COMMENT_LENGTH} caracteres."
-        )
-
-    return content
+    """Recorta y valida el contenido de un comentario. Lanza `TicketRuleError` con un mensaje
+    para el usuario."""
+    return clean_long_text(
+        content, TicketRuleError, what="el comentario", maximum=MAX_COMMENT_LENGTH
+    )
 
 
 # --- Piezas comunes ---------------------------------------------------

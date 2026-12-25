@@ -244,8 +244,8 @@ def test_the_number_of_queries_does_not_grow_with_the_projects(client, app, team
     client.get("/projects")
 
     for path, budget in (
-        ("/projects", 12),
-        (f"/projects/{numbers[0]}", 12),
+        ("/projects", 13),
+        (f"/projects/{numbers[0]}", 20),
         (f"/projects/{numbers[0]}/settings", 14),
     ):
         with app.app_context(), QueryCounter() as counter:
@@ -458,7 +458,7 @@ def test_managing_the_states(client, app, team, private):
         data={"nombre": "En espera", "categoria": "EN_CURSO", "tono": "orange", "limite_en_curso": "2"},
         follow_redirects=True,
     )
-    assert "hasta 2 tareas" in text(response)
+    assert "límite 2" in text(response)
 
     wrong = client.post(
         f"{url}/states/new",

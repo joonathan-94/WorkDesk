@@ -1,7 +1,16 @@
 from flask import abort, flash, redirect, render_template, request, url_for
 
 from ..extensions import db
-from ..models import Categoria, MotivoEspera, Prioridad, TipoProyecto, Ubicacion
+from ..models import (
+    Categoria,
+    MotivoEspera,
+    Prioridad,
+    TipoProyecto,
+    TipoTarea,
+    Ubicacion,
+)
+from ..models.tipo_tarea import TASK_ICONS
+from ..models.tone import STATE_TONES, TONE_LABELS
 from ..models.ubicacion import LOCATION_TYPE_LABELS, LocationType
 from ..security import admin_only, current_actor
 from ..status_filter import VALID_STATUSES
@@ -12,6 +21,7 @@ from .forms import (
     LocationForm,
     PriorityForm,
     ProjectTypeForm,
+    TaskTypeForm,
     WaitReasonForm,
 )
 from .screens import (
@@ -19,6 +29,7 @@ from .screens import (
     LOCATIONS,
     PRIORITIES,
     PROJECT_TYPES,
+    TASK_TYPES,
     WAIT_REASONS,
     CatalogScreen,
 )
@@ -29,6 +40,7 @@ from .service import (
     create_category,
     create_location,
     create_project_type,
+    create_task_type,
     create_wait_reason,
     deactivate_item,
     deactivation_blocker,
@@ -37,11 +49,13 @@ from .service import (
     list_locations,
     list_priorities,
     list_project_types,
+    list_task_types,
     list_wait_reasons,
     update_category,
     update_location,
     update_priority,
     update_project_type,
+    update_task_type,
     update_wait_reason,
 )
 
@@ -343,6 +357,71 @@ def project_type_activate(item_id: int):
     return _status_page(PROJECT_TYPES, TipoProyecto, item_id, deactivate=False)
 
 
+# --- Tipos de tarea ---------------------------------------------------
+
+
+@bp.get("/task-types")
+@admin_only
+def task_types_list():
+    status = _status_filter()
+
+    return _list_page(TASK_TYPES, list_task_types(status), status)
+
+
+@bp.route("/task-types/new", methods=["GET", "POST"])
+@admin_only
+def task_type_new():
+    form = TaskTypeForm()
+
+    def save():
+        kind = create_task_type(
+            actor=current_actor(),
+            nombre=form.nombre.data,
+            descripcion=form.descripcion.data,
+            icono=form.icono.data,
+            tono=form.tono.data,
+            orden=form.orden.data,
+        )
+
+        return kind.nombre, True
+
+    return _form_page(TASK_TYPES, form, item=None, save=save)
+
+
+@bp.route("/task-types/<int:item_id>/edit", methods=["GET", "POST"])
+@admin_only
+def task_type_edit(item_id: int):
+    kind = _get_or_404(TipoTarea, item_id)
+    form = TaskTypeForm(obj=kind)
+
+    def save():
+        changed = update_task_type(
+            kind,
+            actor=current_actor(),
+            nombre=form.nombre.data,
+            descripcion=form.descripcion.data,
+            icono=form.icono.data,
+            tono=form.tono.data,
+            orden=form.orden.data,
+        )
+
+        return kind.nombre, changed
+
+    return _form_page(TASK_TYPES, form, item=kind, save=save)
+
+
+@bp.route("/task-types/<int:item_id>/deactivate", methods=["GET", "POST"])
+@admin_only
+def task_type_deactivate(item_id: int):
+    return _status_page(TASK_TYPES, TipoTarea, item_id, deactivate=True)
+
+
+@bp.route("/task-types/<int:item_id>/activate", methods=["GET", "POST"])
+@admin_only
+def task_type_activate(item_id: int):
+    return _status_page(TASK_TYPES, TipoTarea, item_id, deactivate=False)
+
+
 # --- Piezas comunes ---------------------------------------------------
 
 
@@ -358,6 +437,7 @@ def _list_page(screen: CatalogScreen, items: list, status: str):
         items=items,
         status=status,
         blockers=blockers,
+        task_icons=TASK_ICONS,
     )
 
 
@@ -393,6 +473,8 @@ def _form_page(screen: CatalogScreen, form, *, item, save):
         form=form,
         item=item,
         location_types=LOCATION_TYPE_CHOICES,
+        task_icons=TASK_ICONS,
+        tones=[(tone.value, TONE_LABELS[tone]) for tone in STATE_TONES],
     )
 
 

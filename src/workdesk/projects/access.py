@@ -7,11 +7,19 @@ acción, un 403 (docs/03, sección 17 bis).
 from flask import abort
 from flask_login import current_user
 
+from .. import settings
+from ..configuration import value_of
 from ..models import Proyecto
 from ..security import STAFF_ROLES, can_manage_project, can_view_project, roles_required
 from .queries import get_project
 
 staff_only = roles_required(*STAFF_ROLES)
+
+
+def require_module_on() -> None:
+    """Con el módulo apagado sus pantallas no existen; los datos se conservan."""
+    if not value_of(settings.PROJECTS_ENABLED):
+        abort(404)
 
 
 def visible_project(public_id: int) -> Proyecto:

@@ -13,6 +13,7 @@ from sqlalchemy import (
     Text,
     false,
     func,
+    text,
     true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -42,12 +43,16 @@ def _sql_list(codes: type[StrEnum]) -> str:
 
 
 class Comment(db.Model):
-    """Comentario público o nota interna de un ticket (docs/09, 17.1).
+    """Comentario público o nota interna de un ticket, o comentario de una tarea (docs/09,
+    17.1 y 13 ter).
+
+    Cada comentario tiene un solo dueño: un ticket o una tarea. El de una tarea es siempre
+    interno, así que cualquier consulta que filtre por tipo lo protege.
 
     Una única tabla representa ambos tipos. La eliminación es lógica: el
     comentario se conserva (con quién y cuándo lo eliminó) y deja de mostrarse.
     El contenido anterior de una edición o eliminación se guarda en el
-    historial del ticket, no en una tabla de versiones.
+    historial, no en una tabla de versiones.
     """
 
     __tablename__ = "comentarios"
@@ -71,10 +76,24 @@ class Comment(db.Model):
             "NOT editado OR fecha_modificacion IS NOT NULL",
             name="ck_comentarios_edicion_coherente",
         ),
+        CheckConstraint(
+            "num_nonnulls(ticket_id, tarea_id) = 1",
+            name="ck_comentarios_un_solo_dueno",
+        ),
+        CheckConstraint(
+            "ticket_id IS NOT NULL OR tipo = 'INTERNO'",
+            name="ck_comentarios_tarea_interno",
+        ),
         Index(
             "ix_comentarios_ticket_fecha",
             "ticket_id",
             "fecha_creacion",
+        ),
+        Index(
+            "ix_comentarios_tarea_fecha",
+            "tarea_id",
+            "fecha_creacion",
+            postgresql_where=text("tarea_id IS NOT NULL"),
         ),
     )
 
@@ -84,10 +103,16 @@ class Comment(db.Model):
         primary_key=True,
     )
 
-    ticket_id: Mapped[int] = mapped_column(
+    ticket_id: Mapped[int | None] = mapped_column(
         BigInteger,
         ForeignKey("tickets.id", ondelete="RESTRICT"),
-        nullable=False,
+        nullable=True,
+    )
+
+    tarea_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("tareas.id", ondelete="RESTRICT"),
+        nullable=True,
     )
 
     autor_usuario_id: Mapped[int] = mapped_column(

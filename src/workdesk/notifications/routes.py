@@ -13,6 +13,7 @@ from flask_login import login_required
 from ..assets.lifecycle import CYCLE_REVIEW, CYCLE_WARRANTY
 from ..extensions import db
 from ..models import Notificacion, NotificationEvent
+from ..models.notificacion import TASK_NOTIFICATION_EVENTS
 from ..query_params import page_arg
 from ..security import current_actor
 from . import bp
@@ -64,8 +65,8 @@ def read_notification(notification_id: int):
 @bp.post("/<int:notification_id>/open")
 @login_required
 def open_notification(notification_id: int):
-    """Marca la notificación como leída y abre su ticket o su activo (o vuelve al listado si
-    es un aviso general). Si el usuario ya no puede verlo, lo rechaza la propia pantalla:
+    """Marca la notificación como leída y abre su ticket, su activo o su tarea (o vuelve al
+    listado si es un aviso general). Si el usuario ya no puede verlo, lo rechaza la propia pantalla:
     abrirlo no es un permiso."""
     notification = mark_as_read(current_actor(), notification_id)
 
@@ -84,6 +85,12 @@ def _target(notification: Notificacion) -> str | None:
 
     if notification.activo_id is not None:
         return url_for("assets.detail", asset_id=notification.activo_id)
+
+    if notification.tarea is not None:
+        return url_for("tasks.detail", public_id=notification.tarea.public_id)
+
+    if notification.tipo_evento in TASK_NOTIFICATION_EVENTS:
+        return url_for("projects.index")
 
     # Un aviso de varios activos abre el inventario ya filtrado.
     cycle = _ASSET_LISTS.get(notification.tipo_evento)

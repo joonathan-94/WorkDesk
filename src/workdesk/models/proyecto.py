@@ -14,6 +14,7 @@ from sqlalchemy import (
     Sequence,
     String,
     Text,
+    UniqueConstraint,
     func,
     text,
     true,
@@ -267,6 +268,11 @@ class Proyecto(ModificationMixin, db.Model):
         return PROJECT_VISIBILITY_LABELS[ProjectVisibility(self.visibilidad)]
 
     @property
+    def unidad_estimacion(self) -> str:
+        """En Scrum las tareas se estiman en puntos; en los demás, en horas."""
+        return "puntos" if self.metodologia == ProjectMethod.SCRUM else "horas"
+
+    @property
     def es_de_equipo(self) -> bool:
         return self.visibilidad == ProjectVisibility.DE_EQUIPO
 
@@ -385,6 +391,8 @@ class EstadoTareaProyecto(db.Model):
             postgresql_where=text("activo"),
         ),
         Index("ix_estados_tarea_proyecto_proyecto_id", "proyecto_id", "orden"),
+        # Para que una tarea solo pueda tener un estado de su propio proyecto.
+        UniqueConstraint("proyecto_id", "id", name="uq_estados_tarea_proyecto_id_id"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)

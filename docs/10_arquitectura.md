@@ -785,14 +785,17 @@ src/workdesk/
 ├── main/           inicio y despacho del dashboard según el rol
 ├── models/         modelos SQLAlchemy (uno por entidad)
 ├── notifications/  notificaciones internas (v0.5.0): servicio y centro de notificaciones
+├── projects/       proyectos (v2.0.0): ficha, personas, estados de sus tareas e historial
 ├── reassignment/   pantallas de la reasignación masiva (v0.6.0); el servicio está en tickets/
 ├── security/       políticas de autorización y de contraseñas
 ├── seeds/          datos iniciales y de demostración
 ├── sla/            configuración del SLA (v0.5.0): el calendario laboral y los objetivos por prioridad
 ├── system/         health check
+├── tasks/          tareas de los proyectos (v2.0.0): avance, conversación, archivos y avisos
 ├── tickets/        núcleo de tickets (ver abajo)
 ├── users/          administración de usuarios
 ├── workload/       carga de trabajo del equipo (v0.6.0): consultas y pantalla
+├── attached_files.py lo común a los archivos de tickets, tareas y proyectos (v2.0.0)
 ├── cleaning.py     limpieza de textos y motivos, compartida por servicios y formularios
 ├── formatting.py   fechas en hora local
 ├── navigation.py   navegación por rol
@@ -1862,10 +1865,11 @@ Sistema de archivos
 
 El contenido del archivo no será almacenado como `BYTEA` dentro de PostgreSQL para el MVP.
 
-**Comentarios y archivos compartidos (`v2.0.0`, planificado).** Las tareas y los proyectos usarán las tablas `comentarios` y `archivos` de los tickets, con un solo dueño por fila garantizado por la base (`09`, sección 13 ter.3).
+**Comentarios y archivos compartidos (`v2.0.0`).** Las tareas y los proyectos usan las tablas `comentarios` y `archivos` de los tickets, con un solo dueño por fila garantizado por la base (`09`, sección 13 ter.3).
 
-- **Por qué no tablas aparte:** los respaldos, la restauración, la retención y la validación de archivos leen hoy una sola tabla. Con dos habría que duplicar cada una, y olvidar una dejaría archivos fuera de un respaldo sin que nadie lo note.
-- **El riesgo que se acepta:** `ticket_id` deja de ser obligatorio, así que una consulta que dé por hecho que siempre hay un ticket fallaría. La entrega 3 revisará cada consulta de esas tablas y añadirá una prueba con comentarios y archivos de tareas en todas las pantallas, reportes, respaldos y retención de los tickets.
+- **Por qué no tablas aparte:** los respaldos, la restauración, la retención y la validación de archivos leen una sola tabla. Con dos habría que duplicar cada una, y olvidar una dejaría archivos fuera de un respaldo sin que nadie lo note.
+- **El riesgo que se acepta:** `ticket_id` deja de ser obligatorio, así que una consulta que dé por hecho que siempre hay un ticket fallaría. La entrega 3 revisó cada consulta de esas tablas, y una prueba comprueba la retención con archivos de tareas.
+- **Lo común vive en `attached_files.py`:** guardar, descargar, previsualizar y armar el ZIP. Quién puede hacerlo lo decide cada área.
 
 ---
 

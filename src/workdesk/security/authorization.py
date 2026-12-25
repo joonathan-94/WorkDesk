@@ -220,6 +220,33 @@ def can_manage_project(user, project) -> bool:
     return _supervises_project(user, project)
 
 
+def _participates_in(user, project) -> bool:
+    return can_use_projects(user) and any(
+        member.usuario_id == user.id for member in project.miembros_vigentes
+    )
+
+
+def can_create_task(user, project) -> bool:
+    """Crear tareas y subtareas: quien participa en el proyecto o lo gestiona."""
+    return can_manage_project(user, project) or _participates_in(user, project)
+
+
+def can_edit_task(user, task) -> bool:
+    """Cambiar una tarea: datos, responsables, estado, avance, bloqueo y verificación.
+
+    Quien gestiona el proyecto, todas; quien participa, las que creó o tiene asignadas. Que el
+    proyecto esté terminado o archivado lo aplica el servicio. Comentar, adjuntar y seguir no
+    pasan por aquí: basta con ver el proyecto (`can_view_project`).
+    """
+    if can_manage_project(user, task.proyecto):
+        return True
+
+    return _participates_in(user, task.proyecto) and (
+        task.usuario_creacion_id == user.id
+        or any(a.usuario_id == user.id for a in task.responsables_vigentes)
+    )
+
+
 def can_create_ticket(user) -> bool:
     """Los cuatro roles pueden crear tickets (docs/06, RN-09)."""
     return has_any_role(user, *RoleCode)

@@ -5,6 +5,7 @@ from ..extensions import db
 from ..formatting import local_day
 from ..models import ProjectMethod, ProjectVisibility
 from ..models.proyecto import (
+    FINISHED_PROJECT_STATES,
     MAX_PROJECT_GOAL_LENGTH,
     MAX_PROJECT_NAME_LENGTH,
     PROJECT_METHOD_LABELS,
@@ -14,6 +15,7 @@ from ..models.proyecto import (
 from ..query_params import choice_arg, page_arg
 from ..security import (
     RoleCode,
+    can_create_task,
     can_delete_projects,
     can_lead_team_projects,
     can_manage_project,
@@ -23,13 +25,18 @@ from ..security import (
     roles_required,
 )
 from ..sla.periods import current_time
+from ..tasks.progress import progress_of, project_progress
+from ..tasks.queries import tasks_needing_attention, top_level_tasks
+from ..tasks.upkeep import count_unfinished
 from . import bp, queries
 from .access import managed_project, staff_only, visible_project
 from .base import ProjectDataError, ProjectRuleError, full_name
 from .forms import ActionForm, ProjectForm, RowForm
+from .history import has_content, recent_events, shown_event
 from .queries import DEFAULT_VIEW, VIEWS, ProjectFilters
 from .service import (
     ACTIONS,
+    HAS_CONTENT_MESSAGE,
     available_actions,
     change_state,
     create_project,
@@ -38,6 +45,9 @@ from .service import (
     set_favorite,
     update_project,
 )
+
+# Cuántos eventos muestra «Actividad reciente».
+RECENT_EVENTS = 6
 
 # --- Portada y resumen ----------------------------------------------------------------------
 
@@ -56,6 +66,7 @@ def index():
         pagination=pagination,
         totals=queries.project_totals(current_user, today=today),
         favorites=queries.favorite_ids(current_user, pagination.items),
+        progress=progress_of(pagination.items),
         filters=filters,
         views=VIEWS,
         states=PROJECT_STATE_LABELS,
@@ -91,8 +102,20 @@ def _read_filters(types, leads) -> ProjectFilters:
 @staff_only
 def detail(public_id: int):
     project = visible_project(public_id)
+    context = page_context(project)
+    attention = tasks_needing_attention(project, context["today"])
 
-    return render_template("projects/detail.html", **page_context(project))
+    return render_template(
+        "projects/detail.html",
+        **context,
+        progress=project_progress(project),
+        tasks=top_level_tasks(project),
+        attention=attention,
+        due_today=[task for task in attention if task.fecha_fin == context["today"]],
+        overdue=[t for t in attention if t.fecha_fin and t.fecha_fin < context["today"]],
+        blocked=[task for task in attention if task.bloqueada],
+        events=[shown_event(entry) for entry in recent_events(project, RECENT_EVENTS)],
+    )
 
 
 def page_context(project) -> dict:
@@ -104,7 +127,8 @@ def page_context(project) -> dict:
         "today": local_day(current_time()),
         "is_favorite": project.id in queries.favorite_ids(current_user, [project]),
         "can_manage": can_manage,
-        "can_delete": can_delete_projects(current_user),
+        "can_delete": can_delete_projects(current_user) and not has_content(project),
+        "can_add_task": can_create_task(current_user, project) and not project.solo_lectura,
         "actions": available_actions(project) if can_manage else [],
     }
 
@@ -224,10 +248,22 @@ def change_status(public_id: int, slug: str):
 
         return _to_detail(public_id)
 
+    message = action.message
+
+    if action.target in FINISHED_PROJECT_STATES:
+        pending = count_unfinished(project)
+
+        if pending:
+            message += (
+                " Tiene una tarea sin terminar, que quedará como está."
+                if pending == 1
+                else f" Tiene {pending} tareas sin terminar, que quedarán como están."
+            )
+
     return confirm_page(
         project,
         heading=action.label,
-        message=action.message,
+        message=message,
         button=action.label,
         danger=action.needs_reason,
         reason_required=action.needs_reason,
@@ -288,6 +324,11 @@ def unarchive(public_id: int):
 def delete(public_id: int):
     project = visible_project(public_id)
 
+    if has_content(project):
+        flash(HAS_CONTENT_MESSAGE, "error")
+
+        return _to_detail(public_id)
+
     return confirm_page(
         project,
         heading="Eliminar proyecto",
@@ -330,18 +371,25 @@ def confirm_page(
     success,
     danger=False,
     reason_required=False,
+    choice=None,
     back="projects.detail",
 ):
-    """Confirmación con motivo y ejecución de la acción."""
+    """Confirmación con motivo y ejecución de la acción.
+
+    Con `choice` (`label`, `options` y, si se nombran las tareas, `names`) pide además elegir, y
+    `operation` recibe también lo elegido: a quién o a dónde pasan las tareas.
+    """
     form = ActionForm()
     public_id = project.public_id
 
     if form.validate_on_submit():
         if reason_required and not form.motivo.data:
             form.motivo.errors = ["Escribe el motivo."]
+        elif choice and form.destino.data is None:
+            form.destino.errors = ["Elige una opción."]
         else:
             try:
-                operation(form.motivo.data)
+                operation(form.motivo.data, *([form.destino.data] if choice else []))
                 db.session.commit()
             except ProjectRuleError as error:
                 db.session.rollback()
@@ -359,7 +407,9 @@ def confirm_page(
         message=message,
         button=button,
         danger=danger,
+        ask_reason=True,
         reason_required=reason_required,
+        choice=choice,
         back=url_for(back, public_id=public_id),
     )
 

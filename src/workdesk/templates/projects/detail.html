@@ -1,10 +1,12 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import priority_badge %}
-{% from "projects/_macros.html" import avatar, day, method_icon %}
+{% from "_ui_macros.html" import empty_state, kpi_card, priority_badge %}
+{% from "projects/_macros.html" import avatar, day, event_list, method_icon, task_row %}
 
 {% block title %}{{ project.codigo }} {{ project.nombre }}{% endblock %}
 
 {% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
 {% endblock %}
 
@@ -14,8 +16,22 @@
     {% set tab = 'resumen' %}
     {% include "projects/_header.html" %}
 
+    <section class="kpi-grid" aria-label="Situación del proyecto">
+        {{ kpi_card("Avance", progress.percent ~ " %", "Según la duración de cada tarea", icon="graph-up") }}
+        {{ kpi_card("Tareas hechas", progress.done ~ " de " ~ progress.total, "Sin contar las canceladas", icon="check2-square", tone="success") }}
+        {{ kpi_card(
+            "Vencen hoy",
+            due_today|length,
+            (overdue|length ~ (" atrasada" if overdue|length == 1 else " atrasadas")) if overdue else "Ninguna atrasada",
+            icon="calendar-event",
+            tone="warning",
+            alert=overdue|length > 0,
+        ) }}
+        {{ kpi_card("Bloqueadas", blocked|length, "Esperan algo para seguir", icon="slash-circle", tone="danger", alert=blocked|length > 0) }}
+    </section>
+
     <div class="row g-4">
-        <div class="col-lg-7">
+        <div class="col-lg-8">
             <section class="card mb-4" aria-labelledby="goal-title">
                 <div class="card-body">
                     <h2 class="h6 mb-3" id="goal-title">Objetivo</h2>
@@ -27,27 +43,56 @@
                 </div>
             </section>
 
-            <section class="card" aria-labelledby="members-title">
+            {% if attention %}
+                <section class="card mb-4" aria-labelledby="attention-title">
+                    <div class="card-body">
+                        <h2 class="h6 mb-2" id="attention-title">Necesitan atención</h2>
+                        <ul class="row-list">
+                            {% for task in attention[:8] %}
+                                {{ task_row(task, none if task.es_hito else progress.percent_of(task.id), today) }}
+                            {% endfor %}
+                        </ul>
+                        {% if attention|length > 8 %}<p class="small text-secondary mb-0 mt-2">Y {{ attention|length - 8 }} más.</p>{% endif %}
+                    </div>
+                </section>
+            {% endif %}
+
+            <section class="card mb-4" aria-labelledby="tasks-title">
                 <div class="card-body">
-                    <h2 class="h6 mb-2" id="members-title">Personas</h2>
-                    <ul class="row-list">
-                        {% for member in project.miembros_vigentes %}
-                            <li>
-                                {{ avatar(member.usuario) }}
-                                <span class="row-list__main">
-                                    {{ member.usuario.nombre }} {{ member.usuario.apellido }}
-                                    {% if not member.usuario.activo %}<span class="small text-secondary">(cuenta inactiva)</span>{% endif %}
-                                </span>
-                                <span class="small text-secondary">{{ member.rol_nombre }}</span>
-                            </li>
-                        {% endfor %}
-                    </ul>
+                    <h2 class="h6 mb-2" id="tasks-title">Avance por tarea principal</h2>
+                    {% if tasks %}
+                        <ul class="row-list">
+                            {% for task in tasks %}
+                                {{ task_row(task, none if task.es_hito else progress.percent_of(task.id), today) }}
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        {% call empty_state(
+                            "Todavía no hay tareas",
+                            "Divide el trabajo en tareas para repartirlo y ver cómo avanza." if can_add_task else None,
+                            icon="check2-square",
+                        ) %}
+                            {% if can_add_task %}<a class="btn btn-outline-primary btn-sm" href="{{ url_for('tasks.new_task', public_id=project.public_id) }}">Crear la primera</a>{% endif %}
+                        {% endcall %}
+                    {% endif %}
                 </div>
             </section>
+
+            {% if events %}
+                <section class="card" aria-labelledby="activity-title">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                            <h2 class="h6 mb-0" id="activity-title">Actividad reciente</h2>
+                            <a class="small" href="{{ url_for('projects.history_page', public_id=project.public_id) }}">Ver todo el historial</a>
+                        </div>
+                        {{ event_list(events) }}
+                    </div>
+                </section>
+            {% endif %}
         </div>
 
-        <div class="col-lg-5">
-            <section class="card" aria-labelledby="data-title">
+        <div class="col-lg-4">
+            <section class="card mb-4" aria-labelledby="data-title">
                 <div class="card-body">
                     <h2 class="h6 mb-3" id="data-title">Datos del proyecto</h2>
 
@@ -79,6 +124,24 @@
                         <dt class="col-sm-5 text-secondary fw-normal">Creado</dt>
                         <dd class="col-sm-7 mb-0">{{ project.fecha_creacion|local_datetime }}</dd>
                     </dl>
+                </div>
+            </section>
+
+            <section class="card" aria-labelledby="members-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-2" id="members-title">Personas</h2>
+                    <ul class="row-list">
+                        {% for member in project.miembros_vigentes %}
+                            <li>
+                                {{ avatar(member.usuario) }}
+                                <span class="row-list__main">
+                                    {{ member.usuario.nombre }} {{ member.usuario.apellido }}
+                                    {% if not member.usuario.activo %}<span class="small text-secondary">(cuenta inactiva)</span>{% endif %}
+                                </span>
+                                <span class="small text-secondary">{{ member.rol_nombre }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
                 </div>
             </section>
         </div>

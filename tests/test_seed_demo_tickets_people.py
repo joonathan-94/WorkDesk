@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from src.workdesk.attached_files import attachment_path
 from src.workdesk.extensions import db
 from src.workdesk.models import (
     Attachment,
@@ -22,7 +23,6 @@ from src.workdesk.seeds.demo_tickets_data import (
     DEMO_TICKETS,
     DemoAdjustment,
 )
-from src.workdesk.tickets.attachments import attachment_path
 from tests.demo_data import NOW, ROLES
 from tests.seed_helpers import (
     attachments_of,

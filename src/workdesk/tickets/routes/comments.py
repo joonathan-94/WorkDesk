@@ -5,6 +5,7 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from flask_wtf import FlaskForm
 
+from ...attached_files import discard_files
 from ...extensions import db
 from ...models import CommentType
 from ...models.comment import MAX_COMMENT_LENGTH
@@ -16,7 +17,7 @@ from ...security import (
     current_actor,
 )
 from .. import bp
-from ..attachments import add_attachments, discard_files
+from ..attachments import add_attachments
 from ..comments import add_comment, delete_comment, edit_comment, get_comment
 from ..forms import CommentEditForm, CommentForm
 from ..service import TicketRuleError

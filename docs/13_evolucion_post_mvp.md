@@ -915,6 +915,7 @@ Las de `v2.0.0` ya están diseñadas en `09_modelo_de_datos.md`, sección 13 ter
 | 2026-12-25 | Un proyecto creado por error se puede eliminar solo si nunca tuvo contenido, y lo hace el Administrador. Mientras está vacío, sus cambios van a la auditoría; su historial empieza con el primer contenido y no se borra. |
 | 2026-12-25 | Un ticket con tareas internas pendientes no se puede resolver ni cerrar directamente. Sí se puede cancelar, cerrar como duplicado o de forma excepcional. |
 | 2026-12-25 | Las tareas y los proyectos usan las tablas de comentarios y archivos de los tickets, con un solo dueño por fila, en lugar de tablas aparte (`10`, sección 61). |
+| 2026-12-25 | Al implementar las tareas: un solo historial para el proyecto y sus tareas; los comentarios son de las tareas y no del proyecto; y una tarea que vence sin responsable avisa a los Responsables del proyecto. |
 
 ---
 

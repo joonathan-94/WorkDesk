@@ -105,6 +105,7 @@ def test_seed_reports_what_it_created_and_is_idempotent(app):
             "motivos_espera": 5,
             "tipos_relacion": 2,
             "tipos_proyecto": 6,
+            "tipos_tarea": 7,
         }
         assert second == {
             "estados": 0,
@@ -116,6 +117,7 @@ def test_seed_reports_what_it_created_and_is_idempotent(app):
             "motivos_espera": 0,
             "tipos_relacion": 0,
             "tipos_proyecto": 0,
+            "tipos_tarea": 0,
         }
         assert db.session.scalar(db.select(db.func.count(Estado.id))) == 6
 

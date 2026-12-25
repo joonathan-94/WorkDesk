@@ -1,6 +1,6 @@
 {% from "_form_macros.html" import field_errors, file_drop, textarea_field %}
 {% from "_ui_macros.html" import empty_state %}
-{% from "tickets/detail/_file_list.html" import file_list %}
+{% from "_file_macros.html" import file_list %}
 
 {# La conversación: comentarios públicos y notas internas. La lista llega ya filtrada
    por la consulta (el Solicitante no recibe las notas internas); aquí solo se muestra. #}
@@ -60,7 +60,7 @@
 
                         <p class="ticket-text">{{ comment.contenido }}</p>
 
-                        {{ file_list(files_by_comment.get(comment.id, []), is_closed) }}
+                        {{ file_list(files_by_comment.get(comment.id, [])) }}
 
                         {# Solo presentación: las rutas comprueban si
                            se puede editar o eliminar (y el plazo). #}

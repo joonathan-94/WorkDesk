@@ -114,7 +114,9 @@
                                     {{ tone_badge(state) }}
                                     <span class="d-block small text-secondary mt-1">
                                         {{ state.categoria_nombre }}
-                                        {%- if state.limite_en_curso %} · hasta {{ state.limite_en_curso }} {{ 'tarea' if state.limite_en_curso == 1 else 'tareas' }}{% endif %}
+                                        {%- set count = state_tasks.get(state.id) %}
+                                        {%- if count %} · {{ count }} {{ 'tarea' if count == 1 else 'tareas' }}{% endif %}
+                                        {%- if state.limite_en_curso %} · límite {{ state.limite_en_curso }}{% endif %}
                                     </span>
                                 </span>
 
@@ -158,6 +160,7 @@
 
                     <p class="small text-secondary mb-0 mt-2">
                         Siempre queda al menos un estado de «Por hacer», uno de «Hecha» y uno de «Cancelada».
+                        Uno con tareas se puede desactivar si hay otro de su categoría que las reciba.
                     </p>
                 </div>
             </section>

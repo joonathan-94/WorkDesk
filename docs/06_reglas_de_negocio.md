@@ -2112,14 +2112,14 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 # 23 bis. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Reglas cerradas el 2026-12-25, antes de programar. RN-190 a RN-192 y los estados de RN-193 existen desde la entrega 2; lo demás sigue planificado. Los permisos están en `03`, sección 17 bis; las tablas, en `09`, sección 13 ter; y las pantallas, en `11`, sección 41.1 ter.
+> Reglas cerradas el 2026-12-25, antes de programar. Los proyectos y los estados existen desde la entrega 2; las tareas, con su avance, conversación, archivos y avisos, desde la entrega 3. Lo que falta dice en qué entrega llega. Los permisos están en `03`, sección 17 bis; las tablas, en `09`, sección 13 ter; y las pantallas, en `11`, sección 41.1 ter.
 
 ## RN-190 — Proyectos (`v2.0.0`)
 
 * **Qué es.** Trabajo planificado, con un objetivo y tareas. No cambia los estados, el SLA ni los permisos de ningún ticket, y sus cifras no se mezclan con las de los tickets.
 * **Obligatorio.** El nombre y la metodología: Clásico, Kanban, Scrum o Personal. La metodología decide los estados y las vistas de partida; después se pueden cambiar. Cambiar la metodología no toca los estados que ya tiene.
 * **Estado.** Planificado, En curso, En pausa, Completado o Cancelado. Un proyecto completado o cancelado se puede volver a poner en curso. Las fechas reales de inicio y término las pone el sistema.
-* **Completar** con tareas sin terminar pide una confirmación que dice cuántas son (entrega 3, con las tareas). **Cancelar** exige un motivo.
+* **Completar** con tareas sin terminar pide una confirmación que dice cuántas son; siguen como están. **Cancelar** exige un motivo.
 * **Archivar** es aparte del estado y reversible: el proyecto sale de los listados normales, pero se puede consultar.
 * **Solo lectura.** Un proyecto completado, cancelado o archivado no admite cambios en sus datos, sus personas, sus estados ni sus tareas.
 * **Visibilidad.** Uno *privado* lo ven sus miembros y los Administradores. Uno *de equipo* lo ven además los Supervisores del grupo asociado. Uno de equipo siempre tiene grupo y uno privado, nunca. Pasar de privado a de equipo es del Supervisor o del Administrador.
@@ -2129,10 +2129,10 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 * Son personas del personal con la cuenta activa, como **Responsable** o **Miembro**. Siempre queda al menos un Responsable.
 * En un proyecto de equipo, el Responsable es Supervisor o Administrador.
-* **Un Miembro crea tareas y edita las que creó o tiene asignadas** (entrega 3)**.** Las demás tareas, los miembros y la configuración son del Responsable.
-* (Entrega 3.) Al asignar una tarea, un Miembro elige entre quienes ya participan. Si quien gestiona el proyecto elige a alguien de fuera, esa persona queda agregada como Miembro y recibe un aviso.
-* Quitar a un miembro conserva su historia. Antes hay que reasignar sus tareas sin terminar; la pantalla las muestra (entrega 3). Cada persona puede salir sola de un proyecto que gestiona, si queda otro Responsable.
-* Una cuenta se puede desactivar aunque sea la única Responsable: el proyecto se marca «Sin responsable activo» y lo atiende un Administrador. Si alguien del personal pasa a ser Solicitante, sus participaciones se cierran, como en los grupos. Si pasa a ser Técnico, en los proyectos de equipo queda como Miembro.
+* **Un Miembro crea tareas y edita las que creó o tiene asignadas.** Las demás tareas, los miembros y la configuración son del Responsable.
+* Al asignar una tarea, un Miembro elige entre quienes ya participan. Si quien gestiona el proyecto elige a alguien de fuera, esa persona queda agregada como Miembro y recibe un aviso.
+* Quitar a un miembro conserva su historia. Antes hay que pasar sus tareas sin terminar a otra persona del proyecto; la misma pantalla las muestra y pide a quién. Cada persona puede salir sola de un proyecto que gestiona, si queda otro Responsable.
+* Una cuenta se puede desactivar aunque sea la única Responsable: el proyecto se marca «Sin responsable activo» y lo atiende un Administrador. Si alguien del personal pasa a ser Solicitante, sus participaciones y sus asignaciones de tareas se cierran, como en los grupos. Si pasa a ser Técnico, en los proyectos de equipo queda como Miembro.
 
 ## RN-192 — Eliminar un proyecto (`v2.0.0`)
 
@@ -2141,21 +2141,23 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 * **El historial no se borra.** Mientras el proyecto está vacío, sus cambios se anotan en la auditoría administrativa. El historial propio empieza con el primer contenido y desde ese momento el proyecto ya no se puede eliminar.
 * La eliminación queda en la auditoría, con el número y el nombre del proyecto. El número no se reutiliza.
 
-## RN-193 — Tareas de un proyecto (`v2.0.0`; los estados existen, las tareas están planificadas)
+## RN-193 — Tareas de un proyecto (`v2.0.0`)
 
-* **Obligatorio:** solo el título. Puede tener descripción, tipo, prioridad, responsables, fechas, estimación, etiquetas, campos y una lista de verificación.
+* **Obligatorio:** solo el título. Puede tener descripción, tipo, prioridad, responsables, fechas, estimación y una lista de verificación de hasta 100 pasos. Las etiquetas y los campos llegan en la entrega 6.
+* **Estimación:** en puntos en un proyecto Scrum y en horas en los demás. Es informativa.
+* Una tarea nueva no nace terminada: empieza en un estado *Sin empezar*, *Por hacer* o *En curso*.
 * **Subtareas:** hasta tres niveles, siempre dentro del mismo proyecto.
 * **Estados propios de cada proyecto**, cada uno con una de cinco categorías fijas: *Sin empezar*, *Por hacer*, *En curso*, *Hecha* y *Cancelada*. El avance y los avisos usan la categoría, no el nombre.
 * Un estado en uso no se borra: se desactiva y sus tareas pasan a otro de la misma categoría, con confirmación. Siempre queda al menos uno de *Por hacer*, uno de *Hecha* y uno de *Cancelada*. La categoría de un estado no se cambia después de crearlo.
 * **Una tarea con subtareas** pasa a *Hecha* cuando todas están hechas o canceladas. Lo decide una persona: WorkDesk lo sugiere. No se agregan subtareas a una tarea hecha.
-* **Bloqueada** es una marca con motivo obligatorio, no un estado.
+* **Bloqueada** es una marca con motivo obligatorio, no un estado. Se quita sola al terminar la tarea.
 * **Hito:** una sola fecha, sin estimación, avance ni subtareas.
 * **Límite de tareas en curso** por estado, solo en los de *En curso*: avisa, pero no impide mover una tarea.
 * La prioridad ordena y no activa ningún SLA.
 * Una tarea no se elimina: se cancela.
 * **Dos personas a la vez.** Guardar sobre una versión anterior no cambia nada y avisa, como en los tickets.
 
-## RN-194 — Avance (`v2.0.0`, planificado)
+## RN-194 — Avance (`v2.0.0`)
 
 * **Tarea sin subtareas:** lo informa quien la edita, de 0 a 100 %. *Hecha* vale 100 %.
 * **Tarea con subtareas y proyecto:** se calcula y no se edita. Es el promedio de lo que contiene en el nivel siguiente, y cada elemento pesa según su duración prevista en días laborales. Sin las dos fechas, pesa un día.
@@ -2181,12 +2183,14 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 * **Cerrar el ticket no cambia la tarea.** Si todos sus tickets están cerrados, WorkDesk sugiere marcarla como hecha.
 * El vínculo queda en el historial de la tarea y, como evento interno, en el del ticket.
 
-## RN-197 — Comentarios, avisos, etiquetas y vistas (`v2.0.0`, planificado)
+## RN-197 — Comentarios, avisos, etiquetas y vistas (`v2.0.0`)
 
-* **Comentarios y archivos** de tareas y proyectos: las mismas reglas que en los tickets (plazo de edición, tipos y tamaños). Son siempre internos.
+Los comentarios, las menciones y los avisos existen desde la entrega 3. «Mis tareas» llega en la entrega 5, las etiquetas y los campos en la 6 y las vistas guardadas en la 7.
+
+* **Comentarios** en las tareas y **archivos** en las tareas y en el proyecto: las mismas reglas que en los tickets (plazo de edición, tipos y tamaños). Son siempre internos. La conversación ocurre en la tarea: el proyecto no tiene una aparte.
 * **Menciones.** `@usuario` avisa a esa persona solo si puede ver el proyecto. Editar el comentario avisa únicamente a quienes se agregaron.
 * **Avisos internos:** al ser asignado o mencionado, el día laboral anterior al vencimiento y cuando la tarea vence sin terminar. Quien la sigue recibe los cambios de estado y los comentarios. Nadie recibe avisos por lo que hizo.
-* Los de vencimiento se envían una vez por fecha, en un solo resumen por persona. Si la fecha cambia, se avisa de nuevo.
+* Los de vencimiento se envían una vez por fecha, en un solo resumen por persona. Si la fecha cambia, se avisa de nuevo. Los de una tarea sin responsable los reciben los Responsables del proyecto. No se avisa de un proyecto terminado o archivado.
 * **«Mis tareas»** reúne las de proyectos y tickets en Vencidas, Hoy, Próximos 7 días y Más adelante. Las que no tienen fecha van al final de la última.
 * **Etiquetas:** propias de cada proyecto, con un tono de la paleta cerrada.
 * **Campos personalizados:** texto, número, fecha, lista de opciones, persona, casilla y enlace. El servidor valida cada valor según su tipo y no hay fórmulas. Un campo en uso se archiva y conserva sus valores.

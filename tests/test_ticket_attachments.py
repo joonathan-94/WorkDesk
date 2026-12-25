@@ -18,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from werkzeug.datastructures import FileStorage
 
 from src.workdesk import create_app
+from src.workdesk.attached_files import attachment_path, discard_files
 from src.workdesk.extensions import db
 from src.workdesk.models import (
     Attachment,
@@ -35,9 +36,7 @@ from src.workdesk.security import can_view_attachment
 from src.workdesk.tickets import storage
 from src.workdesk.tickets.attachments import (
     add_attachments,
-    attachment_path,
     delete_attachment,
-    discard_files,
     get_attachment,
     list_attachments,
     visible_attachments_condition,

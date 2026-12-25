@@ -7,13 +7,14 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from ... import settings
+from ...attached_files import discard_files
 from ...catalogs.service import list_locations, list_priorities
 from ...configuration import value_of
 from ...extensions import db
 from ...models.ticket import MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
 from ...security import can_choose_requesters, can_create_ticket, current_actor
 from .. import bp
-from ..attachments import add_attachments, discard_files
+from ..attachments import add_attachments
 from ..forms import TicketForm
 from ..service import (
     TicketRuleError,

@@ -68,6 +68,7 @@ ROLES_BY_AREA = {
     "assets": {STAFF, SUPERVISION},
     # Eliminar un proyecto vacío, solo el Administrador; cada ruta comprueba además el proyecto.
     "projects": {STAFF, frozenset({ADMIN})},
+    "tasks": {STAFF},
 }
 
 # Las rutas de un ticket y los roles que, como mínimo, pueden usarlas. «Todos» y «personal»

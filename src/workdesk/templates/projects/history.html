@@ -1,0 +1,32 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state, pagination_nav %}
+{% from "projects/_macros.html" import event_list %}
+
+{% block title %}Historial de {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% block content %}
+    {% set tab = 'historial' %}
+    {% include "projects/_header.html" %}
+
+    <section class="card" aria-labelledby="history-title">
+        <div class="card-body">
+            <h2 class="h6 mb-3" id="history-title">Historial</h2>
+
+            {% if events %}
+                {{ event_list(events) }}
+                {{ pagination_nav(pagination, 'projects.history_page', {'public_id': project.public_id}) }}
+            {% else %}
+                {% call empty_state(
+                    "Todavía no hay historial",
+                    "Empieza con la primera tarea o el primer archivo. Lo anterior queda en la auditoría.",
+                    icon="clock-history",
+                ) %}{% endcall %}
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

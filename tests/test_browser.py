@@ -34,17 +34,22 @@ import struct
 import threading
 import zlib
 from dataclasses import dataclass, field
+from datetime import timedelta
+from io import BytesIO
 from pathlib import Path
 
 import pytest
+from werkzeug.datastructures import FileStorage
 from werkzeug.serving import make_server
 
 from src.workdesk.extensions import db
-from src.workdesk.models import Comment, Estado, Ticket, User
+from src.workdesk.formatting import local_day
+from src.workdesk.models import Comment, Estado, Ticket, TipoTarea, User
 from tests.demo_data import DEMO_PASSWORD
 from tests.test_frontend_conventions import DARK_THEME, LIGHT_THEME
 from tests.test_pages_smoke import ALLOWED, ROLE_USERS, TICKET_SCREENS
 from tests.test_session_limits import DESKTOP, DEVTOOLS_REQUESTS
+from tests.test_ticket_attachments import PDF
 
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright no está instalado.")
 expect = sync_api.expect
@@ -1812,6 +1817,131 @@ def test_the_screens_of_a_project_pass_the_checks_with_real_data(
         modal.get_by_role("button", name="Cancelar proyecto").click()
 
     expect(page.locator("main")).to_contain_text("Motivo: Se creó por error")
+
+    assert {name: found for name, found in results.items() if any(found.values())} == {}
+    assert problems.errors == []
+
+
+@pytest.mark.parametrize("width", [1280, 390])
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_the_screens_of_a_task_pass_the_checks_with_real_data(
+    seeded, app, live_server, browser, width, theme
+):
+    """Un proyecto en marcha: tareas atrasadas, bloqueadas y terminadas, un hito, subtareas, pasos,
+    conversación, archivos e historial. Mencionar y bloquear se hacen con el teclado y el mouse."""
+    from src.workdesk.projects.queries import list_staff
+    from src.workdesk.projects.service import ACTIONS, create_project
+    from src.workdesk.projects.service import change_state as change_project
+    from src.workdesk.sla.periods import current_time
+    from src.workdesk.tasks import files, service
+    from src.workdesk.tasks.comments import add_comment
+
+    with app.app_context():
+        lead = db.session.scalar(db.select(User).where(User.username == ROLE_USERS["SUPERVISOR"]))
+        colleague = next(person for person in list_staff() if person.id != lead.id)
+        username = colleague.username
+        today = local_day(current_time())
+        project = create_project(
+            {"nombre": "Renovación de los equipos", "metodologia": "CLASICO"},
+            actor=lead,
+            member_ids=[colleague.id],
+        )
+        change_project(project, ACTIONS["start"], actor=lead)
+        started, done = (
+            next(state.id for state in project.estados_tarea if state.categoria == category)
+            for category in ("EN_CURSO", "HECHA")
+        )
+        milestone = db.session.scalar(db.select(TipoTarea.id).where(TipoTarea.codigo == "HITO"))
+
+        def build(title, parent=None, state=None, **changes):
+            task = service.create_task(
+                project, {"titulo": title, **changes}, actor=lead,
+                assignee_ids=[lead.id, colleague.id], parent=parent,
+            )
+
+            if state:
+                service.change_state(task, state, actor=lead)
+
+            return task
+
+        main = build(
+            "Instalar los equipos nuevos de la sucursal", state=started,
+            descripcion="Llegan en dos camiones.\nEmpezar por contabilidad.",
+            fecha_inicio=str(today - timedelta(days=20)), fecha_fin=str(today - timedelta(days=2)),
+            estimacion="12,5",
+        )
+        build("Preparar" + "LaImagen" * 12, main, done)
+        blocked = build("Etiquetar los equipos", main, started, fecha_fin=str(today))
+        service.block_task(blocked, "Faltan las etiquetas", actor=lead)
+        build("Entrega a la gerencia", tipo_id=str(milestone), fecha_fin=str(today + timedelta(days=9)))
+
+        for index, step in enumerate(("Revisar los cables", "Probar la impresora")):
+            service.set_step(main, service.add_step(main, step, actor=lead).id, index == 0, actor=lead)
+
+        note = add_comment(main, f"@{username} revisa el plano, por favor.", actor=lead)
+        files.add_task_files(main, [FileStorage(BytesIO(PDF), "plano.pdf")], actor=lead, comment=note)
+        files.add_project_files(project, [FileStorage(BytesIO(_png(320, 200)), "foto.png")], actor=lead)
+        db.session.commit()
+        url, base = f"/tasks/{main.public_id}", f"/projects/{project.public_id}"
+        blocked_url, state_id = f"/tasks/{blocked.public_id}", started
+
+    page, problems = open_page(browser, live_server, theme)
+    page.set_viewport_size({"width": width, "height": 900})
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    results = {}
+
+    def check(name):
+        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+
+    for path in (
+        base,
+        f"{base}/files",
+        f"{base}/history",
+        f"{base}/settings",
+        f"{base}/states/{state_id}/deactivate",
+        f"{base}/tasks/new",
+        f"{url}/edit",
+        blocked_url,
+        url,
+    ):
+        visit(page, path)
+        check(path)
+
+    # Las pestañas esconden dos secciones: cada una se revisa abierta.
+    for tab in ("Archivos", "Historial", "Conversación"):
+        page.get_by_role("tab", name=tab).click()
+        check(tab)
+
+    # Un clic escribe la mención en la conversación.
+    editor = page.locator(".composer textarea")
+    editor.fill("Listo,")
+    page.get_by_role("button", name=f"@{username}").click()
+    expect(editor).to_have_value(f"Listo, @{username} ")
+
+    with page.expect_navigation():
+        page.get_by_role("button", name="Publicar").click()
+
+    expect(page.locator(".comment").last.locator(".mention")).to_have_text(f"@{username}")
+
+    # Un paso se marca con el teclado, como una casilla.
+    page.get_by_role("checkbox", name="Probar la impresora").focus()
+
+    with page.expect_navigation():
+        page.keyboard.press("Enter")
+
+    expect(page.get_by_role("checkbox", name="Probar la impresora")).to_be_checked()
+
+    page.get_by_role("link", name="Bloquear").click()
+    modal = page.locator("dialog.confirm-modal")
+    modal.locator("button[type=submit]").click()
+    expect(modal.locator(".is-invalid")).to_be_visible()
+    check("modal")
+    modal.get_by_label("Qué la bloquea").fill("Falta la autorización")
+
+    with page.expect_navigation():
+        modal.locator("button[type=submit]").click()
+
+    expect(page.locator("main")).to_contain_text("Falta la autorización")
 
     assert {name: found for name, found in results.items() if any(found.values())} == {}
     assert problems.errors == []

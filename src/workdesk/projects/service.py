@@ -30,6 +30,7 @@ from .base import (
     lock_staff,
     require_editable,
 )
+from .history import has_content
 from .members import TEAM_LEAD_MESSAGE, check_team_leads, open_membership
 from .states import add_default_states
 from .validation import clean_project_data, shown_value
@@ -262,15 +263,23 @@ def set_archived(project: Proyecto, archived: bool, *, actor: User, reason=None)
 # --- Eliminar un proyecto vacío -------------------------------------------------------------
 
 
+HAS_CONTENT_MESSAGE = (
+    "El proyecto ya tuvo contenido y no se puede eliminar: cancélalo o archívalo."
+)
+
+
 def delete_project(project: Proyecto, *, actor: User, reason=None) -> None:
     """Elimina un proyecto sin contenido con toda su configuración (RN-192).
 
-    Es la única eliminación física del módulo. Cualquier tabla con contenido apuntará al
-    proyecto con `ON DELETE RESTRICT`, así que la base de datos la rechaza aunque alguien
-    agregara algo en ese momento.
+    Es la única eliminación física del módulo. Las tablas con contenido apuntan al proyecto con
+    `ON DELETE RESTRICT`: la base de datos la rechaza aunque alguien agregara algo en ese momento.
     """
     reason = clean_optional_reason(reason, ProjectRuleError)
     lock_project(project)
+
+    if has_content(project):
+        raise ProjectRuleError(HAS_CONTENT_MESSAGE)
+
     audit_project(
         AuditAction.PROYECTO_ELIMINADO,
         project,
@@ -297,9 +306,7 @@ def delete_project(project: Proyecto, *, actor: User, reason=None) -> None:
                 .execution_options(synchronize_session=False)
             )
     except IntegrityError as error:
-        raise ProjectRuleError(
-            "El proyecto ya tiene contenido y no se puede eliminar: cancélalo o archívalo."
-        ) from error
+        raise ProjectRuleError(HAS_CONTENT_MESSAGE) from error
 
 
 # --- Favoritos ------------------------------------------------------------------------------

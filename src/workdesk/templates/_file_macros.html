@@ -1,5 +1,6 @@
-{# Los archivos de un ticket. La descarga, la vista previa y la eliminación comprueban la
-   autorización en el servidor; aquí solo se decide qué enlaces mostrar.
+{# Los archivos de un ticket, de una tarea o de un proyecto: cada fila trae sus enlaces
+   (`download`, `preview` y `delete`, este último solo si puede eliminarse). La autorización de
+   cada uno se comprueba en el servidor; aquí solo se decide qué enlaces mostrar.
 
    Una imagen se ve en miniatura y abre el visor (common/image-viewer.js); sin JavaScript,
    el mismo enlace la descarga. #}
@@ -9,9 +10,8 @@
 {%- endmacro %}
 
 {# Una tarjeta de la pestaña Archivos: miniatura o icono, nombre, origen, peso y acciones. #}
-{% macro file_card(row, is_closed) %}
+{% macro file_card(row) %}
     {% set file = row.file %}
-    {% set download = url_for('tickets.download_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) %}
 
     <li
         class="file-card"
@@ -23,15 +23,15 @@
         {% if row.previewable %}
             <a
                 class="file-card__thumb"
-                href="{{ download }}"
-                data-viewer="ticket"
-                data-preview="{{ url_for('tickets.preview_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                href="{{ row.download }}"
+                data-viewer="files"
+                data-preview="{{ row.preview }}"
                 data-name="{{ file.nombre_original }}"
                 data-meta="{{ _meta(file) }}"
                 aria-label="Ver {{ file.nombre_original }}"
             >
                 <img
-                    src="{{ url_for('tickets.preview_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                    src="{{ row.preview }}"
                     alt=""
                     loading="lazy"
                     decoding="async"
@@ -40,7 +40,7 @@
         {% else %}
             <a
                 class="file-card__thumb file-card__thumb--icon file-card__thumb--{{ row.kind }}"
-                href="{{ download }}"
+                href="{{ row.download }}"
                 aria-label="Descargar {{ file.nombre_original }}"
             >
                 <i class="bi bi-{{ row.icon }}" aria-hidden="true"></i>
@@ -50,7 +50,7 @@
         <div class="file-card__body">
             <a
                 class="file-card__name text-break"
-                href="{{ download }}"
+                href="{{ row.download }}"
                 title="{{ file.nombre_original }}"
             >
                 {{ file.nombre_original }}
@@ -64,17 +64,17 @@
         <div class="file-card__actions">
             <a
                 class="btn btn-sm btn-outline-secondary"
-                href="{{ download }}"
+                href="{{ row.download }}"
                 aria-label="Descargar {{ file.nombre_original }}"
                 title="Descargar"
             >
                 <i class="bi bi-download" aria-hidden="true"></i>
             </a>
 
-            {% if row.can_delete and not is_closed %}
+            {% if row.delete %}
                 <a
                     class="btn btn-sm btn-outline-danger"
-                    href="{{ url_for('tickets.delete_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                    href="{{ row.delete }}"
                     data-confirm-modal
                     aria-label="Eliminar {{ file.nombre_original }}"
                     title="Eliminar"
@@ -86,27 +86,106 @@
     </li>
 {% endmacro %}
 
+{# Las tarjetas con su buscador por nombre y tipo (tickets/file-filter.js) y «Descargar todo». #}
+{% macro file_browser(rows, kinds, archive) %}
+    <div class="file-toolbar">
+        <div
+            class="file-toolbar__filters"
+            data-file-filter
+            hidden
+        >
+            <label
+                class="visually-hidden"
+                for="file-search"
+            >
+                Buscar un archivo por su nombre
+            </label>
+            <div class="file-toolbar__search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input
+                    class="form-control form-control-sm"
+                    id="file-search"
+                    type="search"
+                    placeholder="Buscar por nombre"
+                    data-file-search
+                >
+            </div>
+
+            <div
+                class="chip-group"
+                role="group"
+                aria-label="Tipo de archivo"
+            >
+                <button
+                    class="chip is-active"
+                    type="button"
+                    data-file-kind=""
+                    aria-pressed="true"
+                >
+                    Todos
+                </button>
+                {% for code, label in kinds %}
+                    <button
+                        class="chip"
+                        type="button"
+                        data-file-kind="{{ code }}"
+                        aria-pressed="false"
+                    >
+                        {{ label }}
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if archive %}
+            <a
+                class="btn btn-sm btn-outline-secondary ms-auto"
+                href="{{ archive }}"
+            >
+                <i class="bi bi-file-earmark-zip" aria-hidden="true"></i>
+                Descargar todo (.zip)
+            </a>
+        {% endif %}
+    </div>
+
+    <ul
+        class="file-grid"
+        data-file-grid
+    >
+        {% for row in rows %}
+            {{ file_card(row) }}
+        {% endfor %}
+    </ul>
+
+    <p
+        class="file-grid__none"
+        data-file-none
+        hidden
+    >
+        Ningún archivo coincide con la búsqueda.
+    </p>
+{% endmacro %}
+
 {# Los archivos bajo un comentario: las imágenes en miniatura y el resto como fichas. #}
-{% macro file_list(rows, is_closed) %}
+{% macro file_list(rows) %}
     {% if rows %}
         <ul class="comment-files">
             {% for row in rows %}
                 {% set file = row.file %}
-                {% set download = url_for('tickets.download_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) %}
 
                 <li class="comment-file{% if row.previewable %} comment-file--image{% endif %}">
                     {% if row.previewable %}
                         <a
                             class="comment-file__thumb"
-                            href="{{ download }}"
-                            data-viewer="ticket"
-                            data-preview="{{ url_for('tickets.preview_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                            href="{{ row.download }}"
+                            data-viewer="files"
+                            data-preview="{{ row.preview }}"
                             data-name="{{ file.nombre_original }}"
                             data-meta="{{ _meta(file) }}"
                             aria-label="Ver {{ file.nombre_original }}"
                         >
                             <img
-                                src="{{ url_for('tickets.preview_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                                src="{{ row.preview }}"
                                 alt=""
                                 loading="lazy"
                                 decoding="async"
@@ -118,16 +197,16 @@
                         <i class="bi bi-{{ row.icon }}" aria-hidden="true"></i>
                         <a
                             class="text-break"
-                            href="{{ download }}"
+                            href="{{ row.download }}"
                         >
                             {{ file.nombre_original }}
                         </a>
                         <span class="comment-file__size">{{ file.tamano_bytes|filesize }}</span>
 
-                        {% if row.can_delete and not is_closed %}
+                        {% if row.delete %}
                             <a
                                 class="comment-file__delete"
-                                href="{{ url_for('tickets.delete_ticket_attachment', public_id=file.ticket.public_id, attachment_id=file.id) }}"
+                                href="{{ row.delete }}"
                                 data-confirm-modal
                                 aria-label="Eliminar {{ file.nombre_original }}"
                             >

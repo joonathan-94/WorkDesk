@@ -11,6 +11,7 @@ from ..extensions import db
 from ..models import ProjectRole, ProjectVisibility, Proyecto, ProyectoMiembro, User
 from ..models.proyecto import PROJECT_ROLE_LABELS
 from ..security import STAFF_ROLES, RoleCode, can_lead_team_projects
+from ..tasks.upkeep import hand_over, release_tasks, unfinished_tasks_of
 from .base import (
     ProjectRuleError,
     audit_project,
@@ -97,9 +98,23 @@ def change_member_role(
     return True
 
 
-def remove_member(project: Proyecto, member: ProyectoMiembro, *, actor: User, reason=None) -> None:
+def remove_member(
+    project: Proyecto,
+    member: ProyectoMiembro,
+    *,
+    actor: User,
+    reason=None,
+    reassign_to: int | None = None,
+) -> None:
+    """Quita a una persona. Si tiene tareas sin terminar, pasan a `reassign_to`, que debe
+    participar en el proyecto."""
     user = _lock_member(project, member)
     _require_another_lead(project, member)
+
+    if unfinished_tasks_of(project, user):
+        successor = _successor(project, member, reassign_to)
+        hand_over(project, user, successor, actor=actor)
+
     _close(member, actor)
     db.session.flush()
     db.session.expire(project, ["miembros_vigentes"])
@@ -109,6 +124,25 @@ def remove_member(project: Proyecto, member: ProyectoMiembro, *, actor: User, re
         actor,
         old=_shown(user, member.rol),
         reason=reason,
+    )
+
+
+def successors(project: Proyecto, member: ProyectoMiembro) -> list[User]:
+    """Quiénes pueden recibir las tareas de esa persona."""
+    return [
+        m.usuario for m in project.miembros_vigentes if m.id != member.id and m.usuario.activo
+    ]
+
+
+def _successor(project: Proyecto, member: ProyectoMiembro, user_id: int | None) -> User:
+    if user_id in {user.id for user in successors(project, member)}:
+        found = lock_staff([user_id]).get(user_id)
+
+        if found is not None:
+            return found
+
+    raise ProjectRuleError(
+        f"{full_name(member.usuario)} tiene tareas sin terminar: elige a quién pasan."
     )
 
 
@@ -133,7 +167,7 @@ def removal_blocker(project: Proyecto, member: ProyectoMiembro) -> str | None:
 def adjust_memberships(user: User, *, actor: User, reason: str) -> None:
     """Ajusta las participaciones de `user` a su nuevo rol. Quien llama ya lo cambió.
 
-    - Quien pasa a ser Solicitante deja todos sus proyectos.
+    - Quien pasa a ser Solicitante deja todos sus proyectos y sus tareas sin terminar.
     - Quien pasa a ser Técnico sigue en los de equipo que dirigía, pero como Miembro.
     """
     # Escribe antes el cambio de rol: bloquea la cuenta y, si alguien la estaba agregando a un
@@ -144,6 +178,10 @@ def adjust_memberships(user: User, *, actor: User, reason: str) -> None:
         return
 
     leaves = user.rol.codigo not in STAFF_ROLES
+
+    if leaves:
+        release_tasks(user, actor=actor)
+
     statement = (
         db.select(ProyectoMiembro)
         .join(ProyectoMiembro.proyecto)

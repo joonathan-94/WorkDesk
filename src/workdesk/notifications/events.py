@@ -19,15 +19,15 @@ aquí, en un único lugar, y la toman las operaciones de los tickets al terminar
 Nada de aquí hace commit: los avisos se confirman o se revierten junto con la operación
 que los provoca, igual que su evento de historial.
 
-Este módulo no importa los paquetes `tickets` ni `assets` (que son quienes lo usan):
+Este módulo no importa `tickets`, `assets` ni `tasks` (que son quienes lo usan):
 trabaja sobre lo que recibe.
 """
 
 from datetime import date
 
 from ..extensions import db
-from ..models import Activo, NotificationEvent, Role, StateAction, Ticket, User
-from ..security import STAFF_ROLES, RoleCode
+from ..models import Activo, NotificationEvent, Role, StateAction, Tarea, Ticket, User
+from ..security import STAFF_ROLES, RoleCode, can_view_project
 from .preferences import Audience, is_enabled
 from .service import notify_many
 
@@ -391,19 +391,134 @@ def _send_about_assets(
         )
 
 
-# Cuántos códigos se nombran en un aviso de varios activos.
-_NAMED_ASSETS = 3
+# Cuántos códigos se nombran en un aviso de varios activos o tareas.
+_NAMED_ITEMS = 3
 
 
-def _codes(assets: list[Activo]) -> str:
-    named = ", ".join(asset.codigo for asset in assets[:_NAMED_ASSETS])
-    rest = len(assets) - _NAMED_ASSETS
+def _codes(items: list) -> str:
+    named = ", ".join(item.codigo for item in items[:_NAMED_ITEMS])
+    rest = len(items) - _NAMED_ITEMS
 
     return f"{named} y {rest} más" if rest > 0 else named
 
 
 def _day(value: date) -> str:
     return value.strftime("%d-%m-%Y")
+
+
+# --- Tareas de los proyectos (RN-197) -----------------------------------------
+
+
+def notify_task_assigned(task: Tarea, actor: User, people: list[User]) -> None:
+    _send_about_task(
+        task,
+        E.TAREA_ASIGNADA,
+        _others(people, actor),
+        title="Tarea asignada",
+        message=f"{_name(actor)} te asignó la tarea {_task_label(task)}.",
+    )
+
+
+def notify_tasks_assigned(tasks: list[Tarea], actor: User, person: User) -> None:
+    """Un solo aviso a quien recibe las tareas de otra persona."""
+    if len(tasks) == 1:
+        notify_task_assigned(tasks[0], actor, [person])
+    elif tasks:
+        _send(
+            Audience.PROYECTO,
+            E.TAREA_ASIGNADA,
+            _others([person], actor),
+            title="Tareas asignadas",
+            message=(
+                f"{_name(actor)} te asignó {len(tasks)} tareas del proyecto "
+                f"{tasks[0].proyecto.codigo}: {_codes(tasks)}."
+            ),
+        )
+
+
+def notify_task_mention(task: Tarea, actor: User, people: list[User]) -> None:
+    _send_about_task(
+        task,
+        E.TAREA_MENCION,
+        _others(people, actor),
+        title="Te mencionaron",
+        message=f"{_name(actor)} te mencionó en la tarea {_task_label(task)}.",
+    )
+
+
+def notify_task_comment(task: Tarea, actor: User, followers: list[User]) -> None:
+    _send_about_task(
+        task,
+        E.TAREA_COMENTARIO,
+        _others(followers, actor),
+        title="Comentario en una tarea",
+        message=f"{_name(actor)} comentó en la tarea {_task_label(task)}.",
+    )
+
+
+def notify_task_state(task: Tarea, actor: User, followers: list[User]) -> None:
+    _send_about_task(
+        task,
+        E.TAREA_ESTADO_CAMBIADO,
+        _others(followers, actor),
+        title="Cambio de estado",
+        message=f"La tarea {_task_label(task)} pasó a «{task.estado.nombre}».",
+    )
+
+
+def notify_tasks_due(tasks: list[Tarea], *, overdue: bool) -> None:
+    """Las tareas que vencen o ya vencieron: un solo aviso por persona con todas las suyas. Una
+    sin responsable se avisa a los Responsables de su proyecto."""
+    due: dict[User, list[Tarea]] = {}
+
+    for task in tasks:
+        people = [a.usuario for a in task.responsables_vigentes] or [
+            m.usuario for m in task.proyecto.miembros_vigentes if m.es_responsable
+        ]
+
+        for person in _viewers(task, people):
+            due.setdefault(person, []).append(task)
+
+    for person, own in due.items():
+        task = own[0]
+
+        if len(own) > 1:
+            verb = "vencieron sin terminar" if overdue else "vencen pronto"
+            message = f"{len(own)} tareas {verb}: {_codes(own)}."
+        elif overdue:
+            message = f"La tarea {_task_label(task)} venció el {_day(task.fecha_fin)} sin terminar."
+        else:
+            message = f"La tarea {_task_label(task)} vence el {_day(task.fecha_fin)}."
+
+        _send(
+            Audience.PROYECTO,
+            E.TAREA_VENCIDA if overdue else E.TAREA_POR_VENCER,
+            [person],
+            title=_DUE_TITLES[overdue, len(own) > 1],
+            message=message,
+            task=task if len(own) == 1 else None,
+        )
+
+
+_DUE_TITLES = {
+    (False, False): "Tarea por vencer",
+    (False, True): "Tareas por vencer",
+    (True, False): "Tarea vencida",
+    (True, True): "Tareas vencidas",
+}
+
+
+def _send_about_task(task: Tarea, event, people: list[User], **notice) -> None:
+    _send(Audience.PROYECTO, event, _viewers(task, people), task=task, **notice)
+
+
+def _viewers(task: Tarea, people: list[User]) -> list[User]:
+    """Quien salió del proyecto puede seguir una tarea en la base de datos, pero ya no la ve."""
+    return [user for user in people if can_view_project(user, task.proyecto)]
+
+
+def _task_label(task: Tarea) -> str:
+    return f"{task.codigo} «{_short(task.titulo)}»"
 
 
 # --- Piezas comunes -----------------------------------------------------------
@@ -470,9 +585,11 @@ def _name(user: User) -> str:
 
 
 def _label(ticket: Ticket) -> str:
-    title = ticket.titulo
+    return f"#{ticket.public_id} «{_short(ticket.titulo)}»"
 
-    if len(title) > _TITLE_LENGTH:
-        title = title[: _TITLE_LENGTH - 1].rstrip() + "…"
 
-    return f"#{ticket.public_id} «{title}»"
+def _short(title: str) -> str:
+    if len(title) <= _TITLE_LENGTH:
+        return title
+
+    return title[: _TITLE_LENGTH - 1].rstrip() + "…"

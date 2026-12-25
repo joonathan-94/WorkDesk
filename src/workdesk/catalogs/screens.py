@@ -122,6 +122,28 @@ PROJECT_TYPES = CatalogScreen(
     empty_message="No hay tipos de proyecto con esos criterios.",
 )
 
+TASK_TYPES = CatalogScreen(
+    title="Tipos de tarea",
+    description="Clasificación de las tareas de los proyectos.",
+    singular="tipo de tarea",
+    columns=("nombre", "icono", "descripcion", "orden", "estado"),
+    fields_template="catalogs/_fields_task_type.html",
+    list_endpoint="catalogs.task_types_list",
+    new_endpoint="catalogs.task_type_new",
+    new_label="Nuevo tipo de tarea",
+    edit_endpoint="catalogs.task_type_edit",
+    deactivate_endpoint="catalogs.task_type_deactivate",
+    activate_endpoint="catalogs.task_type_activate",
+    created_message="El tipo de tarea «{name}» fue creado.",
+    updated_message="El tipo de tarea «{name}» se actualizó.",
+    deactivated_message=(
+        "El tipo de tarea «{name}» fue desactivado. Las tareas que ya lo tienen lo conservan."
+    ),
+    activated_message="El tipo de tarea «{name}» fue reactivado.",
+    duplicate_message="Ya existe un tipo de tarea con ese nombre.",
+    empty_message="No hay tipos de tarea con esos criterios.",
+)
+
 WAIT_REASONS = CatalogScreen(
     title="Motivos de espera",
     description=(

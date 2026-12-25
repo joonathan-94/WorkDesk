@@ -100,6 +100,9 @@ OBJECT_ROWS = {
     "Ver los equipos propios": "tests/test_assets_screens.py",
     "Ver un proyecto": "tests/test_projects_members.py",
     "Gestionar un proyecto": "tests/test_projects_members.py",
+    "Crear tareas en un proyecto": "tests/test_tasks_service.py",
+    "Editar una tarea": "tests/test_tasks_service.py",
+    "Comentar, adjuntar archivos y seguir una tarea": "tests/test_tasks_screens.py",
 }
 
 
