@@ -1,0 +1,78 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import checkbox_list_field, date_field, field_errors, filter_select, text_field %}
+
+{% block title %}Crear tareas desde equipos{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Crear tareas desde equipos", None),
+    ]) }}
+
+    {{ page_header("Crear tareas desde equipos", "Se crea una tarea por cada equipo que elijas, vinculada a él.") }}
+
+    <form class="project-filters" method="get" action="{{ request.path }}" role="search">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-sm-6 col-lg-5">
+                <label class="form-label" for="q">Buscar equipos</label>
+                <input class="form-control" type="search" id="q" name="q" value="{{ filters.text }}" maxlength="{{ query_max }}" placeholder="Código, marca, modelo, serie, IP o persona">
+            </div>
+            {{ filter_select("ciclo", "Ciclo de vida", cycles.items(), filters.cycle) }}
+            <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Buscar</button></div>
+        </div>
+    </form>
+
+    {% if assets %}
+        <form class="card form-card form-card--wide" method="post" action="{{ request.full_path if request.query_string else request.path }}" novalidate>
+            <div class="card-body">
+                {{ form.csrf_token }}
+
+                {{ text_field(form.titulo, required=True, maxlength=max_title, hint="Se completa con cada equipo. Con «Renovar» queda, por ejemplo, «Renovar " ~ assets[0].codigo ~ " (" ~ assets[0].descripcion_corta ~ ")».") }}
+
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6">Equipos</legend>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="todos" name="todos" value="si" {% if form.todos.data == 'si' %}checked{% endif %}>
+                        <label class="form-check-label fw-semibold" for="todos">Todos los de esta lista ({{ assets|length }})</label>
+                    </div>
+
+                    <div class="checklist">
+                        {% for asset in assets %}
+                            <input type="hidden" name="mostrados" value="{{ asset.id }}">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="equipo-{{ asset.id }}" name="equipos" value="{{ asset.id }}" {% if asset.id in form.equipos.data %}checked{% endif %}>
+                                <label class="form-check-label" for="equipo-{{ asset.id }}">
+                                    {{ asset.codigo }} · {{ asset.descripcion_corta }}
+                                    {%- if asset.asignacion_vigente %} · {{ asset.asignacion_vigente.usuario.nombre }} {{ asset.asignacion_vigente.usuario.apellido }}{% endif %}
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if total > assets|length %}<div class="form-text">Se muestran {{ assets|length }} de {{ total }}: busca para encontrar los demás.</div>{% endif %}
+                    {{ field_errors(form.equipos) }}
+                </fieldset>
+
+                <div class="row"><div class="col-sm-6">{{ date_field(form.fecha_fin) }}</div></div>
+                {{ checkbox_list_field(form.responsables, people, "Responsables", hint="Tendrán todas las tareas y reciben un solo aviso.") }}
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button class="btn btn-primary" type="submit">Crear las tareas</button>
+                    <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+                </div>
+            </div>
+        </form>
+    {% else %}
+        <p class="text-secondary">No hay equipos en servicio con esos criterios.</p>
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/checklist-filter.js') }}"></script>
+{% endblock %}

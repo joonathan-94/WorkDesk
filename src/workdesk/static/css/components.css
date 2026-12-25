@@ -352,6 +352,12 @@
     opacity: 0.75;
 }
 
+/* Sobre el color de la elegida, atenuada no llega al contraste AA. */
+.chip.is-active .chip__count,
+.chip[aria-current="true"] .chip__count {
+    opacity: 1;
+}
+
 /* --- Menú de acciones («Más acciones») ---------------------------------- */
 
 .action-menu {

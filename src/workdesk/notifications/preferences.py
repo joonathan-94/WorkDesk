@@ -43,7 +43,7 @@ AUDIENCE_LABELS = {
     Audience.TECNICOS: "Técnicos asignados",
     Audience.SUPERVISORES: "Supervisores",
     Audience.ADMINISTRADORES: "Administradores",
-    Audience.PROYECTO: "Personas del proyecto",
+    Audience.PROYECTO: "Personas de la tarea",
 }
 
 S, T, V = Audience.SOLICITANTES, Audience.TECNICOS, Audience.SUPERVISORES

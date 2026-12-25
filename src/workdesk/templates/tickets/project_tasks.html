@@ -1,0 +1,102 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "projects/_macros.html" import tone_badge %}
+
+{% block title %}Proyecto del ticket #{{ ticket.public_id }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% macro task_line(task) %}
+    <span class="row-list__main">
+        <a class="task-row__title" href="{{ url_for('tasks.detail', public_id=task.public_id) }}">{{ task.titulo }}</a>
+        <span class="task-row__meta">
+            <span class="project-code">{{ task.codigo }}</span>
+            {{ tone_badge(task.estado) }}
+            <span>{{ task.proyecto.codigo }} {{ task.proyecto.nombre }}</span>
+        </span>
+    </span>
+{% endmacro %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Tickets", url_for('tickets.list_tickets_page')),
+        ("#" ~ ticket.public_id, url_for('tickets.detail', public_id=ticket.public_id)),
+        ("Proyecto", None),
+    ]) }}
+
+    {{ page_header("Tareas de proyecto vinculadas", "#" ~ ticket.public_id ~ " · " ~ ticket.titulo) }}
+
+    <section class="card mb-3" aria-labelledby="linked-title">
+        <div class="card-body">
+            <h2 class="h6" id="linked-title">Vinculadas ({{ rows|length }})</h2>
+            {% if rows %}
+                <ul class="row-list">
+                    {% for row in rows %}
+                        <li>
+                            {{ task_line(row.link.tarea) }}
+                            {% if row.can_unlink %}
+                                <a class="btn btn-link btn-sm" href="{{ url_for('tickets.remove_ticket_project_task', public_id=ticket.public_id, link_id=row.link.id) }}" data-confirm-modal aria-label="Quitar el vínculo con {{ row.link.tarea.codigo }}">Quitar</a>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="small text-secondary mb-0">Este ticket no está vinculado a ninguna tarea que puedas ver.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="card mb-3" aria-labelledby="search-title">
+        <div class="card-body">
+            <h2 class="h6" id="search-title">Vincular una tarea que ya existe</h2>
+
+            <form method="get" action="{{ url_for('tickets.project_tasks_page', public_id=ticket.public_id) }}" role="search">
+                <label class="visually-hidden" for="q">Buscar tareas</label>
+                <div class="input-group mb-2">
+                    <input class="form-control" type="search" id="q" name="q" value="{{ query }}" maxlength="{{ query_max }}" placeholder="Título o número de la tarea, o su proyecto">
+                    <button class="btn btn-outline-primary" type="submit">Buscar</button>
+                </div>
+            </form>
+
+            {% if results %}
+                <ul class="row-list">
+                    {% for task in results %}
+                        <li>
+                            {{ task_line(task) }}
+                            <form method="post" action="{{ url_for('tickets.add_ticket_project_task', public_id=ticket.public_id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="tarea" value="{{ task.public_id }}">
+                                <button class="btn btn-outline-secondary btn-sm" type="submit" aria-label="Vincular {{ task.codigo }}">Vincular</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% elif query %}
+                <p class="small text-secondary mb-0">No hay tareas que puedas vincular con «{{ query }}».</p>
+            {% else %}
+                <p class="small text-secondary mb-0">Aparecen las tareas que puedes cambiar.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="new-title">
+        <div class="card-body">
+            <h2 class="h6" id="new-title">Crear una tarea nueva</h2>
+            {% if projects %}
+                <form method="get" action="{{ url_for('tickets.new_ticket_project_task', public_id=ticket.public_id) }}">
+                    <label class="form-label" for="proyecto">Proyecto</label>
+                    <div class="input-group">
+                        <select class="form-select" id="proyecto" name="proyecto">
+                            {% for project in projects %}<option value="{{ project.public_id }}">{{ project.codigo }} {{ project.nombre }}</option>{% endfor %}
+                        </select>
+                        <button class="btn btn-outline-primary" type="submit">Continuar</button>
+                    </div>
+                </form>
+            {% else %}
+                <p class="small text-secondary mb-0">No participas en ningún proyecto abierto.</p>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

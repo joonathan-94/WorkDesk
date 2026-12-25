@@ -23,7 +23,13 @@ from ..models import (
 )
 from ..models.proyecto import FINISHED_PROJECT_STATES
 from ..search import escape_like
-from ..security import STAFF_ROLES, RoleCode, can_use_projects, has_any_role
+from ..security import (
+    STAFF_ROLES,
+    RoleCode,
+    can_lead_team_projects,
+    can_use_projects,
+    has_any_role,
+)
 
 PAGE_SIZE = 12
 MAX_SEARCH_LENGTH = 100
@@ -63,22 +69,58 @@ def visible_projects_condition(user):
     if not can_use_projects(user):
         return false()
 
-    condition = _participates(user)
+    return or_(_participates(user), _supervises(user))
 
-    if has_any_role(user, RoleCode.SUPERVISOR):
-        condition = or_(
-            condition,
-            and_(
-                Proyecto.visibilidad == ProjectVisibility.DE_EQUIPO.value,
-                db.exists().where(
-                    GrupoSupervisor.grupo_id == Proyecto.grupo_id,
-                    GrupoSupervisor.supervisor_id == user.id,
-                    GrupoSupervisor.fecha_fin.is_(None),
-                ),
-            ),
+
+def managed_projects_condition(user):
+    """Los proyectos que `user` gestiona: el equivalente de `can_manage_project`."""
+    if has_any_role(user, RoleCode.ADMINISTRADOR):
+        return true()
+
+    if not can_use_projects(user):
+        return false()
+
+    leads = _participates(user, ProyectoMiembro.rol == ProjectRole.RESPONSABLE.value)
+
+    if not can_lead_team_projects(user):
+        leads = and_(leads, Proyecto.visibilidad != ProjectVisibility.DE_EQUIPO.value)
+
+    return or_(leads, _supervises(user))
+
+
+def _supervises(user):
+    if not has_any_role(user, RoleCode.SUPERVISOR):
+        return false()
+
+    return and_(
+        Proyecto.visibilidad == ProjectVisibility.DE_EQUIPO.value,
+        db.exists().where(
+            GrupoSupervisor.grupo_id == Proyecto.grupo_id,
+            GrupoSupervisor.supervisor_id == user.id,
+            GrupoSupervisor.fecha_fin.is_(None),
+        ),
+    )
+
+
+def editable_project_condition():
+    """Los que admiten cambios: ni terminados ni archivados."""
+    return and_(Proyecto.fecha_archivado.is_(None), _open())
+
+
+def projects_for_new_tasks(user) -> list[Proyecto]:
+    """Donde `user` puede crear tareas ahora (`can_create_task`)."""
+    return list(
+        db.session.scalars(
+            db.select(Proyecto)
+            .where(
+                or_(managed_projects_condition(user), _participates(user))
+                if can_use_projects(user)
+                else false(),
+                editable_project_condition(),
+            )
+            .order_by(func.lower(Proyecto.nombre), Proyecto.id)
         )
-
-    return condition
+    )
 
 
 @dataclass(frozen=True)

@@ -12,6 +12,7 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/files.css') }}"
     >
+    {% if show_tasks %}<link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -27,6 +28,7 @@
     <div class="row g-4">
         <div class="col-lg-8">
             {% include "tickets/detail/_description.html" %}
+            {% if show_tasks %}{% include "tickets/detail/_tasks.html" %}{% endif %}
 
             {# Conversación, Archivos e Historial: pestañas con JavaScript
                (tickets/detail-tabs.js); sin él, las tres secciones seguidas. #}
@@ -91,6 +93,7 @@
             {% include "tickets/detail/_summary.html" %}
             {% include "tickets/detail/_sla.html" %}
             <div class="mt-4">
+                {% if show_tasks %}{% include "tickets/detail/_project.html" %}{% endif %}
                 {% if show_assets %}{% include "tickets/detail/_assets.html" %}{% endif %}
                 {% include "tickets/detail/_relations.html" %}
                 {% include "tickets/detail/_knowledge.html" %}

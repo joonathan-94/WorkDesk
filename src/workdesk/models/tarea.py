@@ -21,6 +21,7 @@ from sqlalchemy import (
     false,
     func,
     text,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -43,11 +44,14 @@ FINISHED_CATEGORIES = (TaskCategory.HECHA, TaskCategory.CANCELADA)
 
 
 class Tarea(ModificationMixin, db.Model):
-    """Una tarea de un proyecto (docs/09, 13 ter; docs/06, RN-193).
+    """Una tarea, de un proyecto o de un ticket: uno solo de los dos (docs/09, 13 ter).
 
-    No se elimina: se cancela. Las claves foráneas compuestas garantizan que su estado y la
-    tarea que la contiene son del mismo proyecto. El avance de una tarea con subtareas no se
-    guarda: se calcula (`tasks/progress.py`).
+    **De un proyecto** (RN-193). No se elimina: se cancela. Las claves foráneas compuestas
+    garantizan que su estado y la tarea que la contiene son del mismo proyecto. El avance de una
+    tarea con subtareas no se guarda: se calcula (`tasks/progress.py`).
+
+    **De un ticket** (RN-195). Solo título, una persona y una fecha; está pendiente o `hecha`, y
+    quitarla la deja con `activo` en falso.
     """
 
     __tablename__ = "tareas"
@@ -80,10 +84,30 @@ class Tarea(ModificationMixin, db.Model):
         CheckConstraint("estimacion > 0", name="ck_tareas_estimacion"),
         CheckConstraint("motivo_bloqueo ~ '\\S'", name="ck_tareas_motivo_bloqueo_no_vacio"),
         CheckConstraint("version >= 1", name="ck_tareas_version_gte_1"),
+        CheckConstraint(
+            "num_nonnulls(proyecto_id, ticket_id) = 1 "
+            "AND (proyecto_id IS NULL) = (estado_id IS NULL)",
+            name="ck_tareas_un_solo_contenedor",
+        ),
+        CheckConstraint(
+            "ticket_id IS NOT NULL OR (activo AND NOT hecha)", name="ck_tareas_de_proyecto"
+        ),
+        # Las de un ticket no usan nada más de esta tabla.
+        CheckConstraint(
+            "ticket_id IS NULL OR (nivel = 1 AND avance = 0 AND num_nonnulls(descripcion, "
+            "tipo_id, prioridad_id, fecha_inicio, estimacion, motivo_bloqueo) = 0)",
+            name="ck_tareas_de_ticket",
+        ),
         # El tablero (por estado) y la lista (por tarea superior).
         Index("ix_tareas_estado", "proyecto_id", "estado_id", "posicion"),
         Index("ix_tareas_padre", "proyecto_id", "tarea_padre_id", "posicion"),
         Index("ix_tareas_tipo_id", "tipo_id"),
+        Index(
+            "ix_tareas_ticket",
+            "ticket_id",
+            "posicion",
+            postgresql_where=text("ticket_id IS NOT NULL"),
+        ),
         # Los avisos de vencimiento.
         Index("ix_tareas_fecha_fin", "fecha_fin", postgresql_where=text("fecha_fin IS NOT NULL")),
     )
@@ -95,8 +119,11 @@ class Tarea(ModificationMixin, db.Model):
         unique=True,
         server_default=text("nextval('tareas_public_id_seq')"),
     )
-    proyecto_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("proyectos.id", ondelete="RESTRICT"), nullable=False
+    proyecto_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("proyectos.id", ondelete="RESTRICT"), nullable=True
+    )
+    ticket_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("tickets.id", ondelete="RESTRICT"), nullable=True
     )
     tarea_padre_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     nivel: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=1, server_default="1")
@@ -107,7 +134,14 @@ class Tarea(ModificationMixin, db.Model):
     tipo_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("tipos_tarea.id", ondelete="RESTRICT"), nullable=True
     )
-    estado_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    estado_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    # Solo en las de un ticket.
+    hecha: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
+    activo: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=true()
+    )
     prioridad_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("prioridades.id", ondelete="RESTRICT"), nullable=True
     )
@@ -147,6 +181,7 @@ class Tarea(ModificationMixin, db.Model):
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
 
     proyecto = relationship("Proyecto")
+    ticket = relationship("Ticket")
     tipo = relationship("TipoTarea")
     prioridad = relationship("Prioridad")
     creador = relationship("User", foreign_keys=[usuario_creacion_id])
@@ -186,6 +221,9 @@ class Tarea(ModificationMixin, db.Model):
     @property
     def terminada(self) -> bool:
         """Hecha o cancelada: ya no hay nada que hacer en ella."""
+        if self.ticket_id is not None:
+            return self.hecha
+
         return self.estado.categoria in FINISHED_CATEGORIES
 
     @property
@@ -240,6 +278,69 @@ class TareaResponsable(db.Model):
 
     tarea = relationship("Tarea")
     usuario = relationship("User", foreign_keys=[usuario_id])
+
+
+class _TaskLink:
+    """Un vínculo de una tarea de proyecto (RN-196), con quién lo hizo y quién lo quitó. Un mismo
+    par, una sola vez a la vez."""
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    tarea_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("tareas.id", ondelete="RESTRICT"), nullable=False
+    )
+    fecha_vinculo: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    fecha_desvinculo: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    vinculado_por_usuario_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("usuarios.id", ondelete="RESTRICT"), nullable=False
+    )
+    desvinculado_por_usuario_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("usuarios.id", ondelete="RESTRICT"), nullable=True
+    )
+
+
+def _link_args(table: str, target: str) -> tuple:
+    current = text("fecha_desvinculo IS NULL")
+
+    return (
+        CheckConstraint(
+            "fecha_desvinculo IS NULL OR fecha_desvinculo >= fecha_vinculo",
+            name=f"ck_{table}_fin_posterior",
+        ),
+        CheckConstraint(
+            "(fecha_desvinculo IS NULL) = (desvinculado_por_usuario_id IS NULL)",
+            name=f"ck_{table}_fin_con_autor",
+        ),
+        Index(f"uq_{table}_vigente", "tarea_id", target, unique=True, postgresql_where=current),
+        Index(f"ix_{table}_{target}_vigente", target, postgresql_where=current),
+    )
+
+
+class TareaTicket(_TaskLink, db.Model):
+    __tablename__ = "tareas_tickets"
+    __table_args__ = _link_args("tareas_tickets", "ticket_id")
+
+    ticket_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("tickets.id", ondelete="RESTRICT"), nullable=False
+    )
+
+    tarea = relationship("Tarea")
+    ticket = relationship("Ticket")
+
+
+class TareaActivo(_TaskLink, db.Model):
+    __tablename__ = "tareas_activos"
+    __table_args__ = _link_args("tareas_activos", "activo_id")
+
+    activo_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("activos.id", ondelete="RESTRICT"), nullable=False
+    )
+
+    tarea = relationship("Tarea")
+    activo = relationship("Activo")
 
 
 class TareaPaso(db.Model):

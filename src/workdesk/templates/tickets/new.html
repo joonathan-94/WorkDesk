@@ -27,12 +27,19 @@
     <form
         class="card form-card form-card--wide"
         method="post"
-        action="{{ url_for('tickets.new_ticket') }}"
+        action="{{ url_for('tickets.new_ticket', tarea=task.public_id if task else none) }}"
         enctype="multipart/form-data"
         novalidate
     >
         <div class="card-body">
             {{ form.csrf_token }}
+
+            {% if task %}
+                <div class="alert alert-info text-break">
+                    El ticket quedará vinculado a la tarea {{ task.codigo }} «{{ task.titulo }}».
+                    El título y la descripción vienen de ella: revísalos, porque quien lo solicita los verá.
+                </div>
+            {% endif %}
 
             {% if similar %}
                 <input type="hidden" name="{{ confirmation_field }}" value="{{ confirmation }}">

@@ -223,6 +223,23 @@ Al importar usuarios, la última pantalla muestra la contraseña temporal de cad
 - **Vencimientos:** el planificador avisa el día laboral anterior y cuando la fecha pasó sin terminarla. Si no tiene responsable, avisa a los del proyecto.
 - Una tarea no se elimina: se pasa a «Cancelada» y deja de contar en el avance.
 
+### Mis tareas
+
+**Mis tareas**, en el menú, reúne todo lo que tienes asignado, en proyectos y en tickets: lo vencido, lo de hoy, lo de los próximos 7 días y lo demás. Marca la casilla de una tarea para terminarla. Si es de un proyecto, el aviso ofrece **Deshacer**.
+
+### Las tareas de un ticket
+
+En el detalle de un ticket, la tarjeta **Tareas** permite dividirlo: cada tarea tiene un título y, si hace falta, una persona y una fecha. El Solicitante no las ve.
+
+**Un ticket con tareas pendientes no se puede resolver** ni cerrar directamente: termínalas o quítalas antes. Sí se puede cancelar, marcar como duplicado o cerrar de forma excepcional.
+
+### Unir proyectos, tickets y equipos
+
+- **Desde un ticket,** el panel **Proyecto** lo vincula a una tarea que ya existe o crea una nueva. Solo muestra las tareas de los proyectos que puedes ver.
+- **Desde una tarea, Tickets y equipos → Gestionar** busca un ticket o un equipo para vincularlo, o crea un ticket con el título y la descripción de la tarea. Revísalos: quien lo solicita los verá.
+- **Una tarea por equipo:** en **Nueva tarea**, el enlace **Crea una tarea por cada uno** deja elegir varios equipos. Con «Renovar» se crea «Renovar NB-012 (Notebook Dell...)» para cada uno.
+- Cerrar un ticket no cambia sus tareas. Cuando todos los de una tarea están cerrados, WorkDesk sugiere terminarla.
+
 ### La Lista y el Tablero
 
 Son dos formas de ver las mismas tareas. Los filtros quedan en la dirección de la página: guárdala o compártela.
@@ -541,6 +558,17 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 5. En **Configuración**, pon el límite 1 a «En curso» y mueve ahí una segunda tarea: la columna dice `2 / 1`.
 6. Elige **Carriles → Responsable** y filtra. Copia la dirección y ábrela en otra pestaña: se ve lo mismo.
 7. Como `diego.soto`, solo se mueven las tarjetas que tienes asignadas o que creaste.
+
+**Mis tareas, los tickets y los equipos:**
+
+1. Como `marcela.rojas`, abre un ticket En progreso. En **Tareas**, agrega `Pedir el repuesto` para `diego.soto`, con la fecha de hoy, y `Probar con el usuario`, sin responsable.
+2. Pulsa **Resolver**: un aviso nombra las dos tareas pendientes y el ticket sigue como estaba.
+3. En **Proyecto → Gestionar**, elige el proyecto de la prueba anterior en **Crear una tarea nueva** y créala con `diego.soto` como responsable. Al volver, el ticket la muestra con su estado y su avance.
+4. Como `diego.soto`, abre **Mis tareas**: están las dos, cada una con su origen. Marca la del ticket: sale de la lista sin recargar la página. Marca la del proyecto y pulsa **Deshacer**: vuelve.
+5. Como la persona que solicitó el ticket, ábrelo: no hay tareas, proyecto ni rastro de ellos en el historial.
+6. Como `marcela.rojas`, termina la otra tarea: **Resolver** ya abre su formulario.
+7. En el proyecto, **Nueva tarea → Crea una tarea por cada uno**: escribe `Renovar`, marca tres equipos y créalas. La ficha de cada equipo muestra su tarea.
+8. En una de esas tareas, **Tickets y equipos → Gestionar → Crear un ticket**: llega con el título escrito y queda vinculado.
 
 ### 9. El detalle del ticket, los archivos y el celular
 

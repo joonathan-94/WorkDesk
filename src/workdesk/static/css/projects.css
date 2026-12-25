@@ -227,6 +227,15 @@
     border-bottom: 0;
 }
 
+/* En los extremos de una tarjeta ya hay margen. */
+.card-body > .row-list:first-child > li:first-child {
+    padding-top: 0;
+}
+
+.card-body > .row-list:last-child > li:last-child {
+    padding-bottom: 0;
+}
+
 .row-list__main {
     flex: 1 1 140px;
 
@@ -470,6 +479,88 @@ button.step__check:focus-visible {
 .step-add {
     display: flex;
     gap: 8px;
+}
+
+/* --- Mis tareas y las tareas de un ticket --------------------------------- */
+
+/* En la portada, lo próximo de esta persona. */
+.project-next {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+
+    margin-bottom: 1.5rem;
+}
+
+.my-task__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+
+    border: 0;
+    border-radius: var(--wd-radius);
+
+    background: transparent;
+    color: var(--wd-primary);
+
+    font-size: 1.1rem;
+}
+
+button.my-task__check:hover {
+    background: var(--wd-control-hover-bg);
+}
+
+button.my-task__check:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 1px;
+}
+
+.my-task__date {
+    flex: 0 0 9.5rem;
+
+    text-align: right;
+}
+
+.ticket-task {
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.step.ticket-task > form,
+.step.ticket-task > .step__check {
+    flex: 1 1 16rem;
+
+    width: auto;
+}
+
+.ticket-task__data {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+
+    font-size: 0.8125rem;
+}
+
+@media (max-width: 575.98px) {
+    /* La fecha y los datos pasan debajo del título, alineados con él. */
+    .my-task__date {
+        flex-basis: 100%;
+
+        padding-left: 44px;
+
+        text-align: left;
+    }
+
+    .ticket-task__data {
+        flex-basis: 100%;
+
+        padding-left: 28px;
+    }
 }
 
 /* --- Cambiar un solo dato ------------------------------------------------- */

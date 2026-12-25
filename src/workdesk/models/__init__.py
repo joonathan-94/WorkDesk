@@ -44,9 +44,11 @@ from .proyecto import TaskCategory as TaskCategory
 from .role import Role as Role
 from .tarea import Mencion as Mencion
 from .tarea import Tarea as Tarea
+from .tarea import TareaActivo as TareaActivo
 from .tarea import TareaObservador as TareaObservador
 from .tarea import TareaPaso as TareaPaso
 from .tarea import TareaResponsable as TareaResponsable
+from .tarea import TareaTicket as TareaTicket
 from .ticket import Ticket as Ticket
 from .ticket_history import HistoryVisibility as HistoryVisibility
 from .ticket_history import TicketEvent as TicketEvent

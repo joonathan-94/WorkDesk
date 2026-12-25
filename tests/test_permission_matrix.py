@@ -67,6 +67,7 @@ ROLE_POLICIES = {
     "Crear un proyecto privado": security.can_use_projects,
     "Crear un proyecto de equipo": security.can_lead_team_projects,
     "Eliminar un proyecto": security.can_delete_projects,
+    "Gestionar las tareas de un ticket": security.can_manage_ticket_tasks,
 }
 
 # Fila -> las rutas que la aplican con `roles_required`.
@@ -103,6 +104,7 @@ OBJECT_ROWS = {
     "Crear tareas en un proyecto": "tests/test_tasks_service.py",
     "Editar una tarea": "tests/test_tasks_service.py",
     "Comentar, adjuntar archivos y seguir una tarea": "tests/test_tasks_screens.py",
+    "Vincular una tarea de proyecto": "tests/test_task_links.py",
 }
 
 

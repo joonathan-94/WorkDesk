@@ -2112,7 +2112,7 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 # 23 bis. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Reglas cerradas el 2026-12-25, antes de programar. Los proyectos y los estados existen desde la entrega 2; las tareas, con su avance, conversación, archivos y avisos, desde la entrega 3; la Lista y el Tablero, desde la entrega 4. Lo que falta dice en qué entrega llega. Los permisos están en `03`, sección 17 bis; las tablas, en `09`, sección 13 ter; y las pantallas, en `11`, sección 41.1 ter.
+> Reglas cerradas el 2026-12-25, antes de programar. Los proyectos y los estados existen desde la entrega 2; las tareas, con su avance, conversación, archivos y avisos, desde la entrega 3; la Lista y el Tablero, desde la entrega 4; «Mis tareas», las tareas de un ticket y los vínculos, desde la entrega 5. Lo que falta dice en qué entrega llega. Los permisos están en `03`, sección 17 bis; las tablas, en `09`, sección 13 ter; y las pantallas, en `11`, sección 41.1 ter.
 
 ## RN-190 — Proyectos (`v2.0.0`)
 
@@ -2164,34 +2164,37 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 * Las tareas canceladas y los hitos no cuentan. Sin nada que contar, el avance es 0 %.
 * No se guarda: se calcula al mostrarlo, así no puede quedar desfasado.
 
-## RN-195 — Tareas de un ticket (`v2.0.0`, planificado)
+## RN-195 — Tareas de un ticket (`v2.0.0`)
 
-* El personal puede dividir un ticket en tareas, con responsable y fecha opcionales. Solo están **pendientes** o **hechas**; una que no corresponde se **quita** y queda en el historial. No tienen subtareas, avance ni estados propios.
+* El personal puede dividir un ticket en hasta 50 tareas, con un responsable y una fecha opcionales. Solo están **pendientes** o **hechas**; una que no corresponde se **quita** y queda en el historial. No tienen subtareas, avance ni estados propios. El responsable es cualquier persona del personal con la cuenta activa.
 * **Un ticket con tareas pendientes no se puede resolver ni cerrar directamente.** Hay que terminarlas o quitarlas antes; el mensaje dice cuáles son.
 * Sí se puede cerrar por cancelación, como duplicado o de forma excepcional: en esos casos el trabajo no se terminó. Sus tareas pendientes dejan de aparecer en «Mis tareas».
 * Un ticket resuelto o cerrado no admite tareas nuevas ni cambios en las que tiene. Si se reabre, sí.
 * La comprobación se hace con el ticket bloqueado, igual que al agregar una tarea: no se puede resolver un ticket mientras otra persona le agrega una.
-* **El Solicitante no ve las tareas**, sus avisos ni sus eventos en el historial. Al personal no se le dice en un comentario público que faltan.
+* **El Solicitante no ve las tareas**, sus avisos ni sus eventos en el historial.
+* Agregar o cambiar una tarea no cuenta como un cambio del ticket: quien lo esté editando no recibe un conflicto. Dos personas que editan la misma tarea, sí.
+* Si alguien deja de ser del personal, sus tareas pendientes quedan sin responsable; las hechas conservan su nombre.
 
-## RN-196 — Vínculos con tickets y activos (`v2.0.0`, planificado)
+## RN-196 — Vínculos con tickets y activos (`v2.0.0`)
 
 * Una tarea de proyecto se vincula con uno o más tickets y activos en servicio; cada par, una sola vez a la vez. Desvincular conserva el registro.
 * Vincula quien puede editar la tarea. Desde un ticket se puede elegir una tarea que la persona pueda editar, o crear una en un proyecto donde pueda crear tareas.
 * **Crear un ticket desde una tarea** usa la pantalla y las reglas de siempre, con el título y la descripción precargados, y queda vinculado.
-* **Crear tareas desde activos:** al elegir varios equipos se crea una tarea por cada uno, vinculada a él.
+* **Crear tareas desde activos:** al elegir varios equipos, hasta 50 a la vez, se crea una tarea por cada uno, vinculada a él. Quien queda a cargo recibe un solo aviso.
 * El panel «Proyecto» de un ticket muestra únicamente las tareas de los proyectos que la persona puede ver.
 * **Cerrar el ticket no cambia la tarea.** Si todos sus tickets están cerrados, WorkDesk sugiere marcarla como hecha.
-* El vínculo queda en el historial de la tarea y, como evento interno, en el del ticket.
+* El vínculo queda en el historial de la tarea y, como evento interno, en el del ticket. Ahí solo se dice el número de la tarea, porque quien lo lee puede no ver el proyecto.
+* En un proyecto terminado o archivado, los vínculos quedan como están.
 
 ## RN-197 — Comentarios, avisos, etiquetas y vistas (`v2.0.0`)
 
-Los comentarios, las menciones y los avisos existen desde la entrega 3. «Mis tareas» llega en la entrega 5, las etiquetas y los campos en la 6 y las vistas guardadas en la 7.
+Los comentarios, las menciones y los avisos existen desde la entrega 3, y «Mis tareas», desde la 5. Las etiquetas y los campos llegan en la entrega 6 y las vistas guardadas, en la 7.
 
 * **Comentarios** en las tareas y **archivos** en las tareas y en el proyecto: las mismas reglas que en los tickets (plazo de edición, tipos y tamaños). Son siempre internos. La conversación ocurre en la tarea: el proyecto no tiene una aparte.
 * **Menciones.** `@usuario` avisa a esa persona solo si puede ver el proyecto. Editar el comentario avisa únicamente a quienes se agregaron.
 * **Avisos internos:** al ser asignado o mencionado, el día laboral anterior al vencimiento y cuando la tarea vence sin terminar. Quien la sigue recibe los cambios de estado y los comentarios. Nadie recibe avisos por lo que hizo.
-* Los de vencimiento se envían una vez por fecha, en un solo resumen por persona. Si la fecha cambia, se avisa de nuevo. Los de una tarea sin responsable los reciben los Responsables del proyecto. No se avisa de un proyecto terminado o archivado.
-* **«Mis tareas»** reúne las de proyectos y tickets en Vencidas, Hoy, Próximos 7 días y Más adelante. Las que no tienen fecha van al final de la última.
+* Los de vencimiento se envían una vez por fecha, en un solo resumen por persona. Si la fecha cambia, se avisa de nuevo. Los de una tarea sin responsable los reciben los Responsables del proyecto o, si es de un ticket, sus técnicos. No se avisa de un proyecto terminado o archivado ni de un ticket resuelto o cerrado.
+* **«Mis tareas»** reúne las de proyectos y tickets en Vencidas, Hoy, Próximos 7 días y Más adelante. Las que no tienen fecha van al final de la última. Muestra lo que está por hacer: no aparecen las de un proyecto terminado o archivado ni las de un ticket resuelto o cerrado. Se termina una tarea marcándola; la de un proyecto pasa a su primer estado de la categoría *Hecha*, con las reglas de siempre.
 * **Etiquetas:** propias de cada proyecto, con un tono de la paleta cerrada.
 * **Campos personalizados:** texto, número, fecha, lista de opciones, persona, casilla y enlace. El servidor valida cada valor según su tipo y no hay fórmulas. Un campo en uso se archiva y conserva sus valores.
 * **Vistas guardadas:** personales o compartidas con el proyecto. Las compartidas las crea y edita quien gestiona el proyecto. Una vista solo guarda filtros: nunca muestra algo que la persona no pueda ver.

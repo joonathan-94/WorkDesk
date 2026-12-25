@@ -14,9 +14,12 @@ from ... import settings
 from ...attached_files import shown_file
 from ...catalogs.service import list_priorities
 from ...configuration import value_of
+from ...formatting import local_day
 from ...models import StateAction
 from ...models.comment import MAX_COMMENT_LENGTH
 from ...security import (
+    CLOSED_STATE,
+    RESOLVED_STATE,
     STAFF_ROLES,
     can_assign_self,
     can_attach_files,
@@ -31,6 +34,7 @@ from ...security import (
     can_manage_assignments,
     can_manage_relations,
     can_manage_requesters,
+    can_manage_ticket_tasks,
     can_revoke_edit_lock,
     can_write_internal_note,
     current_actor,
@@ -38,6 +42,8 @@ from ...security import (
 )
 from ...sla.evaluation import evaluate_ticket_sla
 from ...sla.periods import list_periods
+from ...tasks.links import tasks_of_ticket
+from ...tasks.progress import progress_of
 from .. import bp
 from ..asset_links import list_asset_links, suggested_assets
 from ..attachments import list_attachments
@@ -55,6 +61,7 @@ from ..storage import (
     allowed_extensions,
     file_kinds,
 )
+from ..tasks import list_ticket_tasks
 from .common import my_assignment, ticket_is_closed, visible_ticket_or_404
 
 
@@ -92,6 +99,9 @@ def render_detail(ticket, comment_form):
     show_relations = can_manage_relations(current_user)
     show_assets = can_manage_assets(current_user)
     asset_links = list_asset_links(ticket) if show_assets else []
+    # Apagado el módulo, las tareas desaparecen también de los tickets (RN-190).
+    show_tasks = can_manage_ticket_tasks(current_user) and value_of(settings.PROJECTS_ENABLED)
+    project_links = tasks_of_ticket(ticket, current_user) if show_tasks else []
 
     return render_template(
         "tickets/detail.html",
@@ -145,6 +155,13 @@ def render_detail(ticket, comment_form):
         show_assets=show_assets,
         asset_links=asset_links,
         suggested_assets=suggested_assets(ticket, asset_links) if show_assets else [],
+        # Sus tareas y las de proyectos vinculadas: solo el personal.
+        show_tasks=show_tasks,
+        tasks=list_ticket_tasks(ticket) if show_tasks else [],
+        can_change_tasks=ticket.estado.codigo not in (RESOLVED_STATE, CLOSED_STATE),
+        project_links=project_links,
+        project_progress=progress_of({link.tarea.proyecto for link in project_links}),
+        today=local_day(now),
         sla_period_rows=_sla_period_rows(ticket) if is_staff else [],
         # La tarjeta del solicitante (solo personal): sus datos de contacto y cuántos
         # tickets tiene.

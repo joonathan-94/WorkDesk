@@ -298,7 +298,8 @@ El modelo se organiza en los siguientes dominios:
 | Activos (`v1.2.0`) | `activos`, `activos_asignaciones`, `tickets_activos` |
 | Proyectos (`v2.0.0`) | `tipos_proyecto`, `proyectos`, `proyectos_miembros`, `proyectos_favoritos`, `estados_tarea_proyecto` |
 | Tareas (`v2.0.0`) | `tipos_tarea`, `tareas`, `tareas_responsables`, `tareas_verificacion`, `tareas_observadores`, `menciones`, `historial_proyecto` |
-| Vínculos, etiquetas, campos y vistas (`v2.0.0`, planificado) | Las de la sección 13 ter, desde la 13 ter.4 |
+| Vínculos de las tareas (`v2.0.0`) | `tareas_tickets`, `tareas_activos` |
+| Etiquetas, campos y vistas (`v2.0.0`, planificado) | Las de la sección 13 ter.5 |
 
 ---
 
@@ -1033,7 +1034,7 @@ Relación N:M entre tickets y activos (RN-188), como la de los artículos: `tick
 
 # 13 ter. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Diseño cerrado el 2026-12-25. Existen las tablas de las secciones 13 ter.1 a 13 ter.3 (migraciones `create_projects_tables` y `create_tasks_tables`); las demás están planificadas. Cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
+> Diseño cerrado el 2026-12-25. Existen las tablas de las secciones 13 ter.1 a 13 ter.4 (migraciones `create_projects_tables`, `create_tasks_tables` y `create_ticket_tasks_and_task_links`); las demás están planificadas. Cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
 
 Reglas en `06_reglas_de_negocio.md`, RN-190 a RN-198. Todas las claves foráneas son `ON DELETE RESTRICT`, como en el resto del modelo.
 
@@ -1082,12 +1083,14 @@ Una sola tabla para las tareas de un proyecto y, desde la entrega 5, las de un t
 | Campo | Tipo | Nulo | Descripción |
 | --- | --- | --- | --- |
 | `public_id` | BIGINT | No | Secuencia propia; se muestra `T-112`. |
-| `proyecto_id` | BIGINT | No | El proyecto que la contiene. |
+| `proyecto_id` | BIGINT | Sí | El proyecto que la contiene. |
+| `ticket_id` | BIGINT | Sí | El ticket que la contiene (entrega 5). Una tarea tiene exactamente uno de los dos. |
 | `tarea_padre_id`, `nivel` | BIGINT, SMALLINT | Sí, No | Hasta tres niveles. |
 | `titulo` | VARCHAR(200) | No | |
 | `descripcion` | TEXT | Sí | |
 | `tipo_id` | BIGINT | Sí | FK a `tipos_tarea`. |
-| `estado_id` | BIGINT | No | Uno de los estados de su proyecto. |
+| `estado_id` | BIGINT | Sí | Uno de los estados de su proyecto. NULL en la de un ticket. |
+| `hecha`, `activo` | BOOLEAN | No | Solo en la de un ticket: si está hecha y si sigue en él (quitarla no la borra). |
 | `prioridad_id` | BIGINT | Sí | El catálogo de los tickets. |
 | `posicion` | INTEGER | No | Orden entre sus hermanas. |
 | `fecha_inicio`, `fecha_fin` | DATE | Sí | Previstas. |
@@ -1103,7 +1106,7 @@ Más la creación y la modificación, con su autor.
 - Dos claves foráneas compuestas, `(proyecto_id, estado_id)` y `(proyecto_id, tarea_padre_id)`, garantizan que el estado y la tarea padre son **del mismo proyecto**.
 - `nivel` va de 1 a 3 y solo el nivel 1 no tiene tarea superior (CHECK).
 - El avance no se guarda (RN-194): se calcula con una sola lectura de las tareas del proyecto.
-- **Entrega 5.** Las tareas de un ticket suman `ticket_id`, `hecha` y `activo`; `proyecto_id` y `estado_id` pasan a admitir NULL, con un solo contenedor por fila (CHECK). No se crearon antes porque nada las usaría.
+- **Un solo contenedor** por fila, un proyecto o un ticket (`ck_tareas_un_solo_contenedor`). La de un proyecto tiene siempre estado y no usa `hecha` ni `activo` (`ck_tareas_de_proyecto`). La de un ticket es de nivel 1 y no tiene estado, tarea superior, descripción, tipo, prioridad, estimación, avance ni bloqueo (`ck_tareas_de_ticket`).
 
 | Tabla | Contenido |
 | --- | --- |
@@ -1126,9 +1129,11 @@ Más la creación y la modificación, con su autor.
 
 `notificaciones` suma `tarea_id`, como hizo con `activo_id`.
 
-## 13 ter.4 Vínculos (entrega 5)
+## 13 ter.4 Vínculos (entrega 5, implementado)
 
-`tareas_tickets` y `tareas_activos`: relaciones temporales entre una tarea y un ticket o un activo, con quién vinculó y desvinculó. Un índice único parcial admite cada par una sola vez a la vez.
+`tareas_tickets` y `tareas_activos`: relaciones temporales entre una tarea de proyecto y un ticket o un activo. Las dos tienen las mismas columnas: `fecha_vinculo`, `fecha_desvinculo`, `vinculado_por_usuario_id` y `desvinculado_por_usuario_id`. Un índice único parcial admite cada par una sola vez a la vez, y un CHECK exige que un vínculo quitado diga quién lo quitó.
+
+Que la tarea sea de un proyecto lo comprueba el servicio: una clave foránea no puede mirar una columna de la otra tabla.
 
 ## 13 ter.5 Etiquetas, campos y vistas (entregas 6 y 7)
 
@@ -1145,7 +1150,7 @@ La búsqueda usa en `tareas` una columna `tsvector` generada, con índice GIN.
 
 - `tareas (proyecto_id, estado_id, posicion)` para el tablero y `tareas (proyecto_id, tarea_padre_id, posicion)` para la lista;
 - `tareas (fecha_fin)`, parcial, para los avisos de vencimiento;
-- `tareas (ticket_id)`, parcial, para el detalle de un ticket (entrega 5);
+- `tareas (ticket_id)`, parcial, para el detalle de un ticket;
 - `tareas_responsables (usuario_id)`, parcial sobre las vigentes, para «Mis tareas»;
 - `proyectos_miembros (usuario_id)`, parcial sobre las vigentes, para la visibilidad.
 

@@ -27,7 +27,7 @@ from datetime import date
 
 from ..extensions import db
 from ..models import Activo, NotificationEvent, Role, StateAction, Tarea, Ticket, User
-from ..security import STAFF_ROLES, RoleCode, can_view_project
+from ..security import STAFF_ROLES, RoleCode, can_manage_ticket_tasks, can_view_project
 from .preferences import Audience, is_enabled
 from .service import notify_many
 
@@ -406,7 +406,7 @@ def _day(value: date) -> str:
     return value.strftime("%d-%m-%Y")
 
 
-# --- Tareas de los proyectos (RN-197) -----------------------------------------
+# --- Tareas (RN-195 y RN-197) -------------------------------------------------
 
 
 def notify_task_assigned(task: Tarea, actor: User, people: list[User]) -> None:
@@ -468,13 +468,11 @@ def notify_task_state(task: Tarea, actor: User, followers: list[User]) -> None:
 
 def notify_tasks_due(tasks: list[Tarea], *, overdue: bool) -> None:
     """Las tareas que vencen o ya vencieron: un solo aviso por persona con todas las suyas. Una
-    sin responsable se avisa a los Responsables de su proyecto."""
+    sin responsable se avisa a los Responsables de su proyecto o a los técnicos de su ticket."""
     due: dict[User, list[Tarea]] = {}
 
     for task in tasks:
-        people = [a.usuario for a in task.responsables_vigentes] or [
-            m.usuario for m in task.proyecto.miembros_vigentes if m.es_responsable
-        ]
+        people = [a.usuario for a in task.responsables_vigentes] or _in_charge(task)
 
         for person in _viewers(task, people):
             due.setdefault(person, []).append(task)
@@ -496,8 +494,15 @@ def notify_tasks_due(tasks: list[Tarea], *, overdue: bool) -> None:
             [person],
             title=_DUE_TITLES[overdue, len(own) > 1],
             message=message,
-            task=task if len(own) == 1 else None,
+            **(_about(task) if len(own) == 1 else {}),
         )
+
+
+def _in_charge(task: Tarea) -> list[User]:
+    if task.ticket is not None:
+        return _technicians(task.ticket)
+
+    return [m.usuario for m in task.proyecto.miembros_vigentes if m.es_responsable]
 
 
 _DUE_TITLES = {
@@ -509,16 +514,26 @@ _DUE_TITLES = {
 
 
 def _send_about_task(task: Tarea, event, people: list[User], **notice) -> None:
-    _send(Audience.PROYECTO, event, _viewers(task, people), task=task, **notice)
+    _send(Audience.PROYECTO, event, _viewers(task, people), **_about(task), **notice)
+
+
+def _about(task: Tarea) -> dict:
+    """De qué trata el aviso. El de una tarea de un ticket abre su ticket."""
+    return {"task": task, "ticket": task.ticket}
 
 
 def _viewers(task: Tarea, people: list[User]) -> list[User]:
     """Quien salió del proyecto puede seguir una tarea en la base de datos, pero ya no la ve."""
+    if task.ticket is not None:
+        return [user for user in people if can_manage_ticket_tasks(user)]
+
     return [user for user in people if can_view_project(user, task.proyecto)]
 
 
 def _task_label(task: Tarea) -> str:
-    return f"{task.codigo} «{_short(task.titulo)}»"
+    where = "" if task.ticket is None else f" del ticket #{task.ticket.public_id}"
+
+    return f"{task.codigo} «{_short(task.titulo)}»{where}"
 
 
 # --- Piezas comunes -----------------------------------------------------------

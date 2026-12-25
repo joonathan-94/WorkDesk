@@ -21,8 +21,16 @@
         heading,
         task.codigo ~ " · " ~ task.titulo if task
         else ("Dentro de " ~ parent.codigo ~ " " ~ parent.titulo ~ "." if parent
-        else "Solo el título es obligatorio. El resto se puede completar después."),
+        else ("Quedará vinculada al ticket #" ~ ticket.public_id ~ " «" ~ ticket.titulo ~ "»." if ticket
+        else "Solo el título es obligatorio. El resto se puede completar después.")),
     ) }}
+
+    {% if not within and not ticket %}
+        <p class="small">
+            ¿Es lo mismo para varios equipos?
+            <a href="{{ url_for('tasks.tasks_from_assets', public_id=project.public_id) }}">Crea una tarea por cada uno</a>.
+        </p>
+    {% endif %}
 
     <form
         class="card form-card form-card--wide"

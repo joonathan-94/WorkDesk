@@ -25,8 +25,14 @@ from ..security import (
     roles_required,
 )
 from ..sla.periods import current_time
+from ..tasks.links import linked_to_project
+from ..tasks.mine import pending_tasks
 from ..tasks.progress import progress_of, project_progress
-from ..tasks.queries import tasks_needing_attention, top_level_tasks
+from ..tasks.queries import (
+    tasks_needing_attention,
+    top_level_tasks,
+    upcoming_milestones,
+)
 from ..tasks.upkeep import count_unfinished
 from . import bp, queries
 from .access import managed_project, staff_only, visible_project
@@ -48,6 +54,10 @@ from .service import (
 
 # Cuántos eventos muestra «Actividad reciente».
 RECENT_EVENTS = 6
+# Lo que muestran los bloques de la portada.
+HOME_TASKS = 3
+HOME_MILESTONES = 4
+MILESTONE_DAYS = 30
 
 # --- Portada y resumen ----------------------------------------------------------------------
 
@@ -75,6 +85,11 @@ def index():
         type_options=[(kind.id, kind.nombre) for kind in types],
         lead_options=[(person.id, full_name(person)) for person in leads],
         today=today,
+        # Lo próximo de esta persona, en todos los proyectos y tickets.
+        next_tasks=pending_tasks(current_user, count=HOME_TASKS),
+        milestones=upcoming_milestones(
+            current_user, today, days=MILESTONE_DAYS, count=HOME_MILESTONES
+        ),
         sees_all=has_any_role(current_user, RoleCode.ADMINISTRADOR),
     )
 
@@ -104,6 +119,7 @@ def detail(public_id: int):
     project = visible_project(public_id)
     context = page_context(project)
     attention = tasks_needing_attention(project, context["today"])
+    tickets, assets = linked_to_project(project)
 
     return render_template(
         "projects/detail.html",
@@ -111,6 +127,8 @@ def detail(public_id: int):
         progress=project_progress(project),
         tasks=top_level_tasks(project),
         attention=attention,
+        linked_tickets=tickets,
+        linked_assets=assets,
         due_today=[task for task in attention if task.fecha_fin == context["today"]],
         overdue=[t for t in attention if t.fecha_fin and t.fecha_fin < context["today"]],
         blocked=[task for task in attention if task.bloqueada],

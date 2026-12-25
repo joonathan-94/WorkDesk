@@ -28,6 +28,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from ..models import StateAction
+from ..models.motivo_cierre import CANCELLED_CLOSE_REASON
 from ..security import (
     STAFF_ROLES,
     RoleCode,
@@ -58,7 +59,7 @@ AUTO_CLOSE_REASON = "INACTIVIDAD"
 # Motivos que el personal elige al cerrar directamente. `DUPLICADO` lo fija el
 # flujo de duplicados; `INACTIVIDAD`, el cierre automático.
 DIRECT_CLOSE_DEFAULT_REASON = "CIERRE_DIRECTO"
-DIRECT_CLOSE_REASONS = (DIRECT_CLOSE_DEFAULT_REASON, "CANCELACION")
+DIRECT_CLOSE_REASONS = (DIRECT_CLOSE_DEFAULT_REASON, CANCELLED_CLOSE_REASON)
 
 
 def _by_role(policy: Callable) -> Callable:

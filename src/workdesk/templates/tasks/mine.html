@@ -1,0 +1,120 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state, page_header %}
+{% from "projects/_macros.html" import blocked_badge, day, tone_badge %}
+{% from "tasks/_macros.html" import return_field %}
+
+{# «Mis tareas» (docs/11, 41.1 ter). Con JavaScript, marcar una la saca de la lista sin recargar
+   (projects/live-view.js). #}
+{% block title %}Mis tareas{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{# El botón que la termina: el mismo formulario que en su proyecto o en su ticket. #}
+{% macro check(task) %}
+    {% if task.ticket %}
+        {% set action, value = url_for('tickets.finish_ticket_task', public_id=task.ticket.public_id, task_number=task.public_id), 'si' %}
+    {% else %}
+        {% set action, value = url_for('tasks.change_task_field', public_id=task.public_id, field='status'), finish_states[task.proyecto_id] %}
+    {% endif %}
+    <form method="post" action="{{ action }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="valor" value="{{ value }}">
+        {{ return_field(here) }}
+        <button class="my-task__check" type="submit" data-focus-key="{{ task.codigo }}" aria-label="Marcar {{ task.codigo }} como hecha" title="Marcar como hecha"><i class="bi bi-square" aria-hidden="true"></i></button>
+    </form>
+{% endmacro %}
+
+{% macro row(task, pending=True) %}
+    {% set late = pending and task.fecha_fin and task.fecha_fin < today %}
+    <li>
+        {% if pending %}{{ check(task) }}
+        {% else %}<span class="my-task__check"><i class="bi bi-check-square-fill" aria-hidden="true"></i></span>{% endif %}
+
+        <span class="row-list__main">
+            {% if task.ticket %}
+                <a class="task-row__title" href="{{ url_for('tickets.detail', public_id=task.ticket.public_id, _anchor='tareas') }}">{{ task.titulo }}</a>
+                <span class="task-row__meta">
+                    <span class="project-code">{{ task.codigo }}</span>
+                    <span><i class="bi bi-ticket-perforated" aria-hidden="true"></i> Ticket #{{ task.ticket.public_id }} {{ task.ticket.titulo }}</span>
+                </span>
+            {% else %}
+                <a class="task-row__title" href="{{ url_for('tasks.detail', public_id=task.public_id) }}">{{ task.titulo }}</a>
+                <span class="task-row__meta">
+                    <span class="project-code">{{ task.codigo }}</span>
+                    <span><i class="bi bi-kanban" aria-hidden="true"></i> {{ task.proyecto.codigo }} {{ task.proyecto.nombre }}</span>
+                    {% if task.bloqueada %}{{ blocked_badge(task) }}{% endif %}
+                </span>
+            {% endif %}
+        </span>
+
+        {% if pending %}
+            {% if task.ticket %}<span class="badge badge-soft badge-dot badge-tone-gray">Pendiente</span>
+            {% else %}{{ tone_badge(task.estado) }}{% endif %}
+            <span class="my-task__date{% if late %} project-late{% elif task.fecha_fin == today %} task-today{% endif %}">
+                {%- if not task.fecha_fin %}Sin fecha
+                {%- elif late %}Venció el {{ day(task.fecha_fin) }}
+                {%- elif task.fecha_fin == today %}Hoy
+                {%- else %}{{ day(task.fecha_fin) }}{% endif -%}
+            </span>
+        {% else %}
+            <span class="my-task__date">{% if task.fecha_fin_real %}{{ day(task.fecha_fin_real) }}{% endif %}</span>
+        {% endif %}
+    </li>
+{% endmacro %}
+
+{% block content %}
+    {{ page_header("Mis tareas", "Todo lo que tienes asignado, en proyectos y en tickets.") }}
+
+    <div data-live>
+        <nav class="chip-group mb-3" aria-label="Qué tareas se muestran">
+            {% for key, label, count in [
+                ('pendientes', 'Pendientes', totals.pending),
+                ('proyectos', 'Proyectos', totals.projects),
+                ('tickets', 'Tickets', totals.tickets),
+                ('hechas', 'Hechas', none),
+            ] %}
+                <a class="chip" href="{{ url_for('my_tasks.index', ver=none if key == 'pendientes' else key) }}" {% if key == shown %}aria-current="true"{% endif %}>
+                    {{ label }}{% if count is not none %} <span class="chip__count">{{ count }}</span>{% endif %}
+                </a>
+            {% endfor %}
+        </nav>
+
+        {% if shown == 'hechas' and tasks %}
+            <section class="card" aria-labelledby="done-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-1" id="done-title">Hechas</h2>
+                    <ul class="row-list">{% for task in tasks %}{{ row(task, pending=False) }}{% endfor %}</ul>
+                    {% if tasks|length == done_shown %}<p class="small text-secondary mb-0 mt-2">Se muestran las {{ done_shown }} terminadas hace menos.</p>{% endif %}
+                </div>
+            </section>
+        {% elif sections %}
+            {% for section in sections %}
+                <section class="card mb-3" aria-labelledby="section-{{ loop.index }}">
+                    <div class="card-body">
+                        <h2 class="h6 mb-1{% if section.late %} project-late{% endif %}" id="section-{{ loop.index }}">
+                            <i class="bi bi-{{ section.icon }} me-1" aria-hidden="true"></i>{{ section.label }}
+                            <span class="fw-normal">({{ section.tasks|length }})</span>
+                        </h2>
+                        <ul class="row-list">{% for task in section.tasks %}{{ row(task) }}{% endfor %}</ul>
+                    </div>
+                </section>
+            {% endfor %}
+            {% if hidden > 0 %}<p class="small text-secondary">Se muestran las {{ tasks|length }} que vencen antes; quedan {{ hidden }} más.</p>{% endif %}
+        {% elif shown == 'hechas' %}
+            {% call empty_state("Todavía no has terminado ninguna tarea.", icon="check2-square", boxed=True) %}{% endcall %}
+        {% else %}
+            {% call empty_state(
+                "No tienes tareas pendientes" ~ {'proyectos': " en proyectos", 'tickets': " en tickets"}.get(shown, "") ~ ".",
+                "Aquí aparecerá lo que te asignen o te asignes.",
+                icon="check2-square",
+                boxed=True,
+            ) %}{% endcall %}
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/live-view.js') }}"></script>
+{% endblock %}

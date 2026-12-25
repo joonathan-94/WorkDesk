@@ -945,7 +945,7 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 - **`validation.py`** (`clean_project_data`): la única fuente de las reglas de los datos. El formulario no lleva validadores.
 - **Concurrencia:** toda operación bloquea primero el proyecto (`lock_project`) y después a las personas (`lock_staff`), siempre en ese orden. Editar compara `version`.
 - **Eliminar** borra la configuración y después el proyecto. Se ofrece solo si `has_content` es falso, y las claves foráneas `RESTRICT` lo rechazarían igual.
-- **Interruptor:** con `PROJECTS_ENABLED` apagado, un `before_request` de los blueprints `projects` y `tasks` responde 404 (`require_module_on`) y `navigation.py` quita la opción del menú.
+- **Interruptor:** con `PROJECTS_ENABLED` apagado, un `before_request` de los blueprints `projects`, `tasks` y `my_tasks` responde 404 (`require_module_on`) y `navigation.py` quita la opción del menú.
 - **Auditoría:** cada cambio queda en `auditoria_administrativa` (acciones `PROYECTO_*`) y, desde que el proyecto tiene contenido, también en su historial.
 - **`history.py`:** escribe y muestra `historial_proyecto`, el de solo añadir del proyecto y de sus tareas. Cada `ProjectEvent` tiene su frase, icono y tono en `STYLES`; un test exige que no falte ninguno.
 - **`content_routes.py`:** las pestañas Archivos e Historial.
@@ -976,6 +976,20 @@ Reglas en `docs/06` (RN-198) y pantallas en `docs/11` (41.1 ter).
 - **`projects/live-view.js`** envía los formularios de la vista en segundo plano, vuelve a pedir la página y reemplaza `[data-live]`; así el servidor es el único que dibuja. Conserva el foco (`data-focus-key`), el desplazamiento (`data-keep-scroll`) y lo escrito (`data-keep`). Si la sesión terminó, lleva al inicio de sesión.
 - **Eventos entre scripts,** porque ningún módulo importa a otro: `wd:content` (hay contenido nuevo), `wd:live-failed` (el cambio no se guardó) y `wd:navigate` (el modal va a cambiar de página y la vista puede evitarlo).
 - **`projects/board.js`** mueve la tarjeta al soltarla y la devuelve a su lugar si el servidor no acepta el cambio.
+
+### Mis tareas, tickets y activos (`v2.0.0`)
+
+Reglas en `docs/06` (RN-195 a RN-197) y tablas en `docs/09` (13 ter.2 y 13 ter.4).
+
+- **`tickets/tasks.py`:** agregar, editar, terminar y quitar las tareas de un ticket. Todo bloquea primero a la persona que queda a cargo y después el ticket, y no cambia `tickets.version`. `check_pending_tasks` lanza `PendingTasksError` con los nombres de las pendientes; la llama `change_state`, con el ticket ya bloqueado, y la pantalla de «Resolver», antes de mostrar el formulario.
+- **Qué cierres no la exigen:** cancelación, duplicado, excepcional y con el módulo apagado (`_require_finished_work`, `tickets/lifecycle.py`).
+- **Una tarea de ticket no pasa por las rutas de las de proyecto:** `get_task` no la encuentra, y `/tasks/<n>` lleva a su ticket.
+- **`tasks/links.py`:** los vínculos, en los dos sentidos. Bloquea el ticket y después el proyecto. `tasks_of_ticket` y `tasks_of_asset` reciben a la persona y solo devuelven tareas de los proyectos que ve.
+- **Condición y política:** `managed_projects_condition` y `editable_tasks_condition` son las versiones SQL de `can_manage_project` y `can_edit_task`; un test comprueba que coinciden.
+- **`create_tasks_from_assets`** crea cada tarea con `create_task(notify=False)` y avisa una sola vez al final.
+- **`tasks/mine.py`:** `pending_tasks` ordena por fecha, junta proyectos y tickets en una consulta y muestra hasta 200. `finish_states` busca en otra el estado *Hecha* de cada proyecto, que es lo que envía la casilla.
+- **`tasks/access.py`:** lo que comparten las rutas de tareas (404, 403, volver y ejecutar). `return_url` acepta además `/my-tasks`.
+- **Vencimientos:** `claim_due_soon` y `claim_overdue` toman las tareas de las dos clases.
 
 ### Mi cuenta
 

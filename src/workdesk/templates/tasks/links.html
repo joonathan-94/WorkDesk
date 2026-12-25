@@ -1,0 +1,83 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header, state_badge %}
+
+{% block title %}Vínculos de {{ task.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% macro ticket_line(ticket) %}
+    <i class="bi bi-ticket-perforated text-secondary" aria-hidden="true"></i>
+    <span class="row-list__main"><a href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}">#{{ ticket.public_id }}</a> {{ ticket.titulo }}</span>
+    {{ state_badge(ticket.estado) }}
+{% endmacro %}
+
+{% macro asset_line(asset) %}
+    <i class="bi bi-pc-display text-secondary" aria-hidden="true"></i>
+    <span class="row-list__main"><a href="{{ url_for('assets.detail', asset_id=asset.id) }}">{{ asset.codigo }}</a> {{ asset.descripcion_corta }}</span>
+{% endmacro %}
+
+{% macro add_button(kind, value, label) %}
+    <form method="post" action="{{ url_for('tasks.link_add', public_id=task.public_id, kind=kind) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="valor" value="{{ value }}">
+        <button class="btn btn-outline-secondary btn-sm" type="submit" aria-label="Vincular {{ label }}">Vincular</button>
+    </form>
+{% endmacro %}
+
+{% macro remove_link(kind, link, label) %}
+    <a class="btn btn-link btn-sm" href="{{ url_for('tasks.link_remove', public_id=task.public_id, kind=kind, link_id=link.id) }}" data-confirm-modal aria-label="Quitar {{ label }}">Quitar</a>
+{% endmacro %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        (task.codigo, url_for('tasks.detail', public_id=task.public_id)),
+        ("Vínculos", None),
+    ]) }}
+
+    {% call page_header("Tickets y equipos", task.codigo ~ " · " ~ task.titulo) %}
+        <a class="btn btn-outline-primary" href="{{ url_for('tickets.new_ticket', tarea=task.public_id) }}">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Crear un ticket
+        </a>
+    {% endcall %}
+
+    <section class="card mb-3" aria-labelledby="linked-title">
+        <div class="card-body">
+            <h2 class="h6" id="linked-title">Vinculados ({{ ticket_links|length + asset_links|length }})</h2>
+            {% if ticket_links or asset_links %}
+                <ul class="row-list">
+                    {% for link in ticket_links %}<li>{{ ticket_line(link.ticket) }}{{ remove_link('tickets', link, "el ticket #" ~ link.ticket.public_id) }}</li>{% endfor %}
+                    {% for link in asset_links %}<li>{{ asset_line(link.activo) }}{{ remove_link('assets', link, link.activo.codigo) }}</li>{% endfor %}
+                </ul>
+            {% else %}
+                <p class="small text-secondary mb-0">Esta tarea no tiene tickets ni equipos vinculados.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="search-title">
+        <div class="card-body">
+            <h2 class="h6" id="search-title">Vincular otro</h2>
+
+            <form method="get" action="{{ url_for('tasks.links_page', public_id=task.public_id) }}" role="search">
+                <label class="visually-hidden" for="q">Buscar tickets y equipos</label>
+                <div class="input-group mb-2">
+                    <input class="form-control" type="search" id="q" name="q" value="{{ query }}" maxlength="{{ query_max }}" placeholder="Número o título de un ticket; código, marca o persona de un equipo">
+                    <button class="btn btn-outline-primary" type="submit">Buscar</button>
+                </div>
+            </form>
+
+            {% if tickets or assets %}
+                <ul class="row-list">
+                    {% for ticket in tickets %}<li>{{ ticket_line(ticket) }}{{ add_button('tickets', ticket.public_id, "el ticket #" ~ ticket.public_id) }}</li>{% endfor %}
+                    {% for asset in assets %}<li>{{ asset_line(asset) }}{{ add_button('assets', asset.id, asset.codigo) }}</li>{% endfor %}
+                </ul>
+            {% elif query %}
+                <p class="small text-secondary mb-0">No hay tickets ni equipos para vincular con «{{ query }}».</p>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

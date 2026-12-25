@@ -81,7 +81,11 @@ def open_notification(notification_id: int):
 
 def _target(notification: Notificacion) -> str | None:
     if notification.ticket is not None:
-        return url_for("tickets.detail", public_id=notification.ticket.public_id)
+        return url_for(
+            "tickets.detail",
+            public_id=notification.ticket.public_id,
+            _anchor=None if notification.tarea_id is None else "tareas",
+        )
 
     if notification.activo_id is not None:
         return url_for("assets.detail", asset_id=notification.activo_id)

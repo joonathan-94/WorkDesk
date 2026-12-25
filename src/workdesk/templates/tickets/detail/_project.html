@@ -1,0 +1,32 @@
+{# Las tareas de proyecto vinculadas al ticket, solo de los proyectos que ve esta persona
+   (docs/06, RN-196). #}
+{% from "projects/_macros.html" import progress as progress_bar, tone_badge %}
+
+<section class="card mb-4" id="proyecto" aria-labelledby="ticket-project-title">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2">
+        <h2 class="section-title" id="ticket-project-title">Proyecto</h2>
+        <a class="small" href="{{ url_for('tickets.project_tasks_page', public_id=ticket.public_id) }}">Gestionar</a>
+    </div>
+    <div class="card-body">
+        {% if project_links %}
+            <ul class="row-list">
+                {% for link in project_links %}
+                    {% set task = link.tarea %}
+                    <li>
+                        <span class="row-list__main">
+                            <a class="small" href="{{ url_for('projects.detail', public_id=task.proyecto.public_id) }}">{{ task.proyecto.codigo }} {{ task.proyecto.nombre }}</a>
+                            <a class="task-row__title d-block" href="{{ url_for('tasks.detail', public_id=task.public_id) }}">{{ task.titulo }}</a>
+                            <span class="task-row__meta">
+                                <span class="project-code">{{ task.codigo }}</span>
+                                {{ tone_badge(task.estado) }}
+                            </span>
+                        </span>
+                        {% if not task.es_hito %}{{ progress_bar(project_progress[task.proyecto_id].percent_of(task.id), "Avance de " ~ task.codigo) }}{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="small text-secondary mb-0">Si resolverlo es parte de un trabajo mayor, vincúlalo a una tarea de proyecto.</p>
+        {% endif %}
+    </div>
+</section>

@@ -791,7 +791,7 @@ src/workdesk/
 ├── seeds/          datos iniciales y de demostración
 ├── sla/            configuración del SLA (v0.5.0): el calendario laboral y los objetivos por prioridad
 ├── system/         health check
-├── tasks/          tareas de los proyectos (v2.0.0): avance, conversación, archivos y avisos
+├── tasks/          tareas (v2.0.0): avance, conversación, archivos, avisos, vínculos y «Mis tareas»
 ├── tickets/        núcleo de tickets (ver abajo)
 ├── users/          administración de usuarios
 ├── workload/       carga de trabajo del equipo (v0.6.0): consultas y pantalla

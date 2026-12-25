@@ -1,0 +1,28 @@
+{# Los tickets y los equipos de una tarea (docs/06, RN-196). #}
+{% from "_ui_macros.html" import state_badge %}
+
+<div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+    <h2 class="h6 mb-0" id="links-title">Tickets y equipos</h2>
+    {% if can_edit %}<a class="small" href="{{ url_for('tasks.links_page', public_id=task.public_id) }}">Gestionar</a>{% endif %}
+</div>
+
+{% if ticket_links or asset_links %}
+    <ul class="row-list">
+        {% for link in ticket_links %}
+            <li>
+                <i class="bi bi-ticket-perforated text-secondary" aria-hidden="true"></i>
+                <span class="row-list__main"><a href="{{ url_for('tickets.detail', public_id=link.ticket.public_id) }}">#{{ link.ticket.public_id }}</a> {{ link.ticket.titulo }}</span>
+                {{ state_badge(link.ticket.estado) }}
+            </li>
+        {% endfor %}
+        {% for link in asset_links %}
+            <li>
+                <i class="bi bi-pc-display text-secondary" aria-hidden="true"></i>
+                <span class="row-list__main"><a href="{{ url_for('assets.detail', asset_id=link.activo_id) }}">{{ link.activo.codigo }}</a> {{ link.activo.descripcion_corta }}</span>
+                {% if not link.activo.activo %}<span class="badge badge-soft badge-soft-neutral">De baja</span>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="small text-secondary mb-0">Sin vínculos.</p>
+{% endif %}

@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import empty_state, kpi_card, priority_badge %}
+{% from "_ui_macros.html" import empty_state, kpi_card, priority_badge, state_badge %}
 {% from "projects/_macros.html" import avatar, day, event_list, method_icon, task_row %}
 
 {% block title %}{{ project.codigo }} {{ project.nombre }}{% endblock %}
@@ -126,6 +126,37 @@
                     </dl>
                 </div>
             </section>
+
+            {% if linked_tickets or linked_assets %}
+                <section class="card mb-4" aria-labelledby="linked-title">
+                    <div class="card-body">
+                        <h2 class="h6 mb-2" id="linked-title">Tickets y equipos vinculados</h2>
+                        <ul class="row-list">
+                            {% for ticket in linked_tickets[:6] %}
+                                <li>
+                                    <i class="bi bi-ticket-perforated text-secondary" aria-hidden="true"></i>
+                                    <span class="row-list__main"><a href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}">#{{ ticket.public_id }}</a> {{ ticket.titulo }}</span>
+                                    {{ state_badge(ticket.estado) }}
+                                </li>
+                            {% endfor %}
+                            {% for asset in linked_assets[:6] %}
+                                <li>
+                                    <i class="bi bi-pc-display text-secondary" aria-hidden="true"></i>
+                                    <span class="row-list__main"><a href="{{ url_for('assets.detail', asset_id=asset.id) }}">{{ asset.codigo }}</a> {{ asset.descripcion_corta }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        {% set more_tickets, more_assets = linked_tickets[6:]|length, linked_assets[6:]|length %}
+                        {% if more_tickets or more_assets %}
+                            <p class="small text-secondary mb-0 mt-2">
+                                Y {% if more_tickets %}{{ more_tickets }} {{ 'ticket' if more_tickets == 1 else 'tickets' }}{% endif %}
+                                {%- if more_tickets and more_assets %} y {% endif %}
+                                {%- if more_assets %}{{ more_assets }} {{ 'equipo' if more_assets == 1 else 'equipos' }}{% endif %} más.
+                            </p>
+                        {% endif %}
+                    </div>
+                </section>
+            {% endif %}
 
             <section class="card" aria-labelledby="members-title">
                 <div class="card-body">

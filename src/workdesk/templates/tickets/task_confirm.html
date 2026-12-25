@@ -1,0 +1,27 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+
+{# Quitar una tarea del ticket, o su vínculo con una tarea de proyecto. #}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Tickets", url_for('tickets.list_tickets_page')),
+        ("#" ~ ticket.public_id, url_for('tickets.detail', public_id=ticket.public_id)),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading) }}
+
+    <form data-confirm class="card form-card" method="post" action="{{ request.path }}">
+        <div class="card-body">
+            {{ form.csrf_token }}
+            <div class="alert alert-warning text-break">{{ message }}</div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-danger" type="submit">{{ button }}</button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

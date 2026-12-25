@@ -73,6 +73,11 @@ TICKET_SCREENS = (
     "tickets.remove_ticket_article",
     "tickets.assets_page",
     "tickets.remove_ticket_asset",
+    "tickets.new_ticket_task",
+    "tickets.edit_ticket_task",
+    "tickets.remove_ticket_task",
+    "tickets.project_tasks_page",
+    "tickets.remove_ticket_project_task",
 )
 
 MAIN_NAVIGATION = (
@@ -113,6 +118,14 @@ MAIN_NAVIGATION = (
         icon="kanban",
         roles=STAFF_ROLES,
         active_prefixes=("projects.", "tasks."),
+        switch=settings.PROJECTS_ENABLED,
+    ),
+    NavItem(
+        label="Mis tareas",
+        endpoint="my_tasks.index",
+        icon="check2-square",
+        roles=STAFF_ROLES,
+        active_prefixes=("my_tasks.",),
         switch=settings.PROJECTS_ENABLED,
     ),
     # La carga de trabajo del equipo: solo el personal (la ruta lo vuelve a comprobar).

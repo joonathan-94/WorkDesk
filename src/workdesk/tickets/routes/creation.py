@@ -12,7 +12,17 @@ from ...catalogs.service import list_locations, list_priorities
 from ...configuration import value_of
 from ...extensions import db
 from ...models.ticket import MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
-from ...security import can_choose_requesters, can_create_ticket, current_actor
+from ...projects.access import require_module_on
+from ...projects.base import ProjectRuleError
+from ...query_params import int_arg
+from ...security import (
+    can_choose_requesters,
+    can_create_ticket,
+    can_edit_task,
+    current_actor,
+)
+from ...tasks.links import link_ticket
+from ...tasks.queries import get_task
 from .. import bp
 from ..attachments import add_attachments
 from ..forms import TicketForm
@@ -41,6 +51,7 @@ def new_ticket():
     if not can_create_ticket(current_user):
         abort(403)
 
+    task = _task_or_404()
     choose_requesters = can_choose_requesters(current_user)
     priorities = list_priorities("activo")
 
@@ -64,7 +75,7 @@ def new_ticket():
         ),
         # Solo al abrir el formulario: un envío sin prioridad debe fallar en
         # lugar de quedar en Media sin que nadie la haya elegido.
-        **_initial_values(priorities, is_new_form=request.method == "GET"),
+        **_initial_values(priorities, task, is_new_form=request.method == "GET"),
     )
 
     similar = []
@@ -109,11 +120,17 @@ def new_ticket():
                 uploads=request.files.getlist("archivos"),
             )
             paths = [attachment.ruta_archivo for attachment in attachments]
+
+            if task is not None:
+                link_ticket(task, ticket, actor=current_actor())
+
             db.session.commit()
-        except TicketRuleError as error:
+        except (TicketRuleError, ProjectRuleError) as error:
             # Por ejemplo, un valor de catálogo desactivado mientras se
             # rellenaba el formulario, o un archivo no permitido.
             db.session.rollback()
+            discard_files(paths)
+            paths = []
             flash(str(error), "error")
         except Exception:
             # Si la base de datos falla tras guardar los archivos, se borran.
@@ -131,6 +148,7 @@ def new_ticket():
     return render_template(
         "tickets/new.html",
         form=form,
+        task=task,
         choose_requesters=choose_requesters,
         max_title=MAX_TITLE_LENGTH,
         max_description=MAX_DESCRIPTION_LENGTH,
@@ -153,7 +171,23 @@ def _signature(title: str, category_id: int) -> str:
     return hashlib.sha256(f"{category_id}|{title}".encode()).hexdigest()[:32]
 
 
-def _initial_values(priorities, *, is_new_form: bool) -> dict:
+def _task_or_404():
+    """La tarea de proyecto desde la que se crea el ticket (`?tarea=112`), que quedará vinculada
+    (docs/06, RN-196), o None."""
+    if not request.args.get("tarea"):
+        return None
+
+    require_module_on()
+    number = int_arg("tarea")
+    task = get_task(number) if number else None
+
+    if task is None or not can_edit_task(current_user, task) or task.proyecto.solo_lectura:
+        abort(404)
+
+    return task
+
+
+def _initial_values(priorities, task, *, is_new_form: bool) -> dict:
     """Valores con los que arranca el formulario recién abierto."""
     if not is_new_form:
         return {}
@@ -163,4 +197,12 @@ def _initial_values(priorities, *, is_new_form: bool) -> dict:
         None,
     )
 
-    return {} if default is None else {"prioridad": default.id}
+    values = {} if default is None else {"prioridad": default.id}
+
+    if task is not None:
+        values |= {
+            "titulo": task.titulo[:MAX_TITLE_LENGTH],
+            "descripcion": (task.descripcion or "")[:MAX_DESCRIPTION_LENGTH],
+        }
+
+    return values

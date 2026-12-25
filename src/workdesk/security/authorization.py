@@ -247,6 +247,12 @@ def can_edit_task(user, task) -> bool:
     )
 
 
+def can_manage_ticket_tasks(user) -> bool:
+    """Ver, agregar, editar, terminar y quitar las tareas de un ticket (docs/06, RN-195): el
+    personal. Que el ticket esté resuelto o cerrado lo aplica el servicio."""
+    return has_any_role(user, *STAFF_ROLES)
+
+
 def can_create_ticket(user) -> bool:
     """Los cuatro roles pueden crear tickets (docs/06, RN-09)."""
     return has_any_role(user, *RoleCode)
