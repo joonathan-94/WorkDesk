@@ -1,7 +1,7 @@
 """Reglas de la administración de catálogos de tickets.
 
-Cubre categorías, prioridades, ubicaciones y motivos de espera (docs/06,
-RN-152). Todos comparten las operaciones de crear, editar, desactivar y reactivar; lo que
+Cubre categorías, prioridades, ubicaciones, motivos de espera (docs/06,
+RN-152) y tipos de proyecto. Todos comparten las operaciones de crear, editar, desactivar y reactivar; lo que
 cambia de uno a otro son sus campos y algunas protecciones.
 
 Ninguna función hace commit: el cambio y su evento de auditoría se
@@ -18,6 +18,7 @@ from ..models import (
     Estado,
     MotivoEspera,
     Prioridad,
+    TipoProyecto,
     Ubicacion,
     User,
 )
@@ -31,6 +32,7 @@ ENTITY_TYPES = {
     Prioridad: "prioridad",
     Ubicacion: "ubicacion",
     MotivoEspera: "motivo_espera",
+    TipoProyecto: "tipo_proyecto",
 }
 
 _DUPLICATE_MESSAGE = "Ya existe un registro con ese nombre."
@@ -97,6 +99,15 @@ def list_wait_reasons(status: str = "") -> list[MotivoEspera]:
         status,
         MotivoEspera.orden.asc().nulls_last(),
         db.func.lower(MotivoEspera.nombre),
+    )
+
+
+def list_project_types(status: str = "") -> list[TipoProyecto]:
+    return _list(
+        TipoProyecto,
+        status,
+        TipoProyecto.orden.asc().nulls_last(),
+        db.func.lower(TipoProyecto.nombre),
     )
 
 
@@ -254,6 +265,41 @@ def update_wait_reason(
             "descripcion": blank_to_none(descripcion),
             "orden": orden,
             "permite_texto_otro": bool(permite_texto_otro),
+        },
+    )
+
+
+def create_project_type(
+    *, actor: User, nombre: str, descripcion: str | None = None, orden: int | None = None
+) -> TipoProyecto:
+    """Crea un tipo de proyecto activo, sin código (solo lo llevan los iniciales)."""
+    return _create_item(
+        TipoProyecto,
+        actor,
+        {
+            "nombre": _clean_name(nombre),
+            "descripcion": blank_to_none(descripcion),
+            "orden": orden,
+        },
+    )
+
+
+def update_project_type(
+    kind: TipoProyecto,
+    *,
+    actor: User,
+    nombre: str,
+    descripcion: str | None,
+    orden: int | None,
+) -> bool:
+    """Edita el tipo de proyecto. Devuelve False, sin auditar, si nada cambió."""
+    return _update_item(
+        kind,
+        actor,
+        {
+            "nombre": _clean_name(nombre),
+            "descripcion": blank_to_none(descripcion),
+            "orden": orden,
         },
     )
 

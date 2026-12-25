@@ -103,6 +103,20 @@ class AuditAction(StrEnum):
     ACTIVO_DADO_DE_BAJA = "ACTIVO_DADO_DE_BAJA"
     ACTIVO_REACTIVADO = "ACTIVO_REACTIVADO"
 
+    # Proyectos (`entidad_tipo` es "proyecto"; `entidad_id`, el proyecto; `detalle`, su número y
+    # su nombre). Eliminar uno vacío no deja otro rastro que este.
+    PROYECTO_CREADO = "PROYECTO_CREADO"
+    PROYECTO_MODIFICADO = "PROYECTO_MODIFICADO"
+    PROYECTO_ESTADO_CAMBIADO = "PROYECTO_ESTADO_CAMBIADO"
+    PROYECTO_ARCHIVADO = "PROYECTO_ARCHIVADO"
+    PROYECTO_DESARCHIVADO = "PROYECTO_DESARCHIVADO"
+    PROYECTO_ELIMINADO = "PROYECTO_ELIMINADO"
+    PROYECTO_MIEMBRO_AGREGADO = "PROYECTO_MIEMBRO_AGREGADO"
+    PROYECTO_MIEMBRO_CAMBIADO = "PROYECTO_MIEMBRO_CAMBIADO"
+    PROYECTO_MIEMBRO_RETIRADO = "PROYECTO_MIEMBRO_RETIRADO"
+    # Un estado de tarea del proyecto creado, editado, movido, desactivado o reactivado.
+    PROYECTO_ESTADOS_MODIFICADOS = "PROYECTO_ESTADOS_MODIFICADOS"
+
     # Reasignación masiva de los tickets de un técnico a otros (`entidad_tipo` es
     # "tecnico"; `entidad_id`, el técnico de origen). Una sola entrada por operación,
     # con los tickets movidos y omitidos; el rastro de cada ticket va en su historial.

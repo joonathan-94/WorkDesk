@@ -1,0 +1,141 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import checkbox_list_field, date_field, described_by, field_errors, select_field, text_field, textarea_field %}
+{% from "projects/_macros.html" import method_icon %}
+
+{% set heading = "Editar proyecto" if project else "Nuevo proyecto" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% macro section(number, id, title, description=None) %}
+    <section class="form-section" aria-labelledby="{{ id }}">
+        <div class="form-section__header">
+            <span class="form-section__number" aria-hidden="true">{{ number }}</span>
+            <div>
+                <h2 class="form-section__title" id="{{ id }}">{{ title }}</h2>
+                {% if description %}<p class="form-section__description">{{ description }}</p>{% endif %}
+            </div>
+        </div>
+        {{ caller() }}
+    </section>
+{% endmacro %}
+
+{% block content %}
+    {% set back = url_for('projects.detail', public_id=project.public_id) if project else url_for('projects.index') %}
+
+    {{ breadcrumb(
+        [("Proyectos", url_for('projects.index'))]
+        + ([(project.codigo, back)] if project else [])
+        + [(heading, None)]
+    ) }}
+
+    {{ page_header(
+        heading,
+        project.codigo ~ " · " ~ project.nombre if project
+        else "Solo el nombre y la forma de trabajo son obligatorios. El resto se puede completar después.",
+    ) }}
+
+    <form class="card form-card form-card--wide" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {% if project %}
+                <input type="hidden" name="version" value="{{ form.version.data }}">
+            {% endif %}
+
+            {% call section(1, "section-what", "De qué se trata") %}
+                {{ text_field(form.nombre, required=True, maxlength=max_name, autofocus=True) }}
+                {{ textarea_field(form.objetivo, maxlength=max_goal, rows=3, counter=True, hint="Qué se quiere lograr.") }}
+
+                <div class="row">
+                    <div class="col-sm-6">{{ select_field(form.tipo_id, types, placeholder="Sin tipo") }}</div>
+                    <div class="col-sm-6">{{ select_field(form.prioridad_id, priorities, placeholder="Sin prioridad") }}</div>
+                </div>
+            {% endcall %}
+
+            {% call section(
+                2,
+                "section-how",
+                "Cómo se va a trabajar",
+                "Cambiarla no toca los estados que ya tiene el proyecto." if project
+                else "Decide los estados de partida de las tareas. Después se pueden cambiar.",
+            ) %}
+                <fieldset {{ described_by(form.metodologia) }}>
+                    <legend class="visually-hidden">Forma de trabajo</legend>
+                    <div class="method-options">
+                        {% for code, label in methods.items() %}
+                            <label class="method-option">
+                                <span class="method-option__top">
+                                    {{ method_icon(code) }}
+                                    <span class="method-option__name">{{ label }}</span>
+                                    <input
+                                        class="form-check-input"
+                                        type="radio"
+                                        id="metodologia-{{ code }}"
+                                        name="metodologia"
+                                        value="{{ code }}"
+                                        {% if code == form.metodologia.data %}checked{% endif %}
+                                    >
+                                </span>
+                                <span>{{ {
+                                    'CLASICO': 'Fases con fechas de inicio y término.',
+                                    'KANBAN': 'Trabajo continuo, con un límite de tareas en curso.',
+                                    'SCRUM': 'Historias y errores de software.',
+                                    'PERSONAL': 'Una lista simple para ti.',
+                                }[code] }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {{ field_errors(form.metodologia) }}
+                </fieldset>
+            {% endcall %}
+
+            {% call section(3, "section-who", "Cuándo" if project and not can_team else "Quién participa y cuándo") %}
+                {% if can_team %}
+                    <div class="row">
+                        <div class="col-sm-6">
+                            {{ select_field(
+                                form.visibilidad,
+                                visibilities,
+                                hint="Privado: solo quienes participan y los Administradores. De equipo: también los Supervisores del grupo.",
+                            ) }}
+                        </div>
+                        <div class="col-sm-6">
+                            {{ select_field(form.grupo_id, groups, placeholder="Sin grupo", hint="Solo para un proyecto de equipo.") }}
+                        </div>
+                    </div>
+                {% elif not project %}
+                    <p class="small text-secondary">
+                        El proyecto es privado: lo ven quienes participan y los Administradores.
+                    </p>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-sm-6">{{ date_field(form.fecha_inicio) }}</div>
+                    <div class="col-sm-6">{{ date_field(form.fecha_fin) }}</div>
+                </div>
+
+                {% if not project %}
+                    {{ checkbox_list_field(
+                        form.miembros,
+                        people,
+                        "Personas que participan",
+                        hint="Tú quedas como Responsable. Puedes agregar o quitar personas después.",
+                    ) }}
+                {% endif %}
+            {% endcall %}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if project else 'Crear proyecto' }}</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/char-counter.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/common/checklist-filter.js') }}"></script>
+{% endblock %}

@@ -824,6 +824,7 @@ v2.0.0 — Proyectos I: núcleo, vistas y colaboración
 La tercera prioridad de la hoja de ruta y el módulo más grande desde los tickets, en ocho entregas.
 
 - **Entrega 1, el análisis y las maquetas.** Sin código, para corregir el diseño cuando todavía es barato. Se cerraron tres decisiones: un Miembro crea tareas y edita las suyas, un proyecto creado por error se puede eliminar si nunca tuvo contenido, y un ticket con tareas pendientes no se resuelve. Escribirlas como reglas mostró casos que nadie había mirado. Eliminar un proyecto chocaba con un historial que no se borra; se resolvió haciendo que ese historial empiece con el primer contenido. Impedir solo «Resolver» dejaba el cierre directo como atajo. Y con el módulo apagado, unas tareas que nadie puede ver habrían dejado tickets imposibles de resolver. Las doce maquetas se dibujaron con las hojas de estilo reales, así que lo que se aprueba es lo que se puede construir, y con una sola historia de datos: al sumar las tareas de cada tablero se vio que dos cifras de la portada no cuadraban.
+- **Entrega 2, los proyectos y sus personas.** La primera con código. El historial propio del proyecto se dejó para la entrega 3: empieza con el primer contenido y todavía no hay contenido posible, así que una tabla vacía no habría probado nada; mientras tanto, cada cambio queda en la auditoría. Las reglas que pueden contradecirse se llevaron a la base: un proyecto de equipo siempre tiene grupo, uno cancelado siempre tiene motivo. Una de esas restricciones encontró un error enseguida: archivar guardaba la fecha antes que la persona, y PostgreSQL rechazó el estado intermedio. La auditoría en el navegador encontró otros dos. El botón de opción de cada metodología estaba oculto y con el teclado casi no se veía dónde se estaba, así que ahora es el nativo y a la vista; y los botones secundarios deshabilitados usaban en oscuro el gris fijo de Bootstrap, en todo WorkDesk y no solo aquí.
 
 ---
 
@@ -2252,6 +2253,14 @@ Sin migraciones ni dependencias nuevas.
 ### Análisis y maquetas (entrega 1 de `v2.0.0`)
 
 Sin código, migraciones ni dependencias nuevas. RN-190 a RN-197 (`06`), permisos (`03`, sección 17 bis), modelo (`09`, sección 13 ter), comentarios y archivos compartidos (`10`, sección 61), pantallas (`11`, sección 41.1 ter) y las maquetas 14 a 25, en JPG (2,3 MB en total). Lo planificado se marca siempre como tal y no entra en la matriz de permisos ni en la de trazabilidad.
+
+### Proyectos y personas (entrega 2 de `v2.0.0`)
+
+- **Migración** `create_projects_tables`: cinco tablas y la secuencia `proyectos_public_id_seq`. `seed-catalogs` carga seis tipos de proyecto.
+- **`src/workdesk/projects/`:** datos, estado y archivo (`service.py`), personas (`members.py`), estados de tarea (`states.py`), consultas y visibilidad (`queries.py`) y dos módulos de rutas.
+- **`PROJECTS_ENABLED`** (`proyectos.habilitado`), encendido por defecto.
+- **Ayudantes reunidos:** `local_day`, `single_line`, `parse_date` y las macros `date_field` y `filter_select` dejaron de ser de los activos y ahora los usan las dos áreas.
+- **Tests:** área nueva `projects` (137), una prueba en el navegador en los dos temas y dos anchos, y un tope de consultas que no crece con los proyectos. Suite completa: 6029 pasan y 1 se salta (9 min 19 s con `-n 6`).
 
 ### Ramas y Pull Requests de cada versión
 

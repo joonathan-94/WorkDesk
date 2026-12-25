@@ -9,9 +9,9 @@ import ipaddress
 from collections.abc import Mapping
 from datetime import date
 
-from ..cleaning import normalize_newlines, parse_int
+from ..cleaning import normalize_newlines, parse_int, single_line
 from ..models.activo import AssetCondition, AssetType
-from ..query_params import FIRST_DATE, LAST_DATE
+from ..query_params import parse_date
 
 # Textos de una línea: el largo de su columna.
 TEXT_LENGTHS = {
@@ -53,31 +53,22 @@ class AssetDataError(AssetRuleError):
         super().__init__(" ".join(problems.values()))
 
 
-def _line(value) -> str | None:
-    """Un texto de una sola línea, sin espacios de más; None si queda vacío."""
-    return " ".join(str(value or "").split()) or None
-
-
 def _date(raw, name: str, problems: dict[str, str]) -> date | None:
-    text = _line(raw)
+    text = single_line(raw)
 
     if text is None:
         return None
 
-    try:
-        value = date.fromisoformat(text)
-    except ValueError:
-        value = None
+    value = parse_date(text)
 
-    if value is None or not FIRST_DATE <= value <= LAST_DATE:
+    if value is None:
         problems[name] = "Escribe una fecha válida."
-        return None
 
     return value
 
 
 def _ip(raw, problems: dict[str, str]) -> str | None:
-    text = _line(raw)
+    text = single_line(raw)
 
     if text is None:
         return None
@@ -106,7 +97,7 @@ def clean_asset_data(raw: Mapping[str, object]) -> dict:
     values: dict[str, object] = {}
 
     for name, limit in TEXT_LENGTHS.items():
-        values[name] = _line(raw.get(name))
+        values[name] = single_line(raw.get(name))
 
         if values[name] is not None and len(values[name]) > limit:
             problems[name] = f"Máximo {limit} caracteres."
@@ -118,14 +109,14 @@ def clean_asset_data(raw: Mapping[str, object]) -> dict:
         ("tipo", AssetType, "Elige un tipo de la lista."),
         ("estado", AssetCondition, "Elige una condición de la lista."),
     ):
-        values[name] = _line(raw.get(name))
+        values[name] = single_line(raw.get(name))
 
         if values[name] not in {option.value for option in options}:
             problems[name] = message
 
     values["direccion_ip"] = _ip(raw.get("direccion_ip"), problems)
 
-    location = _line(raw.get("ubicacion_id"))
+    location = single_line(raw.get("ubicacion_id"))
     values["ubicacion_id"] = parse_int(location)
 
     if location is not None and values["ubicacion_id"] is None:
@@ -143,7 +134,7 @@ def clean_asset_data(raw: Mapping[str, object]) -> dict:
     ):
         problems["fecha_fin_garantia"] = "La garantía no puede terminar antes de la entrega."
 
-    life = _line(raw.get("vida_util_meses"))
+    life = single_line(raw.get("vida_util_meses"))
     values["vida_util_meses"] = parse_int(life, maximum=MAX_LIFE_MONTHS)
 
     if life is not None and values["vida_util_meses"] is None:

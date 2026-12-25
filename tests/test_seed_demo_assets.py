@@ -4,10 +4,10 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from src.workdesk.assets.lifecycle import cycles_of, local_day
+from src.workdesk.assets.lifecycle import cycles_of
 from src.workdesk.assets.service import create_asset, retire_asset
 from src.workdesk.extensions import db
-from src.workdesk.formatting import app_zone, start_of_local_day
+from src.workdesk.formatting import app_zone, local_day, start_of_local_day
 from src.workdesk.models import (
     Activo,
     ActivoAsignacion,

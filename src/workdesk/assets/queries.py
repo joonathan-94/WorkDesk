@@ -7,11 +7,12 @@ from sqlalchemy import func
 from sqlalchemy.orm import contains_eager, joinedload, selectinload
 
 from ..extensions import db
+from ..formatting import local_day
 from ..models import Activo, ActivoAsignacion, Ubicacion, User
 from ..search import escape_like
 from ..sla.periods import current_time
 from ..status_filter import STATUS_ACTIVE, STATUS_INACTIVE
-from .lifecycle import cycle_condition, local_day
+from .lifecycle import cycle_condition
 
 PAGE_SIZE = 20
 MAX_SEARCH_LENGTH = 100

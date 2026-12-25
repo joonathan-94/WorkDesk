@@ -221,6 +221,7 @@ Solo `SECRET_KEY` y `DATABASE_URL` son obligatorias para arrancar la aplicación
 | `SLA_ENABLED` | `true` | Si el SLA se muestra y avisa. Se puede cambiar desde Administración → SLA (el valor guardado reemplaza a esta variable). |
 | `AUTO_CLOSE_ENABLED` | `true` | Si el planificador cierra solo los tickets resueltos que nadie valida. Se puede cambiar desde Administración → Cierre y reapertura. |
 | `LOCATION_REQUIRED` | `false` | Si la ubicación es obligatoria al crear un ticket. Solo se exige mientras haya alguna ubicación activa. Se puede cambiar desde Administración → Creación de tickets. |
+| `PROJECTS_ENABLED` | `true` | Si el módulo de proyectos está encendido. Apagado desaparece del menú y nadie abre sus pantallas; los datos se conservan. Se puede cambiar desde Administración → Proyectos. |
 | `SCHEDULER_INTERVAL_SECONDS` | `60` | Cada cuántos segundos revisa el planificador (`run-scheduler`) los avisos de SLA y los cierres automáticos cuando se deja en marcha. Debe ser mayor que cero. |
 | `INACTIVE_TICKET_DAYS` | `7` | Días sin ninguna acción del personal para contar un ticket en trabajo como «sin actividad reciente» en la carga de trabajo (los comentarios del solicitante no cuentan). Solo informa. `0` lo desactiva. |
 | `WORKLOAD_HIGH_ACTIVE_TICKETS` | `10` | A partir de cuántos tickets activos (ni Resueltos ni Cerrados) se marca a un técnico con «carga alta» en la carga de trabajo. Solo informa: nunca bloquea una asignación. `0` desactiva la marca. Debe ser un entero mayor o igual que cero. |
@@ -243,7 +244,7 @@ Con las bases de datos creadas y el archivo `.env` configurado (secciones anteri
 | --- | --- | --- |
 | 1 | `db upgrade` | Crea las tablas en PostgreSQL. |
 | 2 | `seed-roles` | Carga los cuatro roles del sistema. |
-| 3 | `seed-catalogs` | Carga estados y sus transiciones, prioridades con sus objetivos de SLA, la categoría de respaldo, los motivos de cierre, los motivos de espera y los tipos de relación entre tickets. |
+| 3 | `seed-catalogs` | Carga estados y sus transiciones, prioridades con sus objetivos de SLA, la categoría de respaldo, los motivos de cierre, los motivos de espera, los tipos de relación entre tickets y los tipos de proyecto. |
 | 4 | `create-admin` | Crea tu cuenta de Administrador. |
 | 5 | `seed-demo` (opcional) | Carga un equipo de soporte ficticio para probar el sistema. |
 | 6 | `run` | Arranca WorkDesk. |
@@ -280,6 +281,7 @@ Las migraciones actuales crean estas tablas:
 - `politicas_sla`: los objetivos de SLA de cada prioridad (primera respuesta, resolución, umbral de aviso y pausa en espera).
 - `tickets_sla_periodos`: los períodos de SLA de cada ticket (los tramos de su vida bajo unas mismas condiciones de SLA, con lo consumido, los vencimientos y cuándo se alcanza el umbral de aviso).
 - `notificaciones`: los avisos internos de cada usuario (su contenido no se reescribe; solo cambia si ya los leyó).
+- `proyectos`, `proyectos_miembros`, `proyectos_favoritos`, `estados_tarea_proyecto` y `tipos_proyecto`: los proyectos, quién participa en cada uno, los favoritos de cada persona, los estados de sus tareas y el catálogo de tipos.
 
 Para comprobar que se aplicaron:
 
@@ -509,6 +511,8 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
+Al pasar de `v1.2.0` a la versión en desarrollo (`v2.0.0`), aplica la migración `create_projects_tables` (paso 2) y ejecuta `seed-catalogs` (paso 3), que carga los tipos de proyecto. Sin la migración falla **Proyectos**, y también cambiar el rol de un usuario.
+
 Al pasar de `v1.1.0` a `v1.2.0` conviene saber que:
 
 - **Tres migraciones** (`create_assets_tables`, `create_ticket_assets_table` y `add_asset_lifecycle_notices`): el paso 2 las aplica y no tocan los datos que ya tienes. Sin ellas fallan **Activos**, **Mi cuenta** y el detalle de los tickets.
@@ -726,6 +730,11 @@ GET POST  /admin/wait-reasons/new
 GET POST  /admin/wait-reasons/<id>/edit
 GET POST  /admin/wait-reasons/<id>/deactivate
 GET POST  /admin/wait-reasons/<id>/activate
+GET       /admin/project-types
+GET POST  /admin/project-types/new
+GET POST  /admin/project-types/<id>/edit
+GET POST  /admin/project-types/<id>/deactivate
+GET POST  /admin/project-types/<id>/activate
 GET       /admin/states
 GET POST  /admin/states/<id>/edit
 GET POST  /admin/transitions/<id>/deactivate
@@ -751,6 +760,24 @@ POST      /assets/<id>/assign
 GET POST  /assets/<id>/return
 GET POST  /assets/<id>/retire
 GET POST  /assets/<id>/restore
+GET       /projects
+GET POST  /projects/new
+GET       /projects/<id>
+GET POST  /projects/<id>/edit
+GET POST  /projects/<id>/status/<accion>
+GET POST  /projects/<id>/archive
+GET POST  /projects/<id>/unarchive
+GET POST  /projects/<id>/delete
+POST      /projects/<id>/favorite
+GET       /projects/<id>/settings
+POST      /projects/<id>/members/add
+POST      /projects/<id>/members/<member_id>/role
+GET POST  /projects/<id>/members/<member_id>/remove
+GET POST  /projects/<id>/states/new
+GET POST  /projects/<id>/states/<state_id>/edit
+POST      /projects/<id>/states/<state_id>/move
+GET POST  /projects/<id>/states/<state_id>/deactivate
+POST      /projects/<id>/states/<state_id>/activate
 GET       /reports
 GET       /reports/export
 GET       /tickets/export

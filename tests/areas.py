@@ -98,6 +98,13 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_asset_lifecycle",
         "test_seed_demo_assets",
     ),
+    # Los proyectos del personal (v2.0.0).
+    "projects": (
+        "test_projects_service",
+        "test_projects_members",
+        "test_projects_states",
+        "test_projects_screens",
+    ),
     # Los dashboards por rol y la carga de trabajo (v0.6.0).
     "dashboards": (
         "test_dashboard_requester",

@@ -11,7 +11,6 @@ from datetime import date, datetime, timedelta
 
 from sqlalchemy import func, update
 
-from ..assets.lifecycle import local_day
 from ..assets.service import (
     assign_asset,
     create_asset,
@@ -21,7 +20,7 @@ from ..assets.service import (
 )
 from ..assets.validation import AssetRuleError
 from ..extensions import db
-from ..formatting import start_of_local_day
+from ..formatting import local_day, start_of_local_day
 from ..models import Activo, ActivoAsignacion, TicketAsset, Ubicacion, User
 from ..sla.periods import current_time
 from ..tickets.asset_links import link_asset

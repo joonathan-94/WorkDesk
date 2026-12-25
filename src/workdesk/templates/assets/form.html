@@ -1,7 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import page_header, breadcrumb %}
-{% from "_form_macros.html" import text_field, select_field, number_field, textarea_field %}
-{% from "assets/_macros.html" import date_field %}
+{% from "_form_macros.html" import date_field, number_field, select_field, text_field, textarea_field %}
 
 {% set creating = asset is none %}
 {% set heading = 'Nuevo activo' if creating else 'Editar activo' %}

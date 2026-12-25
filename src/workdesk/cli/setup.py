@@ -39,7 +39,8 @@ def register(app: Flask) -> None:
             f"categorías: {created['categorias']}, "
             f"motivos de cierre: {created['motivos_cierre']}, "
             f"motivos de espera: {created['motivos_espera']}, "
-            f"tipos de relación: {created['tipos_relacion']}."
+            f"tipos de relación: {created['tipos_relacion']}, "
+            f"tipos de proyecto: {created['tipos_proyecto']}."
         )
 
     @app.cli.command("create-admin")

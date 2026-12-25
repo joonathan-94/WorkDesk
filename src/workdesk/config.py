@@ -85,11 +85,12 @@ class Config:
     # termine la garantía (0 desactiva cada uno).
     ASSET_REVIEW_TICKETS = settings.ASSET_REVIEW_TICKETS.from_environment()
     ASSET_WARRANTY_NOTICE_DAYS = settings.ASSET_WARRANTY_NOTICE_DAYS.from_environment()
-    # Interruptores (también en `settings.py`): el SLA, el cierre automático y la ubicación
-    # obligatoria al crear un ticket.
+    # Interruptores (también en `settings.py`): el SLA, el cierre automático, la ubicación
+    # obligatoria al crear un ticket y el módulo de proyectos.
     SLA_ENABLED = settings.SLA_ENABLED.from_environment()
     AUTO_CLOSE_ENABLED = settings.AUTO_CLOSE_ENABLED.from_environment()
     LOCATION_REQUIRED = settings.LOCATION_REQUIRED.from_environment()
+    PROJECTS_ENABLED = settings.PROJECTS_ENABLED.from_environment()
     # Retención (también en `settings.py`): cada política, apagada salvo que se encienda, y
     # su plazo (días, o cuántos respaldos se conservan).
     RETENTION_NOTIFICATIONS_ENABLED = settings.RETENTION_NOTIFICATIONS_ENABLED.from_environment()

@@ -141,6 +141,19 @@ HUB_SECTIONS = (
                 args=(("slug", "activos"),),
             ),
             HubCard(
+                title="Proyectos",
+                description="Encender o apagar el módulo.",
+                icon="kanban",
+                endpoint="admin.settings_screen",
+                args=(("slug", "proyectos"),),
+            ),
+            HubCard(
+                title="Tipos de proyecto",
+                description="Clasificación de los proyectos.",
+                icon="collection",
+                endpoint="catalogs.project_types_list",
+            ),
+            HubCard(
                 title="Retención",
                 description="Conservación de la información.",
                 icon="archive",

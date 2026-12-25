@@ -162,6 +162,7 @@ Desde **Administración**, el Administrador cambia sin tocar el `.env` los plazo
 | Creación de tickets | Si la ubicación es obligatoria y la sensibilidad de la advertencia de duplicados |
 | Carga y planificador | La marca de «carga alta» y la frecuencia del planificador |
 | Activos | Con cuántos tickets se sugiere revisar el reemplazo de un equipo y con cuántos días se avisa del fin de su garantía |
+| Proyectos | Si el módulo de proyectos está encendido |
 | SLA | Los objetivos por prioridad, el calendario laboral y el interruptor general del SLA |
 | Notificaciones | Qué aviso interno recibe cada destinatario |
 | Auditoría | No cambia nada: consulta quién hizo qué, los accesos y la historia de cada ticket (ver más abajo) |
@@ -195,6 +196,18 @@ Desde **Administración**, el Administrador cambia sin tocar el `.env` los plazo
 3. Si todo está bien, **Importar**. Se guarda todo o nada.
 
 Al importar usuarios, la última pantalla muestra la contraseña temporal de cada persona **una sola vez**: cópialas antes de salir.
+
+## Los proyectos
+
+**Proyectos**, en el menú del personal, reúne el trabajo planificado: lo que tiene un objetivo, un plazo y varias personas. Por ahora incluye la ficha, las personas y los estados; las tareas llegan en la siguiente entrega.
+
+- **Nuevo proyecto** pide solo el nombre y la forma de trabajo: Clásico, Kanban, Scrum o Personal. De ella salen los estados de partida, que después se cambian. Quien lo crea queda como Responsable.
+- **Quién lo ve.** Uno *privado*, sus participantes y los Administradores. Uno *de equipo*, además, los Supervisores de su grupo. Solo un Supervisor o el Administrador crea proyectos de equipo.
+- **Empezar, Pausar, Completar y Cancelar** están en el encabezado. Cancelar pide un motivo. Un proyecto terminado no admite cambios hasta **Reabrir**.
+- **Archivar** lo saca del listado sin cambiar su estado. Se encuentra con la vista **Archivados**.
+- **La estrella** pone un proyecto primero en tu lista. Nadie más la ve.
+- **Configuración**, solo para quien gestiona el proyecto, agrega y quita personas y ordena los estados de las tareas. Siempre queda un Responsable, y al menos un estado «Por hacer», uno «Hecha» y uno «Cancelada».
+- **Eliminar** solo lo puede hacer el Administrador, y solo si el proyecto nunca tuvo contenido. Es para uno creado por error; los demás se cancelan o se archivan.
 
 ## La base de conocimiento
 
@@ -476,7 +489,16 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 4. Como `lorena.torres`, en **Mi cuenta → Mis equipos** solo están los suyos, y el ticket no muestra la tarjeta **Equipos**.
 5. Como `marcela.rojas`, abre `NB-0104` y pulsa **Dar de baja**. Sale del listado y se encuentra con **Inventario → Dados de baja**, desde donde se reactiva.
 
-### 8. El detalle del ticket, los archivos y el celular
+### 8. Los proyectos
+
+1. Como `marcela.rojas`, abre **Proyectos → Nuevo proyecto**. Llámalo `Renovación de equipos`, elige **Kanban**, agrega a `diego.soto` y créalo: queda privado y en «Planificado».
+2. Pulsa **Empezar** y márcalo con la estrella: en **Proyectos** aparece primero y suma en «En curso».
+3. En **Configuración**, agrega el estado `En revisión` con la categoría «En curso» y súbelo un lugar. Intenta desactivar «Hecha»: no se puede, porque es el único de su categoría.
+4. Como `diego.soto`, el proyecto aparece en su lista, pero sin **Editar** ni **Configuración**. Otro Técnico no lo ve: su dirección le responde 404.
+5. Como `marcela.rojas`, **Más acciones → Cancelar proyecto** sin motivo muestra el error en la misma ventana. Escríbelo y confirma: el proyecto queda de solo lectura, con el motivo a la vista.
+6. Como Administrador, apaga el módulo en **Administración → Proyectos**: la opción desaparece del menú de todos. Al encenderlo, el proyecto sigue ahí. Después puedes eliminarlo, porque nunca tuvo tareas.
+
+### 9. El detalle del ticket, los archivos y el celular
 
 1. **Pestañas.** Abre el ticket #64 como `marcela.rojas`: **Conversación**, **Archivos** e **Historial**. La pestaña elegida queda en la dirección, así que recargar la página la conserva. El historial es una línea de tiempo con un filtro por tipo de evento.
 2. **Visor de imágenes.** En **Archivos**, arrastra una captura de pantalla al recuadro de subida (los tickets de demostración solo traen archivos de texto) y pulsa su miniatura: se abre el visor de WorkDesk, con zoom, rotación y galería, y se cierra con Escape. **Descargar todo** baja un ZIP con lo que esa persona puede ver.

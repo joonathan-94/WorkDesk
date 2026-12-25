@@ -30,6 +30,15 @@ from .notificacion import NotificationEvent as NotificationEvent
 from .periodo_sla import PeriodoSla as PeriodoSla
 from .politica_sla import PoliticaSla as PoliticaSla
 from .prioridad import Prioridad as Prioridad
+from .proyecto import EstadoTareaProyecto as EstadoTareaProyecto
+from .proyecto import ProjectMethod as ProjectMethod
+from .proyecto import ProjectRole as ProjectRole
+from .proyecto import ProjectState as ProjectState
+from .proyecto import ProjectVisibility as ProjectVisibility
+from .proyecto import Proyecto as Proyecto
+from .proyecto import ProyectoFavorito as ProyectoFavorito
+from .proyecto import ProyectoMiembro as ProyectoMiembro
+from .proyecto import TaskCategory as TaskCategory
 from .role import Role as Role
 from .ticket import Ticket as Ticket
 from .ticket_history import HistoryVisibility as HistoryVisibility
@@ -38,6 +47,7 @@ from .ticket_history import TicketHistory as TicketHistory
 from .ticket_relation import TicketRelation as TicketRelation
 from .ticket_requester import TicketRequester as TicketRequester
 from .ticket_technician import TicketTechnician as TicketTechnician
+from .tipo_proyecto import TipoProyecto as TipoProyecto
 from .tipo_relacion import RelationType as RelationType
 from .tipo_relacion import TipoRelacionTicket as TipoRelacionTicket
 from .transicion_estado import StateAction as StateAction

@@ -1,0 +1,166 @@
+{% extends "layouts/app.html" %}
+{% from "_form_macros.html" import select_field %}
+{% from "projects/_macros.html" import avatar, tone_badge %}
+
+{% block title %}Configuración de {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{# Un botón que envía un solo valor. `kwargs` son los datos de la ruta. #}
+{% macro row_button(endpoint, value, label, icon=None, text=None, disabled=False) %}
+    <form method="post" action="{{ url_for(endpoint, public_id=project.public_id, **kwargs) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="valor" value="{{ value }}">
+        <button
+            class="btn btn-outline-secondary btn-sm"
+            type="submit"
+            aria-label="{{ label }}"
+            title="{{ label }}"
+            {% if disabled %}disabled{% endif %}
+        >{% if icon %}<i class="bi bi-{{ icon }}" aria-hidden="true"></i>{% endif %}{{ text or '' }}</button>
+    </form>
+{% endmacro %}
+
+{% block content %}
+    {% set tab = 'configuracion' %}
+    {% include "projects/_header.html" %}
+
+    <div class="row g-4">
+        <div class="col-xl-6">
+            <section class="card" aria-labelledby="members-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-2" id="members-title">Personas</h2>
+
+                    <ul class="row-list">
+                        {% for member in project.miembros_vigentes %}
+                            {% set name = member.usuario.nombre ~ ' ' ~ member.usuario.apellido %}
+                            {% set blocker = member_blockers[member.id] %}
+                            <li>
+                                {{ avatar(member.usuario) }}
+                                <span class="row-list__main">
+                                    {{ name }}
+                                    <span class="d-block small text-secondary">
+                                        {{ member.usuario.rol.nombre }}{% if not member.usuario.activo %} · cuenta inactiva{% endif %}
+                                    </span>
+                                </span>
+                                <span class="badge badge-soft badge-tone-{{ 'blue' if member.es_responsable else 'gray' }}">{{ member.rol_nombre }}</span>
+
+                                {% if editable and not blocker %}
+                                    <span class="row-list__actions">
+                                        {% if member.id in switchable %}{{ row_button(
+                                            'projects.member_role',
+                                            'MIEMBRO' if member.es_responsable else 'RESPONSABLE',
+                                            'Dejar como Miembro a ' ~ name if member.es_responsable else 'Hacer Responsable a ' ~ name,
+                                            text='Dejar como Miembro' if member.es_responsable else 'Hacer Responsable',
+                                            member_id=member.id,
+                                        ) }}{% endif %}
+                                        <a
+                                            class="btn btn-outline-secondary btn-sm"
+                                            href="{{ url_for('projects.member_remove', public_id=project.public_id, member_id=member.id) }}"
+                                            aria-label="Quitar a {{ name }}"
+                                            data-confirm-modal
+                                        >Quitar</a>
+                                    </span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    <p class="small text-secondary mt-2">
+                        El Responsable gestiona el proyecto; un Miembro participa en él. Siempre
+                        queda un Responsable con la cuenta activa.
+                        {% if project.es_de_equipo %}En un proyecto de equipo, el Responsable es Supervisor o Administrador.{% endif %}
+                    </p>
+
+                    {% if editable %}
+                        <form
+                            class="row g-2 align-items-end border-top pt-3"
+                            method="post"
+                            action="{{ url_for('projects.member_add', public_id=project.public_id) }}"
+                        >
+                            {{ member_form.csrf_token }}
+                            {% if people %}
+                                <div class="col-sm-6">{{ select_field(member_form.usuario, people, label="Agregar persona", placeholder="Elige una persona", required=True) }}</div>
+                                <div class="col-sm-3">{{ select_field(member_form.papel, roles) }}</div>
+                                <div class="col-sm-3 mb-3"><button class="btn btn-outline-primary w-100" type="submit">Agregar</button></div>
+                            {% else %}
+                                <p class="small text-secondary mb-0">Todo el personal ya participa en el proyecto.</p>
+                            {% endif %}
+                        </form>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+
+        <div class="col-xl-6">
+            <section class="card" id="estados" aria-labelledby="states-title">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <h2 class="h6 mb-0" id="states-title">Estados de las tareas</h2>
+                        {% if editable %}
+                            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.state_new', public_id=project.public_id) }}">
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo estado
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    {% set active = project.estados_tarea|selectattr('activo')|list %}
+                    <ul class="row-list">
+                        {% for state in active %}
+                            <li>
+                                <span class="row-list__main">
+                                    {{ tone_badge(state) }}
+                                    <span class="d-block small text-secondary mt-1">
+                                        {{ state.categoria_nombre }}
+                                        {%- if state.limite_en_curso %} · hasta {{ state.limite_en_curso }} {{ 'tarea' if state.limite_en_curso == 1 else 'tareas' }}{% endif %}
+                                    </span>
+                                </span>
+
+                                {% if editable %}
+                                    <span class="row-list__actions">
+                                        {{ row_button('projects.state_move', 'arriba', 'Subir ' ~ state.nombre, icon='arrow-up', disabled=loop.first, state_id=state.id) }}
+                                        {{ row_button('projects.state_move', 'abajo', 'Bajar ' ~ state.nombre, icon='arrow-down', disabled=loop.last, state_id=state.id) }}
+                                        <a
+                                            class="btn btn-outline-secondary btn-sm"
+                                            href="{{ url_for('projects.state_edit', public_id=project.public_id, state_id=state.id) }}"
+                                            aria-label="Editar {{ state.nombre }}"
+                                        >Editar</a>
+                                        {% if not state_blockers[state.id] %}
+                                            <a
+                                                class="btn btn-outline-secondary btn-sm"
+                                                href="{{ url_for('projects.state_deactivate', public_id=project.public_id, state_id=state.id) }}"
+                                                aria-label="Desactivar {{ state.nombre }}"
+                                                data-confirm-modal
+                                            >Desactivar</a>
+                                        {% endif %}
+                                    </span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    {% set inactive = project.estados_tarea|rejectattr('activo')|list %}
+                    {% if inactive %}
+                        <h3 class="small fw-semibold mt-3 mb-1">Desactivados</h3>
+                        <ul class="row-list">
+                            {% for state in inactive %}
+                                <li>
+                                    <span class="row-list__main text-secondary">{{ state.nombre }} <span class="small">({{ state.categoria_nombre }})</span></span>
+                                    {% if editable %}
+                                        {{ row_button('projects.state_activate', '', 'Reactivar ' ~ state.nombre, text='Reactivar', state_id=state.id) }}
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    <p class="small text-secondary mb-0 mt-2">
+                        Siempre queda al menos un estado de «Por hacer», uno de «Hecha» y uno de «Cancelada».
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

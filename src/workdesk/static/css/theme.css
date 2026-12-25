@@ -246,6 +246,8 @@ summary:focus-visible,
     --bs-btn-active-color: var(--wd-text-primary);
     --bs-btn-active-bg: var(--wd-control-active-bg);
     --bs-btn-active-border-color: var(--wd-border-strong);
+    --bs-btn-disabled-color: var(--wd-text-muted);
+    --bs-btn-disabled-border-color: var(--wd-border);
 }
 
 /* --- Tarjetas y tablas --------------------------------------------- */

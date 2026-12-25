@@ -296,7 +296,8 @@ El modelo se organiza en los siguientes dominios:
 | Concurrencia | `bloqueos_edicion_tickets` |
 | Recuperación | `historial_backups` |
 | Activos (`v1.2.0`) | `activos`, `activos_asignaciones`, `tickets_activos` |
-| Proyectos y tareas (`v2.0.0`, planificado) | Las de la sección 13 ter |
+| Proyectos (`v2.0.0`) | `tipos_proyecto`, `proyectos`, `proyectos_miembros`, `proyectos_favoritos`, `estados_tarea_proyecto` |
+| Tareas (`v2.0.0`, planificado) | Las de la sección 13 ter, desde la 13 ter.2 |
 
 ---
 
@@ -1029,9 +1030,9 @@ Relación N:M entre tickets y activos (RN-188), como la de los artículos: `tick
 
 ---
 
-# 13 ter. Proyectos y tareas (`v2.0.0`, planificado)
+# 13 ter. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Diseño cerrado el 2026-12-25. Ninguna de estas tablas existe todavía: cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
+> Diseño cerrado el 2026-12-25. Existen las tablas de la sección 13 ter.1 (migración `create_projects_tables`); las demás están planificadas. Cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
 
 Reglas en `06_reglas_de_negocio.md`, RN-190 a RN-197. Todas las claves foráneas son `ON DELETE RESTRICT`, como en el resto del modelo.
 
@@ -1052,7 +1053,7 @@ erDiagram
     TAREAS ||--o{ ARCHIVOS : adjunta
 ```
 
-## 13 ter.1 Proyectos (entrega 2)
+## 13 ter.1 Proyectos (entrega 2, implementado)
 
 | Tabla | Contenido |
 | --- | --- |
@@ -1061,10 +1062,14 @@ erDiagram
 | `proyectos_miembros` | Relación temporal: proyecto, persona, `rol` (`RESPONSABLE` o `MIEMBRO`), inicio y fin, y quién agregó y quitó. |
 | `proyectos_favoritos` | Los proyectos que cada persona marcó con una estrella. |
 | `estados_tarea_proyecto` | Los estados de cada proyecto: nombre, `categoria`, `tono`, orden, `limite_en_curso` y vigencia. |
-| `historial_proyecto` | Eventos de solo añadir. Empieza con el primer contenido (RN-192). |
+| `historial_proyecto` | **Entrega 3.** Eventos de solo añadir. Empieza con el primer contenido (RN-192), y hasta que haya tareas no puede haberlo: por ahora los cambios quedan en `auditoria_administrativa`. |
 
 - `metodologia`, `estado`, `visibilidad`, `rol` y `categoria` son listas cerradas con su CHECK.
-- El término previsto no es anterior al inicio. Un proyecto cancelado siempre tiene motivo.
+- El término previsto no es anterior al inicio. Un proyecto cancelado siempre tiene motivo, y uno completado o cancelado, su fecha real de término.
+- Un proyecto de equipo siempre tiene grupo y uno privado, nunca: `(visibilidad = 'DE_EQUIPO') = (grupo_id IS NOT NULL)`.
+- El número sale de `proyectos_public_id_seq`, que la migración crea a mano. No se reutiliza, tampoco al eliminar un proyecto.
+- Cambiar el papel de una persona cierra su participación y abre otra: así se sabe quién fue Responsable y cuándo.
+- Dos estados **vigentes** de un proyecto no pueden llamarse igual (índice único parcial sobre `lower(nombre)`); el límite va de 1 a 999.
 - Un índice único parcial impide que una persona participe dos veces a la vez en el mismo proyecto.
 - Que siempre quede un Responsable lo comprueba el servicio con el proyecto bloqueado: una restricción no puede contar filas.
 - **Eliminar un proyecto vacío** borra en una transacción su configuración (miembros, favoritos, estados, etiquetas, campos y vistas compartidas) y después el proyecto. Es la única eliminación física del módulo. Si hubiera una fila en `historial_proyecto`, la clave foránea la impediría.
@@ -2032,6 +2037,7 @@ La definición de cada parámetro numérico (su clave, su variable de entorno, s
 | `sla.habilitado` | `SLA_ENABLED` | `true` | `true` o `false` |
 | `cierre.auto_cierre_habilitado` | `AUTO_CLOSE_ENABLED` | `true` | `true` o `false` |
 | `ubicaciones.obligatoria` | `LOCATION_REQUIRED` | `false` | `true` o `false` (solo rige con alguna ubicación activa) |
+| `proyectos.habilitado` | `PROJECTS_ENABLED` | `true` | `true` o `false` (apagado, el módulo desaparece y conserva sus datos) |
 | `retencion.notificaciones_habilitada` | `RETENTION_NOTIFICATIONS_ENABLED` | `false` | `true` o `false` |
 | `retencion.notificaciones_dias` | `RETENTION_NOTIFICATIONS_DAYS` | 90 | 1 a 3650 |
 | `retencion.accesos_habilitada` | `RETENTION_AUTH_EVENTS_ENABLED` | `false` | `true` o `false` |

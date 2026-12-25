@@ -933,6 +933,21 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 - **Cada área** declara un `ImportSpec` con sus columnas y cómo se crea una fila: `assets/importer.py` y `users/importer.py`. Para importar otra cosa basta con otro.
 - **Contraseñas:** la vista previa no calcula ningún hash (son lentos a propósito) y al confirmar se calculan antes de abrir la transacción (`password_hash` de `create_user`). Con 200 cuentas son unos 10 s.
 
+### Proyectos (`v2.0.0`, en curso)
+
+`src/workdesk/projects/`, reglas en `docs/06` (RN-190 a RN-193) y tablas en `docs/09` (13 ter.1).
+
+- **`queries.py`:** `visible_projects_condition` decide en SQL qué proyectos ve cada persona; `can_view_project` es la misma regla en Python y un test comprueba que coinciden. El listado, los indicadores y los filtros parten de esa condición.
+- **`access.py`:** `visible_project` responde 404 si no se ve; `managed_project`, además, 403 si no se gestiona (`can_manage_project`).
+- **`service.py`:** alta, edición, estado, archivo, eliminación y favoritos. `change_state` es el único camino que escribe el estado y las fechas reales, y `ACTIONS` describe cada cambio: de dónde a dónde, su texto y si pide motivo.
+- **`members.py`:** agregar, cambiar el papel y quitar. `adjust_memberships` ajusta las participaciones cuando cambia el rol de la cuenta; la llama `users/service.py` en la misma transacción.
+- **`states.py`:** los estados de partida de cada metodología (`DEFAULT_STATES`) y su alta, edición, orden, desactivación y reactivación.
+- **`validation.py`** (`clean_project_data`): la única fuente de las reglas de los datos. El formulario no lleva validadores.
+- **Concurrencia:** toda operación bloquea primero el proyecto (`lock_project`) y después a las personas (`lock_staff`), siempre en ese orden. Editar compara `version`.
+- **Eliminar** borra la configuración y después el proyecto. No consulta si tuvo contenido: las claves foráneas `RESTRICT` lo rechazan, así que la regla no puede quedar desactualizada.
+- **Interruptor:** con `PROJECTS_ENABLED` apagado, un `before_request` del blueprint responde 404 y `navigation.py` quita la opción del menú.
+- **Auditoría:** cada cambio queda en `auditoria_administrativa` (acciones `PROYECTO_*`). El historial propio llega con las tareas.
+
 ### Mi cuenta
 
 `GET, POST /account` (`src/workdesk/account/`), disponible para todos los roles (RN-150). Usa el layout principal y se enlaza desde la sidebar y desde el menú del avatar.
@@ -1040,7 +1055,7 @@ Esto permite invalidar sesiones anteriores sin mantener una tabla persistente de
 
 Se define en `src/workdesk/navigation.py` (`MAIN_NAVIGATION` y `ACCOUNT_NAVIGATION`) y se filtra **en backend** por rol antes de llegar a la plantilla: las opciones no autorizadas no se envían al navegador (`docs/11`, sección 5.5). Un `context_processor` (`layout_context`) entrega a la plantilla los enlaces del usuario con la opción activa marcada. Es solo presentación: cada ruta protegida sigue comprobando la autorización por sí misma.
 
-- Hoy incluye solo las pantallas que existen: Dashboard (todos), Tickets (personal) o Mis tickets (Solicitante), Crear ticket (todos), Carga de trabajo (personal), Reasignación (Supervisor y Administrador), Base de conocimiento (todos), Reportes (personal), Notificaciones (todos), Grupos (Supervisor), Administración (Administrador) y Mi cuenta (todos). "Tickets" y "Mis tickets" llevan al mismo listado y se marcan activas también en el detalle y en las pantallas de editar, cambiar prioridad, cambiar estado, asignación, escalamiento, solicitantes, y editar o eliminar un comentario o un archivo (`TICKET_SCREENS`); "Crear ticket" solo se marca activa en el formulario (`tickets.new_ticket`).
+- Hoy incluye solo las pantallas que existen: Dashboard (todos), Tickets (personal) o Mis tickets (Solicitante), Crear ticket (todos), Carga de trabajo (personal), Proyectos (personal, si el módulo está encendido), Reasignación (Supervisor y Administrador), Base de conocimiento (todos), Reportes (personal), Notificaciones (todos), Grupos (Supervisor), Administración (Administrador) y Mi cuenta (todos). "Tickets" y "Mis tickets" llevan al mismo listado y se marcan activas también en el detalle y en las pantallas de editar, cambiar prioridad, cambiar estado, asignación, escalamiento, solicitantes, y editar o eliminar un comentario o un archivo (`TICKET_SCREENS`); "Crear ticket" solo se marca activa en el formulario (`tickets.new_ticket`).
 - Administración se marca activa en el hub, en todas las pantallas de usuarios, de catálogos, de grupos y de SLA; Grupos (del Supervisor), en las de grupos; Notificaciones, en el centro de notificaciones; Mi cuenta, en `/account` y en el cambio de contraseña.
 - `layout_context` entrega además `unread_notifications` (el número de no leídas del usuario): una consulta por página autenticada, resuelta por el índice `(usuario_id, leida, fecha_creacion)`.
 - Para añadir una opción cuando exista su pantalla, basta con añadir un `NavItem` indicando los roles que la ven.
@@ -1050,7 +1065,7 @@ Se define en `src/workdesk/navigation.py` (`MAIN_NAVIGATION` y `ACCOUNT_NAVIGATI
 
 ### Hub de administración
 
-`GET /admin` muestra las cuatro secciones del diseño (UI-014), definidas en `src/workdesk/admin/hub.py`: Personas y organización, Configuración de tickets, Operación y políticas, y Sistema y seguridad. Están implementadas y enlazadas "Usuarios", "Grupos", "Categorías", "Prioridades", "Ubicaciones", "Motivos de espera", "Estados y transiciones", "Comentarios y edición", "Creación de tickets", "SLA", "Cierre y reapertura", "Notificaciones", "Archivos", "Carga y planificador", "Retención", "Seguridad y sesión", "Auditoría", "Respaldos" y "Estado del sistema": todas las del diseño. Una sección futura se mostraría atenuada, con la etiqueta "Próximamente" y sin enlace, hasta indicar su ruta en `hub.py`.
+`GET /admin` muestra las cuatro secciones del diseño (UI-014), definidas en `src/workdesk/admin/hub.py`: Personas y organización, Configuración de tickets, Operación y políticas, y Sistema y seguridad. Están implementadas y enlazadas "Usuarios", "Grupos", "Categorías", "Prioridades", "Ubicaciones", "Motivos de espera", "Estados y transiciones", "Comentarios y edición", "Creación de tickets", "SLA", "Cierre y reapertura", "Notificaciones", "Archivos", "Carga y planificador", "Retención", "Activos", "Proyectos", "Tipos de proyecto", "Seguridad y sesión", "Auditoría", "Respaldos" y "Estado del sistema": todas las del diseño. Una sección futura se mostraría atenuada, con la etiqueta "Próximamente" y sin enlace, hasta indicar su ruta en `hub.py`.
 
 ---
 

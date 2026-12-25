@@ -3,6 +3,7 @@ from flask_login import current_user
 
 from ..cleaning import parse_int
 from ..extensions import db
+from ..formatting import local_day
 from ..imports.views import import_page, template_response
 from ..models.activo import (
     ASSET_CONDITION_LABELS,
@@ -23,7 +24,7 @@ from ..users.forms import ReasonForm
 from . import bp
 from .forms import AssetForm, AssignForm
 from .importer import ASSET_IMPORT, build_context
-from .lifecycle import CYCLE_FILTERS, cycles_of, list_asset_tickets, local_day
+from .lifecycle import CYCLE_FILTERS, cycles_of, list_asset_tickets
 from .queries import (
     ASSIGNMENT_FILTERS,
     AssetFilters,

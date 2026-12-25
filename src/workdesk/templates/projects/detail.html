@@ -1,0 +1,86 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import priority_badge %}
+{% from "projects/_macros.html" import avatar, day, method_icon %}
+
+{% block title %}{{ project.codigo }} {{ project.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% macro planned(value) %}{{ day(value) if value else 'Sin fecha' }}{% endmacro %}
+
+{% block content %}
+    {% set tab = 'resumen' %}
+    {% include "projects/_header.html" %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="card mb-4" aria-labelledby="goal-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-3" id="goal-title">Objetivo</h2>
+                    {% if project.objetivo %}
+                        <p class="project-goal">{{ project.objetivo }}</p>
+                    {% else %}
+                        <p class="text-secondary mb-0">Todavía no tiene un objetivo escrito.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="card" aria-labelledby="members-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-2" id="members-title">Personas</h2>
+                    <ul class="row-list">
+                        {% for member in project.miembros_vigentes %}
+                            <li>
+                                {{ avatar(member.usuario) }}
+                                <span class="row-list__main">
+                                    {{ member.usuario.nombre }} {{ member.usuario.apellido }}
+                                    {% if not member.usuario.activo %}<span class="small text-secondary">(cuenta inactiva)</span>{% endif %}
+                                </span>
+                                <span class="small text-secondary">{{ member.rol_nombre }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="card" aria-labelledby="data-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-3" id="data-title">Datos del proyecto</h2>
+
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5 text-secondary fw-normal">Forma de trabajo</dt>
+                        <dd class="col-sm-7">{{ method_icon(project.metodologia) }} {{ project.metodologia_nombre }}</dd>
+                        <dt class="col-sm-5 text-secondary fw-normal">Tipo</dt>
+                        <dd class="col-sm-7">{{ project.tipo.nombre if project.tipo else '—' }}</dd>
+                        <dt class="col-sm-5 text-secondary fw-normal">Prioridad</dt>
+                        <dd class="col-sm-7">{% if project.prioridad %}{{ priority_badge(project.prioridad) }}{% else %}—{% endif %}</dd>
+                        <dt class="col-sm-5 text-secondary fw-normal">Quién lo ve</dt>
+                        <dd class="col-sm-7">
+                            {{ project.visibilidad_nombre }}
+                            {% if project.grupo %}<span class="d-block small text-secondary">Grupo {{ project.grupo.nombre }}</span>{% endif %}
+                        </dd>
+                        <dt class="col-sm-5 text-secondary fw-normal">Inicio previsto</dt>
+                        <dd class="col-sm-7">{{ planned(project.fecha_inicio) }}</dd>
+                        <dt class="col-sm-5 text-secondary fw-normal">Término previsto</dt>
+                        <dd class="col-sm-7">
+                            {{ planned(project.fecha_fin) }}
+                            {% if project.fecha_fin and project.fecha_fin < today and not project.terminado %}
+                                <span class="project-late">(atrasado)</span>
+                            {% endif %}
+                        </dd>
+                        {% if project.fecha_inicio_real %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Empezó</dt>
+                            <dd class="col-sm-7">{{ day(project.fecha_inicio_real) }}</dd>
+                        {% endif %}
+                        <dt class="col-sm-5 text-secondary fw-normal">Creado</dt>
+                        <dd class="col-sm-7 mb-0">{{ project.fecha_creacion|local_datetime }}</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

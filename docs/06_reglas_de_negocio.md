@@ -2110,47 +2110,47 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 ---
 
-# 23 bis. Proyectos y tareas (`v2.0.0`, planificado)
+# 23 bis. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Reglas cerradas el 2026-12-25, antes de programar. Todavía no existen en el código. Los permisos están en `03`, sección 17 bis; las tablas, en `09`, sección 13 ter; y las pantallas, en `11`, sección 41.1 ter.
+> Reglas cerradas el 2026-12-25, antes de programar. RN-190 a RN-192 y los estados de RN-193 existen desde la entrega 2; lo demás sigue planificado. Los permisos están en `03`, sección 17 bis; las tablas, en `09`, sección 13 ter; y las pantallas, en `11`, sección 41.1 ter.
 
-## RN-190 — Proyectos (`v2.0.0`, planificado)
+## RN-190 — Proyectos (`v2.0.0`)
 
 * **Qué es.** Trabajo planificado, con un objetivo y tareas. No cambia los estados, el SLA ni los permisos de ningún ticket, y sus cifras no se mezclan con las de los tickets.
-* **Obligatorio.** El nombre y la metodología: Clásico, Kanban, Scrum o Personal. La metodología decide los estados y las vistas de partida; después se pueden cambiar.
-* **Estado.** Planificado, En curso, En pausa, Completado o Cancelado. Un proyecto completado o cancelado se puede volver a poner en curso.
-* **Completar** con tareas sin terminar pide una confirmación que dice cuántas son. **Cancelar** exige un motivo.
+* **Obligatorio.** El nombre y la metodología: Clásico, Kanban, Scrum o Personal. La metodología decide los estados y las vistas de partida; después se pueden cambiar. Cambiar la metodología no toca los estados que ya tiene.
+* **Estado.** Planificado, En curso, En pausa, Completado o Cancelado. Un proyecto completado o cancelado se puede volver a poner en curso. Las fechas reales de inicio y término las pone el sistema.
+* **Completar** con tareas sin terminar pide una confirmación que dice cuántas son (entrega 3, con las tareas). **Cancelar** exige un motivo.
 * **Archivar** es aparte del estado y reversible: el proyecto sale de los listados normales, pero se puede consultar.
-* **Solo lectura.** Un proyecto completado, cancelado o archivado no admite cambios en sus tareas.
-* **Visibilidad.** Uno *privado* lo ven sus miembros y los Administradores. Uno *de equipo* lo ven además los Supervisores del grupo asociado. Pasar de privado a de equipo es del Supervisor o del Administrador.
+* **Solo lectura.** Un proyecto completado, cancelado o archivado no admite cambios en sus datos, sus personas, sus estados ni sus tareas.
+* **Visibilidad.** Uno *privado* lo ven sus miembros y los Administradores. Uno *de equipo* lo ven además los Supervisores del grupo asociado. Uno de equipo siempre tiene grupo y uno privado, nunca. Pasar de privado a de equipo es del Supervisor o del Administrador.
 * **Interruptor.** El Administrador puede apagar el módulo: desaparece del menú y de los tickets, sus rutas responden 404 y los datos se conservan. Apagado, las tareas pendientes no impiden resolver un ticket, porque nadie podría verlas para terminarlas.
 
-## RN-191 — Miembros de un proyecto (`v2.0.0`, planificado)
+## RN-191 — Miembros de un proyecto (`v2.0.0`)
 
 * Son personas del personal con la cuenta activa, como **Responsable** o **Miembro**. Siempre queda al menos un Responsable.
 * En un proyecto de equipo, el Responsable es Supervisor o Administrador.
-* **Un Miembro crea tareas y edita las que creó o tiene asignadas.** Las demás tareas, los miembros y la configuración son del Responsable.
-* Al asignar una tarea, un Miembro elige entre quienes ya participan. Si quien gestiona el proyecto elige a alguien de fuera, esa persona queda agregada como Miembro y recibe un aviso.
-* Quitar a un miembro conserva su historia. Antes hay que reasignar sus tareas sin terminar; la pantalla las muestra.
-* Una cuenta se puede desactivar aunque sea la única Responsable: el proyecto se marca «Sin responsable activo» y lo atiende un Administrador. Si alguien del personal pasa a ser Solicitante, sus participaciones se cierran, como en los grupos.
+* **Un Miembro crea tareas y edita las que creó o tiene asignadas** (entrega 3)**.** Las demás tareas, los miembros y la configuración son del Responsable.
+* (Entrega 3.) Al asignar una tarea, un Miembro elige entre quienes ya participan. Si quien gestiona el proyecto elige a alguien de fuera, esa persona queda agregada como Miembro y recibe un aviso.
+* Quitar a un miembro conserva su historia. Antes hay que reasignar sus tareas sin terminar; la pantalla las muestra (entrega 3). Cada persona puede salir sola de un proyecto que gestiona, si queda otro Responsable.
+* Una cuenta se puede desactivar aunque sea la única Responsable: el proyecto se marca «Sin responsable activo» y lo atiende un Administrador. Si alguien del personal pasa a ser Solicitante, sus participaciones se cierran, como en los grupos. Si pasa a ser Técnico, en los proyectos de equipo queda como Miembro.
 
-## RN-192 — Eliminar un proyecto (`v2.0.0`, planificado)
+## RN-192 — Eliminar un proyecto (`v2.0.0`)
 
 * **Un proyecto creado por error se puede eliminar solo si nunca tuvo contenido:** ninguna tarea, vínculo, comentario ni archivo, aunque después se hayan quitado. Lo hace el Administrador, con confirmación.
 * Si tuvo algo, no se elimina: se cancela o se archiva.
 * **El historial no se borra.** Mientras el proyecto está vacío, sus cambios se anotan en la auditoría administrativa. El historial propio empieza con el primer contenido y desde ese momento el proyecto ya no se puede eliminar.
 * La eliminación queda en la auditoría, con el número y el nombre del proyecto. El número no se reutiliza.
 
-## RN-193 — Tareas de un proyecto (`v2.0.0`, planificado)
+## RN-193 — Tareas de un proyecto (`v2.0.0`; los estados existen, las tareas están planificadas)
 
 * **Obligatorio:** solo el título. Puede tener descripción, tipo, prioridad, responsables, fechas, estimación, etiquetas, campos y una lista de verificación.
 * **Subtareas:** hasta tres niveles, siempre dentro del mismo proyecto.
 * **Estados propios de cada proyecto**, cada uno con una de cinco categorías fijas: *Sin empezar*, *Por hacer*, *En curso*, *Hecha* y *Cancelada*. El avance y los avisos usan la categoría, no el nombre.
-* Un estado en uso no se borra: se desactiva y sus tareas pasan a otro de la misma categoría, con confirmación. Siempre queda al menos uno de *Por hacer*, uno de *Hecha* y uno de *Cancelada*.
+* Un estado en uso no se borra: se desactiva y sus tareas pasan a otro de la misma categoría, con confirmación. Siempre queda al menos uno de *Por hacer*, uno de *Hecha* y uno de *Cancelada*. La categoría de un estado no se cambia después de crearlo.
 * **Una tarea con subtareas** pasa a *Hecha* cuando todas están hechas o canceladas. Lo decide una persona: WorkDesk lo sugiere. No se agregan subtareas a una tarea hecha.
 * **Bloqueada** es una marca con motivo obligatorio, no un estado.
 * **Hito:** una sola fecha, sin estimación, avance ni subtareas.
-* **Límite de tareas en curso** por estado: avisa, pero no impide mover una tarea.
+* **Límite de tareas en curso** por estado, solo en los de *En curso*: avisa, pero no impide mover una tarea.
 * La prioridad ordena y no activa ningún SLA.
 * Una tarea no se elimina: se cancela.
 * **Dos personas a la vez.** Guardar sobre una versión anterior no cambia nada y avisa, como en los tickets.

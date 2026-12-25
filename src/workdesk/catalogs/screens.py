@@ -99,6 +99,29 @@ LOCATIONS = CatalogScreen(
     empty_message="No hay ubicaciones con esos criterios.",
 )
 
+PROJECT_TYPES = CatalogScreen(
+    title="Tipos de proyecto",
+    description="Clasificación de los proyectos.",
+    singular="tipo de proyecto",
+    columns=("nombre", "descripcion", "orden", "estado"),
+    fields_template="catalogs/_fields_project_type.html",
+    list_endpoint="catalogs.project_types_list",
+    new_endpoint="catalogs.project_type_new",
+    new_label="Nuevo tipo de proyecto",
+    edit_endpoint="catalogs.project_type_edit",
+    deactivate_endpoint="catalogs.project_type_deactivate",
+    activate_endpoint="catalogs.project_type_activate",
+    created_message="El tipo de proyecto «{name}» fue creado.",
+    updated_message="El tipo de proyecto «{name}» se actualizó.",
+    deactivated_message=(
+        "El tipo de proyecto «{name}» fue desactivado. Los proyectos que ya lo tienen lo "
+        "conservan."
+    ),
+    activated_message="El tipo de proyecto «{name}» fue reactivado.",
+    duplicate_message="Ya existe un tipo de proyecto con ese nombre.",
+    empty_message="No hay tipos de proyecto con esos criterios.",
+)
+
 WAIT_REASONS = CatalogScreen(
     title="Motivos de espera",
     description=(

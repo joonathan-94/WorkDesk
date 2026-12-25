@@ -41,15 +41,20 @@ def page_arg(name: str = "page", source: MultiDict | None = None) -> int:
     return parse_int((request.args if source is None else source).get(name), maximum=MAX_PAGE) or 1
 
 
-def date_arg(name: str) -> date | None:
-    """La fecha `AAAA-MM-DD` recibida en `name`, o None si falta, no es una fecha o se sale
-    del rango razonable."""
+def parse_date(text: str | None) -> date | None:
+    """La fecha `AAAA-MM-DD` escrita en `text`, o None si no lo es o se sale del rango
+    razonable."""
     try:
-        value = date.fromisoformat(request.args.get(name, ""))
+        value = date.fromisoformat(text or "")
     except ValueError:
         return None
 
     return value if FIRST_DATE <= value <= LAST_DATE else None
+
+
+def date_arg(name: str) -> date | None:
+    """La fecha recibida en `name` (ver `parse_date`)."""
+    return parse_date(request.args.get(name))
 
 
 def choice_arg(name: str, options) -> int | None:

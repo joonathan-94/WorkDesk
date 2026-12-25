@@ -45,7 +45,7 @@ El objetivo del MVP es permitir gestionar de forma estructurada:
 
 A futuro, WorkDesk podrá evolucionar hacia una solución más amplia de gestión del trabajo, tareas y proyectos.
 
-Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). Es solo planificación: todavía no existe en el código.
+Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` está en curso: ya existen los proyectos, sus personas y sus estados; las tareas, todavía no.
 
 ---
 
@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-docs/v200-projects-design
+feature/v200-projects
 ```
 
-La primera entrega de `v2.0.0`: el análisis del módulo de proyectos y doce maquetas, **sin código**. Las reglas (`docs/06`, RN-190 a RN-197), los permisos (`docs/03`, sección 17 bis), las tablas (`docs/09`, sección 13 ter) y las pantallas (`docs/11`, sección 41.1 ter) están marcadas como «planificado»: nada de eso existe todavía. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La segunda entrega de `v2.0.0` y la primera con código: los proyectos, sus personas, sus estados de tarea, su ciclo de vida y el interruptor del módulo (`PROJECTS_ENABLED`). Las tareas y todo lo que depende de ellas siguen marcados como «planificado» en `docs/03`, `docs/06`, `docs/09` y `docs/11`: todavía no existen. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -189,7 +189,7 @@ El inventario, unido a los tickets. El relato está en `docs/14` (hito `v1.2.0`)
 v2.0.0 — Proyectos I: núcleo, vistas y colaboración
 ```
 
-`v2.0.0`, el núcleo del módulo de proyectos, se hace en ocho entregas (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 8). La primera, el análisis y las maquetas, está hecha. La siguiente es la primera con código: los proyectos y sus miembros. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+`v2.0.0`, el núcleo del módulo de proyectos, se hace en ocho entregas (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 8). La primera, el análisis y las maquetas, está hecha. La segunda, los proyectos y sus personas, también. La siguiente son las tareas. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
 `v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos; después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
@@ -313,6 +313,7 @@ Cada área es un paquete de `src/workdesk/` con sus rutas, formularios y servici
 | `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y reportes |
 | `assets` | Activos tecnológicos: ficha, asignación con historial, baja y ciclo de vida (`v1.2.0`) |
 | `imports` | El importador CSV común; cada área declara sus columnas (`v1.2.0`) |
+| `projects` | Proyectos: ficha, personas, estados de sus tareas y ciclo de vida (`v2.0.0`, en curso) |
 | `knowledge` | Base de conocimiento, vínculos con tickets y sugerencias |
 | `audit`, `backups`, `system`, `admin` | Auditoría, respaldos y restauración, estado del sistema, hub y configuración |
 | `cli`, `seeds`, `scheduler.py` | Comandos, datos iniciales y de demostración, y el planificador |
@@ -348,6 +349,7 @@ WorkDesk/
 │       ├── main/
 │       ├── models/
 │       ├── notifications/
+│       ├── projects/
 │       ├── reassignment/
 │       ├── reports/
 │       ├── security/
@@ -391,6 +393,7 @@ WorkDesk/
 │       │   ├── layouts/
 │       │   ├── main/
 │       │   ├── notifications/
+│       │   ├── projects/
 │       │   ├── reports/
 │       │   ├── sla/
 │       │   ├── tickets/
@@ -456,7 +459,7 @@ No deben versionarse:
 
 La configuración utiliza variables de entorno cargadas mediante `python-dotenv`.
 
-Los 19 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos, duplicados y activos) y los 3 interruptores (SLA, cierre automático y ubicación obligatoria) se definen una sola vez en `src/workdesk/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
+Los 19 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos, duplicados y activos) y los 4 interruptores (SLA, cierre automático, ubicación obligatoria y proyectos) se definen una sola vez en `src/workdesk/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
 
 Variables principales:
 
@@ -486,6 +489,7 @@ AUTO_CLOSE_HOURS
 AUTO_CLOSE_ENABLED
 SLA_ENABLED
 LOCATION_REQUIRED
+PROJECTS_ENABLED
 RETENTION_NOTIFICATIONS_ENABLED
 RETENTION_NOTIFICATIONS_DAYS
 RETENTION_AUTH_EVENTS_ENABLED
@@ -536,6 +540,7 @@ AUTO_CLOSE_HOURS=24
 AUTO_CLOSE_ENABLED=true
 SLA_ENABLED=true
 LOCATION_REQUIRED=false
+PROJECTS_ENABLED=true
 DUPLICATE_WINDOW_DAYS=30
 DUPLICATE_MIN_WORDS=2
 ASSET_REVIEW_TICKETS=3
@@ -587,7 +592,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente treinta y cuatro migraciones:
+Existen actualmente treinta y cinco migraciones:
 
 ```text
 create_roles_table
@@ -624,9 +629,10 @@ add_theme_preference_to_users
 create_assets_tables
 create_ticket_assets_table
 add_asset_lifecycle_notices
+create_projects_tables
 ```
 
-Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) antes de la tabla que la usa, y la elimina en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
+Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) y `create_projects_tables`, `proyectos_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
 
 La revisión técnica final de `v0.1.0` confirmó:
 
@@ -685,6 +691,7 @@ Lo esencial de cada área; su funcionamiento completo (modelos, reglas, rutas y 
 - **Tickets:** número público por secuencia de PostgreSQL, control optimista con `version`, solicitantes y técnicos como relaciones temporales, historial de solo añadir con visibilidad por evento, comentarios y notas internas, adjuntos con firma de bytes, relaciones y duplicados, bloqueo temporal de edición, resolución, validación, cierre y reapertura por un único camino (`change_state`). Ver «Modelo de tickets» y siguientes.
 - **Tiempo laboral y SLA:** un solo motor (`worktime.py`), un calendario versionado y administrable, una política por prioridad y períodos que continúan el consumo (nunca se reinicia el reloj). El estado del SLA tiene su equivalente SQL probado. Ver «Tiempo laboral» a «Indicadores de SLA».
 - **Notificaciones internas:** solo para usuarios activos, sin copiar contenido, con quién recibe qué decidido en `notifications/events.py`. Ver «Notificaciones internas».
+- **Proyectos** (`proyectos`, solo el personal, `v2.0.0` en curso): privados o de equipo, con Responsables y Miembros, estados de tarea propios y un único camino que cambia su estado. Uno terminado o archivado es de solo lectura, y solo se elimina si nunca tuvo contenido. Ver «Proyectos».
 - **Planificador** (`run-scheduler`): avisos de SLA y de activos, cierre automático y retención, cada elemento en su transacción y sin duplicar nada. Ver «Planificador».
 
 ---
@@ -842,6 +849,11 @@ GET, POST  /admin/wait-reasons/new
 GET, POST  /admin/wait-reasons/<id>/edit
 GET, POST  /admin/wait-reasons/<id>/deactivate
 GET, POST  /admin/wait-reasons/<id>/activate
+GET        /admin/project-types
+GET, POST  /admin/project-types/new
+GET, POST  /admin/project-types/<id>/edit
+GET, POST  /admin/project-types/<id>/deactivate
+GET, POST  /admin/project-types/<id>/activate
 GET        /admin/states
 GET, POST  /admin/states/<id>/edit
 GET, POST  /admin/transitions/<id>/deactivate
@@ -867,6 +879,24 @@ POST       /assets/<id>/assign
 GET, POST  /assets/<id>/return
 GET, POST  /assets/<id>/retire
 GET, POST  /assets/<id>/restore
+GET        /projects
+GET, POST  /projects/new
+GET        /projects/<id>
+GET, POST  /projects/<id>/edit
+GET, POST  /projects/<id>/status/<accion>
+GET, POST  /projects/<id>/archive
+GET, POST  /projects/<id>/unarchive
+GET, POST  /projects/<id>/delete
+POST       /projects/<id>/favorite
+GET        /projects/<id>/settings
+POST       /projects/<id>/members/add
+POST       /projects/<id>/members/<member_id>/role
+GET, POST  /projects/<id>/members/<member_id>/remove
+GET, POST  /projects/<id>/states/new
+GET, POST  /projects/<id>/states/<state_id>/edit
+POST       /projects/<id>/states/<state_id>/move
+GET, POST  /projects/<id>/states/<state_id>/deactivate
+POST       /projects/<id>/states/<state_id>/activate
 GET        /reports
 GET        /reports/export
 GET        /tickets/export
@@ -1164,7 +1194,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-5877 tests (entre 8 y 11 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
+6030 tests (entre 8 y 11 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de `test_browser.py`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

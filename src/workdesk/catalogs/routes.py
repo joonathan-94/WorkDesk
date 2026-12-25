@@ -1,17 +1,24 @@
 from flask import abort, flash, redirect, render_template, request, url_for
 
 from ..extensions import db
-from ..models import Categoria, MotivoEspera, Prioridad, Ubicacion
+from ..models import Categoria, MotivoEspera, Prioridad, TipoProyecto, Ubicacion
 from ..models.ubicacion import LOCATION_TYPE_LABELS, LocationType
 from ..security import admin_only, current_actor
 from ..status_filter import VALID_STATUSES
 from ..users.forms import ReasonForm
 from . import bp
-from .forms import CategoryForm, LocationForm, PriorityForm, WaitReasonForm
+from .forms import (
+    CategoryForm,
+    LocationForm,
+    PriorityForm,
+    ProjectTypeForm,
+    WaitReasonForm,
+)
 from .screens import (
     CATEGORIES,
     LOCATIONS,
     PRIORITIES,
+    PROJECT_TYPES,
     WAIT_REASONS,
     CatalogScreen,
 )
@@ -21,6 +28,7 @@ from .service import (
     activate_item,
     create_category,
     create_location,
+    create_project_type,
     create_wait_reason,
     deactivate_item,
     deactivation_blocker,
@@ -28,10 +36,12 @@ from .service import (
     list_categories,
     list_locations,
     list_priorities,
+    list_project_types,
     list_wait_reasons,
     update_category,
     update_location,
     update_priority,
+    update_project_type,
     update_wait_reason,
 )
 
@@ -270,6 +280,67 @@ def wait_reason_deactivate(item_id: int):
 @admin_only
 def wait_reason_activate(item_id: int):
     return _status_page(WAIT_REASONS, MotivoEspera, item_id, deactivate=False)
+
+
+# --- Tipos de proyecto ------------------------------------------------
+
+
+@bp.get("/project-types")
+@admin_only
+def project_types_list():
+    status = _status_filter()
+
+    return _list_page(PROJECT_TYPES, list_project_types(status), status)
+
+
+@bp.route("/project-types/new", methods=["GET", "POST"])
+@admin_only
+def project_type_new():
+    form = ProjectTypeForm()
+
+    def save():
+        kind = create_project_type(
+            actor=current_actor(),
+            nombre=form.nombre.data,
+            descripcion=form.descripcion.data,
+            orden=form.orden.data,
+        )
+
+        return kind.nombre, True
+
+    return _form_page(PROJECT_TYPES, form, item=None, save=save)
+
+
+@bp.route("/project-types/<int:item_id>/edit", methods=["GET", "POST"])
+@admin_only
+def project_type_edit(item_id: int):
+    kind = _get_or_404(TipoProyecto, item_id)
+    form = ProjectTypeForm(obj=kind)
+
+    def save():
+        changed = update_project_type(
+            kind,
+            actor=current_actor(),
+            nombre=form.nombre.data,
+            descripcion=form.descripcion.data,
+            orden=form.orden.data,
+        )
+
+        return kind.nombre, changed
+
+    return _form_page(PROJECT_TYPES, form, item=kind, save=save)
+
+
+@bp.route("/project-types/<int:item_id>/deactivate", methods=["GET", "POST"])
+@admin_only
+def project_type_deactivate(item_id: int):
+    return _status_page(PROJECT_TYPES, TipoProyecto, item_id, deactivate=True)
+
+
+@bp.route("/project-types/<int:item_id>/activate", methods=["GET", "POST"])
+@admin_only
+def project_type_activate(item_id: int):
+    return _status_page(PROJECT_TYPES, TipoProyecto, item_id, deactivate=False)
 
 
 # --- Piezas comunes ---------------------------------------------------
