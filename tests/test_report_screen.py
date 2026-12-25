@@ -130,17 +130,24 @@ def _check_every_figure(client, url):
         assert listing_total(client, href) == value, (url, what, href)
 
 
+@pytest.fixture()
+def demo_day(monkeypatch):
+    """«Hoy» es el día de los tickets de demostración, que tienen fecha fija: con la fecha real,
+    «los últimos 30 días» dejan de tener tickets al mes y la prueba caduca."""
+    monkeypatch.setattr("src.workdesk.reports.routes.local_today", lambda: date(2026, 11, 18))
+
+
 @pytest.mark.parametrize(
     "query",
     ["", "periodo=90", "periodo=personalizado&desde=2026-10-01&hasta=2026-11-18"],
 )
-def test_every_figure_leads_to_a_list_with_that_total(seeded, client, query):
+def test_every_figure_leads_to_a_list_with_that_total(seeded, client, demo_day, query):
     sign_in(client, "marcela.rojas")
 
     _check_every_figure(client, f"/reports?{query}")
 
 
-def test_every_figure_also_matches_with_filters(seeded, app, client):
+def test_every_figure_also_matches_with_filters(seeded, app, client, demo_day):
     with app.app_context():
         group = ids(Grupo, nombre="Soporte Redes")
         high = ids(Prioridad, codigo="ALTA")
@@ -152,7 +159,7 @@ def test_every_figure_also_matches_with_filters(seeded, app, client):
     _check_every_figure(client, f"/reports?periodo=365&categoria={networks}")
 
 
-def test_every_figure_matches_for_a_technician(seeded, client):
+def test_every_figure_matches_for_a_technician(seeded, client, demo_day):
     sign_in(client, "diego.soto")
 
     _check_every_figure(client, "/reports?periodo=90")

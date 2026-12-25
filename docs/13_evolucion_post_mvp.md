@@ -476,6 +476,8 @@ Alcance: **sin descubrimiento automático** de equipos ni agentes. Los datos se 
 
 ### Opciones a decidir al empezar la ola (2026-12-05)
 
+**Decidido al empezar `v1.2.0` (2026-12-25):** la **garantía entra** (la fecha, en la ficha; el aviso, con el del ciclo de vida). Las **licencias** y la **etiqueta con QR** quedan fuera de `v1.2.0`, a evaluar con un caso real: las licencias son otro dominio (cupos y vencimientos) y el QR necesita una dependencia nueva.
+
 - **Garantía:** la fecha de fin de la garantía de cada activo, con un aviso interno antes de que venza.
 - **Licencias de software:** cupos comprados, usados y libres, asignados a personas o a equipos.
 - **Etiqueta imprimible con código QR:** necesita una dependencia nueva (un generador de QR), que se pedirá aprobar aparte (P5).

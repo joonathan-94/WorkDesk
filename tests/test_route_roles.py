@@ -64,6 +64,8 @@ ROLES_BY_AREA = {
     "workload": {STAFF},
     "reports": {STAFF},
     "knowledge": {STAFF},
+    # Dar de baja y reactivar, solo Supervisión.
+    "assets": {STAFF, SUPERVISION},
 }
 
 # Las rutas de un ticket y los roles que, como mínimo, pueden usarlas. «Todos» y «personal»

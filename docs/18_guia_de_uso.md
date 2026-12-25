@@ -174,6 +174,15 @@ Desde **Administración**, el Administrador cambia sin tocar el `.env` los plazo
 
 ---
 
+## Los activos
+
+**Activos**, en el menú del personal, dice qué equipos hay, en qué condición están y quién tiene cada uno.
+
+- **Nuevo activo** pide el código de inventario (el de la etiqueta, que no se repite) y el tipo; lo demás se puede completar después.
+- En la ficha, **Asignar** entrega el equipo a una persona. Si ya lo tenía alguien, **Reasignar** cierra esa asignación y abre la nueva; **Registrar devolución** lo deja disponible. El historial muestra todas.
+- Un equipo que no sirve más no se borra: un Supervisor o el Administrador lo **da de baja** y sigue consultable con el filtro **Inventario → Dados de baja**.
+- Cada persona ve los equipos que tiene en **Mi cuenta → Mis equipos**.
+
 ## La base de conocimiento
 
 **Base de conocimiento**, en el menú lateral, la ven los cuatro roles:

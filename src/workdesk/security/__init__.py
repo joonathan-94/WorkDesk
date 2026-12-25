@@ -22,6 +22,7 @@ from .authorization import can_edit_article as can_edit_article
 from .authorization import can_edit_comment as can_edit_comment
 from .authorization import can_edit_ticket as can_edit_ticket
 from .authorization import can_link_articles as can_link_articles
+from .authorization import can_manage_assets as can_manage_assets
 from .authorization import can_manage_assignments as can_manage_assignments
 from .authorization import can_manage_group_members as can_manage_group_members
 from .authorization import can_manage_groups as can_manage_groups
@@ -32,6 +33,7 @@ from .authorization import can_manage_users as can_manage_users
 from .authorization import can_publish_article as can_publish_article
 from .authorization import can_reopen_ticket as can_reopen_ticket
 from .authorization import can_resolve_ticket as can_resolve_ticket
+from .authorization import can_retire_assets as can_retire_assets
 from .authorization import can_revoke_edit_lock as can_revoke_edit_lock
 from .authorization import can_validate_resolution as can_validate_resolution
 from .authorization import can_view_article as can_view_article

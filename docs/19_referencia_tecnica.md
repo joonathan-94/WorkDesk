@@ -906,6 +906,16 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 
 ---
 
+### Activos (`v1.2.0`)
+
+`src/workdesk/assets/`, reglas en `docs/06` (RN-186) y tablas en `docs/09` (13 bis).
+
+- **`validation.py`** (`clean_asset_data`) es la única fuente de las reglas de la ficha: recibe textos y devuelve los valores limpios o un `AssetDataError` con todos los problemas por campo. El formulario no lleva validadores; el importador usará la misma función.
+- **`service.py`:** alta, edición, asignación, devolución, baja y reactivación. Cada operación bloquea primero la fila del activo. Editar compara `version`; asignar y devolver, la asignación que mostraba la pantalla. Un código o una serie repetidos los decide el índice único (por su nombre se sabe qué campo es), así que dos altas simultáneas tampoco los repiten.
+- **`queries.py`:** el listado trae en una consulta quién tiene cada activo y dónde está; `assets_of` es lo único que se muestra a quien no es del personal.
+- **Permisos:** `can_manage_assets` (el personal) y `can_retire_assets` (Supervisor y Administrador).
+- **Inmutabilidad:** `models/activo.py` rechaza cambiar una asignación cerrada o eliminar una.
+
 ### Mi cuenta
 
 `GET, POST /account` (`src/workdesk/account/`), disponible para todos los roles (RN-150). Usa el layout principal y se enlaza desde la sidebar y desde el menú del avatar.

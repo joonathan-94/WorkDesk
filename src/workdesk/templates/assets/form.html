@@ -1,0 +1,90 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+{% from "_form_macros.html" import text_field, select_field, number_field, textarea_field %}
+{% from "assets/_macros.html" import date_field %}
+
+{% set creating = asset is none %}
+{% set heading = 'Nuevo activo' if creating else 'Editar activo' %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {% if creating %}
+        {{ breadcrumb([("Activos", url_for('assets.list_assets_page')), (heading, None)]) }}
+    {% else %}
+        {{ breadcrumb([
+            ("Activos", url_for('assets.list_assets_page')),
+            (asset.codigo, url_for('assets.detail', asset_id=asset.id)),
+            (heading, None),
+        ]) }}
+    {% endif %}
+
+    {{ page_header(
+        heading,
+        "Solo el código y el tipo son obligatorios: el resto se puede completar después."
+        if creating else asset.descripcion_corta,
+    ) }}
+
+    <form
+        class="card form-card"
+        method="post"
+        action="{{ request.path }}"
+        novalidate
+    >
+        <div class="card-body">
+            {{ form.csrf_token }}
+
+            {% if not creating %}
+                <input type="hidden" name="version" value="{{ form.version.data or '' }}">
+            {% endif %}
+
+            <h2 class="h6 mb-3">Identificación</h2>
+
+            <div class="row">
+                <div class="col-md-6">
+                    {{ text_field(form.codigo, required=True, maxlength=50, autofocus=creating, hint="El de la etiqueta del equipo. No se puede repetir.") }}
+                </div>
+                <div class="col-md-6">
+                    {{ select_field(form.tipo, types, placeholder="Selecciona un tipo", required=True) }}
+                </div>
+                <div class="col-md-6">{{ text_field(form.marca, maxlength=100) }}</div>
+                <div class="col-md-6">{{ text_field(form.modelo, maxlength=100) }}</div>
+                <div class="col-md-6">{{ text_field(form.numero_serie, maxlength=100) }}</div>
+                <div class="col-md-6">{{ select_field(form.estado, conditions, required=True) }}</div>
+            </div>
+
+            <h2 class="h6 mt-3 mb-3">Características</h2>
+
+            <div class="row">
+                <div class="col-md-6">{{ text_field(form.sistema_operativo, maxlength=100) }}</div>
+                <div class="col-md-6">{{ text_field(form.procesador, maxlength=100) }}</div>
+                <div class="col-md-6">{{ text_field(form.memoria, maxlength=50) }}</div>
+                <div class="col-md-6">{{ text_field(form.direccion_ip, maxlength=45) }}</div>
+            </div>
+
+            <h2 class="h6 mt-3 mb-3">Ubicación y ciclo de vida</h2>
+
+            <div class="row">
+                <div class="col-md-6">{{ select_field(form.ubicacion_id, locations, placeholder="Sin ubicación") }}</div>
+                <div class="col-md-6">{{ date_field(form.fecha_entrega) }}</div>
+                <div class="col-md-6">{{ number_field(form.vida_util_meses, min=1, max=600) }}</div>
+                <div class="col-md-6">{{ date_field(form.fecha_fin_garantia) }}</div>
+            </div>
+
+            {{ textarea_field(form.observaciones, maxlength=1000, counter=True, hint="Opcional. Solo las ve el personal.") }}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">
+                    {{ 'Crear activo' if creating else 'Guardar cambios' }}
+                </button>
+
+                <a
+                    class="btn btn-outline-secondary"
+                    href="{{ url_for('assets.list_assets_page') if creating else url_for('assets.detail', asset_id=asset.id) }}"
+                >
+                    Cancelar
+                </a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

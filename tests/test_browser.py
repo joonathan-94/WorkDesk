@@ -1650,6 +1650,61 @@ def test_what_appears_after_opening_a_screen_passes_the_checks_in_both_themes(
     assert problems.errors == []
 
 
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_the_screens_of_an_asset_pass_the_checks_with_real_data(seeded, app, live_server, browser, theme):
+    """El recorrido abre el inventario vacío; aquí hay equipos en cada condición, con historial,
+    y la baja se confirma en el modal. Quien tiene un equipo lo ve en «Mi cuenta»."""
+    from src.workdesk.assets.service import assign_asset, create_asset, return_asset
+    from tests.test_assets_service import raw
+
+    with app.app_context():
+        person = lambda role: db.session.scalar(db.select(User).where(User.username == ROLE_USERS[role]))
+        actor, holder = person("SUPERVISOR"), person("SOLICITANTE")
+        laptop = create_asset(
+            raw(marca="Dell", modelo="Latitude 5440", fecha_entrega="2026-01-15", vida_util_meses="48",
+                observaciones="Teclado en español.\nIncluye cargador."),
+            actor=actor,
+        )
+        first = assign_asset(laptop, person("TECNICO").id, actor=actor, seen_assignment_id=None)
+        return_asset(laptop, actor=actor, seen_assignment_id=first.id, reason="Cambio de equipo")
+        assign_asset(laptop, holder.id, actor=actor, seen_assignment_id=None)
+        create_asset(raw(codigo="IMP-1", tipo="IMPRESORA", estado="EN_REPARACION"), actor=actor)
+        create_asset(raw(codigo="TEL-1", tipo="TELEFONO", estado="EXTRAVIADO"), actor=actor)
+        db.session.commit()
+        url = f"/assets/{laptop.id}"
+
+    page, problems = open_page(browser, live_server, theme)
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    results = {}
+
+    for path in ("/assets?estado=todos", url, f"{url}/edit"):
+        visit(page, path)
+        results[path] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+
+    requester, requester_problems = open_page(browser, live_server, theme)
+    sign_in(requester, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
+    visit(requester, "/account")
+    expect(requester.locator("main")).to_contain_text("Mis equipos")
+    results["mis equipos"] = inspect(requester, theme) | {"desborde": horizontal_overflow(requester)}
+
+    visit(page, url)
+    page.get_by_role("link", name="Dar de baja").click()
+    modal = page.locator("dialog.confirm-modal")
+    expect(modal).to_contain_text("su asignación se cierra")
+    results["modal"] = inspect(page, theme)
+
+    with page.expect_navigation():
+        modal.locator("button[type=submit]").click()
+
+    expect(page.locator("main")).to_contain_text("Dado de baja")
+
+    requester.reload()
+    expect(requester.locator("main")).not_to_contain_text("Mis equipos")
+
+    assert [found for found in results.values() if any(found.values())] == []
+    assert problems.errors == requester_problems.errors == []
+
+
 # La imagen de marca que se ve y las que pidió el navegador.
 _BRAND_SHOWN = """() => [...document.querySelectorAll('img.wd-brand-light, img.wd-brand-dark')]
     .filter((img) => img.checkVisibility())

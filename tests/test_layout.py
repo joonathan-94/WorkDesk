@@ -74,6 +74,7 @@ def test_a_technician_sees_tickets_and_create_ticket():
         "Crear ticket",
         "Carga de trabajo",
         "Base de conocimiento",
+        "Activos",
         "Reportes",
         "Notificaciones",
     ]
@@ -87,6 +88,7 @@ def test_a_supervisor_also_sees_the_groups_they_manage():
         "Carga de trabajo",
         "Reasignación",
         "Base de conocimiento",
+        "Activos",
         "Reportes",
         "Notificaciones",
         "Grupos",
@@ -111,6 +113,7 @@ def test_administrator_sees_the_administration_hub():
         "Carga de trabajo",
         "Reasignación",
         "Base de conocimiento",
+        "Activos",
         "Reportes",
         "Notificaciones",
         "Administración",
@@ -168,6 +171,7 @@ def test_anonymous_users_see_no_navigation():
         # Los grupos cuelgan de Administración para el Administrador.
         ("groups.list_groups_page", ["Administración"]),
         ("groups.detail", ["Administración"]),
+        ("assets.detail", ["Activos"]),
         ("account.change_password", []),
         (None, []),
     ],

@@ -13,6 +13,7 @@ from flask import (
 from flask_login import current_user, login_required, login_user, logout_user
 
 from .. import settings
+from ..assets.queries import assets_of
 from ..auth.credentials import CurrentPasswordError, change_own_password
 from ..auth.events import recent_access, record_auth_event
 from ..auth.security import (
@@ -65,6 +66,7 @@ def index():
         theme_options=THEME_OPTIONS,
         user=user,
         access_events=recent_access(user),
+        assets=assets_of(user),
     )
 
 

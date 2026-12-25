@@ -94,6 +94,15 @@ class AuditAction(StrEnum):
     # `entidad_id`, el ticket; el valor anterior, quién lo tenía).
     BLOQUEO_EDICION_LIBERADO = "BLOQUEO_EDICION_LIBERADO"
 
+    # Activos tecnológicos (`entidad_tipo` es "activo"; `entidad_id`, el activo; `detalle`,
+    # su código). Asignar y devolver guardan de quién a quién pasó.
+    ACTIVO_CREADO = "ACTIVO_CREADO"
+    ACTIVO_MODIFICADO = "ACTIVO_MODIFICADO"
+    ACTIVO_ASIGNADO = "ACTIVO_ASIGNADO"
+    ACTIVO_DEVUELTO = "ACTIVO_DEVUELTO"
+    ACTIVO_DADO_DE_BAJA = "ACTIVO_DADO_DE_BAJA"
+    ACTIVO_REACTIVADO = "ACTIVO_REACTIVADO"
+
     # Reasignación masiva de los tickets de un técnico a otros (`entidad_tipo` es
     # "tecnico"; `entidad_id`, el técnico de origen). Una sola entrada por operación,
     # con los tickets movidos y omitidos; el rastro de cada ticket va en su historial.

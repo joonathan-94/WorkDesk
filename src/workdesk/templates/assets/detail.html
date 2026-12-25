@@ -1,0 +1,193 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb %}
+{% from "_form_macros.html" import select_field %}
+{% from "assets/_macros.html" import condition_badge, person_name %}
+
+{% block title %}Activo {{ asset.codigo }}{% endblock %}
+
+{% macro row(label, value) %}
+    <dt class="col-sm-5 text-secondary fw-normal">{{ label }}</dt>
+    <dd class="col-sm-7 text-break">{{ value or '—' }}</dd>
+{% endmacro %}
+
+{% macro day(value) %}{{ value.strftime('%d-%m-%Y') if value else '—' }}{% endmacro %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Activos", url_for('assets.list_assets_page')),
+        (asset.codigo, None),
+    ]) }}
+
+    <header class="page-header">
+        <div>
+            <h1 class="page-title text-break">{{ asset.codigo }}</h1>
+
+            <p class="page-description">
+                {{ condition_badge(asset) }}
+                <span class="ms-1">{{ asset.descripcion_corta }}</span>
+            </p>
+        </div>
+
+        {# Cada ruta comprueba la autorización por su cuenta. #}
+        <div class="d-flex flex-wrap gap-2">
+            {% if asset.activo %}
+                <a
+                    class="btn btn-outline-secondary"
+                    href="{{ url_for('assets.edit_asset', asset_id=asset.id) }}"
+                >
+                    <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                    Editar
+                </a>
+            {% endif %}
+
+            {% if can_retire %}
+                {% if asset.activo %}
+                    <a
+                        class="btn btn-outline-danger"
+                        href="{{ url_for('assets.retire', asset_id=asset.id) }}"
+                        data-confirm-modal
+                    >
+                        Dar de baja
+                    </a>
+                {% else %}
+                    <a
+                        class="btn btn-outline-primary"
+                        href="{{ url_for('assets.restore', asset_id=asset.id) }}"
+                        data-confirm-modal
+                    >
+                        Reactivar
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </header>
+
+    {% if not asset.activo %}
+        <div class="alert alert-secondary">
+            Dado de baja el {{ asset.fecha_baja|local_datetime }}. Conserva su ficha y su
+            historial; para editarlo o asignarlo hay que reactivarlo.
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="card h-100" aria-labelledby="data-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-3" id="data-title">Ficha</h2>
+
+                    <dl class="row mb-0">
+                        {{ row("Tipo", asset.tipo_nombre) }}
+                        {{ row("Marca", asset.marca) }}
+                        {{ row("Modelo", asset.modelo) }}
+                        {{ row("Número de serie", asset.numero_serie) }}
+                        {{ row("Sistema operativo", asset.sistema_operativo) }}
+                        {{ row("Procesador", asset.procesador) }}
+                        {{ row("Memoria", asset.memoria) }}
+                        {{ row("Dirección IP", asset.direccion_ip) }}
+                        {{ row("Ubicación", asset.ubicacion.nombre if asset.ubicacion) }}
+                        {{ row("Fecha de entrega", day(asset.fecha_entrega)) }}
+                        {{ row("Vida útil estimada", asset.vida_util_meses ~ (" mes" if asset.vida_util_meses == 1 else " meses") if asset.vida_util_meses) }}
+                        {{ row("Fin de la garantía", day(asset.fecha_fin_garantia)) }}
+                    </dl>
+
+                    {% if asset.observaciones %}
+                        <h3 class="h6 mt-3 mb-2">Observaciones</h3>
+                        <p class="ticket-text">{{ asset.observaciones }}</p>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="card h-100" aria-labelledby="assignment-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-3" id="assignment-title">Asignación</h2>
+
+                    {% if current %}
+                        <p class="mb-1 fw-semibold">{{ person_name(current.usuario) }}</p>
+                        <p class="small text-secondary">
+                            Desde el {{ current.fecha_inicio|local_datetime }}
+                        </p>
+                        <a
+                            class="btn btn-outline-secondary btn-sm mb-4"
+                            href="{{ url_for('assets.give_back', asset_id=asset.id) }}"
+                            data-confirm-modal
+                        >
+                            Registrar devolución
+                        </a>
+                    {% else %}
+                        <p class="text-secondary">
+                            {{ 'Disponible: no lo tiene nadie.' if asset.activo else 'No lo tiene nadie.' }}
+                        </p>
+                    {% endif %}
+
+                    {% if assign_form %}
+                        <form
+                            method="post"
+                            action="{{ url_for('assets.assign', asset_id=asset.id) }}"
+                            novalidate
+                        >
+                            {{ assign_form.csrf_token }}
+                            <input type="hidden" name="asignacion" value="{{ assign_form.asignacion.data or '' }}">
+
+                            {{ select_field(
+                                assign_form.usuario,
+                                people,
+                                label="Reasignar a" if current else "Asignar a",
+                                placeholder="Selecciona una persona",
+                                required=True,
+                            ) }}
+
+                            <button class="btn btn-primary" type="submit">
+                                {{ 'Reasignar' if current else 'Asignar' }}
+                            </button>
+                        </form>
+                    {% elif asset.activo %}
+                        <p class="small text-secondary mb-0">
+                            Solo se puede asignar un activo operativo.
+                        </p>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <section class="card mt-4" aria-labelledby="history-title">
+        <div class="card-body pb-0">
+            <h2 class="h6 mb-3" id="history-title">Historial de asignaciones</h2>
+
+            {% if not asset.asignaciones %}
+                <p class="text-secondary">Todavía no se ha asignado a nadie.</p>
+            {% endif %}
+        </div>
+
+        {% if asset.asignaciones %}
+            <div class="table-responsive">
+                <table class="table table-stack align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Persona</th>
+                            <th scope="col">Desde</th>
+                            <th scope="col">Hasta</th>
+                            <th scope="col">Asignado por</th>
+                            <th scope="col">Retirado por</th>
+                            <th scope="col">Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in asset.asignaciones %}
+                            <tr>
+                                <td>{{ person_name(item.usuario) }}</td>
+                                <td>{{ item.fecha_inicio|local_datetime }}</td>
+                                <td>{{ item.fecha_fin|local_datetime if item.fecha_fin else 'Actual' }}</td>
+                                <td>{{ person_name(item.asignado_por) if item.asignado_por else 'Sistema' }}</td>
+                                <td>{{ person_name(item.retirado_por) if item.retirado_por else '—' }}</td>
+                                <td class="text-break">{{ item.motivo_retiro or '—' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

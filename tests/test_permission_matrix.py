@@ -62,6 +62,8 @@ ROLE_POLICIES = {
     "Designar supervisores": security.can_manage_groups,
     "Gestionar configuración administrativa": security.can_manage_settings,
     "Consultar auditoría": security.can_view_audit,
+    "Ver y gestionar los activos": security.can_manage_assets,
+    "Dar de baja y reactivar un activo": security.can_retire_assets,
 }
 
 # Fila -> las rutas que la aplican con `roles_required`.
@@ -92,6 +94,7 @@ OBJECT_ROWS = {
     "Cambiar la contraseña propia": "tests/test_account_password.py",
     "Editar datos de contacto propios": "tests/test_account_profile.py",
     "Gestionar membresías de grupos propios": "tests/test_groups_service.py",
+    "Ver los equipos propios": "tests/test_assets_screens.py",
 }
 
 

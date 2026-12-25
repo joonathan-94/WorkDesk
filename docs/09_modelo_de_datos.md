@@ -295,6 +295,7 @@ El modelo se organiza en los siguientes dominios:
 | Administración | `configuracion`, `politicas_retencion` |
 | Concurrencia | `bloqueos_edicion_tickets` |
 | Recuperación | `historial_backups` |
+| Activos (`v1.2.0`) | `activos`, `activos_asignaciones` |
 
 ---
 
@@ -984,6 +985,41 @@ usuario_modificacion_id
 - `grupo_id` existe desde `v0.4.0` (entrega 5, ver 15.1). Todavía no existen `impacto_id` ni `urgencia_id`: sus catálogos llegan en fases posteriores y las columnas se añadirán con sus claves foráneas entonces.
 - La base de datos garantiza `version >= 1`, que `fecha_cierre` y `motivo_cierre_id` estén siempre juntos o ambos vacíos, y que un cierre automático no tenga `cerrado_por_usuario_id`. La regla "si el estado es `CERRADO`, deben existir `fecha_cierre` y `motivo_cierre_id`" depende del código del estado en otra tabla y no se puede expresar como restricción: la aplica el servicio de cierre (`v0.4.0`, entrega 9).
 - Índices: `estado_id`, `prioridad_id`, `categoria_id`, `ubicacion_id`, `fecha_creacion`, `fecha_cierre` y `creado_por_usuario_id`, además del único de `public_id`. Todas las claves foráneas son `ON DELETE RESTRICT`.
+
+---
+
+# 13 bis. Activos tecnológicos (`v1.2.0`)
+
+Reglas en `06_reglas_de_negocio.md`, RN-186. Migración `create_assets_tables`.
+
+## 13 bis.1 `activos`
+
+Comparte con los catálogos las columnas de vigencia y trazabilidad (`activo`, creación y modificación); `activo = FALSE` es la baja.
+
+| Campo | Tipo | Nulo | Descripción |
+| --- | --- | --- | --- |
+| `codigo` | VARCHAR(50) | No | Código de inventario. |
+| `tipo` | VARCHAR(20) | No | `PORTATIL`, `ESCRITORIO`, `MONITOR`, `IMPRESORA`, `TELEFONO`, `TABLETA`, `SERVIDOR`, `RED`, `PERIFERICO` u `OTRO`. |
+| `estado` | VARCHAR(20) | No | La condición: `OPERATIVO` (por defecto), `EN_REPARACION` o `EXTRAVIADO`. |
+| `marca`, `modelo`, `numero_serie` | VARCHAR(100) | Sí | |
+| `sistema_operativo`, `procesador`, `memoria` | VARCHAR | Sí | Texto informativo. |
+| `direccion_ip` | VARCHAR(45) | Sí | IPv4 o IPv6, normalizada por la aplicación. |
+| `ubicacion_id` | BIGINT | Sí | FK a `ubicaciones`. |
+| `fecha_entrega`, `fecha_fin_garantia` | DATE | Sí | |
+| `vida_util_meses` | INTEGER | Sí | Vida útil estimada. |
+| `observaciones` | TEXT | Sí | Solo las ve el personal. |
+| `version` | INTEGER | No | Detecta ediciones simultáneas de la ficha. Asignar no la cambia. |
+| `fecha_baja`, `usuario_baja_id` | TIMESTAMPTZ, BIGINT | Sí | De la baja vigente; el historial completo está en la auditoría. |
+
+- `codigo` es único sin distinguir mayúsculas; `numero_serie`, también, cuando se conoce.
+- La garantía no termina antes de la entrega y la vida útil es positiva (CHECK).
+
+## 13 bis.2 `activos_asignaciones`
+
+Relación temporal entre un activo y una persona, como las de los solicitantes y los grupos: `activo_id`, `usuario_id`, `fecha_inicio`, `fecha_fin` (NULL es la vigente), `asignado_por_usuario_id`, `retirado_por_usuario_id` y `motivo_retiro`.
+
+- Un índice único parcial admite **una sola asignación vigente por activo**.
+- El modelo rechaza modificar una asignación cerrada y eliminar cualquiera.
 
 ---
 
@@ -2732,7 +2768,6 @@ tareas_programadas
 plantillas_respuesta
 preferencias_usuario
 inventario
-activos
 proveedores
 contratos
 centros_costo
@@ -2740,7 +2775,7 @@ centros_costo
 
 Solo deberán incorporarse cuando exista un requisito funcional real que lo justifique.
 
-Los activos y, a evaluar, el inventario de repuestos ya tienen su definición para después del MVP en `13_evolucion_post_mvp.md` (EVO-17 a EVO-21); se incorporarán al modelo cuando se aborden.
+Los activos se incorporaron en `v1.2.0` (sección 13 bis). El inventario de repuestos, a evaluar, está definido en `13_evolucion_post_mvp.md` (EVO-20 y EVO-21).
 
 ---
 
