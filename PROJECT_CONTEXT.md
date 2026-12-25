@@ -80,10 +80,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v120-assets
+feature/v120-csv-import
 ```
 
-La primera entrega de `v1.2.0`: la ficha de los activos y su asignación (`/assets`, RN-186). **Una migración** (`create_assets_tables`) y ninguna dependencia nueva. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La segunda entrega de `v1.2.0`: el importador CSV de activos y usuarios (RN-187). **Sin migraciones ni dependencias nuevas.** La primera, la ficha de los activos y su asignación (RN-186), está integrada (PR #107). La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -297,6 +297,7 @@ Cada área es un paquete de `src/workdesk/` con sus rutas, formularios y servici
 | `notifications` | Avisos internos, su catálogo configurable y la campana |
 | `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y reportes |
 | `assets` | Activos tecnológicos: ficha, asignación con historial y baja (`v1.2.0`) |
+| `imports` | El importador CSV común; cada área declara sus columnas (`v1.2.0`) |
 | `knowledge` | Base de conocimiento, vínculos con tickets y sugerencias |
 | `audit`, `backups`, `system`, `admin` | Auditoría, respaldos y restauración, estado del sistema, hub y configuración |
 | `cli`, `seeds`, `scheduler.py` | Comandos, datos iniciales y de demostración, y el planificador |
@@ -327,6 +328,7 @@ WorkDesk/
 │       ├── cli/
 │       ├── dashboard/
 │       ├── groups/
+│       ├── imports/
 │       ├── knowledge/
 │       ├── main/
 │       ├── models/
@@ -370,6 +372,7 @@ WorkDesk/
 │       │   ├── catalogs/
 │       │   ├── errors/
 │       │   ├── groups/
+│       │   ├── imports/
 │       │   ├── layouts/
 │       │   ├── main/
 │       │   ├── notifications/
@@ -791,6 +794,8 @@ POST       /account/theme
 GET        /admin
 GET        /users
 GET, POST  /users/new
+GET, POST  /users/import
+GET        /users/import/template
 GET        /users/<id>
 GET, POST  /users/<id>/edit
 GET, POST  /users/<id>/role
@@ -833,6 +838,8 @@ GET, POST  /admin/notifications
 GET        /admin/audit
 GET        /assets
 GET, POST  /assets/new
+GET, POST  /assets/import
+GET        /assets/import/template
 GET        /assets/<id>
 GET, POST  /assets/<id>/edit
 POST       /assets/<id>/assign

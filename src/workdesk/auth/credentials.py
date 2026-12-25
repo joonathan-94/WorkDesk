@@ -63,10 +63,12 @@ def change_own_password(
     )
 
 
-def set_temporary_password(user: User, temporary_password: str) -> None:
+def set_temporary_password(
+    user: User, temporary_password: str, *, password_hash: str | None = None
+) -> None:
     """Asigna una contraseña temporal y marca el cambio obligatorio.
 
-    Pensada para crear un usuario: no invalida sesiones ni audita (la
+    `password_hash` es su hash, si ya se calculó. Pensada para crear un usuario: no invalida sesiones ni audita (la
     creación del usuario ya se audita como un único evento). Para un
     usuario existente se usa `reset_password`.
 
@@ -77,7 +79,7 @@ def set_temporary_password(user: User, temporary_password: str) -> None:
         min_length=_min_length(),
     )
 
-    user.password_hash = hash_password(temporary_password)
+    user.password_hash = password_hash or hash_password(temporary_password)
     user.debe_cambiar_password = True
 
 

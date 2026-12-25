@@ -12,6 +12,7 @@ from flask_login import current_user
 from .. import settings
 from ..configuration import value_of
 from ..extensions import db
+from ..imports.views import import_page, template_response
 from ..query_params import page_arg
 from ..security import (
     PasswordPolicyError,
@@ -30,6 +31,7 @@ from .forms import (
     ReasonForm,
     ResetPasswordForm,
 )
+from .importer import USER_IMPORT, import_context, preview_context
 from .service import (
     DuplicateUserError,
     InvalidUserDataError,
@@ -169,6 +171,35 @@ def _add_invalid_data_errors(form, error: InvalidUserDataError):
     # que se saltó el formulario: cada mensaje va junto a su campo igualmente.
     for field, message in error.problems.items():
         getattr(form, field).errors.append(message)
+
+
+# --- Importar desde un CSV (EVO-48) ------------------------------------
+
+
+@bp.route("/import", methods=["GET", "POST"])
+@admin_only
+def import_users():
+    return import_page(
+        USER_IMPORT,
+        crumbs=[
+            ("Administración", url_for("admin.index")),
+            ("Usuarios", url_for("users.list_users_page")),
+            ("Importar", None),
+        ],
+        template_url=url_for("users.import_users_template"),
+        dry_context=preview_context,
+        real_context=import_context,
+        # Las contraseñas solo existen en esta respuesta, como en un alta individual.
+        done=lambda outcome, _context: _no_store(
+            render_template("users/imported.html", accounts=outcome.created)
+        ),
+    )
+
+
+@bp.get("/import/template")
+@admin_only
+def import_users_template():
+    return template_response(USER_IMPORT)
 
 
 # --- Detalle y edición ------------------------------------------------

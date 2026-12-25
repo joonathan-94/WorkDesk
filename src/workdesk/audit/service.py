@@ -114,6 +114,8 @@ class AuditAction(StrEnum):
     SLA_RECALCULADO = "SLA_RECALCULADO"
     # Una exportación del listado, los reportes o la auditoría (RN-180).
     DATOS_EXPORTADOS = "DATOS_EXPORTADOS"
+    # Una importación desde un CSV (RN-187): cuántas filas. Cada una deja además su alta.
+    IMPORTACION_REALIZADA = "IMPORTACION_REALIZADA"
     # Un respaldo creado con `backup-create`, o el intento fallido (RN-181).
     RESPALDO_CREADO = "RESPALDO_CREADO"
     # Una restauración con `backup-restore`, o el intento fallido (RNF-042, RN-182).

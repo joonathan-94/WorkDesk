@@ -18,6 +18,10 @@
 
 {% block content %}
     {% call page_header("Activos", "Los equipos de la organización y quién tiene cada uno.") %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('assets.import_assets') }}">
+            <i class="bi bi-upload me-1" aria-hidden="true"></i>
+            Importar
+        </a>
         <a class="btn btn-primary" href="{{ url_for('assets.new_asset') }}">
             <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
             Nuevo activo

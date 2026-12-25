@@ -685,6 +685,8 @@ POST      /account/theme
 GET       /admin
 GET       /users
 GET POST  /users/new
+GET POST  /users/import
+GET       /users/import/template
 GET       /users/<id>
 GET POST  /users/<id>/edit
 GET POST  /users/<id>/role
@@ -727,6 +729,8 @@ GET POST  /admin/notifications
 GET       /admin/audit
 GET       /assets
 GET POST  /assets/new
+GET POST  /assets/import
+GET       /assets/import/template
 GET       /assets/<id>
 GET POST  /assets/<id>/edit
 POST      /assets/<id>/assign

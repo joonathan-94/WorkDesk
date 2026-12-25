@@ -1705,6 +1705,52 @@ def test_the_screens_of_an_asset_pass_the_checks_with_real_data(seeded, app, liv
     assert problems.errors == requester_problems.errors == []
 
 
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_a_csv_is_reviewed_and_imported_in_the_browser(seeded, live_server, browser, make_user, theme):
+    """De punta a punta con un archivo de Windows: el texto va y vuelve en el formulario, con sus
+    tildes, comillas y saltos de línea. Las tres pantallas pasan la auditoría en los dos temas."""
+    page, problems = open_page(browser, live_server, theme)
+    sign_in_as(page, "ADMINISTRADOR", make_user)
+    results = {}
+
+    def upload(path, content):
+        visit(page, path)
+        page.set_input_files(
+            "#archivo", {"name": "datos.csv", "mimeType": "text/csv", "buffer": content.encode("cp1252")}
+        )
+
+        with page.expect_navigation():
+            page.get_by_role("button", name="Revisar archivo").click()
+
+    def check(name):
+        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+
+    upload("/assets/import", "Código;Tipo\r\nA-1;Nave\r\n")
+    expect(page.locator("main")).to_contain_text("Hay 1 problema")
+    check("con problemas")
+
+    upload("/assets/import", 'Código;Tipo;Observaciones\r\nA-1;Teléfono;"Pantalla ""rota""\nCajón Ñ"\r\n')
+    check("vista previa")
+
+    with page.expect_navigation():
+        page.get_by_role("button", name="Importar 1 fila").click()
+
+    page.get_by_role("link", name="A-1").click()
+    expect(page.locator(".ticket-text")).to_have_text('Pantalla "rota"\nCajón Ñ', use_inner_text=True)
+
+    upload("/users/import", "Nombre;Apellido;Usuario;Correo;Rol\r\nÁlvaro;Núñez;alvaro.nunez;a@x.cl;Técnico\r\n")
+
+    with page.expect_navigation():
+        page.get_by_role("button", name="Importar 1 fila").click()
+
+    expect(page.locator("main")).to_contain_text("Álvaro Núñez")
+    expect(page.get_by_role("button", name="Copiar todas las contraseñas")).to_be_visible()
+    check("contraseñas")
+
+    assert [found for found in results.values() if any(found.values())] == []
+    assert problems.errors == []
+
+
 # La imagen de marca que se ve y las que pidió el navegador.
 _BRAND_SHOWN = """() => [...document.querySelectorAll('img.wd-brand-light, img.wd-brand-dark')]
     .filter((img) => img.checkVisibility())

@@ -2079,6 +2079,17 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 ---
 
+## RN-187 — Importar activos y usuarios desde un CSV (`v1.2.0`)
+
+* **Todo o nada.** Se sube el archivo, se revisa y se confirma. Con un solo problema no se guarda ninguna fila; se muestran todos a la vez, con su fila, su columna y el motivo.
+* **Las mismas reglas que a mano.** Cada fila se crea como un alta normal, con su auditoría. La vista previa es la misma importación, deshecha. Al confirmar se valida todo otra vez: si algo cambió entretanto, no se importa.
+* **El archivo.** La primera fila lleva los títulos, en cualquier orden. Vale el CSV de Excel en español (punto y coma, tildes de Windows, fechas `dd-mm-aaaa`) y el de una exportación de WorkDesk. Una columna que no se reconoce detiene la importación en lugar de ignorarse. Hasta 500 activos o 200 usuarios, y 200 KB.
+* **Activos.** Los importa el personal. La ubicación debe existir; «Asignado a» lleva el usuario de una cuenta activa y deja la asignación hecha.
+* **Usuarios.** Los importa el Administrador. **El archivo no lleva contraseñas:** cada cuenta recibe una temporal distinta, que se muestra una sola vez al terminar y hay que cambiar en el primer ingreso. No se crean Administradores: ese rol se da a mano.
+* **Solo crea.** No modifica ni da de baja lo que ya existe.
+
+---
+
 # 24. Auditoría administrativa
 
 ## RN-118 — Acciones administrativas

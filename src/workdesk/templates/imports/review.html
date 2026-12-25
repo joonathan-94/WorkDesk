@@ -1,0 +1,92 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+
+{% set rows_text = "1 fila" if total == 1 else total ~ " filas" %}
+{% set heading = "Hay que corregir el archivo" if problem_count else "Revisa la importación" %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb(crumbs) }}
+
+    {{ page_header(
+        heading,
+        spec.label ~ " · " ~ rows_text ~ ". Todavía no se guardó nada.",
+    ) }}
+
+    {% if problem_count %}
+        <div class="alert alert-danger">
+            {% if confirming %}Algo cambió desde que revisaste el archivo. {% endif %}
+            {{ 'Hay 1 problema' if problem_count == 1 else 'Hay ' ~ problem_count ~ ' problemas' }}.
+            Se importa todo o nada: corrige el archivo y vuelve a subirlo.
+        </div>
+
+        <section class="card mb-4" aria-label="Problemas">
+            <div class="table-responsive">
+                <table class="table table-stack align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fila</th>
+                            <th scope="col">Columna</th>
+                            <th scope="col">Problema</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for problem in problems %}
+                            <tr>
+                                <td>{{ problem.row }}</td>
+                                <td>{{ problem.column or '—' }}</td>
+                                <td>{{ problem.message }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% if problem_count > problems|length %}
+            <p class="small text-secondary">Se muestran los primeros {{ problems|length }}.</p>
+        {% endif %}
+
+        <a class="btn btn-primary" href="{{ request.path }}">Subir otro archivo</a>
+    {% else %}
+        <section class="card mb-3" aria-label="Vista previa">
+            <div class="table-responsive">
+                <table class="table table-stack align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fila</th>
+                            {% for header in spec.preview_headers %}
+                                <th scope="col">{{ header }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for number, cells in preview %}
+                            <tr>
+                                <td>{{ number }}</td>
+                                {% for cell in cells %}<td class="text-break">{{ cell }}</td>{% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% if total > preview|length %}
+            <p class="small text-secondary">Se muestran las primeras {{ preview|length }} de {{ total }}.</p>
+        {% endif %}
+
+        {# `multipart` para que quepa el texto entero: codificado en la URL ocuparía el triple. #}
+        <form method="post" enctype="multipart/form-data" action="{{ request.path }}" data-busy-label="Importando…">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="accion" value="confirmar">
+            <input type="hidden" name="contenido" value="{{ content }}">
+
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Importar {{ rows_text }}</button>
+                <a class="btn btn-outline-secondary" href="{{ request.path }}">Cancelar</a>
+            </div>
+        </form>
+    {% endif %}
+{% endblock %}

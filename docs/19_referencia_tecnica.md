@@ -913,8 +913,19 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 - **`validation.py`** (`clean_asset_data`) es la única fuente de las reglas de la ficha: recibe textos y devuelve los valores limpios o un `AssetDataError` con todos los problemas por campo. El formulario no lleva validadores; el importador usará la misma función.
 - **`service.py`:** alta, edición, asignación, devolución, baja y reactivación. Cada operación bloquea primero la fila del activo. Editar compara `version`; asignar y devolver, la asignación que mostraba la pantalla. Un código o una serie repetidos los decide el índice único (por su nombre se sabe qué campo es), así que dos altas simultáneas tampoco los repiten.
 - **`queries.py`:** el listado trae en una consulta quién tiene cada activo y dónde está; `assets_of` es lo único que se muestra a quien no es del personal.
+- **`importer.py`** describe el CSV de los activos (ver «Importador CSV»).
 - **Permisos:** `can_manage_assets` (el personal) y `can_retire_assets` (Supervisor y Administrador).
 - **Inmutabilidad:** `models/activo.py` rechaza cambiar una asignación cerrada o eliminar una.
+
+### Importador CSV (`v1.2.0`)
+
+`src/workdesk/imports/`, común a los activos y a los usuarios; reglas en `docs/06` (RN-187).
+
+- **`reader.py`:** del archivo a filas de texto. Detecta la codificación (UTF-8 o Windows) y el separador, reconoce los encabezados sin tildes ni mayúsculas y quita el apóstrofo que las exportaciones anteponen a lo que parece una fórmula.
+- **`runner.py`** (`run_rows`): crea cada fila en su propio savepoint y junta todos los problemas. La vista previa ejecuta lo mismo y lo deshace, así que no hay una segunda versión de las reglas.
+- **`views.py`** (`import_page`): las tres pantallas en una ruta. Entre revisar y confirmar no se guarda nada en el servidor: el texto vuelve en el formulario (`multipart`, para que quepa) y se valida entero otra vez.
+- **Cada área** declara un `ImportSpec` con sus columnas y cómo se crea una fila: `assets/importer.py` y `users/importer.py`. Para importar otra cosa basta con otro.
+- **Contraseñas:** la vista previa no calcula ningún hash (son lentos a propósito) y al confirmar se calculan antes de abrir la transacción (`password_hash` de `create_user`). Con 200 cuentas son unos 10 s.
 
 ### Mi cuenta
 
