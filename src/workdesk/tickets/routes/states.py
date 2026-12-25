@@ -23,6 +23,7 @@ from ..lifecycle import (
 )
 from ..service import TicketRuleError
 from ..state_actions import ACTION_BY_SLUG
+from ..tasks import PendingTasksError, check_pending_tasks
 from ..versioning import TicketClosedError, TicketConflictError
 from .common import (
     CLOSED_MODIFY_MESSAGE,
@@ -57,11 +58,10 @@ def change_ticket_state(public_id: str, action_slug: str):
         None,
     )
 
-    if option is None:
-        flash(
-            "Esta acción no está disponible para el estado actual del ticket.",
-            "error",
-        )
+    blocker = _blocker(ticket, info, option)
+
+    if blocker is not None:
+        flash(blocker, "error")
 
         return redirect(url_for("tickets.detail", public_id=public_id))
 
@@ -108,7 +108,7 @@ def change_ticket_state(public_id: str, action_slug: str):
             flash(str(error), "error")
 
             return redirect(url_for("tickets.detail", public_id=public_id))
-        except StateTransitionError as error:
+        except (StateTransitionError, PendingTasksError) as error:
             db.session.rollback()
             flash(str(error), "error")
 
@@ -137,3 +137,18 @@ def change_ticket_state(public_id: str, action_slug: str):
         close_reasons=close_reasons,
         max_text=info.text_max,
     )
+
+
+def _blocker(ticket, info, option) -> str | None:
+    """Por qué no se puede abrir la pantalla de la acción, o None. `change_state` lo vuelve a
+    comprobar todo."""
+    if option is None:
+        return "Esta acción no está disponible para el estado actual del ticket."
+
+    if info.action is StateAction.RESOLVER:
+        try:
+            check_pending_tasks(ticket)
+        except PendingTasksError as error:
+            return str(error)
+
+    return None

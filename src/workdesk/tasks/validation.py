@@ -63,6 +63,20 @@ def clean_task_data(raw: dict, *, current: Tarea | None = None, has_subtasks=Fal
     return values
 
 
+def clean_ticket_task(raw: dict) -> dict:
+    """Los datos de una tarea de un ticket: solo su título y su fecha."""
+    problems: dict[str, str] = {}
+    values = {
+        "titulo": _texts(raw, problems)["titulo"],
+        "fecha_fin": _day("fecha_fin", raw, problems),
+    }
+
+    if problems:
+        raise ProjectDataError(problems)
+
+    return values
+
+
 def _check_milestone(values: dict, has_subtasks: bool, problems: dict) -> None:
     """Un hito es un momento: una sola fecha, sin estimación ni subtareas."""
     if has_subtasks:

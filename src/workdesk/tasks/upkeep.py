@@ -83,7 +83,9 @@ def release_tasks(user: User, *, actor: User) -> None:
         _record_people(assignment.tarea, added=[], removed=[user], actor=actor)
 
 
-def open_assignments(task: Tarea, user_ids: Iterable[int], *, actor: User) -> None:
+def open_assignments(
+    task: Tarea, user_ids: Iterable[int], *, actor: User, following: bool = True
+) -> None:
     """Asigna la tarea a esas personas, que además empiezan a seguirla."""
     for user_id in user_ids:
         db.session.add(
@@ -91,7 +93,9 @@ def open_assignments(task: Tarea, user_ids: Iterable[int], *, actor: User) -> No
                 tarea_id=task.id, usuario_id=user_id, asignado_por_usuario_id=actor.id
             )
         )
-        follow(task, user_id)
+
+        if following:
+            follow(task, user_id)
 
     db.session.flush()
     db.session.expire(task, ["responsables_vigentes"])

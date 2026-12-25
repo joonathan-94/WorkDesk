@@ -1,7 +1,9 @@
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
+from .. import settings
 from ..cleaning import parse_int
+from ..configuration import value_of
 from ..extensions import db
 from ..formatting import local_day
 from ..imports.views import import_page, template_response
@@ -20,6 +22,7 @@ from ..security import (
 )
 from ..sla.periods import current_time
 from ..status_filter import STATUS_ACTIVE, VALID_STATUSES
+from ..tasks.links import tasks_of_asset
 from ..users.forms import ReasonForm
 from . import bp
 from .forms import AssetForm, AssignForm
@@ -106,6 +109,9 @@ def detail(asset_id: int):
         asset=asset,
         cycle=cycles_of([asset], today)[asset.id],
         tickets=list_asset_tickets(asset, page_arg()),
+        task_links=(
+            tasks_of_asset(asset, current_user) if value_of(settings.PROJECTS_ENABLED) else []
+        ),
         current=current,
         can_retire=can_retire_assets(current_user),
         assign_form=(

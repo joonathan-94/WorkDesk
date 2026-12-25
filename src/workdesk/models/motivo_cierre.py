@@ -6,6 +6,7 @@ from ._catalog import CatalogAuditMixin
 
 # El motivo que fija el flujo de duplicados (`tickets/relations.py`).
 DUPLICATE_CLOSE_REASON = "DUPLICADO"
+CANCELLED_CLOSE_REASON = "CANCELACION"
 
 
 class MotivoCierre(CatalogAuditMixin, db.Model):

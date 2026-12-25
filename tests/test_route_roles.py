@@ -69,6 +69,7 @@ ROLES_BY_AREA = {
     # Eliminar un proyecto vacío, solo el Administrador; cada ruta comprueba además el proyecto.
     "projects": {STAFF, frozenset({ADMIN})},
     "tasks": {STAFF},
+    "my_tasks": {STAFF},
 }
 
 # Las rutas de un ticket y los roles que, como mínimo, pueden usarlas. «Todos» y «personal»
@@ -96,6 +97,14 @@ TICKET_ROUTES = {
     "tickets.add_ticket_requester": STAFF,
     "tickets.change_ticket_priority": STAFF,
     "tickets.edit_ticket": STAFF,
+    "tickets.add_ticket_project_task": STAFF,
+    "tickets.edit_ticket_task": STAFF,
+    "tickets.finish_ticket_task": STAFF,
+    "tickets.new_ticket_project_task": STAFF,
+    "tickets.new_ticket_task": STAFF,
+    "tickets.project_tasks_page": STAFF,
+    "tickets.remove_ticket_project_task": STAFF,
+    "tickets.remove_ticket_task": STAFF,
     "tickets.assets_page": STAFF,
     "tickets.knowledge_page": STAFF,
     "tickets.mark_ticket_duplicate": STAFF,

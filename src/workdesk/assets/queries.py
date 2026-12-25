@@ -47,7 +47,9 @@ class AssetFilters:
         }
 
 
-def list_assets(filters: AssetFilters, page: int = 1, *, today: date | None = None):
+def list_assets(
+    filters: AssetFilters, page: int = 1, *, today: date | None = None, per_page: int = PAGE_SIZE
+):
     """Una página de activos con quién los tiene y dónde están, en una sola consulta.
 
     `today` decide el filtro del ciclo de vida: la pantalla pasa el mismo que usa para las
@@ -107,7 +109,7 @@ def list_assets(filters: AssetFilters, page: int = 1, *, today: date | None = No
         statement = statement.where(Activo.activo.is_(False))
 
     return db.paginate(
-        statement, page=page, per_page=PAGE_SIZE, max_per_page=PAGE_SIZE, error_out=False
+        statement, page=page, per_page=per_page, max_per_page=per_page, error_out=False
     )
 
 

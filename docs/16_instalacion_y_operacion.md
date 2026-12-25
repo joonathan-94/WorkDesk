@@ -513,7 +513,7 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
-Al pasar de `v1.2.0` a la versión en desarrollo (`v2.0.0`), aplica las migraciones `create_projects_tables` y `create_tasks_tables` (paso 2) y ejecuta `seed-catalogs` (paso 3), que carga los tipos de proyecto y de tarea. Sin ellas falla **Proyectos**, y también abrir un ticket, las notificaciones y cambiar el rol de un usuario.
+Al pasar de `v1.2.0` a la versión en desarrollo (`v2.0.0`), aplica las migraciones `create_projects_tables`, `create_tasks_tables` y `create_ticket_tasks_and_task_links` (paso 2) y ejecuta `seed-catalogs` (paso 3), que carga los tipos de proyecto y de tarea. Sin ellas falla **Proyectos**, y también abrir un ticket, las notificaciones y cambiar el rol de un usuario.
 
 Al pasar de `v1.1.0` a `v1.2.0` conviene saber que:
 
@@ -795,6 +795,7 @@ GET       /projects/<id>/history
 GET       /projects/<id>/list
 GET       /projects/<id>/board
 GET POST  /projects/<id>/tasks/new
+GET POST  /projects/<id>/tasks/from-assets
 GET       /tasks/<id>
 GET POST  /tasks/<id>/edit
 GET POST  /tasks/<id>/fields/<field>
@@ -810,6 +811,10 @@ POST      /tasks/<id>/comments
 GET POST  /tasks/<id>/comments/<comment_id>/edit
 GET POST  /tasks/<id>/comments/<comment_id>/delete
 POST      /tasks/<id>/files
+GET       /tasks/<id>/links
+POST      /tasks/<id>/links/<kind>/add
+GET POST  /tasks/<id>/links/<kind>/<link_id>/remove
+GET       /my-tasks
 GET       /reports
 GET       /reports/export
 GET       /tickets/export
@@ -829,6 +834,14 @@ GET POST  /tickets/<id>/knowledge/<link_id>/remove
 GET       /tickets/<id>/assets
 POST      /tickets/<id>/assets/add
 GET POST  /tickets/<id>/assets/<link_id>/remove
+GET POST  /tickets/<id>/tasks/new
+GET POST  /tickets/<id>/tasks/<task_id>/edit
+POST      /tickets/<id>/tasks/<task_id>/done
+GET POST  /tickets/<id>/tasks/<task_id>/remove
+GET       /tickets/<id>/project-tasks
+POST      /tickets/<id>/project-tasks/add
+GET       /tickets/<id>/project-tasks/new
+GET POST  /tickets/<id>/project-tasks/<link_id>/remove
 GET POST  /tickets/<id>/lock/revoke
 GET       /groups
 GET POST  /groups/new

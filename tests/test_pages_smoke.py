@@ -75,6 +75,9 @@ STAFF_PAGES = [
     "/projects",
     "/projects?vista=todos&q=a&estado=EN_CURSO&metodologia=KANBAN&visibilidad=PRIVADO&tipo=1",
     "/projects/new",
+    "/my-tasks",
+    "/my-tasks?ver=tickets",
+    "/my-tasks?ver=hechas",
     "/knowledge/manage",
     "/knowledge/new",
     "/workload",
@@ -146,6 +149,9 @@ TICKET_SCREENS = [
     "status/reopen",
     "knowledge",
     "assets",
+    "tasks/new",
+    "project-tasks",
+    "project-tasks?q=a",
 ]
 
 

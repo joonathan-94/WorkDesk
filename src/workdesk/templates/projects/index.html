@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import page_header, empty_state, kpi_card, pagination_nav %}
 {% from "_form_macros.html" import filter_select %}
-{% from "projects/_macros.html" import avatar, day, method_icon, progress as progress_bar, project_state %}
+{% from "projects/_macros.html" import avatar, day, method_icon, progress as progress_bar, project_state, task_dates %}
 
 {% block title %}Proyectos{% endblock %}
 
@@ -28,6 +28,52 @@
         {{ kpi_card("En pausa", totals.paused, "Detenidos por ahora", url_for('projects.index', estado='EN_PAUSA'), icon="pause-circle", tone="warning") }}
         {{ kpi_card("Atrasados", totals.late, "Pasó su término previsto", url_for('projects.index', vista='atrasados'), icon="exclamation-triangle", tone="danger", alert=totals.late > 0) }}
     </section>
+
+    {% if next_tasks or milestones %}
+        <div class="project-next">
+            {% if next_tasks %}
+                <section class="card" aria-labelledby="next-tasks-title">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <h2 class="h6 mb-0" id="next-tasks-title">Mis próximas tareas</h2>
+                            <a class="small" href="{{ url_for('my_tasks.index') }}">Ver «Mis tareas»</a>
+                        </div>
+                        <ul class="row-list">
+                            {% for task in next_tasks %}
+                                <li>
+                                    <span class="row-list__main">
+                                        {% if task.ticket %}<a class="task-row__title" href="{{ url_for('tickets.detail', public_id=task.ticket.public_id, _anchor='tareas') }}">{{ task.titulo }}</a>
+                                        {% else %}<a class="task-row__title" href="{{ url_for('tasks.detail', public_id=task.public_id) }}">{{ task.titulo }}</a>{% endif %}
+                                    </span>
+                                    <span class="small">{% if task.fecha_fin %}{{ task_dates(task, today) }}{% else %}Sin fecha{% endif %}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </section>
+            {% endif %}
+
+            {% if milestones %}
+                <section class="card" aria-labelledby="milestones-title">
+                    <div class="card-body">
+                        <h2 class="h6 mb-0" id="milestones-title">Próximos hitos</h2>
+                        <ul class="row-list">
+                            {% for task in milestones %}
+                                <li>
+                                    <i class="bi bi-{{ task.icono }} task-row__icon" aria-hidden="true"></i>
+                                    <span class="row-list__main">
+                                        <a class="task-row__title" href="{{ url_for('tasks.detail', public_id=task.public_id) }}">{{ task.titulo }}</a>
+                                        <span class="small text-secondary">{{ task.proyecto.codigo }} {{ task.proyecto.nombre }}</span>
+                                    </span>
+                                    <span class="small">{{ day(task.fecha_fin) }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </section>
+            {% endif %}
+        </div>
+    {% endif %}
 
     <form class="project-filters" method="get" action="{{ url_for('projects.index') }}" role="search">
         {% if filters.view != 'abiertos' %}

@@ -14,8 +14,9 @@ from ..groups.service import close_user_group_links
 from ..models import Role, User
 from ..projects.members import adjust_memberships
 from ..search import escape_like
-from ..security import RoleCode, hash_password, validate_password_policy
+from ..security import STAFF_ROLES, RoleCode, hash_password, validate_password_policy
 from ..status_filter import STATUS_ACTIVE, STATUS_INACTIVE
+from ..tickets.tasks import release_ticket_tasks
 from .rules import identity_problems, normalize_email, normalize_username
 
 PAGE_SIZE = 20
@@ -422,6 +423,9 @@ def change_role(
 
     # Los proyectos en los que participa se ajustan a lo que permite el rol nuevo (RN-191).
     adjust_memberships(user, actor=actor, reason="Cambio de rol.")
+
+    if role.codigo not in STAFF_ROLES:
+        release_ticket_tasks(user, actor=actor)
 
     record_admin_event(
         AuditAction.CAMBIO_ROL,

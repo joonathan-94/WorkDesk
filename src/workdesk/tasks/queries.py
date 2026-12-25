@@ -1,9 +1,9 @@
 """Lecturas de las tareas."""
 
-from datetime import date
+from datetime import date, timedelta
 
-from sqlalchemy import func, or_
-from sqlalchemy.orm import joinedload, selectinload
+from sqlalchemy import and_, false, func, or_
+from sqlalchemy.orm import contains_eager, joinedload, selectinload
 
 from ..extensions import db
 from ..models import (
@@ -14,10 +14,18 @@ from ..models import (
     Tarea,
     TareaObservador,
     TareaResponsable,
+    Ticket,
     TipoTarea,
     User,
 )
 from ..models.tarea import FINISHED_CATEGORIES
+from ..models.tipo_tarea import MILESTONE_CODE
+from ..projects.queries import (
+    editable_project_condition,
+    managed_projects_condition,
+    visible_projects_condition,
+)
+from ..security import can_use_projects
 
 # Lo que muestra una fila de tarea sin lanzar una consulta más por cada una.
 ROW_OPTIONS = (
@@ -28,12 +36,12 @@ ROW_OPTIONS = (
 
 
 def get_task(public_id: int) -> Tarea | None:
-    """Una tarea con su proyecto y con lo que deciden sus permisos. No los comprueba."""
+    """Una tarea de un proyecto, con él y con lo que deciden sus permisos. No los comprueba."""
     project = joinedload(Tarea.proyecto)
 
     return db.session.scalar(
         db.select(Tarea)
-        .where(Tarea.public_id == public_id)
+        .where(Tarea.public_id == public_id, Tarea.proyecto_id.is_not(None))
         .options(
             *ROW_OPTIONS,
             joinedload(Tarea.prioridad),
@@ -44,6 +52,15 @@ def get_task(public_id: int) -> Tarea | None:
             project.selectinload(Proyecto.miembros_vigentes).joinedload(ProyectoMiembro.usuario),
             project.selectinload(Proyecto.estados_tarea),
         )
+    )
+
+
+def ticket_number_of(task_public_id: int) -> int | None:
+    """El número del ticket de una tarea de ticket, que no tiene página propia."""
+    return db.session.scalar(
+        db.select(Ticket.public_id)
+        .join(Tarea, Tarea.ticket_id == Ticket.id)
+        .where(Tarea.public_id == task_public_id, Tarea.activo.is_(True))
     )
 
 
@@ -95,6 +112,60 @@ def followers(task: Tarea) -> list[User]:
             .where(TareaObservador.tarea_id == task.id, User.activo.is_(True))
             .options(joinedload(User.rol))
             .order_by(User.id)
+        )
+    )
+
+
+def editable_tasks_condition(user):
+    """Las tareas que `user` puede cambiar: el equivalente de `can_edit_task`. Necesita la unión
+    con `Proyecto`."""
+    if not can_use_projects(user):
+        return false()
+
+    return or_(
+        managed_projects_condition(user),
+        and_(
+            visible_projects_condition(user),
+            db.exists().where(
+                ProyectoMiembro.proyecto_id == Tarea.proyecto_id,
+                ProyectoMiembro.usuario_id == user.id,
+                ProyectoMiembro.fecha_fin.is_(None),
+            ),
+            or_(Tarea.usuario_creacion_id == user.id, assigned_to(user)),
+        ),
+    )
+
+
+def assigned_to(user):
+    return (
+        db.exists()
+        .where(
+            TareaResponsable.tarea_id == Tarea.id,
+            TareaResponsable.usuario_id == user.id,
+            TareaResponsable.fecha_desasignacion.is_(None),
+        )
+        .correlate(Tarea)
+    )
+
+
+def upcoming_milestones(user, today: date, *, days: int, count: int) -> list[Tarea]:
+    """Los próximos hitos sin cumplir de los proyectos que ve esa persona."""
+    return list(
+        db.session.scalars(
+            db.select(Tarea)
+            .join(Proyecto, Proyecto.id == Tarea.proyecto_id)
+            .join(EstadoTareaProyecto, EstadoTareaProyecto.id == Tarea.estado_id)
+            .join(TipoTarea, TipoTarea.id == Tarea.tipo_id)
+            .where(
+                TipoTarea.codigo == MILESTONE_CODE,
+                Tarea.fecha_fin.between(today, today + timedelta(days=days)),
+                EstadoTareaProyecto.categoria.not_in([c.value for c in FINISHED_CATEGORIES]),
+                editable_project_condition(),
+                visible_projects_condition(user),
+            )
+            .options(contains_eager(Tarea.proyecto))
+            .order_by(Tarea.fecha_fin, Tarea.id)
+            .limit(count)
         )
     )
 

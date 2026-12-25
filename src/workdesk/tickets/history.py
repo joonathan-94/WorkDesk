@@ -97,6 +97,13 @@ EVENT_STYLES: dict[TicketEvent, tuple[str, str, str]] = {
     TicketEvent.ARTICULO_DESVINCULADO: ("journal-minus", "gray", _CHANGE),
     TicketEvent.ACTIVO_VINCULADO: ("pc-display", "slate", _CHANGE),
     TicketEvent.ACTIVO_DESVINCULADO: ("pc-display", "gray", _CHANGE),
+    TicketEvent.TAREA_AGREGADA: ("plus-square", "blue", _CHANGE),
+    TicketEvent.TAREA_MODIFICADA: ("pencil", "blue", _CHANGE),
+    TicketEvent.TAREA_TERMINADA: ("check2-square", "green", _CHANGE),
+    TicketEvent.TAREA_REABIERTA: ("square", "slate", _CHANGE),
+    TicketEvent.TAREA_QUITADA: ("dash-square", "gray", _CHANGE),
+    TicketEvent.TAREA_PROYECTO_VINCULADA: ("kanban", "slate", _CHANGE),
+    TicketEvent.TAREA_PROYECTO_DESVINCULADA: ("kanban", "gray", _CHANGE),
 }
 _UNKNOWN_STYLE = ("dot", "gray", _CHANGE)
 
@@ -294,6 +301,35 @@ def _asset_link(old, new, entry):
     data = new or old
 
     return [f"Equipo: {_shown(data.get('codigo'))} ({data.get('descripcion') or '—'})"]
+
+
+# --- Tareas -----------------------------------------------------------------
+
+
+@describes(
+    TicketEvent.TAREA_AGREGADA,
+    TicketEvent.TAREA_MODIFICADA,
+    TicketEvent.TAREA_TERMINADA,
+    TicketEvent.TAREA_REABIERTA,
+    TicketEvent.TAREA_QUITADA,
+)
+def _task(old, new, entry):
+    name = (entry.contexto or {}).get("tarea")
+    lines = [f"Tarea: {_shown(name)}"]
+
+    for field, label in (("titulo", "Título"), ("responsable", "Responsable"), ("fecha", "Fecha")):
+        if field in old:
+            lines.append(f"{label}: {_shown(old[field])} → {_shown(new.get(field))}")
+        elif new.get(field):
+            lines.append(f"{label}: {new[field]}")
+
+    return lines
+
+
+@describes(TicketEvent.TAREA_PROYECTO_VINCULADA, TicketEvent.TAREA_PROYECTO_DESVINCULADA)
+def _project_task(old, new, entry):
+    # Solo el número: quien lee el ticket puede no ver ese proyecto.
+    return [f"Tarea: {_shown((new or old).get('codigo'))}"]
 
 
 # --- SLA --------------------------------------------------------------------

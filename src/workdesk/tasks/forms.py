@@ -43,5 +43,16 @@ class FieldForm(RuledForm):
     version = OptionalIntegerField("Versión")
 
 
+class AssetTasksForm(RuledForm):
+    """Una tarea por cada equipo elegido. Con `todos`, los que muestra la lista."""
+
+    titulo = StringField("Qué hay que hacer")
+    equipos = IdListField("Equipos")
+    mostrados = IdListField("Equipos de la lista")
+    todos = StringField("Todos los de la lista")
+    fecha_fin = StringField("Término previsto")
+    responsables = IdListField("Responsables")
+
+
 class TextForm(FlaskForm):
     texto = StringField("Texto")

@@ -7,6 +7,7 @@ from ..cleaning import MAX_REASON_LENGTH, normalize_newlines, parse_int, strip_t
 from ..models import CommentType
 from ..models.comment import MAX_COMMENT_LENGTH
 from ..models.ticket import MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
+from ..projects.forms import RuledForm
 from .relations import MAX_RELATION_COMMENT_LENGTH
 from .state_actions import MAX_WAIT_TEXT_LENGTH
 
@@ -157,6 +158,19 @@ class TicketForm(_TicketFieldsForm):
 
         if any(value not in valid_ids for value in field.data):
             raise ValidationError("Elige solicitantes de la lista.")
+
+
+class TicketTaskForm(RuledForm):
+    """Una tarea del ticket (docs/06, RN-195)."""
+
+    titulo = StringField("Qué hay que hacer")
+    responsable = OptionalIntegerField("Responsable")
+    fecha_fin = StringField("Fecha")
+
+    version = OptionalIntegerField("Versión")
+
+    def raw(self) -> dict:
+        return {"titulo": self.titulo.data, "fecha_fin": self.fecha_fin.data}
 
 
 class TicketEditForm(_TicketFieldsForm):

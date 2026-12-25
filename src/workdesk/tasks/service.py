@@ -110,8 +110,10 @@ def create_task(
     assignee_ids: list[int] = (),
     state_id: int | None = None,
     parent: Tarea | None = None,
+    notify: bool = True,
 ) -> Tarea:
-    """Crea una tarea con los textos de `raw`. Quien la crea empieza a seguirla."""
+    """Crea una tarea con los textos de `raw`. Quien la crea empieza a seguirla. Sin `notify`,
+    quien llama avisa a los responsables (al crear varias a la vez, un solo aviso)."""
     open_project(project)
 
     if parent is not None:
@@ -151,7 +153,7 @@ def create_task(
     )
 
     if people:
-        _assign(task, people, [], actor)
+        _assign(task, people, [], actor, notify=notify)
 
     return task
 
@@ -273,7 +275,9 @@ def _new_assignees(project: Proyecto, current: set[int], wanted: set[int], actor
     return [people[user_id] for user_id in sorted(new)]
 
 
-def _assign(task: Tarea, added: list[User], removed: list[User], actor: User) -> None:
+def _assign(
+    task: Tarea, added: list[User], removed: list[User], actor: User, *, notify: bool = True
+) -> None:
     if removed:
         close_assignments(task, [user.id for user in removed], actor=actor)
 
@@ -288,7 +292,9 @@ def _assign(task: Tarea, added: list[User], removed: list[User], actor: User) ->
         old={"quitados": [person_name(user) for user in removed]} if removed else None,
         new={"agregados": [person_name(user) for user in added]} if added else None,
     )
-    notify_task_assigned(task, actor, added)
+
+    if notify:
+        notify_task_assigned(task, actor, added)
 
 
 # --- Estado, avance y bloqueo ----------------------------------------------------------------

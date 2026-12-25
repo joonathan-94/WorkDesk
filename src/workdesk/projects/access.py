@@ -43,10 +43,11 @@ def managed_project(public_id: int) -> Proyecto:
     return project
 
 
-def return_url(project: Proyecto) -> str | None:
-    """La vista del proyecto desde la que se pidió la acción (`volver`), con sus filtros, o None.
+def return_url(project: Proyecto | None) -> str | None:
+    """La vista desde la que se pidió la acción (`volver`), con sus filtros, o None: una de este
+    mismo proyecto o «Mis tareas», que es la única para la tarea de un ticket (sin proyecto).
 
-    Solo se acepta la dirección de una vista de este mismo proyecto: `volver` llega del
+    No se acepta ninguna otra dirección: `volver` llega del
     navegador y no puede llevar a otro sitio. Con `#tarea-12` se conserva la tarea abierta en el
     panel lateral.
     """
@@ -55,10 +56,13 @@ def return_url(project: Proyecto) -> str | None:
     except ValueError:
         return None
 
-    views = {
-        url_for(endpoint, public_id=project.public_id)
-        for endpoint in ("projects.list_page", "projects.board_page")
-    }
+    views = {url_for("my_tasks.index")}
+
+    if project is not None:
+        views |= {
+            url_for(endpoint, public_id=project.public_id)
+            for endpoint in ("projects.list_page", "projects.board_page")
+        }
 
     if target.scheme or target.netloc or target.path not in views:
         return None

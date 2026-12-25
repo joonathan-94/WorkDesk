@@ -543,7 +543,7 @@ La inclusión de una explicación textual de resolución no es obligatoria.
 
 No obstante, el sistema deberá permitir incorporar información de resolución cuando resulte útil.
 
-**Tareas pendientes (`v2.0.0`, planificado).** Un ticket con tareas internas pendientes no podrá pasar a `Resuelto` ni cerrarse directamente: primero hay que terminarlas o quitarlas. No cambia ningún estado ni transición; es una condición que `change_state` comprobará con el ticket bloqueado. No se aplica al cierre por cancelación, como duplicado ni excepcional (`06_reglas_de_negocio.md`, RN-195).
+**Tareas pendientes (`v2.0.0`).** Un ticket con tareas internas pendientes no pasa a `Resuelto` ni se cierra directamente: primero hay que terminarlas o quitarlas. No cambia ningún estado ni transición; es una condición que `change_state` comprueba con el ticket bloqueado. No se aplica al cierre por cancelación, como duplicado ni excepcional (`06_reglas_de_negocio.md`, RN-195).
 
 ---
 

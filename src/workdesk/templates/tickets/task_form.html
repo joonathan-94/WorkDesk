@@ -1,0 +1,34 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import date_field, select_field, text_field %}
+
+{# Agregar o editar una tarea del ticket. Con JavaScript se abre en el modal
+   (common/confirm-modal.js). #}
+{% set heading = "Editar tarea" if task else "Agregar tarea" %}
+{% block title %}{{ heading }}: ticket #{{ ticket.public_id }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Tickets", url_for('tickets.list_tickets_page')),
+        ("#" ~ ticket.public_id, url_for('tickets.detail', public_id=ticket.public_id)),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, "#" ~ ticket.public_id ~ " · " ~ ticket.titulo) }}
+
+    <form data-confirm class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {% if task %}<input type="hidden" name="version" value="{{ form.version.data }}">{% endif %}
+
+            {{ text_field(form.titulo, required=True, maxlength=max_title, autofocus=True) }}
+            {{ select_field(form.responsable, people, placeholder="Sin responsable", hint="Recibe un aviso y la ve en «Mis tareas».") }}
+            {{ date_field(form.fecha_fin) }}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if task else 'Agregar tarea' }}</button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

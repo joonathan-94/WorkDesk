@@ -1,0 +1,63 @@
+{# Las tareas en que se divide el ticket (docs/06, RN-195). Solo llega al personal. #}
+{% from "projects/_macros.html" import avatar, task_dates %}
+
+{% if tasks or can_change_tasks %}
+    <section class="card mb-4" id="tareas" aria-labelledby="ticket-tasks-title">
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+            <h2 class="section-title" id="ticket-tasks-title">
+                Tareas
+                {% if tasks %}<span class="text-secondary fw-normal">{{ tasks|selectattr('hecha')|list|length }} de {{ tasks|length }} {{ 'hecha' if tasks|length == 1 else 'hechas' }}</span>{% endif %}
+            </h2>
+            {% if can_change_tasks %}
+                <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('tickets.new_ticket_task', public_id=ticket.public_id) }}" data-confirm-modal>
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Agregar
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            {% if tasks %}
+                <ul class="step-list">
+                    {% for task in tasks %}
+                        <li class="step ticket-task{% if task.hecha %} step--done{% endif %}">
+                            {% if can_change_tasks %}
+                                <form method="post" action="{{ url_for('tickets.finish_ticket_task', public_id=ticket.public_id, task_number=task.public_id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="valor" value="{{ 'no' if task.hecha else 'si' }}">
+                                    <button class="step__check" type="submit" role="checkbox" aria-checked="{{ 'true' if task.hecha else 'false' }}">
+                                        <i class="bi bi-{{ 'check-square-fill' if task.hecha else 'square' }}" aria-hidden="true"></i>
+                                        <span class="step__text">{{ task.titulo }}</span>
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="step__check">
+                                    <i class="bi bi-{{ 'check-square-fill' if task.hecha else 'square' }}" aria-hidden="true"></i>
+                                    <span class="step__text">{{ task.titulo }}</span>
+                                    <span class="visually-hidden">({{ 'hecha' if task.hecha else 'pendiente' }})</span>
+                                </span>
+                            {% endif %}
+
+                            <span class="ticket-task__data">
+                                <span class="project-code">{{ task.codigo }}</span>
+                                {% for assignment in task.responsables_vigentes %}{{ avatar(assignment.usuario, label=True) }}{% endfor %}
+                                {% if task.fecha_fin %}<span>{{ task_dates(task, today) }}</span>{% endif %}
+                                {% if can_change_tasks %}
+                                    <a class="btn btn-sm btn-link step__remove" href="{{ url_for('tickets.edit_ticket_task', public_id=ticket.public_id, task_number=task.public_id) }}" data-confirm-modal aria-label="Editar {{ task.codigo }}" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                    <a class="btn btn-sm btn-link step__remove" href="{{ url_for('tickets.remove_ticket_task', public_id=ticket.public_id, task_number=task.public_id) }}" data-confirm-modal aria-label="Quitar {{ task.codigo }}" title="Quitar"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+                                {% endif %}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="small text-secondary">Divide el trabajo del ticket entre varias personas o en varios pasos.</p>
+            {% endif %}
+
+            <p class="small text-secondary mb-0">
+                <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                El Solicitante no ve estas tareas.
+                {%- if can_change_tasks and tasks|rejectattr('hecha')|list %} El ticket no se puede resolver mientras quede alguna pendiente.{% endif %}
+            </p>
+        </div>
+    </section>
+{% endif %}

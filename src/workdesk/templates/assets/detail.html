@@ -2,6 +2,7 @@
 {% from "_ui_macros.html" import breadcrumb, pagination_nav, priority_badge, state_badge %}
 {% from "_form_macros.html" import select_field %}
 {% from "assets/_macros.html" import condition_badge, person_name, review_badge, review_reasons %}
+{% from "projects/_macros.html" import tone_badge %}
 
 {% block title %}Activo {{ asset.codigo }}{% endblock %}
 
@@ -217,6 +218,26 @@
     </section>
 
     {{ pagination_nav(tickets, 'assets.detail', {'asset_id': asset.id}) }}
+
+    {% if task_links %}
+        <section class="card mt-4" aria-labelledby="asset-tasks-title">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="asset-tasks-title">Tareas de proyecto</h2>
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                    {% for link in task_links %}
+                        <li class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="text-break">
+                                <a href="{{ url_for('tasks.detail', public_id=link.tarea.public_id) }}">{{ link.tarea.codigo }}</a>
+                                {{ link.tarea.titulo }}
+                                <span class="small text-secondary">· {{ link.tarea.proyecto.codigo }} {{ link.tarea.proyecto.nombre }}</span>
+                            </span>
+                            {{ tone_badge(link.tarea.estado) }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    {% endif %}
 
     <section class="card mt-4" aria-labelledby="history-title">
         <div class="card-body pb-0">

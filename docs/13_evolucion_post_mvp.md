@@ -227,7 +227,7 @@ Al llegar `v2.5.0` la ayuda cubre también los activos y los proyectos.
 
 **Qué es.** Dividir un ticket complejo en tareas asignables a distintas personas o grupos (por ejemplo, preparar un puesto de trabajo: una tarea de hardware y otra de cuentas), sin perder el control del ticket padre.
 
-**Diseño.** Tareas ligeras (título, responsable, estado simple pendiente o hecha, fecha opcional), **no** tickets completos: así no se duplican SLA, estados ni permisos. Con tareas pendientes, el ticket no se puede resolver (decisión del 2026-12-25; `06`, RN-195). Cada tarea tiene su historial.
+**Diseño.** Tareas ligeras (título, responsable, estado simple pendiente o hecha, fecha opcional), **no** tickets completos: así no se duplican SLA, estados ni permisos. Con tareas pendientes, el ticket no se puede resolver (decisión del 2026-12-25; `06`, RN-195). Cada cambio queda en el historial interno del ticket.
 
 **Relación.** Prepara la evolución hacia la gestión de tareas y proyectos (`02_objetivos.md`, sección 11.1; `05_requisitos_no_funcionales.md`, RNF-096) y comparte entidad con las tareas de proyecto de la ola 5 (EVO-23): la misma tabla `tareas`, con un contenedor que es un ticket o un proyecto. Los campos propios de proyecto (jerarquía, avance, fechas planificadas, dependencias) son opcionales y estas tareas no los usan. Se implementa junto con EVO-23, en `v2.0.0` (decisión del 2026-12-05), para diseñar la tabla una sola vez (sección 8). **Esfuerzo:** medio a alto.
 
@@ -917,6 +917,7 @@ Las de `v2.0.0` ya están diseñadas en `09_modelo_de_datos.md`, sección 13 ter
 | 2026-12-25 | Las tareas y los proyectos usan las tablas de comentarios y archivos de los tickets, con un solo dueño por fila, en lugar de tablas aparte (`10`, sección 61). |
 | 2026-12-25 | Al implementar las tareas: un solo historial para el proyecto y sus tareas; los comentarios son de las tareas y no del proyecto; y una tarea que vence sin responsable avisa a los Responsables del proyecto. |
 | 2026-12-25 | Al implementar la Lista y el Tablero: las tarjetas van por fecha y no se ordenan a mano; «Deshacer» alcanza solo el último cambio propio y nunca pasa por encima del de otra persona; y el servidor sigue dibujando las vistas, sin una segunda versión en JavaScript. |
+| 2026-12-25 | Al implementar los vínculos: en el historial de un ticket, una tarea de proyecto se nombra solo por su número, porque quien lo lee puede no ver el proyecto; y una tarea de ticket que vence sin responsable avisa a los técnicos del ticket. |
 
 ---
 

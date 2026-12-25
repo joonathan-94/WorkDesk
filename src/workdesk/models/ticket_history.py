@@ -62,6 +62,13 @@ class TicketEvent(StrEnum):
     ARTICULO_DESVINCULADO = "ARTICULO_DESVINCULADO"
     ACTIVO_VINCULADO = "ACTIVO_VINCULADO"
     ACTIVO_DESVINCULADO = "ACTIVO_DESVINCULADO"
+    TAREA_AGREGADA = "TAREA_AGREGADA"
+    TAREA_MODIFICADA = "TAREA_MODIFICADA"
+    TAREA_TERMINADA = "TAREA_TERMINADA"
+    TAREA_REABIERTA = "TAREA_REABIERTA"
+    TAREA_QUITADA = "TAREA_QUITADA"
+    TAREA_PROYECTO_VINCULADA = "TAREA_PROYECTO_VINCULADA"
+    TAREA_PROYECTO_DESVINCULADA = "TAREA_PROYECTO_DESVINCULADA"
 
 
 class HistoryVisibility(StrEnum):
@@ -132,6 +139,13 @@ DEFAULT_EVENT_VISIBILITY = {
     # Qué equipo falló es del personal, como todo el inventario (docs/06, RN-186).
     TicketEvent.ACTIVO_VINCULADO: HistoryVisibility.INTERNO,
     TicketEvent.ACTIVO_DESVINCULADO: HistoryVisibility.INTERNO,
+    TicketEvent.TAREA_AGREGADA: HistoryVisibility.INTERNO,
+    TicketEvent.TAREA_MODIFICADA: HistoryVisibility.INTERNO,
+    TicketEvent.TAREA_TERMINADA: HistoryVisibility.INTERNO,
+    TicketEvent.TAREA_REABIERTA: HistoryVisibility.INTERNO,
+    TicketEvent.TAREA_QUITADA: HistoryVisibility.INTERNO,
+    TicketEvent.TAREA_PROYECTO_VINCULADA: HistoryVisibility.INTERNO,
+    TicketEvent.TAREA_PROYECTO_DESVINCULADA: HistoryVisibility.INTERNO,
     # El SLA es solo del personal (docs/06, RN-169): el Solicitante no ve que un
     # ticket venció ni cuándo. Lo registra el planificador (RN-91 y RN-170).
     TicketEvent.SLA_VENCIDO: HistoryVisibility.INTERNO,
@@ -166,6 +180,13 @@ TICKET_EVENT_LABELS = {
     TicketEvent.ARTICULO_DESVINCULADO: "Artículo desvinculado",
     TicketEvent.ACTIVO_VINCULADO: "Equipo vinculado",
     TicketEvent.ACTIVO_DESVINCULADO: "Equipo desvinculado",
+    TicketEvent.TAREA_AGREGADA: "Tarea agregada",
+    TicketEvent.TAREA_MODIFICADA: "Tarea editada",
+    TicketEvent.TAREA_TERMINADA: "Tarea terminada",
+    TicketEvent.TAREA_REABIERTA: "Tarea pendiente otra vez",
+    TicketEvent.TAREA_QUITADA: "Tarea quitada",
+    TicketEvent.TAREA_PROYECTO_VINCULADA: "Vinculado a una tarea de proyecto",
+    TicketEvent.TAREA_PROYECTO_DESVINCULADA: "Desvinculado de una tarea de proyecto",
     TicketEvent.SLA_VENCIDO: "SLA vencido",
 }
 

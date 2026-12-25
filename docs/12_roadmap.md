@@ -2082,8 +2082,8 @@ El alcance está en `13`, sección 8; las reglas en `06`, RN-190 a RN-198; los p
 | 1. Análisis y maquetas ✓ | Las reglas, los permisos, el modelo y doce maquetas, sin código (PR #112) |
 | 2. Proyectos y miembros ✓ | La portada, crear y editar un proyecto, sus miembros y estados, completarlo, cancelarlo y archivarlo, eliminar uno vacío y el interruptor del módulo (PR #113) |
 | 3. Tareas ✓ | La página de una tarea, subtareas, verificación, avance, comentarios, archivos, menciones, seguidores, historial y avisos (PR #114) |
-| 4. Lista y Tablero ✓ | Las dos vistas, el panel lateral, la edición en línea con «Deshacer» y la creación rápida |
-| 5. Tickets y activos | «Mis tareas», las tareas de un ticket con su regla al resolver, y los vínculos |
+| 4. Lista y Tablero ✓ | Las dos vistas, el panel lateral, la edición en línea con «Deshacer» y la creación rápida (PR #115) |
+| 5. Tickets y activos ✓ | «Mis tareas», las tareas de un ticket con su regla al resolver, los vínculos y las tareas creadas desde equipos |
 | 6. Etiquetas, campos y Tabla | Los datos propios de cada proyecto y la vista Tabla |
 | 7. Productividad | Vistas guardadas, búsqueda, atajos, aviso de novedades y acciones masivas |
 | 8. Cierre | Cuatro proyectos de demostración, la escala medida, las capturas y la revisión total |
@@ -2153,7 +2153,7 @@ main
 → v1.2.0 integrado (PR #107 a #111) y etiquetado: los activos
 ```
 
-El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, está en marcha: van el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114) y las vistas Lista y Tablero (`feature/v200-views`); lo siguiente son «Mis tareas», las tareas de un ticket y los vínculos (sección 32). En cada versión se repite lo que funcionó en las diez fases del MVP:
+El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, está en marcha: van el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114), las vistas Lista y Tablero (`feature/v200-views`, PR #115) y «Mis tareas» con los vínculos (`feature/v200-my-tasks`); lo siguiente son las etiquetas, los campos y la vista Tabla (sección 32). En cada versión se repite lo que funcionó en las diez fases del MVP:
 
 ```text
 1. medir la base de partida (tests, tiempos, escala);

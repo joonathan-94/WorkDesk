@@ -49,9 +49,9 @@
         <div class="alert alert-danger text-break"><i class="bi bi-slash-circle me-1" aria-hidden="true"></i><strong>Bloqueada:</strong> {{ task.motivo_bloqueo }}</div>
     {% endif %}
 
-    {% if finish_state %}
+    {% if finish_hint %}
         <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <span>Todas sus subtareas están terminadas. ¿Está lista esta también?</span>
+            <span>{{ finish_hint }}</span>
             {% call action_form(task, 'tasks.change_task_field', finish_state.id, volver, field='status') %}
                 <button class="btn btn-primary btn-sm" type="submit">Pasar a «{{ finish_state.nombre }}»</button>
             {% endcall %}
@@ -96,6 +96,8 @@
 
     {% if subtasks or can_add_subtask %}<section aria-labelledby="subtasks-title">{% include "tasks/_subtasks.html" %}</section>{% endif %}
     {% if task.pasos or can_edit %}<section aria-labelledby="steps-title">{% include "tasks/_steps.html" %}</section>{% endif %}
+
+    {% if ticket_links or asset_links or can_edit %}<section aria-labelledby="links-title">{% include "tasks/_links.html" %}</section>{% endif %}
 
     <section aria-labelledby="panel-comments-title">
         <h2 class="h6 mb-2" id="panel-comments-title">Comentarios {% if comments %}<span class="text-secondary fw-normal">{{ comments|length }}</span>{% endif %}</h2>

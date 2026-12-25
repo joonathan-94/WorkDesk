@@ -36,6 +36,7 @@ from .authorization import can_manage_project as can_manage_project
 from .authorization import can_manage_relations as can_manage_relations
 from .authorization import can_manage_requesters as can_manage_requesters
 from .authorization import can_manage_settings as can_manage_settings
+from .authorization import can_manage_ticket_tasks as can_manage_ticket_tasks
 from .authorization import can_manage_users as can_manage_users
 from .authorization import can_publish_article as can_publish_article
 from .authorization import can_reopen_ticket as can_reopen_ticket

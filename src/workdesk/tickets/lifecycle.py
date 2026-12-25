@@ -48,6 +48,7 @@ from ..models import (
     TransicionEstado,
     User,
 )
+from ..models.motivo_cierre import CANCELLED_CLOSE_REASON, DUPLICATE_CLOSE_REASON
 from ..notifications.events import notify_state_change
 from ..security.authorization import RESOLVED_STATE
 from ..sla.periods import reconcile_sla
@@ -69,6 +70,7 @@ from .state_actions import (
     VALIDATED_CLOSE_REASON,
     StateActionInfo,
 )
+from .tasks import check_pending_tasks
 from .versioning import (
     TicketClosedError,
     TicketConflictError,
@@ -230,6 +232,7 @@ def change_state(
     wait_reason, close_reason, text = _clean_inputs(
         info, wait_reason_id, close_reason_id, text, close_reason_code
     )
+    _require_finished_work(ticket, action, close_reason)
     new_state = transition.estado_destino
 
     changes: dict = {"estado_id": new_state.id}
@@ -267,6 +270,18 @@ def change_state(
     notify_state_change(ticket, actor, action)
 
     return new_state
+
+
+def _require_finished_work(ticket, action: StateAction, close_reason) -> None:
+    """Resolver o cerrar directamente dice que el trabajo se hizo: no puede quedar ninguna tarea
+    pendiente (RN-195). Una cancelación o un duplicado dicen lo contrario y no lo exigen."""
+    if action is StateAction.RESOLVER:
+        check_pending_tasks(ticket)
+    elif action is StateAction.CIERRE_DIRECTO and close_reason.codigo not in (
+        CANCELLED_CLOSE_REASON,
+        DUPLICATE_CLOSE_REASON,
+    ):
+        check_pending_tasks(ticket, "cerrar")
 
 
 def close_automatically(ticket: Ticket, *, resolved_before: datetime) -> bool:

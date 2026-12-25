@@ -73,9 +73,9 @@
         </div>
     {% endif %}
 
-    {% if finish_state %}
+    {% if finish_hint %}
         <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <span>Todas sus subtareas están terminadas. ¿Está lista esta también?</span>
+            <span>{{ finish_hint }}</span>
             {% call action_form(task, 'tasks.change_task_field', finish_state.id, field='status') %}
                 <button class="btn btn-primary btn-sm" type="submit">Pasar a «{{ finish_state.nombre }}»</button>
             {% endcall %}
@@ -166,7 +166,7 @@
         </div>
 
         <div class="col-lg-4">
-            <section class="card" aria-labelledby="data-title">
+            <section class="card mb-4" aria-labelledby="data-title">
                 <div class="card-body">
                     <h2 class="h6 mb-3" id="data-title">Datos de la tarea</h2>
 
@@ -244,6 +244,12 @@
                     </dl>
                 </div>
             </section>
+
+            {% if ticket_links or asset_links or can_edit %}
+                <section class="card" id="vinculos" aria-labelledby="links-title">
+                    <div class="card-body">{% include "tasks/_links.html" %}</div>
+                </section>
+            {% endif %}
         </div>
     </div>
 {% endblock %}
