@@ -25,6 +25,7 @@ from .extensions import csrf, db, login_manager, migrate
 from .formatting import (
     format_duration,
     format_elapsed,
+    format_number,
     format_size,
     local_datetime,
     percent_step,
@@ -155,6 +156,7 @@ def _register_template_helpers(app: Flask) -> None:
     # Segundos de reloj como «3 h 42 min» o «2 d 19 h» (los reportes).
     app.add_template_filter(format_elapsed, "elapsed")
     app.add_template_filter(format_size, "filesize")
+    app.add_template_filter(format_number, "number")
     app.add_template_filter(reading_time, "reading_time")
     # El largo de una barra como clase de `static/css/sizes.css` (sin estilos en línea).
     app.add_template_filter(percent_step, "pct")

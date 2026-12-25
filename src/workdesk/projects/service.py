@@ -11,7 +11,10 @@ from ..cleaning import clean_optional_reason, clean_required_reason
 from ..extensions import db
 from ..formatting import local_day
 from ..models import (
+    CampoPersonalizado,
     EstadoTareaProyecto,
+    Etiqueta,
+    OpcionCampo,
     ProjectRole,
     ProjectState,
     ProjectVisibility,
@@ -293,7 +296,22 @@ def delete_project(project: Proyecto, *, actor: User, reason=None) -> None:
 
     try:
         with db.session.begin_nested():
-            for model in (ProyectoFavorito, ProyectoMiembro, EstadoTareaProyecto):
+            fields = db.select(CampoPersonalizado.id).where(
+                CampoPersonalizado.proyecto_id == project.id
+            )
+            db.session.execute(
+                delete(OpcionCampo)
+                .where(OpcionCampo.campo_id.in_(fields))
+                .execution_options(synchronize_session=False)
+            )
+
+            for model in (
+                ProyectoFavorito,
+                ProyectoMiembro,
+                EstadoTareaProyecto,
+                Etiqueta,
+                CampoPersonalizado,
+            ):
                 db.session.execute(
                     delete(model)
                     .where(model.proyecto_id == project.id)

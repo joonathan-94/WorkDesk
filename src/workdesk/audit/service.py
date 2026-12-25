@@ -116,6 +116,9 @@ class AuditAction(StrEnum):
     PROYECTO_MIEMBRO_RETIRADO = "PROYECTO_MIEMBRO_RETIRADO"
     # Un estado de tarea del proyecto creado, editado, movido, desactivado o reactivado.
     PROYECTO_ESTADOS_MODIFICADOS = "PROYECTO_ESTADOS_MODIFICADOS"
+    # Lo mismo, con una etiqueta o un campo personalizado.
+    PROYECTO_ETIQUETAS_MODIFICADAS = "PROYECTO_ETIQUETAS_MODIFICADAS"
+    PROYECTO_CAMPOS_MODIFICADOS = "PROYECTO_CAMPOS_MODIFICADOS"
 
     # Reasignación masiva de los tickets de un técnico a otros (`entidad_tipo` es
     # "tecnico"; `entidad_id`, el técnico de origen). Una sola entrada por operación,

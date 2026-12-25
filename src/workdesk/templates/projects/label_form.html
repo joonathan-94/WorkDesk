@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import text_field, tone_field %}
+
+{% set heading = "Editar etiqueta" if label else "Nueva etiqueta" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Configuración", back),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, project.codigo ~ " · " ~ project.nombre) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {{ text_field(form.nombre, required=True, maxlength=max_name, autofocus=True) }}
+            {{ tone_field(form.tono, tones) }}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if label else 'Crear etiqueta' }}</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

@@ -3,6 +3,7 @@
 {% from "_file_macros.html" import file_browser, file_list %}
 {% from "_form_macros.html" import file_drop, textarea_field %}
 {% from "projects/_macros.html" import avatar, day, event_list, progress as progress_bar, task_dates, tone_badge, uploader %}
+{% from "tasks/_custom.html" import custom_value, label_badges %}
 {% from "tasks/_macros.html" import action_form %}
 
 {% block title %}{{ task.codigo }} {{ task.titulo }}{% endblock %}
@@ -228,6 +229,14 @@
                             <dt class="col-sm-5 text-secondary fw-normal">Estimación</dt>
                             <dd class="col-sm-7">{{ estimate }} {{ project.unidad_estimacion }}</dd>
                         {% endif %}
+                        {% if task.etiquetas %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Etiquetas</dt>
+                            <dd class="col-sm-7">{{ label_badges(task.etiquetas) }}</dd>
+                        {% endif %}
+                        {% for field in custom_fields if field.id in task.valores or field.tipo == 'CASILLA' %}
+                            <dt class="col-sm-5 text-secondary fw-normal text-break">{{ field.nombre }}</dt>
+                            <dd class="col-sm-7 text-break">{{ custom_value(task, field) }}</dd>
+                        {% endfor %}
                         {% if task.fecha_inicio_real %}
                             <dt class="col-sm-5 text-secondary fw-normal">Empezó</dt>
                             <dd class="col-sm-7">{{ day(task.fecha_inicio_real) }}</dd>

@@ -1,4 +1,5 @@
-"""Los datos de las vistas Lista y Tablero de un proyecto (docs/11, 41.1 ter).
+"""Los datos de las vistas Lista y Tablero de un proyecto y los filtros de las tres; los de la
+Tabla están en `table.py` (docs/11, 41.1 ter).
 
 El número de consultas no depende de cuántas tareas haya.
 """
@@ -9,21 +10,24 @@ from datetime import date, timedelta
 
 from flask import request
 from sqlalchemy import case, func, or_
-from sqlalchemy.orm import aliased, joinedload
+from sqlalchemy.orm import aliased, joinedload, selectinload
 
 from ..cleaning import parse_int
 from ..extensions import db
 from ..models import (
     Comment,
     EstadoTareaProyecto,
+    Etiqueta,
     Proyecto,
     Tarea,
+    TareaEtiqueta,
     TareaPaso,
     TareaResponsable,
     TaskCategory,
     User,
 )
 from ..models.tarea import FINISHED_CATEGORIES
+from ..projects.labels import active_labels
 from ..projects.states import active_states
 from ..search import escape_like
 from ..security import can_edit_task
@@ -46,6 +50,7 @@ LANE_LABELS = {
 NO_LANE = (0, "", 0)
 NOBODY = "nadie"
 UNFINISHED = "sin-terminar"
+WITHOUT = "sin"
 
 # El tablero muestra las terminadas hace menos; las demás están en la Lista.
 DONE_SHOWN = 20
@@ -61,14 +66,20 @@ class TaskFilters:
     due: str = ""
     # El id de un estado, o `UNFINISHED`. Solo en la Lista: en el Tablero son las columnas.
     state: int | str | None = None
+    # El id de una etiqueta, o `WITHOUT`.
+    label: int | str | None = None
     lanes: str = ""
+    # Solo en la Tabla: las condiciones sobre campos personalizados, por su clave.
+    custom: dict = field(default_factory=dict)
 
     @property
     def narrowed(self) -> bool:
-        return bool(self.text or self.assignee or self.due or self.state)
+        return bool(
+            self.text or self.assignee or self.due or self.state or self.label or self.custom
+        )
 
 
-def read_filters(project: Proyecto) -> TaskFilters:
+def read_filters(project: Proyecto, custom: dict | None = None) -> TaskFilters:
     """Los filtros de la URL. Un valor que no corresponde se ignora."""
 
     def option(name: str, special: str | None, ids) -> int | str | None:
@@ -93,11 +104,13 @@ def read_filters(project: Proyecto) -> TaskFilters:
         ),
         due=label("fecha", DUE_LABELS),
         state=option("estado", UNFINISHED, {state.id for state in active_states(project)}),
+        label=option("etiqueta", WITHOUT, {label.id for label in active_labels(project)}),
         lanes=label("carriles", LANE_LABELS),
+        custom=custom or {},
     )
 
 
-def _conditions(filters: TaskFilters, today: date) -> list:
+def task_conditions(filters: TaskFilters, today: date) -> list:
     """Las condiciones SQL. Suponen la consulta unida a `EstadoTareaProyecto`."""
     found = []
 
@@ -136,10 +149,25 @@ def _conditions(filters: TaskFilters, today: date) -> list:
     elif filters.state:
         found.append(Tarea.estado_id == filters.state)
 
-    return found
+    if filters.label:
+        found.append(_label_condition(filters.label))
+
+    return found + [condition for condition, _shown in filters.custom.values()]
 
 
-def _tasks(project: Proyecto, *columns):
+def _label_condition(label: int | str):
+    labelled = db.exists().where(TareaEtiqueta.tarea_id == Tarea.id)
+
+    if label != WITHOUT:
+        return labelled.where(TareaEtiqueta.etiqueta_id == label).correlate(Tarea)
+
+    # Una etiqueta archivada no se ve: la tarea que solo tiene esa está «sin etiqueta».
+    return ~labelled.where(
+        TareaEtiqueta.etiqueta_id == Etiqueta.id, Etiqueta.activo.is_(True)
+    ).correlate(Tarea)
+
+
+def project_tasks(project: Proyecto, *columns):
     return (
         db.select(*columns)
         .join(EstadoTareaProyecto, EstadoTareaProyecto.id == Tarea.estado_id)
@@ -214,7 +242,9 @@ def _matching(project: Proyecto, filters: TaskFilters, today: date) -> set[int] 
         return None
 
     return set(
-        db.session.scalars(_tasks(project, Tarea.id).where(*_conditions(filters, today)))
+        db.session.scalars(
+            project_tasks(project, Tarea.id).where(*task_conditions(filters, today))
+        )
     )
 
 
@@ -280,7 +310,7 @@ def board_lanes(
     """El tablero: una columna por estado en uso, sin los de *Cancelada*. Sin carriles, uno solo
     y sin nombre."""
     states = [s for s in active_states(project) if s.categoria != TaskCategory.CANCELADA]
-    conditions = _conditions(filters, today)
+    conditions = task_conditions(filters, today)
     totals = _count_cards(project, [])
     shown = _count_cards(project, conditions) if conditions else totals
     cards = _cards(project, states, conditions, user, editable)
@@ -344,7 +374,7 @@ def _is_card():
 def _count_cards(project: Proyecto, conditions: list) -> dict[int, int]:
     return dict(
         db.session.execute(
-            _tasks(project, Tarea.estado_id, func.count(Tarea.id))
+            project_tasks(project, Tarea.estado_id, func.count(Tarea.id))
             .where(_is_card(), *conditions)
             .group_by(Tarea.estado_id)
         ).all()
@@ -354,9 +384,14 @@ def _count_cards(project: Proyecto, conditions: list) -> dict[int, int]:
 def _cards(project, states, conditions: list, user: User, editable: bool) -> list[Card]:
     """Lo que falta, por fecha de término; lo hecho, empezando por lo último."""
     statement = (
-        _tasks(project, Tarea)
+        project_tasks(project, Tarea)
         .where(_is_card(), *conditions)
-        .options(*ROW_OPTIONS, joinedload(Tarea.padre), joinedload(Tarea.prioridad))
+        .options(
+            *ROW_OPTIONS,
+            joinedload(Tarea.padre),
+            joinedload(Tarea.prioridad),
+            selectinload(Tarea.etiquetas),
+        )
     )
     done = [state.id for state in states if state.categoria == TaskCategory.HECHA]
     pending = [state.id for state in states if state.categoria != TaskCategory.HECHA]

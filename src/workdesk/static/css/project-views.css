@@ -1,4 +1,4 @@
-/* La Lista, el Tablero y el panel lateral de un proyecto (docs/11, 41.1 ter).
+/* La Lista, el Tablero, la Tabla y el panel lateral de un proyecto (docs/11, 41.1 ter).
    Solo tokens --wd-*. */
 
 [data-live]:focus {
@@ -478,6 +478,28 @@
         flex: 1 1 100%;
     }
 
+    /* Sus menús ocupan el ancho de la barra, estén donde estén. */
+    .view-toolbar {
+        position: relative;
+    }
+
+    .view-toolbar .action-menu {
+        position: static;
+    }
+
+    /* Un dato vacío alarga la tarjeta sin decir nada; se escribe abriendo la tarea. */
+    .data-table .is-labelled > tbody > tr > td:has(.field-empty) {
+        display: none;
+    }
+
+    .view-toolbar .action-menu__list {
+        top: auto;
+        left: 0;
+
+        width: auto;
+        margin-top: 6px;
+    }
+
     .task-filters__select {
         flex: 1 1 40%;
 
@@ -508,6 +530,178 @@
     .task-table__progress {
         width: auto;
     }
+}
+
+/* --- Tabla ---------------------------------------------------------------- */
+
+/* Con muchas columnas se desplaza de lado, con el título de la tarea siempre a la vista. */
+.data-table {
+    position: relative;
+
+    overflow-x: auto;
+}
+
+.data-table:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: -2px;
+}
+
+/* Los filtros pasan a otra línea dentro de su lado: «Columnas» se queda a la derecha. */
+@media (min-width: 768px) {
+    .view-toolbar--table {
+        align-items: flex-start;
+        flex-wrap: nowrap;
+    }
+}
+
+.data-table__sort {
+    display: inline-block;
+
+    color: inherit;
+
+    line-height: 24px;
+
+    text-decoration: none;
+}
+
+.data-table .table > thead > tr > th {
+    line-height: 24px;
+    vertical-align: middle;
+}
+
+.data-table__sort:hover {
+    color: var(--wd-primary);
+
+    text-decoration: underline;
+}
+
+.data-table__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.data-table__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+}
+
+.data-table__count {
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+    font-weight: 400;
+}
+
+.data-table .table > tbody > .data-table__group,
+.data-table .table > tbody > .data-table__group > * {
+    background: var(--wd-row-hover-bg);
+
+    font-weight: 600;
+}
+
+@media (min-width: 768px) {
+    .data-table .table > thead > tr > th,
+    .data-table .table > tbody > tr > td {
+        white-space: nowrap;
+    }
+
+    .data-table .table .data-table__number {
+        text-align: right;
+
+        font-variant-numeric: tabular-nums;
+    }
+
+    .data-table .table > * > tr > th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+
+        min-width: 280px;
+        max-width: 420px;
+    }
+
+    /* Lo que pasa por debajo al desplazar no se transparenta. */
+    .data-table .table > thead > tr > th:first-child,
+    .data-table .table > tbody > .task-table__row:not(.is-open) > th:first-child {
+        background: var(--wd-surface);
+    }
+
+    .data-table .label-list {
+        width: max-content;
+        max-width: 240px;
+    }
+
+    .data-table .task-table__title {
+        flex-wrap: wrap;
+    }
+
+    .data-table .task-progress {
+        width: 150px;
+    }
+
+    /* Un texto largo no ensancha la tabla entera. */
+    .data-table .field-link,
+    .data-table .custom-link {
+        max-width: 260px;
+
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+.custom-link {
+    display: inline-block;
+
+    overflow-wrap: anywhere;
+}
+
+.label-list {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.label-list .badge {
+    max-width: 100%;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Los filtros de los campos y la lista de columnas. */
+.filter-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: min(330px, 86vw);
+    max-height: min(70vh, 520px);
+    padding: 14px;
+
+    overflow-y: auto;
+}
+
+.field-filter__name {
+    display: block;
+
+    margin-bottom: 4px;
+
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.field-filter__range {
+    display: flex;
+    gap: 6px;
+}
+
+.field-filter__range > * {
+    flex: 1 1 0;
+
+    min-width: 0;
 }
 
 /* --- Panel lateral -------------------------------------------------------- */

@@ -45,7 +45,7 @@ El objetivo del MVP es permitir gestionar de forma estructurada:
 
 A futuro, WorkDesk podrá evolucionar hacia una solución más amplia de gestión del trabajo, tareas y proyectos.
 
-Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` está en curso: ya existen los proyectos con sus personas y sus tareas, las vistas Lista y Tablero, «Mis tareas» y el enlace con los tickets y los activos; faltan las etiquetas, los campos, la vista Tabla y las vistas guardadas.
+Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` está en curso: ya existen los proyectos con sus personas y sus tareas, las etiquetas y los campos personalizados, las vistas Lista, Tablero y Tabla, «Mis tareas» y el enlace con los tickets y los activos; faltan las vistas guardadas, la búsqueda, los atajos, el aviso de novedades y las acciones masivas.
 
 ---
 
@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v200-my-tasks
+feature/v200-fields
 ```
 
-La quinta entrega de `v2.0.0`: «Mis tareas», las tareas de un ticket, que hay que terminar antes de resolverlo, y los vínculos de las tareas de proyecto con tickets y activos. Lo que llega en las entregas 6 a 8 sigue marcado como «planificado» en `docs/03`, `docs/06`, `docs/09` y `docs/11`: todavía no existen. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La sexta entrega de `v2.0.0`: las etiquetas y los campos personalizados de cada proyecto, y la vista Tabla. Lo que llega en las entregas 7 y 8 sigue marcado como «planificado» en `docs/03`, `docs/06`, `docs/09` y `docs/11`: todavía no existen. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -189,7 +189,7 @@ El inventario, unido a los tickets. El relato está en `docs/14` (hito `v1.2.0`)
 v2.0.0 — Proyectos I: núcleo, vistas y colaboración
 ```
 
-`v2.0.0`, el núcleo del módulo de proyectos, se hace en ocho entregas (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 8). La primera, el análisis y las maquetas, está hecha. La segunda, los proyectos y sus personas, la tercera, las tareas, la cuarta, las vistas Lista y Tablero, y la quinta, «Mis tareas» con las tareas de un ticket y los vínculos, también. La siguiente son las etiquetas, los campos personalizados y la vista Tabla. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+`v2.0.0`, el núcleo del módulo de proyectos, se hace en ocho entregas (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 8). La primera, el análisis y las maquetas, está hecha. La segunda, los proyectos y sus personas, la tercera, las tareas, la cuarta, las vistas Lista y Tablero, la quinta, «Mis tareas» con las tareas de un ticket y los vínculos, y la sexta, las etiquetas, los campos personalizados y la vista Tabla, también. La siguiente es la productividad: vistas guardadas, búsqueda, atajos, aviso de novedades y acciones masivas. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
 `v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos; después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
@@ -313,7 +313,7 @@ Cada área es un paquete de `src/workdesk/` con sus rutas, formularios y servici
 | `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y reportes |
 | `assets` | Activos tecnológicos: ficha, asignación con historial, baja y ciclo de vida (`v1.2.0`) |
 | `imports` | El importador CSV común; cada área declara sus columnas (`v1.2.0`) |
-| `projects` | Proyectos: ficha, personas, estados de sus tareas, vistas Lista y Tablero, historial y ciclo de vida (`v2.0.0`, en curso) |
+| `projects` | Proyectos: ficha, personas, estados de sus tareas, etiquetas y campos personalizados, vistas Lista, Tablero y Tabla, historial y ciclo de vida (`v2.0.0`, en curso) |
 | `tasks` | Las tareas: avance, conversación, menciones, archivos, vencimientos, vínculos con tickets y activos, y «Mis tareas» (`v2.0.0`, en curso) |
 | `attached_files.py` | Lo común a los archivos de tickets, tareas y proyectos |
 | `knowledge` | Base de conocimiento, vínculos con tickets y sugerencias |
@@ -597,7 +597,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente treinta y siete migraciones:
+Existen actualmente treinta y ocho migraciones:
 
 ```text
 create_roles_table
@@ -637,6 +637,7 @@ add_asset_lifecycle_notices
 create_projects_tables
 create_tasks_tables
 create_ticket_tasks_and_task_links
+create_project_labels_and_custom_fields
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -698,8 +699,8 @@ Lo esencial de cada área; su funcionamiento completo (modelos, reglas, rutas y 
 - **Tickets:** número público por secuencia de PostgreSQL, control optimista con `version`, solicitantes y técnicos como relaciones temporales, historial de solo añadir con visibilidad por evento, comentarios y notas internas, adjuntos con firma de bytes, relaciones y duplicados, bloqueo temporal de edición, resolución, validación, cierre y reapertura por un único camino (`change_state`). Ver «Modelo de tickets» y siguientes.
 - **Tiempo laboral y SLA:** un solo motor (`worktime.py`), un calendario versionado y administrable, una política por prioridad y períodos que continúan el consumo (nunca se reinicia el reloj). El estado del SLA tiene su equivalente SQL probado. Ver «Tiempo laboral» a «Indicadores de SLA».
 - **Notificaciones internas:** solo para usuarios activos, sin copiar contenido, con quién recibe qué decidido en `notifications/events.py`. Ver «Notificaciones internas».
-- **Proyectos** (`proyectos`, solo el personal, `v2.0.0` en curso): privados o de equipo, con Responsables y Miembros, estados de tarea propios y un único camino que cambia su estado. Uno terminado o archivado es de solo lectura, y solo se elimina si nunca tuvo contenido. Ver «Proyectos».
-- **Tareas** (`tareas`, `v2.0.0` en curso): hasta tres niveles, avance que se calcula y no se guarda, y un historial de solo añadir común con el proyecto. Los comentarios y archivos son las mismas tablas de los tickets, con un solo dueño por fila. Cada dato se cambia en su lugar desde la Lista y el Tablero, y el último cambio propio se puede deshacer. También las hay de un ticket: solo pendientes o hechas, invisibles para el Solicitante, y con alguna pendiente el ticket no se resuelve. Una tarea de proyecto se vincula con tickets y activos. Ver «Tareas», «Lista y Tablero» y «Mis tareas, tickets y activos».
+- **Proyectos** (`proyectos`, solo el personal, `v2.0.0` en curso): privados o de equipo, con Responsables y Miembros, estados de tarea, etiquetas y campos personalizados propios, y un único camino que cambia su estado. Uno terminado o archivado es de solo lectura, y solo se elimina si nunca tuvo contenido. Ver «Proyectos» y «Etiquetas, campos y Tabla».
+- **Tareas** (`tareas`, `v2.0.0` en curso): hasta tres niveles, avance que se calcula y no se guarda, y un historial de solo añadir común con el proyecto. Los comentarios y archivos son las mismas tablas de los tickets, con un solo dueño por fila. Cada dato se cambia en su lugar desde la Lista, el Tablero y la Tabla, y el último cambio propio se puede deshacer. También las hay de un ticket: solo pendientes o hechas, invisibles para el Solicitante, y con alguna pendiente el ticket no se resuelve. Una tarea de proyecto se vincula con tickets y activos. Ver «Tareas», «Lista y Tablero» y «Mis tareas, tickets y activos».
 - **Planificador** (`run-scheduler`): avisos de SLA, de activos y de tareas, cierre automático y retención, cada elemento en su transacción y sin duplicar nada. Ver «Planificador».
 
 ---
@@ -910,6 +911,15 @@ GET, POST  /projects/<id>/states/<state_id>/edit
 POST       /projects/<id>/states/<state_id>/move
 GET, POST  /projects/<id>/states/<state_id>/deactivate
 POST       /projects/<id>/states/<state_id>/activate
+GET, POST  /projects/<id>/labels/new
+GET, POST  /projects/<id>/labels/<label_id>/edit
+GET, POST  /projects/<id>/labels/<label_id>/archive
+POST       /projects/<id>/labels/<label_id>/restore
+GET, POST  /projects/<id>/fields/new
+GET, POST  /projects/<id>/fields/<field_id>/edit
+POST       /projects/<id>/fields/<field_id>/move
+GET, POST  /projects/<id>/fields/<field_id>/archive
+POST       /projects/<id>/fields/<field_id>/restore
 GET        /projects/<id>/files
 POST       /projects/<id>/files/add
 GET        /projects/<id>/files/archive
@@ -919,6 +929,7 @@ GET, POST  /projects/<id>/files/<file_id>/delete
 GET        /projects/<id>/history
 GET        /projects/<id>/list
 GET        /projects/<id>/board
+GET        /projects/<id>/table
 GET, POST  /projects/<id>/tasks/new
 GET, POST  /projects/<id>/tasks/from-assets
 GET        /tasks/<id>
@@ -1245,7 +1256,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-6326 tests (entre 8 y 12 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los tres módulos `test_browser*`; varía con la carga del equipo)
+6463 tests (entre 8 y 12 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los tres módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

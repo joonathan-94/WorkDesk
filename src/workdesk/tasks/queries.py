@@ -7,6 +7,7 @@ from sqlalchemy.orm import contains_eager, joinedload, selectinload
 
 from ..extensions import db
 from ..models import (
+    CampoPersonalizado,
     EstadoTareaProyecto,
     Prioridad,
     Proyecto,
@@ -17,6 +18,7 @@ from ..models import (
     Ticket,
     TipoTarea,
     User,
+    ValorCampo,
 )
 from ..models.tarea import FINISHED_CATEGORIES
 from ..models.tipo_tarea import MILESTONE_CODE
@@ -26,6 +28,7 @@ from ..projects.queries import (
     visible_projects_condition,
 )
 from ..security import can_use_projects
+from .custom import CUSTOM_OPTIONS
 
 # Lo que muestra una fila de tarea sin lanzar una consulta más por cada una.
 ROW_OPTIONS = (
@@ -48,9 +51,11 @@ def get_task(public_id: int) -> Tarea | None:
             joinedload(Tarea.creador),
             joinedload(Tarea.padre).joinedload(Tarea.padre),
             selectinload(Tarea.pasos),
+            *CUSTOM_OPTIONS,
             project.joinedload(Proyecto.grupo),
             project.selectinload(Proyecto.miembros_vigentes).joinedload(ProyectoMiembro.usuario),
             project.selectinload(Proyecto.estados_tarea),
+            project.selectinload(Proyecto.campos).selectinload(CampoPersonalizado.opciones),
         )
     )
 
@@ -168,6 +173,22 @@ def upcoming_milestones(user, today: date, *, days: int, count: int) -> list[Tar
             .limit(count)
         )
     )
+
+
+def people_in_fields(field_ids: list[int]) -> dict[int, list[User]]:
+    """Quiénes están en esos campos de persona, por el id de cada campo."""
+    found: dict[int, list[User]] = {}
+
+    for field_id, user in db.session.execute(
+        db.select(ValorCampo.campo_id, User)
+        .join(User, User.id == ValorCampo.valor_usuario_id)
+        .where(ValorCampo.campo_id.in_(field_ids))
+        .distinct()
+        .order_by(ValorCampo.campo_id, User.nombre, User.apellido, User.id)
+    ):
+        found.setdefault(field_id, []).append(user)
+
+    return found
 
 
 # --- Opciones de los formularios -------------------------------------------------------------

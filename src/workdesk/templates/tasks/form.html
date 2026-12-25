@@ -2,6 +2,8 @@
 {% from "_ui_macros.html" import breadcrumb, page_header %}
 {% from "_form_macros.html" import checkbox_list_field, date_field, select_field, text_field, textarea_field %}
 
+{% from "tasks/_custom.html" import custom_input %}
+
 {% set heading = "Editar tarea" if task else ("Nueva subtarea" if parent else "Nueva tarea") %}
 {% block title %}{{ heading }}{% endblock %}
 
@@ -68,6 +70,17 @@
                 "Responsables",
                 hint="Reciben un aviso y siguen la tarea.",
             ) }}
+
+            {% if labels %}{{ checkbox_list_field(form.etiquetas, labels, "Etiquetas", filter_text="Filtrar por nombre") }}{% endif %}
+
+            {% if custom_fields %}
+                <h2 class="h6 border-top pt-3 mb-3">Campos del proyecto</h2>
+                <div class="row">
+                    {% for field in custom_fields %}
+                        <div class="col-sm-6">{{ custom_input(form[field.clave], field, custom_options, custom_people) }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
 
             <div class="d-flex flex-wrap gap-2 mt-4">
                 <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if task else 'Crear tarea' }}</button>

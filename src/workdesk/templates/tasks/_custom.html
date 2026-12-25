@@ -1,0 +1,39 @@
+{# Las etiquetas y los campos personalizados de una tarea: verlos y escribirlos (docs/06, RN-199). #}
+{% from "_form_macros.html" import date_field, described_by, field_errors, select_field, text_field %}
+
+{% macro label_badges(labels) %}
+    <span class="label-list">
+        {%- for label in labels %}<span class="badge badge-soft badge-tone-{{ label.tono }}">{{ label.nombre }}</span>{% endfor -%}
+    </span>
+{% endmacro %}
+
+{# El valor de `field` en la tarea. Un enlace se abre en otra pestaña y sin decir de dónde viene;
+   solo puede ser http o https (`tasks/custom.py`). #}
+{% macro custom_value(task, field) %}
+    {%- set row = task.valores.get(field.id) -%}
+    {%- if field.tipo == 'CASILLA' -%}{{ 'Sí' if row else 'No' }}
+    {%- elif not row -%}<span class="field-empty">—</span>
+    {%- elif field.tipo == 'ENLACE' -%}
+        <a class="custom-link" href="{{ row.valor_texto }}" target="_blank" rel="noopener noreferrer">{{ row.valor_texto.split('://', 1)[1] }}<span class="visually-hidden"> (se abre en otra pestaña)</span></a>
+    {%- else -%}{{ row.texto }}
+    {%- endif -%}
+{% endmacro %}
+
+{# Escribir el valor de `field`. `options` y `people` son pares (id, nombre). #}
+{% macro custom_input(input, field, options, people) %}
+    {% if field.tipo == 'FECHA' %}{{ date_field(input) }}
+    {% elif field.tipo == 'LISTA' %}{{ select_field(input, options.get(field.id, []), placeholder="Sin valor") }}
+    {% elif field.tipo == 'PERSONA' %}{{ select_field(input, people, placeholder="Sin valor") }}
+    {% elif field.tipo == 'CASILLA' %}
+        <div class="mb-3">
+            <div class="form-check">
+                <input class="form-check-input" id="{{ input.id }}" name="{{ input.name }}" type="checkbox" value="si" {% if input.data %}checked{% endif %} {{ described_by(input) }}>
+                <label class="form-check-label" for="{{ input.id }}">{{ field.nombre }}</label>
+            </div>
+            {{ field_errors(input) }}
+        </div>
+    {% elif field.tipo == 'NUMERO' %}{{ text_field(input, maxlength=30, hint="Por ejemplo, 1.500 o 2,5.") }}
+    {% elif field.tipo == 'ENLACE' %}{{ text_field(input, maxlength=500, hint="Empieza con http:// o https://.") }}
+    {% else %}{{ text_field(input, maxlength=300) }}
+    {% endif %}
+{% endmacro %}

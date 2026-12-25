@@ -649,6 +649,8 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 - Un campo en uso no se borra: se archiva y sus valores se conservan.
 - Las etiquetas son de cada proyecto, con un tono de la paleta cerrada (`models/tone.py`).
 
+**Estado.** Hecho en la entrega 6 de `v2.0.0` (reglas en `06`, RN-199). Los campos de una plantilla llegan con las plantillas, y la exportación, cuando exista la de proyectos.
+
 **Dependencias.** EVO-23 y EVO-50. **Esfuerzo:** medio. **Versión:** `v2.0.0`.
 
 ### EVO-24 — Vínculos de las tareas con tickets y activos

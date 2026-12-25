@@ -1,4 +1,5 @@
-"""La configuración de un proyecto: sus miembros y sus estados de tarea."""
+"""La configuración de un proyecto: sus miembros y sus estados de tarea. Las etiquetas y los
+campos están en `data_routes.py`."""
 
 from flask import abort, flash, redirect, render_template, url_for
 
@@ -16,7 +17,9 @@ from ..tasks.upkeep import tasks_per_state, unfinished_tasks_of
 from . import bp, queries
 from .access import managed_project, staff_only
 from .base import ProjectDataError, ProjectRuleError, full_name
+from .fields import tasks_per_field
 from .forms import MemberForm, RowForm, StateForm
+from .labels import tasks_per_label
 from .members import (
     add_member,
     can_be_lead,
@@ -72,6 +75,8 @@ def settings_page(public_id: int):
             s.id: deactivation_blocker(project, s, tasks=tasks.get(s.id, 0))
             for s in project.estados_tarea
         },
+        label_tasks=tasks_per_label(project),
+        field_tasks=tasks_per_field(project),
     )
 
 
@@ -91,7 +96,7 @@ def member_add(public_id: int):
 
         return f"{full_name(user)} participa en el proyecto."
 
-    return _run(public_id, operation)
+    return run_setting(public_id, operation)
 
 
 @bp.post("/<int:public_id>/members/<int:member_id>/role")
@@ -108,7 +113,7 @@ def member_role(public_id: int, member_id: int):
 
         return f"Se cambió el papel de {name}." if changed else None
 
-    return _run(public_id, operation)
+    return run_setting(public_id, operation)
 
 
 @bp.route("/<int:public_id>/members/<int:member_id>/remove", methods=["GET", "POST"])
@@ -191,15 +196,35 @@ def state_edit(public_id: int, state_id: int):
 
 
 def _state_page(project, form: StateForm, state, save, success: str):
-    public_id = project.public_id
+    return item_page(
+        project,
+        form,
+        save,
+        success,
+        "projects/state_form.html",
+        anchor="estados",
+        state=state,
+        categories=[(code.value, label) for code, label in TASK_CATEGORY_LABELS.items()],
+        tones=tone_choices(),
+        max_name=MAX_TASK_STATE_NAME_LENGTH,
+        max_limit=MAX_WORK_LIMIT,
+    )
+
+
+def tone_choices() -> list[tuple[str, str]]:
+    return [(tone.value, TONE_LABELS[tone]) for tone in STATE_TONES]
+
+
+def item_page(project, form, save, success: str, template: str, *, anchor: str, **context):
+    """Crear o editar algo de la configuración: `save` lo guarda y dice si cambió."""
+    back = url_for(SETTINGS, public_id=project.public_id, _anchor=anchor)
 
     if project.solo_lectura:
         flash("Este proyecto no admite cambios mientras esté terminado o archivado.", "error")
 
-        return redirect(url_for(SETTINGS, public_id=public_id))
+        return redirect(back)
 
-    # `validate_on_submit` solo rechaza un límite que no es un número: el resto lo dice el
-    # servicio.
+    # `validate_on_submit` solo rechaza un número que no lo es: el resto lo dice el servicio.
     if form.validate_on_submit():
         try:
             changed = save()
@@ -211,25 +236,16 @@ def _state_page(project, form: StateForm, state, save, success: str):
             db.session.rollback()
             flash(str(error), "error")
 
-            return redirect(url_for(SETTINGS, public_id=public_id))
+            return redirect(back)
         else:
             if changed:
                 flash(success, "success")
             else:
                 flash("No había cambios que guardar.", "warning")
 
-            return redirect(url_for(SETTINGS, public_id=public_id))
+            return redirect(back)
 
-    return render_template(
-        "projects/state_form.html",
-        project=project,
-        form=form,
-        state=state,
-        categories=[(code.value, label) for code, label in TASK_CATEGORY_LABELS.items()],
-        tones=[(tone.value, TONE_LABELS[tone]) for tone in STATE_TONES],
-        max_name=MAX_TASK_STATE_NAME_LENGTH,
-        max_limit=MAX_WORK_LIMIT,
-    )
+    return render_template(template, project=project, form=form, back=back, **context)
 
 
 @bp.post("/<int:public_id>/states/<int:state_id>/move")
@@ -244,7 +260,7 @@ def state_move(public_id: int, state_id: int):
         # El orden nuevo se ve en la lista: no hace falta un aviso.
         move_state(project, state, up=form.valor.data == "arriba", actor=current_actor())
 
-    return _run(public_id, operation, anchor="estados")
+    return run_setting(public_id, operation, anchor="estados")
 
 
 @bp.route("/<int:public_id>/states/<int:state_id>/deactivate", methods=["GET", "POST"])
@@ -288,7 +304,7 @@ def state_activate(public_id: int, state_id: int):
 
         return f"El estado «{state.nombre}» volvió a estar en uso."
 
-    return _run(public_id, operation, anchor="estados")
+    return run_setting(public_id, operation, anchor="estados")
 
 
 def _state_or_404(project, state_id: int):
@@ -299,7 +315,7 @@ def _state_or_404(project, state_id: int):
     abort(404)
 
 
-def _run(public_id: int, operation, *, anchor: str | None = None):
+def run_setting(public_id: int, operation, *, anchor: str | None = None):
     """Ejecuta una acción de un solo botón y vuelve a la configuración."""
     try:
         message = operation()

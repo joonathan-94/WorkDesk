@@ -23,7 +23,7 @@ from sqlalchemy import (
     text,
     true,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, attribute_keyed_dict, mapped_column, relationship
 
 from ..extensions import db
 from ._modification import ModificationMixin
@@ -204,6 +204,22 @@ class Tarea(ModificationMixin, db.Model):
     )
     pasos = relationship(
         "TareaPaso", order_by="TareaPaso.orden, TareaPaso.id", viewonly=True
+    )
+    # Sin las archivadas.
+    etiquetas = relationship(
+        "Etiqueta",
+        secondary="tareas_etiquetas",
+        primaryjoin="Tarea.id == TareaEtiqueta.tarea_id",
+        secondaryjoin="and_(TareaEtiqueta.etiqueta_id == Etiqueta.id, Etiqueta.activo)",
+        order_by="func.lower(Etiqueta.nombre)",
+        viewonly=True,
+    )
+    # Por el id de su campo, también los de un campo archivado.
+    valores = relationship(
+        "ValorCampo",
+        primaryjoin="Tarea.id == foreign(ValorCampo.tarea_id)",
+        collection_class=attribute_keyed_dict("campo_id"),
+        viewonly=True,
     )
 
     @property

@@ -2,6 +2,7 @@
 {% from "_ui_macros.html" import breadcrumb, page_header, priority_badge %}
 {% from "_form_macros.html" import checkbox_list_field, date_field, field_errors, text_field %}
 {% from "projects/_macros.html" import tone_badge %}
+{% from "tasks/_custom.html" import custom_input %}
 
 {# Cambiar un solo dato de una tarea. Con JavaScript, el formulario se abre junto al dato
    (common/confirm-modal.js); sin él, es esta página. #}
@@ -57,6 +58,24 @@
                     {% call choice("prioridad_id", "", task.prioridad_id is none) %}Sin prioridad{% endcall %}
                 </div>
                 {{ field_errors(form.prioridad_id) }}
+            {% elif field == 'type' %}
+                <input type="hidden" name="version" value="{{ task.version }}">
+                <div class="choice-list">
+                    {% for kind in types %}
+                        {% call choice("tipo_id", kind.id, kind.id == task.tipo_id) %}<span><i class="bi bi-{{ kind.icono }} me-2" aria-hidden="true"></i>{{ kind.nombre }}</span>{% endcall %}
+                    {% endfor %}
+                    {% call choice("tipo_id", "", task.tipo_id is none) %}Sin tipo{% endcall %}
+                </div>
+                {{ field_errors(form.tipo_id) }}
+            {% elif custom and custom.tipo == 'LISTA' %}
+                <input type="hidden" name="version" value="{{ task.version }}">
+                <div class="choice-list">
+                    {% for value, name in custom_options[custom.id] %}
+                        {% call choice(field, value, value == form[field].data) %}<span class="text-break">{{ name }}</span>{% endcall %}
+                    {% endfor %}
+                    {% call choice(field, "", not form[field].data) %}Sin valor{% endcall %}
+                </div>
+                {{ field_errors(form[field]) }}
             {% else %}
                 <input type="hidden" name="version" value="{{ form.version.data }}">
 
@@ -65,6 +84,23 @@
                 {% elif field == 'dates' %}
                     {% if not task.es_hito %}{{ date_field(form.fecha_inicio) }}{% endif %}
                     {{ date_field(form.fecha_fin) }}
+                {% elif custom %}
+                    {{ custom_input(form[field], custom, custom_options, custom_people) }}
+                {% elif field == 'estimate' %}
+                    {{ text_field(form.estimacion, maxlength=12, hint="En " ~ project.unidad_estimacion ~ ". Por ejemplo, 4 o 2,5.", autofocus=True) }}
+                {% elif field == 'labels' %}
+                    <fieldset class="mb-3">
+                        <legend class="visually-hidden">Etiquetas</legend>
+                        <div class="checklist">
+                            {% for label in labels %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="etiqueta-{{ label.id }}" name="etiquetas" value="{{ label.id }}" {% if label.id in form.etiquetas.data %}checked{% endif %}>
+                                    <label class="form-check-label" for="etiqueta-{{ label.id }}"><span class="badge badge-soft badge-tone-{{ label.tono }}">{{ label.nombre }}</span></label>
+                                </div>
+                            {% else %}<p class="small text-secondary mb-0">El proyecto todavía no tiene etiquetas.</p>{% endfor %}
+                        </div>
+                        {{ field_errors(form.etiquetas) }}
+                    </fieldset>
                 {% elif field == 'assignees' %}
                     {{ checkbox_list_field(form.responsables, people, "Responsables", hide_legend=True) }}
                 {% else %}
@@ -76,7 +112,7 @@
             {% endif %}
 
             <div class="d-flex gap-2 mt-3">
-                {% if field not in ('status', 'priority') %}<button class="btn btn-primary" type="submit">Guardar</button>{% endif %}
+                {% if field not in ('status', 'priority', 'type') and (not custom or custom.tipo != 'LISTA') %}<button class="btn btn-primary" type="submit">Guardar</button>{% endif %}
                 <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
             </div>
         </div>

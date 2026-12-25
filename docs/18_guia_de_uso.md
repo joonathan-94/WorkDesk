@@ -207,7 +207,7 @@ Al importar usuarios, la última pantalla muestra la contraseña temporal de cad
 - **El resumen** dice cuánto avanzó, qué está atrasado o bloqueado y qué pasó últimamente. **Archivos** reúne los del proyecto y los de sus tareas, e **Historial**, todo lo que ocurrió.
 - **Archivar** lo saca del listado sin cambiar su estado. Se encuentra con la vista **Archivados**.
 - **La estrella** pone un proyecto primero en tu lista. Nadie más la ve.
-- **Configuración**, solo para quien gestiona el proyecto, agrega y quita personas y ordena los estados de las tareas. Siempre queda un Responsable, y al menos un estado «Por hacer», uno «Hecha» y uno «Cancelada».
+- **Configuración**, solo para quien gestiona el proyecto, agrega y quita personas, ordena los estados de las tareas y define las etiquetas y los campos. Siempre queda un Responsable, y al menos un estado «Por hacer», uno «Hecha» y uno «Cancelada».
 - **Eliminar** solo lo puede hacer el Administrador, y solo si el proyecto nunca tuvo contenido. Es para uno creado por error; los demás se cancelan o se archivan.
 
 ### Las tareas
@@ -233,6 +233,16 @@ En el detalle de un ticket, la tarjeta **Tareas** permite dividirlo: cada tarea 
 
 **Un ticket con tareas pendientes no se puede resolver** ni cerrar directamente: termínalas o quítalas antes. Sí se puede cancelar, marcar como duplicado o cerrar de forma excepcional.
 
+### Las etiquetas y los campos
+
+Cada proyecto puede tener datos que los demás no necesitan. Los define quien gestiona el proyecto, en **Configuración**.
+
+- **Etiquetas:** un nombre y un color para agrupar tareas por tema, por ejemplo «Compras». Las tres vistas filtran por ellas.
+- **Campos personalizados:** un dato más en cada tarea, por ejemplo «Proveedor» o «Fecha de entrega». Puede ser un texto, un número, una fecha, una lista de opciones, una persona, una casilla o un enlace. El tipo se elige al crearlo y después no se cambia.
+- **Un número** se escribe `1.500` o `2,5`.
+- **Archivar** esconde una etiqueta o un campo sin perder nada: al restaurarlo, cada tarea recupera lo que tenía.
+- **Quitar una opción** de una lista deja de ofrecerla. Las tareas que ya la tienen la conservan.
+
 ### Unir proyectos, tickets y equipos
 
 - **Desde un ticket,** el panel **Proyecto** lo vincula a una tarea que ya existe o crea una nueva. Solo muestra las tareas de los proyectos que puedes ver.
@@ -240,14 +250,15 @@ En el detalle de un ticket, la tarjeta **Tareas** permite dividirlo: cada tarea 
 - **Una tarea por equipo:** en **Nueva tarea**, el enlace **Crea una tarea por cada uno** deja elegir varios equipos. Con «Renovar» se crea «Renovar NB-012 (Notebook Dell...)» para cada uno.
 - Cerrar un ticket no cambia sus tareas. Cuando todos los de una tarea están cerrados, WorkDesk sugiere terminarla.
 
-### La Lista y el Tablero
+### La Lista, el Tablero y la Tabla
 
-Son dos formas de ver las mismas tareas. Los filtros quedan en la dirección de la página: guárdala o compártela.
+Son tres formas de ver las mismas tareas. Los filtros quedan en la dirección de la página: guárdala o compártela.
 
 - **Lista:** todas las tareas, con las subtareas dentro de cada una. La flecha pliega una y **Plegar todo**, el resto. En la última fila, escribe un título y pulsa Enter para crear una tarea.
 - **Tablero:** una columna por estado. Arrastra una tarjeta para cambiar su estado o usa su botón de flechas, que también sirve con el teclado. **Carriles** separa las tarjetas por responsable, prioridad o tarea principal.
+- **Tabla:** las tareas en columnas, por grupos, con la suma de los números de cada grupo. **Columnas** elige lo que se ve, **Agrupar** cambia los grupos y el título de una columna ordena por ella.
 - **Límite en curso:** si una columna supera el suyo, el número cambia de color. Es un aviso y no impide mover tareas.
-- **Cambiar un dato:** haz clic en el estado, las fechas, los responsables o el avance. Solo se ofrecen en las tareas que puedes editar.
+- **Cambiar un dato:** haz clic en el estado, las fechas, los responsables, el avance o cualquier celda de la Tabla. Solo se ofrecen en las tareas que puedes editar.
 - **Deshacer:** el aviso de cada cambio lo ofrece unos segundos. No deshace nada si otra persona modificó la tarea después.
 - **El título** abre la tarea a un lado, sin salir de la vista. **Abrir** lleva a su página completa y Escape cierra el panel.
 
@@ -569,6 +580,18 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 6. Como `marcela.rojas`, termina la otra tarea: **Resolver** ya abre su formulario.
 7. En el proyecto, **Nueva tarea → Crea una tarea por cada uno**: escribe `Renovar`, marca tres equipos y créalas. La ficha de cada equipo muestra su tarea.
 8. En una de esas tareas, **Tickets y equipos → Gestionar → Crear un ticket**: llega con el título escrito y queda vinculado.
+
+**Las etiquetas, los campos y la Tabla:**
+
+1. Como `marcela.rojas`, abre la **Configuración** del proyecto Kanban de antes. Crea la etiqueta `Compras` y tres campos: `Costo` (número), `Sede` (lista, con `Norte` y `Sur`, una por línea) y `Aprobada` (casilla).
+2. Abre **Tabla**: las tareas están agrupadas por estado y los tres campos ya son columnas. Haz clic en la celda **Costo** de `Pedir cotizaciones`, escribe `mucho` y guarda: pide un número. Escribe `1.500`.
+3. Pon `250,5` en el costo de `Comparar precios`: la última fila suma `1.750,5`.
+4. Marca **Aprobada** en una tarea: se guarda con un clic y el aviso ofrece **Deshacer**.
+5. Elige **Agrupar: Sede** y pulsa **Filtrar**. Pon `Norte` en una tarea: pasa a su grupo. Haz clic en el título **Costo** para ordenar por él.
+6. En **Columnas**, quita `Aprobada` y pulsa **Mostrar**. La dirección guarda la elección: cópiala y ábrela en otra pestaña.
+7. Pon la etiqueta `Compras` a una tarea y filtra por ella en **Lista** y en **Tablero**.
+8. En **Configuración**, archiva `Costo`: desaparece de la Tabla y de los datos de cada tarea, y solo queda en su historial. Restáuralo: los valores siguen ahí.
+9. Como `diego.soto`, en **Tabla** solo cambias las tareas tuyas, y **Configuración** no aparece.
 
 ### 9. El detalle del ticket, los archivos y el celular
 

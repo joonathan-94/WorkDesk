@@ -13,6 +13,10 @@ from .auth_event import AuthFailure as AuthFailure
 from .calendario_laboral import CalendarioLaboral as CalendarioLaboral
 from .calendario_laboral import Feriado as Feriado
 from .calendario_laboral import HorarioLaboral as HorarioLaboral
+from .campo import CampoPersonalizado as CampoPersonalizado
+from .campo import FieldType as FieldType
+from .campo import OpcionCampo as OpcionCampo
+from .campo import ValorCampo as ValorCampo
 from .categoria import Categoria as Categoria
 from .comment import Comment as Comment
 from .comment import CommentType as CommentType
@@ -20,6 +24,8 @@ from .configuracion import ConfigDataType as ConfigDataType
 from .configuracion import Configuracion as Configuracion
 from .edit_lock import TicketEditLock as TicketEditLock
 from .estado import Estado as Estado
+from .etiqueta import Etiqueta as Etiqueta
+from .etiqueta import TareaEtiqueta as TareaEtiqueta
 from .grupo import Grupo as Grupo
 from .grupo import GrupoSupervisor as GrupoSupervisor
 from .grupo import UsuarioGrupo as UsuarioGrupo

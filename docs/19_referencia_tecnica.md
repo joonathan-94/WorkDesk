@@ -942,6 +942,7 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 - **`service.py`:** alta, edición, estado, archivo, eliminación y favoritos. `change_state` es el único camino que escribe el estado y las fechas reales, y `ACTIONS` describe cada cambio: de dónde a dónde, su texto y si pide motivo.
 - **`members.py`:** agregar, cambiar el papel y quitar. Quitar a quien tiene tareas sin terminar exige `reassign_to`. `adjust_memberships` ajusta las participaciones cuando cambia el rol de la cuenta; la llama `users/service.py` en la misma transacción.
 - **`states.py`:** los estados de partida de cada metodología (`DEFAULT_STATES`) y su alta, edición, orden, desactivación y reactivación. Desactivar uno con tareas exige `move_to`, de la misma categoría.
+- **`labels.py` y `fields.py`:** las etiquetas y los campos personalizados: alta, edición, orden y archivo. Sus rutas están en `data_routes.py` y comparten con los estados `item_page` y `run_setting` (`settings_routes.py`).
 - **`validation.py`** (`clean_project_data`): la única fuente de las reglas de los datos. El formulario no lleva validadores.
 - **Concurrencia:** toda operación bloquea primero el proyecto (`lock_project`) y después a las personas (`lock_staff`), siempre en ese orden. Editar compara `version`.
 - **Eliminar** borra la configuración y después el proyecto. Se ofrece solo si `has_content` es falso, y las claves foráneas `RESTRICT` lo rechazarían igual.
@@ -970,12 +971,25 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 Reglas en `docs/06` (RN-198) y pantallas en `docs/11` (41.1 ter).
 
 - **`tasks/views.py`:** `read_filters` lee los filtros de la dirección e ignora lo que no corresponde; `list_rows` arma el árbol y `board_lanes`, los carriles con sus columnas. El número de consultas no depende de las tareas. Las rutas están en `projects/view_routes.py`.
-- **Volver al mismo lugar:** los formularios llevan `volver`, la dirección de la vista con sus filtros. `return_url` (`projects/access.py`) solo acepta la Lista o el Tablero de ese proyecto, con un `#tarea-<n>` opcional.
+- **Volver al mismo lugar:** los formularios llevan `volver`, la dirección de la vista con sus filtros. `return_url` (`projects/access.py`) solo acepta la Lista, el Tablero o la Tabla de ese proyecto, con un `#tarea-<n>` opcional.
 - **`/tasks/<n>/fields/<dato>`** es una pantalla de confirmación más. `common/confirm-modal.js` la abre junto al dato cuando el enlace lleva `data-confirm-modal="near"`.
 - **`/tasks/<n>/panel`** devuelve solo el contenido del panel. Abierta sin la cabecera `X-WorkDesk-Fetch`, lleva a la página de la tarea.
 - **`projects/live-view.js`** envía los formularios de la vista en segundo plano, vuelve a pedir la página y reemplaza `[data-live]`; así el servidor es el único que dibuja. Conserva el foco (`data-focus-key`), el desplazamiento (`data-keep-scroll`) y lo escrito (`data-keep`). Si la sesión terminó, lleva al inicio de sesión.
 - **Eventos entre scripts,** porque ningún módulo importa a otro: `wd:content` (hay contenido nuevo), `wd:live-failed` (el cambio no se guardó) y `wd:navigate` (el modal va a cambiar de página y la vista puede evitarlo).
 - **`projects/board.js`** mueve la tarjeta al soltarla y la devuelve a su lugar si el servidor no acepta el cambio.
+
+### Etiquetas, campos y Tabla (`v2.0.0`)
+
+Reglas en `docs/06` (RN-199) y tablas en `docs/09` (13 ter.5).
+
+- **`models/campo.py`:** `FieldType` es la lista cerrada de tipos y `VALUE_COLUMNS` dice en qué columna de `valores_campo` guarda cada uno. `CampoPersonalizado.clave` («custom-12») es su nombre en los formularios y en las direcciones.
+- **`tasks/custom.py`:** valida lo que llega con una función por tipo (`_PARSERS`), lo guarda y lo muestra. `create_task` y `update_task` lo usan en la misma transacción y suman los errores de todo el formulario (`_all_valid`).
+- **Formularios:** `with_custom_fields` (`tasks/forms.py`) agrega a un formulario un campo por cada campo del proyecto. `tasks/_custom.html` los dibuja y también muestra los valores.
+- **Un enlace** solo puede ser `http` o `https`: uno `javascript:` se ejecutaría al pulsarlo.
+- **Números:** `parse_decimal` (`cleaning.py`) lee «1.234,5» y `format_number` (`formatting.py`) lo escribe. La estimación de una tarea usa los mismos.
+- **`tasks/table.py`:** una consulta liviana trae ordenadas todas las tareas que cumplen los filtros, con el valor por el que se agrupa; de ahí salen los grupos y los totales. Después se cargan completas solo las 100 de la página. El número de consultas no depende de las tareas.
+- **`_lens`** es el único lugar que sabe cómo ordenar y agrupar por cada columna. Una columna nueva se agrega ahí y en `BASE_COLUMNS`.
+- **Los enlaces de la Tabla** llevan solo los parámetros que ella conoce (`_table_params`, `projects/view_routes.py`): `url_for` interpreta algunos, como `_external`, y no deben llegar desde la dirección.
 
 ### Mis tareas, tickets y activos (`v2.0.0`)
 

@@ -7,6 +7,7 @@ su propia copia y que, con el tiempo, dejen de comportarse igual.
 """
 
 import re
+from decimal import Decimal
 
 # Largo máximo del motivo que acompaña a una acción (cambiar la prioridad, reasignar,
 # desactivar, cambiar la configuración...).
@@ -49,6 +50,27 @@ def parse_int(value: str | None, *, minimum: int = 1, maximum: int = BIGINT_MAX)
     number = int(text)
 
     return number if minimum <= number <= maximum else None
+
+
+# Un número como se escribe aquí: «1.500», «2,5» o «1.234,56». También «2.5».
+_GROUPED_NUMBER = re.compile(r"[+-]?[0-9]{1,3}(\.[0-9]{3})+(,[0-9]+)?")
+_PLAIN_NUMBER = re.compile(r"[+-]?[0-9]+([.,][0-9]+)?")
+
+
+def parse_decimal(text: str | None) -> Decimal | None:
+    """El número escrito en `text`, con coma decimal y puntos de miles, o None si no lo es.
+
+    «1.500» es mil quinientos; un punto que no separa miles («2.5») se toma como coma.
+    """
+    text = (text or "").strip()
+
+    if len(text) > _MAX_INTEGER_TEXT:
+        return None
+
+    if _GROUPED_NUMBER.fullmatch(text):
+        return Decimal(text.replace(".", "").replace(",", "."))
+
+    return Decimal(text.replace(",", ".")) if _PLAIN_NUMBER.fullmatch(text) else None
 
 
 def blank_to_none(value: str | None) -> str | None:

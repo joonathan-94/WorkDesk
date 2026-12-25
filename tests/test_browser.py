@@ -836,6 +836,11 @@ def test_the_edit_screen_warns_when_the_session_ends(seeded, app, live_server, b
     """Antes el latido seguía en silencio y la persona perdía lo escrito al guardar (la
     sesión ya no existía y volvía al inicio de sesión)."""
     page, problems, _number, notice = _editing(app, live_server, browser)
+
+    # Justo después de un latido: la respuesta de uno en camino volvería a dejar la cookie.
+    with page.expect_response("**/lock/renew"):
+        pass
+
     page.context.clear_cookies()
 
     expect(notice).to_be_visible(timeout=5000)

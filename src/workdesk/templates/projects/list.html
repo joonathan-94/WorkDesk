@@ -68,7 +68,7 @@
 
     <div class="view-toolbar">
         {% set view_url = url_for('projects.list_page', public_id=project.public_id) %}
-        {% call task_filters(view_url, filters, people, due_labels, view_url) %}
+        {% call task_filters(view_url, filters, people, due_labels, labels, view_url) %}
             {{ compact_select("estado", "Estado", states, filters.state, "Todos los estados") }}
         {% endcall %}
 
@@ -115,16 +115,7 @@
                 ) %}{% endcall %}
             {% endif %}
 
-            {% if can_add_task %}
-                <form class="quick-add quick-add--row" method="post" action="{{ url_for('tasks.new_task', public_id=project.public_id) }}" data-busy-label="Creando…">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <input type="hidden" name="volver" value="{{ here }}">
-                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                    <label class="visually-hidden" for="quick-title">Título de la tarea nueva</label>
-                    <input class="quick-add__input" id="quick-title" name="titulo" type="text" maxlength="{{ max_title }}" placeholder="Escribe el título de una tarea y pulsa Enter" autocomplete="off" data-focus-key="quick-title" required>
-                    <button class="btn btn-outline-secondary btn-sm quick-add__button" type="submit">Crear</button>
-                </form>
-            {% endif %}
+            {% if can_add_task %}{% include "projects/_quick_add.html" %}{% endif %}
         </div>
     </div>
 {% endblock %}
