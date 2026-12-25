@@ -30,8 +30,17 @@ class TaskCommentForm(FlaskForm):
     contenido = TextAreaField("Comentario", filters=[normalize_newlines])
 
 
-class NumberForm(FlaskForm):
+class FieldForm(RuledForm):
+    """Un solo dato de la tarea (`changes.py`): se usa el campo que corresponde."""
+
     valor = OptionalIntegerField("Valor")
+    titulo = StringField("Título")
+    prioridad_id = StringField("Prioridad")
+    fecha_inicio = StringField("Inicio previsto")
+    fecha_fin = StringField("Término previsto")
+    responsables = IdListField("Responsables")
+
+    version = OptionalIntegerField("Versión")
 
 
 class TextForm(FlaskForm):

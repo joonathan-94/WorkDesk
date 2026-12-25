@@ -952,17 +952,30 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 
 ### Tareas (`v2.0.0`)
 
-`src/workdesk/tasks/`, reglas en `docs/06` (RN-193, RN-194 y RN-197) y tablas en `docs/09` (13 ter.2 y 13 ter.3).
+`src/workdesk/tasks/`, reglas en `docs/06` (RN-193, RN-194, RN-197 y RN-198) y tablas en `docs/09` (13 ter.2 y 13 ter.3).
 
 - **Autorización:** quien ve el proyecto ve sus tareas y puede comentarlas; `can_create_task` y `can_edit_task` deciden lo demás. En un proyecto de solo lectura, `open_project` rechaza cualquier cambio.
 - **`service.py`:** crear, editar, estado, avance, bloqueo, pasos y seguir. `change_state` es el único camino que escribe el estado y las fechas reales. Todo bloquea primero el proyecto; editar compara `version` (`TaskConflictError`).
 - **`progress.py`:** `project_progress` lee una vez las tareas del proyecto, arma el árbol y calcula. El calendario laboral solo se consulta si hay que comparar tareas con fechas. `progress_of` hace lo mismo para varios proyectos (la portada).
 - **`upkeep.py`:** abrir y cerrar asignaciones, pasar las tareas de una persona a otra y mover las de un estado. Lo usan también `projects/members.py`, `projects/states.py` y `users/service.py`.
+- **`changes.py`:** el cambio de un solo dato (`change_field`) y su reverso (`undo_change`), que usan las mismas funciones de `service.py`. El último cambio se guarda en la sesión firmada (`deshacer`) con la versión que dejó; si la tarea ya no tiene esa versión, no se deshace.
 - **`comments.py` y `mentions.py`:** solo cuenta como mención el `@usuario` de alguien que puede ver el proyecto. `menciones` guarda a quién se avisó: editar el comentario avisa solo a los nuevos. `highlight` escapa el texto antes de resaltar.
 - **`files.py`:** los archivos de una tarea y los del proyecto; los de un comentario eliminado dejan de verse.
 - **`due.py`:** `claim_due_soon` y `claim_overdue` toman las que vencen con `SKIP LOCKED` y guardan la fecha avisada, como los activos. `run_task_notices` (`scheduler.py`) las agrupa en un aviso por persona.
 - **Avisos:** los seis de `TASK_NOTIFICATION_EVENTS`, con el destinatario `PROYECTO` en el catálogo. Quién recibe cada uno se decide en `notifications/events.py`.
 - **Sin JavaScript** todo funciona con formularios; `tasks/mentions.js` solo agrega los botones de mención.
+
+### Lista y Tablero (`v2.0.0`)
+
+Reglas en `docs/06` (RN-198) y pantallas en `docs/11` (41.1 ter).
+
+- **`tasks/views.py`:** `read_filters` lee los filtros de la dirección e ignora lo que no corresponde; `list_rows` arma el árbol y `board_lanes`, los carriles con sus columnas. El número de consultas no depende de las tareas. Las rutas están en `projects/view_routes.py`.
+- **Volver al mismo lugar:** los formularios llevan `volver`, la dirección de la vista con sus filtros. `return_url` (`projects/access.py`) solo acepta la Lista o el Tablero de ese proyecto, con un `#tarea-<n>` opcional.
+- **`/tasks/<n>/fields/<dato>`** es una pantalla de confirmación más. `common/confirm-modal.js` la abre junto al dato cuando el enlace lleva `data-confirm-modal="near"`.
+- **`/tasks/<n>/panel`** devuelve solo el contenido del panel. Abierta sin la cabecera `X-WorkDesk-Fetch`, lleva a la página de la tarea.
+- **`projects/live-view.js`** envía los formularios de la vista en segundo plano, vuelve a pedir la página y reemplaza `[data-live]`; así el servidor es el único que dibuja. Conserva el foco (`data-focus-key`), el desplazamiento (`data-keep-scroll`) y lo escrito (`data-keep`). Si la sesión terminó, lleva al inicio de sesión.
+- **Eventos entre scripts,** porque ningún módulo importa a otro: `wd:content` (hay contenido nuevo), `wd:live-failed` (el cambio no se guardó) y `wd:navigate` (el modal va a cambiar de página y la vista puede evitarlo).
+- **`projects/board.js`** mueve la tarjeta al soltarla y la devuelve a su lugar si el servidor no acepta el cambio.
 
 ### Mi cuenta
 

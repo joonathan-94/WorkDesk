@@ -1,0 +1,23 @@
+{# Las subtareas de una tarea. `volver` es la vista a la que vuelven las acciones. #}
+{% from "projects/_macros.html" import task_row %}
+
+<div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+    <h2 class="h6 mb-0" id="subtasks-title">
+        Subtareas
+        {% if subtasks %}<span class="text-secondary fw-normal">{{ subtasks|selectattr('terminada')|list|length }} de {{ subtasks|length }}</span>{% endif %}
+    </h2>
+    {% if can_add_subtask %}
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('tasks.new_task', public_id=project.public_id, en=task.public_id, volver=volver) }}">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Agregar
+        </a>
+    {% endif %}
+</div>
+{% if subtasks %}
+    <ul class="row-list">
+        {% for child in subtasks %}
+            {{ task_row(child, none if child.es_hito else progress.percent_of(child.id), today) }}
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="small text-secondary mb-0">Si la tarea es grande, divídela en partes.</p>
+{% endif %}

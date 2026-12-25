@@ -792,11 +792,14 @@ GET       /projects/<id>/files/<file_id>/download
 GET       /projects/<id>/files/<file_id>/preview
 GET POST  /projects/<id>/files/<file_id>/delete
 GET       /projects/<id>/history
+GET       /projects/<id>/list
+GET       /projects/<id>/board
 GET POST  /projects/<id>/tasks/new
 GET       /tasks/<id>
 GET POST  /tasks/<id>/edit
-POST      /tasks/<id>/status
-POST      /tasks/<id>/progress
+GET POST  /tasks/<id>/fields/<field>
+POST      /tasks/<id>/undo
+GET       /tasks/<id>/panel
 GET POST  /tasks/<id>/block
 POST      /tasks/<id>/unblock
 POST      /tasks/<id>/follow

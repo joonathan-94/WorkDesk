@@ -237,6 +237,34 @@
     line-height: 1.2;
 }
 
+/* Un error o una advertencia de una vista que se renueva sola (projects/live-view.js). */
+.wd-toast.alert-danger {
+    border-color: var(--wd-tone-red-border);
+    border-left-color: var(--wd-danger-strong);
+}
+
+.wd-toast.alert-warning {
+    border-color: var(--wd-tone-amber-border);
+    border-left-color: var(--wd-tone-amber-strong);
+}
+
+.wd-toast__text {
+    flex: 1 1 auto;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.btn.wd-toast__action {
+    min-height: 26px;
+    padding: 0 4px;
+
+    font-weight: 600;
+
+    pointer-events: auto;
+}
+
 @keyframes wd-toast-in {
     from {
         opacity: 0;
@@ -550,6 +578,36 @@
 
 .confirm-modal .form-card .btn[data-modal-dismiss] {
     order: -1;
+}
+
+/* Junto al dato que se cambia, sin velo (`data-confirm-modal="near"`). */
+@media (min-width: 576px) {
+    .confirm-modal--near {
+        width: 320px;
+        margin: 0;
+    }
+
+    .confirm-modal--near::backdrop {
+        opacity: 0;
+    }
+}
+
+.confirm-modal--near .confirm-modal__header {
+    padding: 12px 16px 8px;
+}
+
+.confirm-modal--near .confirm-modal__title {
+    font-size: 0.9375rem;
+}
+
+.confirm-modal--near .confirm-modal__subtitle {
+    margin-top: 0;
+
+    font-size: 0.8125rem;
+}
+
+.confirm-modal--near .confirm-modal__body {
+    padding: 0 16px 14px;
 }
 
 @media (max-width: 575.98px) {

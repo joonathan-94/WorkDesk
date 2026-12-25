@@ -1,0 +1,407 @@
+"""Los datos de las vistas Lista y Tablero de un proyecto (docs/11, 41.1 ter).
+
+El número de consultas no depende de cuántas tareas haya.
+"""
+
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+
+from flask import request
+from sqlalchemy import case, func, or_
+from sqlalchemy.orm import aliased, joinedload
+
+from ..cleaning import parse_int
+from ..extensions import db
+from ..models import (
+    Comment,
+    EstadoTareaProyecto,
+    Proyecto,
+    Tarea,
+    TareaPaso,
+    TareaResponsable,
+    TaskCategory,
+    User,
+)
+from ..models.tarea import FINISHED_CATEGORIES
+from ..projects.states import active_states
+from ..search import escape_like
+from ..security import can_edit_task
+from .progress import project_progress
+from .queries import ROW_OPTIONS
+from .service import STARTING_CATEGORIES
+from .upkeep import person_name
+
+DUE_LABELS = {
+    "vencidas": "Atrasadas",
+    "hoy": "Vencen hoy",
+    "semana": "Próximos 7 días",
+    "sin-fecha": "Sin fecha de término",
+}
+LANE_LABELS = {
+    "responsable": "Responsable",
+    "prioridad": "Prioridad",
+    "tarea": "Tarea principal",
+}
+NO_LANE = (0, "", 0)
+NOBODY = "nadie"
+UNFINISHED = "sin-terminar"
+
+# El tablero muestra las terminadas hace menos; las demás están en la Lista.
+DONE_SHOWN = 20
+
+_FINISHED = [category.value for category in FINISHED_CATEGORIES]
+
+
+@dataclass(frozen=True)
+class TaskFilters:
+    text: str = ""
+    # El id de una persona, o `NOBODY`.
+    assignee: int | str | None = None
+    due: str = ""
+    # El id de un estado, o `UNFINISHED`. Solo en la Lista: en el Tablero son las columnas.
+    state: int | str | None = None
+    lanes: str = ""
+
+    @property
+    def narrowed(self) -> bool:
+        return bool(self.text or self.assignee or self.due or self.state)
+
+
+def read_filters(project: Proyecto) -> TaskFilters:
+    """Los filtros de la URL. Un valor que no corresponde se ignora."""
+
+    def option(name: str, special: str | None, ids) -> int | str | None:
+        text = request.args.get(name, "")
+
+        if special and text == special:
+            return special
+
+        number = parse_int(text)
+
+        return number if number in ids else None
+
+    def label(name: str, labels: dict) -> str:
+        value = request.args.get(name, "")
+
+        return value if value in labels else ""
+
+    return TaskFilters(
+        text=request.args.get("q", "").strip()[:100],
+        assignee=option(
+            "responsable", NOBODY, {member.usuario_id for member in project.miembros_vigentes}
+        ),
+        due=label("fecha", DUE_LABELS),
+        state=option("estado", UNFINISHED, {state.id for state in active_states(project)}),
+        lanes=label("carriles", LANE_LABELS),
+    )
+
+
+def _conditions(filters: TaskFilters, today: date) -> list:
+    """Las condiciones SQL. Suponen la consulta unida a `EstadoTareaProyecto`."""
+    found = []
+
+    if filters.text:
+        # «T-12» o «12» encuentra la tarea por su número.
+        number = parse_int(filters.text.upper().removeprefix("T-"))
+        title = Tarea.titulo.ilike(f"%{escape_like(filters.text)}%", escape="\\")
+        found.append(title if number is None else or_(title, Tarea.public_id == number))
+
+    if filters.assignee:
+        assigned = db.exists().where(
+            TareaResponsable.tarea_id == Tarea.id,
+            TareaResponsable.fecha_desasignacion.is_(None),
+        )
+
+        if filters.assignee == NOBODY:
+            found.append(~assigned.correlate(Tarea))
+        else:
+            found.append(
+                assigned.where(TareaResponsable.usuario_id == filters.assignee).correlate(Tarea)
+            )
+
+    if filters.due:
+        found.append(EstadoTareaProyecto.categoria.not_in(_FINISHED))
+        found.append(
+            {
+                "vencidas": Tarea.fecha_fin < today,
+                "hoy": Tarea.fecha_fin == today,
+                "semana": Tarea.fecha_fin.between(today, today + timedelta(days=6)),
+                "sin-fecha": Tarea.fecha_fin.is_(None),
+            }[filters.due]
+        )
+
+    if filters.state == UNFINISHED:
+        found.append(EstadoTareaProyecto.categoria.not_in(_FINISHED))
+    elif filters.state:
+        found.append(Tarea.estado_id == filters.state)
+
+    return found
+
+
+def _tasks(project: Proyecto, *columns):
+    return (
+        db.select(*columns)
+        .join(EstadoTareaProyecto, EstadoTareaProyecto.id == Tarea.estado_id)
+        .where(Tarea.proyecto_id == project.id)
+    )
+
+
+# --- Lista -----------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ListRow:
+    task: Tarea
+    parent_id: int | None
+    has_children: bool
+    # None en un hito, que no tiene avance.
+    percent: int | None
+    can_edit: bool
+
+    @property
+    def can_report(self) -> bool:
+        """Si el avance se escribe a mano en esta fila."""
+        return self.can_edit and not self.has_children and not self.task.terminada
+
+
+def list_rows(
+    project: Proyecto, filters: TaskFilters, *, user: User, today: date, editable: bool
+) -> list[ListRow]:
+    """Las tareas en el orden del árbol. Con filtros, las que coinciden y las que las contienen,
+    para que se vea dónde están."""
+    tasks = db.session.scalars(
+        db.select(Tarea)
+        .where(Tarea.proyecto_id == project.id)
+        .options(*ROW_OPTIONS)
+        .order_by(Tarea.posicion, Tarea.id)
+    ).all()
+    children: dict[int | None, list[Tarea]] = defaultdict(list)
+
+    for task in tasks:
+        children[task.tarea_padre_id].append(task)
+
+    shown = _with_ancestors(tasks, _matching(project, filters, today))
+    progress = project_progress(project)
+    numbers = {task.id: task.public_id for task in tasks}
+    rows: list[ListRow] = []
+
+    def visit(parent_id: int | None) -> None:
+        for task in children[parent_id]:
+            if shown is not None and task.id not in shown:
+                continue
+
+            rows.append(
+                ListRow(
+                    task,
+                    numbers.get(parent_id),
+                    task.id in children,
+                    None if task.es_hito else progress.percent_of(task.id),
+                    editable and can_edit_task(user, task),
+                )
+            )
+
+            if task.id in children:
+                visit(task.id)
+
+    visit(None)
+
+    return rows
+
+
+def _matching(project: Proyecto, filters: TaskFilters, today: date) -> set[int] | None:
+    if not filters.narrowed:
+        return None
+
+    return set(
+        db.session.scalars(_tasks(project, Tarea.id).where(*_conditions(filters, today)))
+    )
+
+
+def _with_ancestors(tasks, matching: set[int] | None) -> set[int] | None:
+    if matching is None:
+        return None
+
+    parents = {task.id: task.tarea_padre_id for task in tasks}
+    shown = set()
+
+    for task_id in matching:
+        while task_id is not None and task_id not in shown:
+            shown.add(task_id)
+            task_id = parents[task_id]
+
+    return shown
+
+
+# --- Tablero ---------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Card:
+    task: Tarea
+    can_edit: bool
+    steps_done: int
+    steps: int
+    comments: int
+
+
+@dataclass
+class Column:
+    state: EstadoTareaProyecto
+    # Cuántas tareas hay en el estado con los filtros puestos; `cards` puede traer menos.
+    total: int
+    # Las que cuentan para el límite: todas, sin filtros.
+    in_progress: int
+    cards: list[Card] = field(default_factory=list)
+
+    @property
+    def limit(self) -> int | None:
+        return self.state.limite_en_curso
+
+    @property
+    def over_limit(self) -> bool:
+        return self.limit is not None and self.in_progress > self.limit
+
+    @property
+    def takes_new(self) -> bool:
+        """Una tarea nueva no nace terminada (RN-193)."""
+        return self.state.categoria in STARTING_CATEGORIES
+
+
+@dataclass(frozen=True)
+class Lane:
+    label: str | None
+    columns: list[Column]
+
+
+def board_lanes(
+    project: Proyecto, filters: TaskFilters, *, user: User, today: date, editable: bool
+) -> list[Lane]:
+    """El tablero: una columna por estado en uso, sin los de *Cancelada*. Sin carriles, uno solo
+    y sin nombre."""
+    states = [s for s in active_states(project) if s.categoria != TaskCategory.CANCELADA]
+    conditions = _conditions(filters, today)
+    totals = _count_cards(project, [])
+    shown = _count_cards(project, conditions) if conditions else totals
+    cards = _cards(project, states, conditions, user, editable)
+    lanes: dict[tuple, dict[int, list[Card]]] = {}
+
+    for card in cards:
+        lane = lanes.setdefault(_lane_of(card.task, filters.lanes), defaultdict(list))
+        lane[card.task.estado_id].append(card)
+
+    if not lanes or not filters.lanes:
+        lanes.setdefault(NO_LANE, defaultdict(list))
+
+    return [
+        Lane(
+            label or None,
+            [
+                Column(
+                    state,
+                    len(by_state[state.id]) if filters.lanes else shown.get(state.id, 0),
+                    totals.get(state.id, 0),
+                    by_state[state.id],
+                )
+                for state in states
+            ],
+        )
+        for (_order, label, _id), by_state in sorted(lanes.items(), key=lambda item: item[0])
+    ]
+
+
+def _lane_of(task: Tarea, lanes: str) -> tuple:
+    """El orden, el nombre y el id de su carril. Lo que no tiene, al final."""
+    if lanes == "responsable":
+        # Con varios responsables, la tarjeta va en el carril del primero: no se repite.
+        first = next(iter(task.responsables_vigentes), None)
+
+        if first is None:
+            return (1, "Sin responsable", 0)
+
+        return (0, person_name(first.usuario), first.usuario_id)
+
+    if lanes == "prioridad":
+        level = task.prioridad
+
+        return (99, "Sin prioridad", 0) if level is None else (level.nivel, level.nombre, level.id)
+
+    if lanes == "tarea":
+        parent = task.padre
+
+        return (1, "Sin tarea principal", 0) if parent is None else (0, parent.titulo, parent.id)
+
+    return NO_LANE
+
+
+def _is_card():
+    """Una tarea con subtareas no es una tarjeta: lo son las suyas."""
+    child = aliased(Tarea)
+
+    return ~db.exists().where(child.tarea_padre_id == Tarea.id).correlate(Tarea)
+
+
+def _count_cards(project: Proyecto, conditions: list) -> dict[int, int]:
+    return dict(
+        db.session.execute(
+            _tasks(project, Tarea.estado_id, func.count(Tarea.id))
+            .where(_is_card(), *conditions)
+            .group_by(Tarea.estado_id)
+        ).all()
+    )
+
+
+def _cards(project, states, conditions: list, user: User, editable: bool) -> list[Card]:
+    """Lo que falta, por fecha de término; lo hecho, empezando por lo último."""
+    statement = (
+        _tasks(project, Tarea)
+        .where(_is_card(), *conditions)
+        .options(*ROW_OPTIONS, joinedload(Tarea.padre), joinedload(Tarea.prioridad))
+    )
+    done = [state.id for state in states if state.categoria == TaskCategory.HECHA]
+    pending = [state.id for state in states if state.categoria != TaskCategory.HECHA]
+    tasks = list(
+        db.session.scalars(
+            statement.where(Tarea.estado_id.in_(pending)).order_by(
+                Tarea.fecha_fin.asc().nulls_last(), Tarea.id
+            )
+        )
+    )
+
+    for state_id in done:
+        tasks += db.session.scalars(
+            statement.where(Tarea.estado_id == state_id)
+            .order_by(Tarea.fecha_fin_real.desc().nulls_last(), Tarea.id.desc())
+            .limit(DONE_SHOWN)
+        )
+
+    ids = [task.id for task in tasks]
+    steps = {
+        task_id: (done_steps, total)
+        for task_id, done_steps, total in db.session.execute(
+            db.select(
+                TareaPaso.tarea_id,
+                func.sum(case((TareaPaso.hecho, 1), else_=0)),
+                func.count(),
+            )
+            .where(TareaPaso.tarea_id.in_(ids))
+            .group_by(TareaPaso.tarea_id)
+        )
+    }
+    comments = dict(
+        db.session.execute(
+            db.select(Comment.tarea_id, func.count())
+            .where(Comment.tarea_id.in_(ids), Comment.activo.is_(True))
+            .group_by(Comment.tarea_id)
+        ).all()
+    )
+
+    return [
+        Card(
+            task,
+            editable and can_edit_task(user, task),
+            *steps.get(task.id, (0, 0)),
+            comments.get(task.id, 0),
+        )
+        for task in tasks
+    ]

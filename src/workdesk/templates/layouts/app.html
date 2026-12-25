@@ -486,11 +486,12 @@
                     {# Los errores y las advertencias se quedan en la página, donde se leen con
                        calma; una confirmación es un aviso emergente (más abajo). #}
                     {% set messages = get_flashed_messages(with_categories=true) %}
-                    {% for category, message in messages if category != 'success' %}
+                    {% for category, message in messages if category not in ('success', 'undo') %}
                             {% set level = alert_levels.get(category, 'info') %}
 
                             <div
                                 class="alert alert-{{ level }} alert-dismissible fade show"
+                                data-flash
                                 role="{{ 'alert' if level in ('danger', 'warning') else 'status' }}"
                             >
                                 {{ message }}
@@ -512,7 +513,7 @@
                empujar el contenido, y se van solas (common/toasts.js). Sin JavaScript se
                quedan y se cierran a mano. #}
             <div class="toast-region" aria-live="polite">
-                {% for category, message in messages if category == 'success' %}
+                {% for category, message in messages if category in ('success', 'undo') %}
                     <div
                         class="wd-toast alert alert-success alert-dismissible fade show"
                         role="status"
@@ -523,6 +524,16 @@
                             aria-hidden="true"
                         ></i>
                         <span class="wd-toast__text">{{ message }}</span>
+
+                        {# El último cambio de una tarea se puede deshacer (`tasks/changes.py`). #}
+                        {% if category == 'undo' and session.deshacer %}
+                            <form method="post" action="{{ url_for('tasks.undo', public_id=session.deshacer.tarea) }}" data-busy-label="Deshaciendo…">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="version" value="{{ session.deshacer.version }}">
+                                {% if here %}<input type="hidden" name="volver" value="{{ here }}">{% endif %}
+                                <button class="btn btn-link btn-sm wd-toast__action" type="submit">Deshacer</button>
+                            </form>
+                        {% endif %}
 
                         <button
                             class="btn-close"

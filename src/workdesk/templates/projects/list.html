@@ -1,0 +1,136 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state %}
+{% from "projects/_macros.html" import avatar_group, blocked_badge, field_link, progress as progress_bar, task_dates, tone_badge %}
+{% from "projects/_task_filters.html" import compact_select, task_filters %}
+
+{% block title %}Lista · {{ project.codigo }} {{ project.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-views.css') }}">
+{% endblock %}
+
+{% macro assignees(task) %}
+    {%- if task.responsables_vigentes %}{{ avatar_group(task.responsables_vigentes|map(attribute='usuario')|list) }}
+    {%- else %}<span class="field-empty">Sin responsable</span>{% endif -%}
+{% endmacro %}
+
+{% macro dates(task) %}
+    {%- if task.fecha_inicio or task.fecha_fin %}{{ task_dates(task, today) }}
+    {%- else %}<span class="field-empty">Sin fecha</span>{% endif -%}
+{% endmacro %}
+
+{# Aparte y con `{%-` para no enviar sangría de más: un proyecto grande tiene miles de filas. #}
+{% macro list_row(row) %}
+    {%- set task = row.task %}
+    <tr
+        class="task-table__row task-table__row--{{ task.nivel }}{{ ' task-table__row--group' if row.has_children }}"
+        id="tarea-{{ task.public_id }}"
+        data-task="{{ task.public_id }}"
+        {%- if row.parent_id %} data-parent="{{ row.parent_id }}"{% endif %}
+    >
+        <th scope="row">
+            <span class="task-table__title">
+                {%- if row.has_children %}
+                    <button class="task-table__toggle" type="button" data-toggle-task aria-expanded="true" aria-label="Subtareas de {{ task.codigo }}" hidden><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                {%- else %}
+                    <i class="bi bi-{{ task.icono }} task-row__icon" aria-hidden="true"></i>
+                {%- endif %}
+                <span class="project-code">{{ task.codigo }}</span>
+                <a class="task-table__link" href="{{ url_for('tasks.detail', public_id=task.public_id) }}" data-open-task="{{ task.public_id }}">{{ task.titulo }}</a>
+                {%- if task.bloqueada %}{{ blocked_badge(task) }}{% endif %}
+            </span>
+        </th>
+        <td>
+            {%- if row.can_edit %}{% call field_link(task, 'assignees', 'Cambiar los responsables', here) %}{{ assignees(task) }}{% endcall %}
+            {%- else %}{{ assignees(task) }}{% endif %}
+        </td>
+        <td>
+            {%- if row.can_edit %}{% call field_link(task, 'status', 'Cambiar el estado', here) %}{{ tone_badge(task.estado) }}{% endcall %}
+            {%- else %}{{ tone_badge(task.estado) }}{% endif %}
+        </td>
+        <td class="task-table__dates">
+            {%- if row.can_edit %}{% call field_link(task, 'dates', 'Cambiar las fechas', here) %}{{ dates(task) }}{% endcall %}
+            {%- else %}{{ dates(task) }}{% endif %}
+        </td>
+        <td class="task-table__progress">
+            {%- if row.percent is none %}<span class="text-secondary">Hito</span>
+            {%- elif row.can_report %}{% call field_link(task, 'progress', 'Cambiar el avance', here) %}{{ progress_bar(row.percent, "Avance de " ~ task.codigo) }}{% endcall %}
+            {%- else %}{{ progress_bar(row.percent, "Avance de " ~ task.codigo) }}{% endif %}
+        </td>
+    </tr>
+{%- endmacro %}
+
+{% block content %}
+    {% set tab = 'lista' %}
+    {% include "projects/_header.html" %}
+
+    <div class="view-toolbar">
+        {% set view_url = url_for('projects.list_page', public_id=project.public_id) %}
+        {% call task_filters(view_url, filters, people, due_labels, view_url) %}
+            {{ compact_select("estado", "Estado", states, filters.state, "Todos los estados") }}
+        {% endcall %}
+
+        {# Lo muestra projects/task-list.js, que es quien pliega. #}
+        <button class="btn btn-outline-secondary btn-sm" type="button" data-collapse-all hidden>
+            <i class="bi bi-arrows-collapse me-1" aria-hidden="true"></i><span>Plegar todo</span>
+        </button>
+    </div>
+
+    {# Lo que projects/live-view.js reemplaza después de cada cambio. #}
+    <div
+        data-live
+        data-project="{{ project.public_id }}"
+        data-panel-url="{{ url_for('tasks.panel', public_id=0, volver=here) }}"
+        {% if filters.narrowed %}data-filtered{% endif %}
+    >
+        <div class="card task-table-card">
+            {% if rows %}
+                <table class="table table-stack align-middle mb-0 task-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tarea</th>
+                            <th scope="col">Responsable</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Fechas</th>
+                            <th scope="col">Avance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            {{- list_row(row) }}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% elif filters.narrowed %}
+                {% call empty_state("Ninguna tarea coincide con los filtros", icon="search") %}
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ view_url }}">Ver todas</a>
+                {% endcall %}
+            {% else %}
+                {% call empty_state(
+                    "Todavía no hay tareas",
+                    "Escribe abajo el título de la primera y pulsa Enter." if can_add_task else None,
+                    icon="check2-square",
+                ) %}{% endcall %}
+            {% endif %}
+
+            {% if can_add_task %}
+                <form class="quick-add quick-add--row" method="post" action="{{ url_for('tasks.new_task', public_id=project.public_id) }}" data-busy-label="Creando…">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="volver" value="{{ here }}">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <label class="visually-hidden" for="quick-title">Título de la tarea nueva</label>
+                    <input class="quick-add__input" id="quick-title" name="titulo" type="text" maxlength="{{ max_title }}" placeholder="Escribe el título de una tarea y pulsa Enter" autocomplete="off" data-focus-key="quick-title" required>
+                    <button class="btn btn-outline-secondary btn-sm quick-add__button" type="submit">Crear</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/live-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/task-panel.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/task-list.js') }}"></script>
+{% endblock %}

@@ -12,7 +12,7 @@ const headerLabel = (header) => {
     return visible.textContent.trim().replace(/\s+/g, " ");
 };
 
-for (const table of document.querySelectorAll("table.table-stack")) {
+const label = (table) => {
     const headers = [...(table.tHead?.rows[table.tHead.rows.length - 1]?.cells ?? [])].map(headerLabel);
 
     // Cambiar `display` en una tabla puede hacer que un lector de pantalla deje de verla como
@@ -40,4 +40,10 @@ for (const table of document.querySelectorAll("table.table-stack")) {
     }
 
     table.classList.add("is-labelled");
-}
+};
+
+const setUp = (root) => root.querySelectorAll("table.table-stack").forEach(label);
+
+setUp(document);
+// Una tabla que llegó después de cargar la página (projects/live-view.js).
+document.addEventListener("wd:content", (event) => setUp(event.detail.root));

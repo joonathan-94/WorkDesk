@@ -3085,19 +3085,19 @@ Las maquetas 14 a 25 son las del módulo de proyectos. Están dibujadas con las 
 
 ---
 
-## 39.17. Proyecto: lista (`v2.0.0`, planificado)
+## 39.17. Proyecto: lista (`v2.0.0`)
 
 ![Mockup - Proyecto: lista](assets/mockups/mockup_17_proyecto_lista.jpg)
 
 ---
 
-## 39.18. Proyecto: tablero (`v2.0.0`, planificado)
+## 39.18. Proyecto: tablero (`v2.0.0`)
 
 ![Mockup - Proyecto: tablero](assets/mockups/mockup_18_proyecto_tablero.jpg)
 
 ---
 
-## 39.19. Tarea en el panel lateral (`v2.0.0`, planificado)
+## 39.19. Tarea en el panel lateral (`v2.0.0`)
 
 ![Mockup - Tarea en el panel lateral](assets/mockups/mockup_19_tarea_panel_lateral.jpg)
 
@@ -3127,13 +3127,13 @@ Las maquetas 14 a 25 son las del módulo de proyectos. Están dibujadas con las 
 
 ---
 
-## 39.24. Tablero en tema oscuro (`v2.0.0`, planificado)
+## 39.24. Tablero en tema oscuro (`v2.0.0`)
 
 ![Mockup - Tablero en tema oscuro](assets/mockups/mockup_24_tablero_oscuro.jpg)
 
 ---
 
-## 39.25. Proyecto en el celular (`v2.0.0`, planificado)
+## 39.25. Proyecto en el celular (`v2.0.0`)
 
 ![Mockup - Proyecto en el celular](assets/mockups/mockup_25_proyecto_mobile.jpg)
 
@@ -3340,14 +3340,21 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 
 > Diseño del 2026-12-25, antes de programar. Las maquetas están en la sección 39 (14 a 25) y las reglas en `06`, RN-190 a RN-197. Los datos son ficticios: «hoy» es el 13 de enero de 2027.
 
-**Lo que existe (entregas 2 y 3).** El resto de esta sección sigue planificado:
+**Lo que existe (entregas 2 a 4).** El resto de esta sección sigue planificado:
 
 - **Menú:** «Proyectos». «Mis tareas» llega con la entrega 5.
 - **Portada:** cuatro indicadores de proyectos (En curso, Por empezar, En pausa y Atrasados), que abren el listado que cuentan; búsqueda, cinco filtros y siete vistas rápidas; y tarjetas, 12 por página, con los favoritos primero. Se abre en «Abiertos». Cada tarjeta muestra su avance. Los bloques de próximas tareas y de hitos llegan con «Mis tareas» (entrega 5).
 - **Crear y editar:** los tres bloques de la maqueta. La metodología se elige en tarjetas con su botón de opción a la vista. A un Técnico no se le muestran «Quién lo ve» ni «Grupo».
-- **El proyecto:** encabezado con la estrella, «Editar», la acción que corresponde al estado y «Más acciones». Un proyecto terminado o archivado muestra un aviso con la fecha y, si se canceló, el motivo. Pestañas: **Resumen**, **Archivos**, **Historial** y **Configuración** (personas y estados).
-- **Resumen:** cuatro indicadores (avance, tareas hechas, las que vencen hoy con las atrasadas, y bloqueadas), «Necesitan atención» (atrasadas, que vencen hoy o bloqueadas), «Avance por tarea principal» (la maqueta decía «por fase», pero no todos los proyectos tienen fases), la actividad reciente, los datos y las personas. Mientras no existan la Lista y el Tablero, es también la entrada a las tareas.
-- **La tarea** (`/tasks/<n>`): una página completa. Descripción, subtareas, lista de verificación y, en pestañas, la conversación, los archivos y el historial; a la derecha, los datos, con el cambio de estado y el avance a mano. El panel lateral llega con la entrega 4.
+- **El proyecto:** encabezado con la estrella, «Editar», la acción que corresponde al estado y «Más acciones». Un proyecto terminado o archivado muestra un aviso con la fecha y, si se canceló, el motivo. Pestañas: **Resumen**, **Lista**, **Tablero**, **Archivos**, **Historial** y **Configuración** (personas y estados).
+- **Resumen:** cuatro indicadores (avance, tareas hechas, las que vencen hoy con las atrasadas, y bloqueadas), «Necesitan atención» (atrasadas, que vencen hoy o bloqueadas), «Avance por tarea principal» (la maqueta decía «por fase», pero no todos los proyectos tienen fases), la actividad reciente, los datos y las personas.
+- **La tarea** (`/tasks/<n>`): una página completa. Descripción, subtareas, lista de verificación y, en pestañas, la conversación, los archivos y el historial; a la derecha, los datos, con el cambio de estado y el avance a mano.
+- **Lista** (`/projects/<n>/list`): el árbol completo, con las tareas que tienen subtareas en una fila destacada que se pliega. Lo plegado se recuerda mientras dure la pestaña del navegador. La última fila crea una tarea con su título y Enter.
+- **Tablero** (`/projects/<n>/board`): las columnas y tarjetas de la maqueta, con carriles opcionales por responsable, prioridad o tarea principal. Cada columna crea una tarea en su estado, salvo las de *Hecha*: una tarea no nace terminada. Las fechas de una tarjeta son día y mes.
+- **Mover una tarjeta:** se arrastra o se usa su botón «Mover», que sirve con el teclado y sin JavaScript. Si el servidor rechaza el cambio, la tarjeta vuelve a su lugar y se dice por qué.
+- **Filtros de las dos vistas:** texto o código, responsable, fecha y, en la Lista, estado. Quedan en la dirección, así que se pueden compartir. El de etiquetas llega con la entrega 6 y las vistas guardadas, con la 7.
+- **Cambiar un dato en su lugar:** cada dato que la persona puede cambiar es un enlace a una página pequeña (`/tasks/<n>/fields/<dato>`). Con JavaScript se abre en un cuadro junto a él y la vista se actualiza sin recargar.
+- **«Deshacer»** aparece en el aviso de esos cambios durante 12 segundos, y no se va mientras se tenga el mouse o el foco encima.
+- **Panel lateral:** muestra la tarea sobre la Lista o el Tablero. La dirección termina en `#tarea-<n>`, así que recargar o compartir el enlace la vuelve a abrir. Lo que se estaba escribiendo se conserva al cambiar otro dato. En el celular ocupa toda la pantalla.
 - **Menciones:** se escribe `@usuario`; con JavaScript, un botón por persona lo escribe en la conversación.
 - **Un paso de la verificación** es un botón con papel de casilla: se marca con un clic o con Enter y funciona sin JavaScript.
 - **Confirmaciones:** completar, pausar, cancelar, archivar, eliminar, quitar a una persona, desactivar un estado, bloquear una tarea y eliminar un comentario o un archivo usan el modal común y tienen su página sin JavaScript.

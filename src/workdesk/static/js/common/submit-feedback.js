@@ -55,6 +55,11 @@ document.addEventListener("submit", (event) => {
     }
 });
 
+// Un envío que hizo otro script y no se guardó (projects/live-view.js): se puede intentar otra vez.
+document.addEventListener("wd:live-failed", (event) => {
+    if (event.detail.form) restore(event.detail.form);
+});
+
 // Al volver atrás, el navegador puede mostrar la página tal como quedó (con el botón
 // «Guardando…»): se devuelve a su estado normal.
 window.addEventListener("pageshow", (event) => {

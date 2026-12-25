@@ -1,0 +1,115 @@
+{# Una tarea en el panel lateral (docs/11, 41.1 ter). No es una página: la pide
+   projects/task-panel.js. `volver` es la vista, con esta tarea abierta. #}
+{% from "_ui_macros.html" import priority_badge %}
+{% from "projects/_macros.html" import avatar, day, field_link, progress as progress_bar, task_dates, tone_badge %}
+{% from "tasks/_macros.html" import action_form, return_field %}
+
+{# Una fila de datos. Si se puede cambiar, su valor es un enlace a su editor. #}
+{% macro fact(label, field, action, editable) %}
+    {% set value = caller() %}
+    <div class="task-panel__fact">
+        <dt>{{ label }}</dt>
+        <dd>
+            {% if editable %}{% call field_link(task, field, action, volver, key="panel-" ~ field) %}{{ value }}{% endcall %}
+            {% else %}{{ value }}{% endif %}
+        </dd>
+    </div>
+{% endmacro %}
+
+<div class="task-panel__header">
+    <span class="task-panel__where">
+        <span class="project-code">{{ task.codigo }}</span>
+        {% if parent %}<a href="{{ url_for('tasks.detail', public_id=parent.public_id) }}" data-open-task="{{ parent.public_id }}">{{ parent.titulo }}</a>{% endif %}
+    </span>
+
+    <span class="task-panel__actions">
+        {% call action_form(task, 'tasks.follow', 'no' if following else 'si', volver) %}
+            <button class="btn btn-outline-secondary btn-sm" type="submit" data-focus-key="follow" title="{{ 'Dejar de recibir avisos de esta tarea' if following else 'Recibir avisos de sus comentarios y cambios de estado' }}">
+                <i class="bi bi-eye{{ '-fill' if following }}" aria-hidden="true"></i> {{ 'Siguiendo' if following else 'Seguir' }}
+            </button>
+        {% endcall %}
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('tasks.detail', public_id=task.public_id) }}" title="Abrir la página de la tarea">
+            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Abrir
+        </a>
+        <button class="btn btn-outline-secondary btn-sm" type="button" data-close-panel aria-label="Cerrar panel" title="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </span>
+</div>
+
+<div class="task-panel__body" data-keep-scroll="panel">
+    <h2 class="task-panel__title" id="task-panel-title" tabindex="-1">
+        {%- if can_edit %}{% call field_link(task, 'title', 'Cambiar el título', volver, key="panel-title") %}{{ task.titulo }}{% endcall %}
+        {%- else %}{{ task.titulo }}{% endif -%}
+    </h2>
+
+    {% if project.solo_lectura %}
+        <div class="alert alert-secondary">El proyecto está {{ 'archivado' if project.archivado else project.estado_nombre|lower }}: la tarea se puede consultar, pero no cambiar.</div>
+    {% endif %}
+
+    {% if task.bloqueada %}
+        <div class="alert alert-danger text-break"><i class="bi bi-slash-circle me-1" aria-hidden="true"></i><strong>Bloqueada:</strong> {{ task.motivo_bloqueo }}</div>
+    {% endif %}
+
+    {% if finish_state %}
+        <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span>Todas sus subtareas están terminadas. ¿Está lista esta también?</span>
+            {% call action_form(task, 'tasks.change_task_field', finish_state.id, volver, field='status') %}
+                <button class="btn btn-primary btn-sm" type="submit">Pasar a «{{ finish_state.nombre }}»</button>
+            {% endcall %}
+        </div>
+    {% endif %}
+
+    <dl class="task-panel__facts">
+        {% call fact("Estado", "status", "Cambiar el estado", can_edit) %}{{ tone_badge(task.estado) }}{% endcall %}
+        {% call fact("Responsables" if task.responsables_vigentes|length > 1 else "Responsable", "assignees", "Cambiar los responsables", can_edit) %}
+            {% for assignment in task.responsables_vigentes %}
+                <span class="task-panel__person">{{ avatar(assignment.usuario) }} {{ assignment.usuario.nombre }} {{ assignment.usuario.apellido }}</span>
+            {% else %}<span class="field-empty">Sin responsable</span>{% endfor %}
+        {% endcall %}
+        {% call fact("Fecha" if task.es_hito else "Fechas", "dates", "Cambiar las fechas", can_edit) %}
+            {%- if task.fecha_inicio or task.fecha_fin %}{{ task_dates(task, today) }}{% else %}<span class="field-empty">Sin fecha</span>{% endif -%}
+        {% endcall %}
+        {% call fact("Prioridad", "priority", "Cambiar la prioridad", can_edit) %}
+            {%- if task.prioridad %}{{ priority_badge(task.prioridad) }}{% else %}<span class="field-empty">Sin prioridad</span>{% endif -%}
+        {% endcall %}
+        {% if estimate %}
+            <div class="task-panel__fact"><dt>Estimación</dt><dd>{{ estimate }} {{ project.unidad_estimacion }}</dd></div>
+        {% endif %}
+        {% if not task.es_hito %}
+            {% call fact("Avance", "progress", "Cambiar el avance", can_edit and not progress_blocker) %}{{ progress_bar(progress.percent_of(task.id), "Avance de la tarea") }}{% endcall %}
+        {% endif %}
+    </dl>
+
+    {% if can_edit %}
+        <div class="task-panel__more">
+            {% if task.bloqueada %}
+                {% call action_form(task, 'tasks.unblock', '', volver) %}
+                    <button class="btn btn-outline-secondary btn-sm" type="submit" data-focus-key="block"><i class="bi bi-unlock me-1" aria-hidden="true"></i>Desbloquear</button>
+                {% endcall %}
+            {% elif not task.terminada %}
+                <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('tasks.block', public_id=task.public_id, volver=volver) }}" data-confirm-modal data-focus-key="block"><i class="bi bi-slash-circle me-1" aria-hidden="true"></i>Bloquear</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('tasks.edit_task', public_id=task.public_id, volver=volver) }}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar todo</a>
+        </div>
+    {% endif %}
+
+    {% if task.descripcion %}<p class="project-goal">{{ task.descripcion }}</p>{% endif %}
+
+    {% if subtasks or can_add_subtask %}<section aria-labelledby="subtasks-title">{% include "tasks/_subtasks.html" %}</section>{% endif %}
+    {% if task.pasos or can_edit %}<section aria-labelledby="steps-title">{% include "tasks/_steps.html" %}</section>{% endif %}
+
+    <section aria-labelledby="panel-comments-title">
+        <h2 class="h6 mb-2" id="panel-comments-title">Comentarios {% if comments %}<span class="text-secondary fw-normal">{{ comments|length }}</span>{% endif %}</h2>
+        {% if comments %}{% include "tasks/_comment_list.html" %}
+        {% else %}<p class="small text-secondary mb-0">Todavía no hay comentarios.</p>{% endif %}
+    </section>
+</div>
+
+{% if can_comment %}
+    <form class="task-panel__composer" method="post" action="{{ url_for('tasks.comment_add', public_id=task.public_id) }}" data-busy-label="Publicando…">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ return_field(volver) }}
+        <label class="visually-hidden" for="panel-comment">Comentario</label>
+        <textarea class="form-control form-control-sm" id="panel-comment" name="contenido" rows="1" maxlength="{{ max_comment }}" placeholder="Escribe un comentario…" data-keep data-focus-key="panel-comment" required></textarea>
+        <button class="btn btn-primary btn-sm" type="submit">Comentar</button>
+    </form>
+{% endif %}

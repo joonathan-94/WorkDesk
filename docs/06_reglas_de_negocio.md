@@ -2112,7 +2112,7 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 # 23 bis. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Reglas cerradas el 2026-12-25, antes de programar. Los proyectos y los estados existen desde la entrega 2; las tareas, con su avance, conversación, archivos y avisos, desde la entrega 3. Lo que falta dice en qué entrega llega. Los permisos están en `03`, sección 17 bis; las tablas, en `09`, sección 13 ter; y las pantallas, en `11`, sección 41.1 ter.
+> Reglas cerradas el 2026-12-25, antes de programar. Los proyectos y los estados existen desde la entrega 2; las tareas, con su avance, conversación, archivos y avisos, desde la entrega 3; la Lista y el Tablero, desde la entrega 4. Lo que falta dice en qué entrega llega. Los permisos están en `03`, sección 17 bis; las tablas, en `09`, sección 13 ter; y las pantallas, en `11`, sección 41.1 ter.
 
 ## RN-190 — Proyectos (`v2.0.0`)
 
@@ -2195,6 +2195,17 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3. «Mis ta
 * **Etiquetas:** propias de cada proyecto, con un tono de la paleta cerrada.
 * **Campos personalizados:** texto, número, fecha, lista de opciones, persona, casilla y enlace. El servidor valida cada valor según su tipo y no hay fórmulas. Un campo en uso se archiva y conserva sus valores.
 * **Vistas guardadas:** personales o compartidas con el proyecto. Las compartidas las crea y edita quien gestiona el proyecto. Una vista solo guarda filtros: nunca muestra algo que la persona no pueda ver.
+
+## RN-198 — Lista, Tablero y «Deshacer» (`v2.0.0`)
+
+* **La Lista** muestra todas las tareas en árbol, también las canceladas. Con un filtro se ven, además, las que contienen a las encontradas, para saber dónde están.
+* **El Tablero** tiene una columna por estado activo, salvo los de la categoría *Cancelada*, y una tarjeta por cada tarea sin subtareas. Las tarjetas van por fecha de término, sin orden manual.
+* Las columnas de la categoría *Hecha* muestran las 20 terminadas hace menos y un enlace a la Lista con todas.
+* **El límite de tareas en curso** cuenta todas las tareas del estado, aunque un filtro esconda algunas.
+* **Cambiar un solo dato** (título, estado, responsables, fechas, prioridad o avance) sigue las mismas reglas y permisos que editar la tarea completa.
+* **Deshacer.** Quien acaba de cambiar uno de esos datos puede deshacerlo desde el aviso, una vez y solo su último cambio. Si alguien modificó la tarea después, no se deshace nada. Deshacer es otro cambio: el historial conserva los dos.
+* Deshacer el fin de una tarea bloqueada la vuelve a bloquear con su motivo, y recupera sus fechas reales.
+* Quien se quita de una tarea y por eso ya no la puede editar sí puede deshacer ese cambio.
 
 ---
 

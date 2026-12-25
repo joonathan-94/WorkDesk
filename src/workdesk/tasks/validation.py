@@ -149,6 +149,19 @@ def _estimate(raw: dict, problems: dict) -> Decimal | None:
     return value
 
 
+def current_raw(task: Tarea) -> dict:
+    """Los datos de la tarea como los escribiría su formulario: para cambiar uno solo."""
+    return {
+        "titulo": task.titulo,
+        "descripcion": task.descripcion,
+        "tipo_id": str(task.tipo_id or ""),
+        "prioridad_id": str(task.prioridad_id or ""),
+        "fecha_inicio": str(task.fecha_inicio or ""),
+        "fecha_fin": str(task.fecha_fin or ""),
+        "estimacion": "" if task.estimacion is None else shown_estimate(task.estimacion),
+    }
+
+
 def shown_value(field: str, value):
     """Un valor como se guarda en el historial: con nombres, no con ids."""
     if value is None:

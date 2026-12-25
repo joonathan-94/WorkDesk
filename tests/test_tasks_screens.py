@@ -78,7 +78,7 @@ def test_a_task_that_does_not_exist_is_a_404(client, team):
     assert client.get("/tasks/99999999999999999999").status_code == 404
 
 
-EDITS = ("edit", "status", "progress", "block", "unblock", "steps/add", "steps/1/toggle",
+EDITS = ("edit", "fields/status", "fields/title", "block", "unblock", "steps/add", "steps/1/toggle",
          "steps/1/remove")
 
 
@@ -190,18 +190,18 @@ def test_state_progress_and_block(client, app, team, project, task):
 
     login(client, team["tec"])
     url = f"/tasks/{task}"
-    assert "La tarea pasó a «En curso»." in text(send(client, f"{url}/status", valor=doing))
-    assert "Elige un estado de la lista." in text(send(client, f"{url}/status", valor="x"))
-    assert "El avance quedó en 45 %." in text(send(client, f"{url}/progress", valor="45"))
-    assert "entre 0 y 100" in text(send(client, f"{url}/progress", valor="450"))
+    assert "T-1 pasó a «En curso»." in text(send(client, f"{url}/fields/status", valor=doing))
+    assert "Elige un estado de la lista." in text(send(client, f"{url}/fields/status", valor="x"))
+    assert "T-1 quedó en 45 %." in text(send(client, f"{url}/fields/progress", valor="45"))
+    assert "entre 0 y 100" in text(send(client, f"{url}/fields/progress", valor="450"))
 
     assert "Escribe qué la bloquea." in text(send(client, f"{url}/block", motivo=""))
     page = plain_text(send(client, f"{url}/block", motivo="Falta la llave"))
     assert "Bloqueada: Falta la llave" in page
     assert "ya no está bloqueada" in text(send(client, f"{url}/unblock"))
 
-    page = text(send(client, f"{url}/status", valor=done))
-    assert "100 %" in page and "/progress" not in page
+    page = text(send(client, f"{url}/fields/status", valor=done))
+    assert "100 %" in page and "/fields/progress" not in page
 
 
 def test_finishing_is_suggested_when_everything_inside_is(client, app, team, project, task):
