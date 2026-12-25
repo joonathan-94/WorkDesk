@@ -117,6 +117,10 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_ticket_tasks",
         "test_task_links",
         "test_my_tasks",
+        "test_saved_views",
+        "test_task_search",
+        "test_bulk_tasks",
+        "test_project_news",
     ),
     # Los dashboards por rol y la carga de trabajo (v0.6.0).
     "dashboards": (
@@ -197,7 +201,12 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_notification_events",
     ),
     # WorkDesk en un navegador de verdad: JavaScript, política de contenido y caché.
-    "browser": ("test_browser", "test_browser_views", "test_browser_work"),
+    "browser": (
+        "test_browser",
+        "test_browser_views",
+        "test_browser_work",
+        "test_browser_productivity",
+    ),
     # Los comandos que cargan datos de demostración.
     "seeds": (
         "test_seed_demo",

@@ -56,7 +56,7 @@ from .sla import bp as sla_bp
 from .sla.periods import sla_enabled
 from .static_assets import register_static_caching
 from .system import bp as system_bp
-from .tasks.link_routes import bp as tasks_bp
+from .tasks.bulk_routes import bp as tasks_bp
 from .tasks.mine_routes import bp as my_tasks_bp
 from .tickets import bp as tickets_bp
 from .tickets.storage import MAX_FILES_PER_REQUEST

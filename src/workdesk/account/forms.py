@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import PasswordField, RadioField, SelectChoice
+from wtforms import BooleanField, PasswordField, RadioField, SelectChoice
 from wtforms.validators import DataRequired, EqualTo, InputRequired
 
 from ..models import ThemePreference
@@ -41,6 +41,10 @@ THEME_OPTIONS = (
     (ThemePreference.CLARO.value, "Claro", "El tema de siempre."),
     (ThemePreference.OSCURO.value, "Oscuro", "Fondos oscuros, más descansado con poca luz."),
 )
+
+
+class ShortcutsForm(FlaskForm):
+    atajos_teclado = BooleanField("Usar atajos de teclado en los proyectos")
 
 
 class ThemeForm(FlaskForm):

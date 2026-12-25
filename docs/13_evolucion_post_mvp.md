@@ -920,6 +920,7 @@ Las de `v2.0.0` ya están diseñadas en `09_modelo_de_datos.md`, sección 13 ter
 | 2026-12-25 | Al implementar las tareas: un solo historial para el proyecto y sus tareas; los comentarios son de las tareas y no del proyecto; y una tarea que vence sin responsable avisa a los Responsables del proyecto. |
 | 2026-12-25 | Al implementar la Lista y el Tablero: las tarjetas van por fecha y no se ordenan a mano; «Deshacer» alcanza solo el último cambio propio y nunca pasa por encima del de otra persona; y el servidor sigue dibujando las vistas, sin una segunda versión en JavaScript. |
 | 2026-12-25 | Al implementar los vínculos: en el historial de un ticket, una tarea de proyecto se nombra solo por su número, porque quien lo lee puede no ver el proyecto; y una tarea de ticket que vence sin responsable avisa a los técnicos del ticket. |
+| 2026-12-25 | Al implementar la productividad: una vista personal no la ve ni el Administrador; una acción masiva cambia las tareas que puede, dice cuáles no y no se deshace en bloque; y el aviso de novedades nunca recarga solo. Cambiar el sprint de varias tareas llega con los sprints (EVO-52). |
 
 ---
 

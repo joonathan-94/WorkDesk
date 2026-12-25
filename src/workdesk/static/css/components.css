@@ -414,6 +414,39 @@
     white-space: nowrap;
 }
 
+/* Un botón que se ve igual que los enlaces del menú. */
+button.action-menu__item {
+    width: 100%;
+
+    border: 0;
+
+    background: transparent;
+
+    text-align: left;
+}
+
+.action-menu__item[aria-current] {
+    font-weight: 600;
+}
+
+.action-menu__title {
+    padding: 6px 10px 2px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Un nombre largo se corta: el menú no se ensancha. */
+.action-menu__text {
+    min-width: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .action-menu__item:hover {
     background: var(--wd-control-hover-bg);
     color: var(--wd-text-primary);
@@ -473,10 +506,12 @@
 }
 
 /* --- Confirmaciones en un modal (common/confirm-modal.js) ------------------ */
+/* `help-modal` es una ventana solo de lectura con el mismo aspecto (projects/_shortcuts.html). */
 
 /* La pantalla de confirmación de siempre, dentro de un cuadro sobre el velo: el título de
    la pantalla arriba y su formulario debajo, sin el marco de tarjeta. */
-.confirm-modal {
+.confirm-modal,
+.help-modal {
     width: min(560px, calc(100vw - 32px));
     max-height: calc(100dvh - 48px);
     padding: 0;
@@ -491,11 +526,13 @@
     overflow: auto;
 }
 
-.confirm-modal[open] {
+.confirm-modal[open],
+.help-modal[open] {
     animation: confirm-modal-in var(--wd-duration-enter) var(--wd-ease-out);
 }
 
-.confirm-modal::backdrop {
+.confirm-modal::backdrop,
+.help-modal::backdrop {
     background: var(--wd-backdrop);
 
     opacity: 0.5;
@@ -617,7 +654,8 @@
 }
 
 @media (max-width: 575.98px) {
-    .confirm-modal {
+    .confirm-modal,
+    .help-modal {
         width: calc(100vw - 16px);
     }
 

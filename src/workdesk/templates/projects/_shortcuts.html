@@ -1,0 +1,35 @@
+{# Los atajos de teclado de las vistas (docs/06, RN-201): la ayuda que abre «?» y su botón. Con los
+   atajos desactivados en «Mi cuenta» no hay nada de esto en la página. #}
+{% if current_user.atajos_teclado %}
+    <button class="btn btn-outline-secondary btn-sm shortcuts-button" type="button" data-shortcuts-open title="Atajos de teclado (?)" hidden>
+        <i class="bi bi-keyboard" aria-hidden="true"></i><span class="visually-hidden">Atajos de teclado</span>
+    </button>
+
+    <dialog class="help-modal" data-shortcuts aria-labelledby="shortcuts-title">
+        <div class="confirm-modal__header">
+            <div class="confirm-modal__heading">
+                <h2 class="confirm-modal__title" id="shortcuts-title">Atajos de teclado</h2>
+            </div>
+            <button class="btn-close" type="button" aria-label="Cerrar" data-shortcuts-close autofocus></button>
+        </div>
+        <div class="confirm-modal__body">
+            <dl class="shortcuts">
+                {% for keys, text in [
+                    (['c'], 'Crear una tarea'),
+                    (['/'], 'Buscar en las tareas'),
+                    (['j', 'k'], 'Ir a la tarea siguiente o a la anterior'),
+                    (['Enter'], 'Abrir la tarea'),
+                ] + ([] if tab == 'tablero' else [(['x'], 'Seleccionar la tarea')]) + [
+                    (['Esc'], 'Cerrar lo que esté abierto'),
+                    (['?'], 'Ver esta ayuda'),
+                ] %}
+                    <div>
+                        <dt>{% for key in keys %}<kbd>{{ key }}</kbd>{% if not loop.last %} {% endif %}{% endfor %}</dt>
+                        <dd>{{ text }}</dd>
+                    </div>
+                {% endfor %}
+            </dl>
+            <p class="small text-secondary mb-0">No funcionan mientras escribes en un campo. Se pueden desactivar en <a href="{{ url_for('account.index') }}#atajos">Mi cuenta</a>.</p>
+        </div>
+    </dialog>
+{% endif %}

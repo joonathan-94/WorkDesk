@@ -1,6 +1,8 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import empty_state, pagination_nav, priority_badge %}
 {% from "projects/_macros.html" import avatar_group, blocked_badge, day, field_link, progress as progress_bar, tone_badge %}
+{% from "projects/_news.html" import news_latest, news_notice %}
+{% from "projects/_selection.html" import select_all, select_box, selection_bar %}
 {% from "projects/_task_filters.html" import compact_select, task_filters %}
 {% from "tasks/_custom.html" import custom_value, label_badges %}
 {% from "tasks/_macros.html" import return_field %}
@@ -119,10 +121,12 @@
 {% endmacro %}
 
 {% block content %}
+    {% set selectable = table.groups|map(attribute='rows')|sum(start=[])|selectattr('can_edit')|first is defined %}
     {% set tab = 'tabla' %}
     {% include "projects/_header.html" %}
 
-    <div class="view-toolbar view-toolbar--table">
+    <div class="view-toolbar">
+        {% include "projects/_saved_views.html" %}
         {% call task_filters(url_for('projects.table_page', public_id=project.public_id), filters, people, due_labels, labels, clear_url) %}
             {{ compact_select("estado", "Estado", states, filters.state, "Todos los estados") }}
 
@@ -132,7 +136,7 @@
                     <option value="{{ value }}" {% if value == options.group %}selected{% endif %}>{{ text if loop.first else 'Agrupar: ' ~ text }}</option>
                 {% endfor %}
             </select>
-            {{ kept_params(params, params.keys() - {'col': 1, 'orden': 1}.keys()) }}
+            {{ kept_params(params, params.keys() - {'col': 1, 'orden': 1, 'vista': 1}.keys()) }}
 
             {% if fields %}
                 <details class="action-menu">
@@ -161,7 +165,10 @@
                 <button class="btn btn-primary btn-sm" type="submit">Mostrar</button>
             </form>
         </details>
+        {% include "projects/_shortcuts.html" %}
     </div>
+
+    {{ news_notice(url_for('tasks.project_news', public_id=project.public_id)) }}
 
     {# Lo que projects/live-view.js reemplaza después de cada cambio. #}
     <div
@@ -169,13 +176,14 @@
         data-project="{{ project.public_id }}"
         data-panel-url="{{ url_for('tasks.panel', public_id=0, volver=here) }}"
     >
+        {{ news_latest(latest_event) }}
         <div class="card task-table-card">
             {% if table.count %}
                 <div class="data-table" data-keep-scroll="table" tabindex="0" role="group" aria-label="Tabla de tareas">
                     <table class="table table-stack align-middle mb-0 task-table">
                         <thead>
                             <tr>
-                                <th scope="col" {{ sort_state('tarea') }}>{{ column_title('tarea', 'Tarea') }}</th>
+                                <th scope="col" {{ sort_state('tarea') }}><span class="task-table__cell">{% if selectable %}{{ select_all() }}{% endif %}<span>{{ column_title('tarea', 'Tarea') }}</span></span></th>
                                 {% for column in options.columns %}
                                     <th scope="col" {{ sort_state(column.key) }} {% if column.numeric %}class="data-table__number"{% endif %}>{{ column_title(column.key, column.label) }}</th>
                                 {% endfor %}
@@ -197,13 +205,14 @@
                                 {% for row in group.rows %}
                                     {%- set task = row.task %}
                                     <tr class="task-table__row" id="tarea-{{ task.public_id }}" data-task="{{ task.public_id }}">
-                                        <th scope="row">
+                                        <th scope="row"><span class="task-table__cell">
+                                            {%- if selectable %}{{ select_box(row) }}{% endif %}
                                             <span class="task-table__title">
                                                 <span class="project-code">{{ task.codigo }}</span>
                                                 <a class="task-table__link" href="{{ url_for('tasks.detail', public_id=task.public_id) }}" data-open-task="{{ task.public_id }}">{{ task.titulo }}</a>
                                                 {%- if task.bloqueada %}{{ blocked_badge(task) }}{% endif %}
                                             </span>
-                                        </th>
+                                        </span></th>
                                         {%- for column in options.columns %}{{ table_cell(row, column) }}{% endfor %}
                                     </tr>
                                 {% endfor %}
@@ -232,6 +241,8 @@
             {% if can_add_task %}{% include "projects/_quick_add.html" %}{% endif %}
         </div>
 
+        {% if selectable %}{{ selection_bar(project, here) }}{% endif %}
+
         {{ pagination_nav(table.pagination, 'projects.table_page', dict(params, public_id=project.public_id)) }}
     </div>
 {% endblock %}
@@ -239,4 +250,7 @@
 {% block scripts %}
     <script type="module" src="{{ url_for('static', filename='js/projects/live-view.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='js/projects/task-panel.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/selection.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/news.js') }}"></script>
+    {% if current_user.atajos_teclado %}<script type="module" src="{{ url_for('static', filename='js/projects/shortcuts.js') }}"></script>{% endif %}
 {% endblock %}

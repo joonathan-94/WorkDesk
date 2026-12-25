@@ -73,3 +73,5 @@ from .user import ThemePreference as ThemePreference
 from .user import User as User
 from .validation import Validation as Validation
 from .validation import ValidationType as ValidationType
+from .vista_guardada import ViewKind as ViewKind
+from .vista_guardada import VistaGuardada as VistaGuardada

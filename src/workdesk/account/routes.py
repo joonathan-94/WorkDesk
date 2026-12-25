@@ -26,11 +26,11 @@ from ..configuration import value_of
 from ..extensions import db
 from ..models import AuthEventType, AuthFailure
 from ..responses import FETCH_HEADER
-from ..security import PasswordPolicyError, current_actor
+from ..security import PasswordPolicyError, can_use_projects, current_actor
 from ..users.forms import ContactForm
 from . import bp
-from .forms import THEME_OPTIONS, ChangePasswordForm, ThemeForm
-from .service import set_theme_preference, update_own_contact
+from .forms import THEME_OPTIONS, ChangePasswordForm, ShortcutsForm, ThemeForm
+from .service import set_shortcuts, set_theme_preference, update_own_contact
 
 
 @bp.route("", methods=["GET", "POST"])
@@ -64,6 +64,10 @@ def index():
         form=form,
         theme_form=ThemeForm(preferencia_tema=user.preferencia_tema),
         theme_options=THEME_OPTIONS,
+        # Solo los usan las pantallas de los proyectos.
+        shortcuts_form=ShortcutsForm(atajos_teclado=user.atajos_teclado)
+        if can_use_projects(user)
+        else None,
         user=user,
         access_events=recent_access(user),
         assets=assets_of(user),
@@ -90,6 +94,25 @@ def theme():
         return "", 204
 
     flash("Tu tema se guardó.", "success")
+
+    return redirect(url_for("account.index"))
+
+
+@bp.route("/shortcuts", methods=["POST"])
+@login_required
+def shortcuts():
+    form = ShortcutsForm()
+
+    if not form.validate_on_submit():
+        abort(400)
+
+    set_shortcuts(current_actor(), form.atajos_teclado.data)
+    db.session.commit()
+    flash(
+        "Los atajos de teclado quedaron "
+        + ("activados." if form.atajos_teclado.data else "desactivados."),
+        "success",
+    )
 
     return redirect(url_for("account.index"))
 

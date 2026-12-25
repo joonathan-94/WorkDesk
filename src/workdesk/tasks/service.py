@@ -177,10 +177,11 @@ def update_task(
     expected_version: int | None,
     label_ids: list[int] | None = None,
     custom: dict[str, str] | None = None,
+    notify: bool = True,
 ) -> bool:
     """Cambia los datos y los responsables. `False`, sin historial, si nada cambió. Sin
     `label_ids` las etiquetas quedan como están, igual que los campos que no vengan en
-    `custom`."""
+    `custom`. Sin `notify`, avisa quien llama."""
     open_task(task)
 
     if task.version != expected_version:
@@ -226,7 +227,7 @@ def update_task(
     _touch(task, actor)
 
     if added or removed:
-        _assign(task, added, removed, actor)
+        _assign(task, added, removed, actor, notify=notify)
 
     return True
 
@@ -341,9 +342,12 @@ def _assign(
 # --- Estado, avance y bloqueo ----------------------------------------------------------------
 
 
-def change_state(task: Tarea, state_id: int | None, *, actor: User) -> str | None:
+def change_state(
+    task: Tarea, state_id: int | None, *, actor: User, notify: bool = True
+) -> str | None:
     """Único camino que cambia el estado y las fechas reales. Devuelve un aviso si el estado pasó
-    su límite de tareas en curso: avisa, pero no lo impide."""
+    su límite de tareas en curso: avisa, pero no lo impide. Sin `notify`, a quienes siguen la
+    tarea les avisa quien llama."""
     open_task(task)
     target = next((s for s in active_states(task.proyecto) if s.id == state_id), None)
 
@@ -379,7 +383,9 @@ def change_state(task: Tarea, state_id: int | None, *, actor: User) -> str | Non
         new={"estado": target.nombre},
         context={"bloqueo_levantado": reason} if finished and reason else None,
     )
-    notify_task_state(task, actor, followers(task))
+
+    if notify:
+        notify_task_state(task, actor, followers(task))
 
     return _limit_warning(target)
 

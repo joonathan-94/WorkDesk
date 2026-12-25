@@ -3,7 +3,7 @@
     <form class="task-filters" method="get" action="{{ action }}" role="search" aria-label="Filtrar las tareas">
         <div class="task-filters__search">
             <label class="visually-hidden" for="q">Buscar en las tareas</label>
-            <input class="form-control form-control-sm" id="q" name="q" type="search" value="{{ filters.text }}" maxlength="100" placeholder="Buscar en las tareas">
+            <input class="form-control form-control-sm" id="q" name="q" type="search" value="{{ filters.text }}" maxlength="100" placeholder="Buscar en las tareas" title="En el título, la descripción y los comentarios">
         </div>
 
         {{ compact_select("responsable", "Responsable", people, filters.assignee, "Todos los responsables") }}

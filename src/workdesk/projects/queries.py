@@ -11,6 +11,7 @@ from ..models import (
     Grupo,
     GrupoSupervisor,
     Prioridad,
+    ProjectHistory,
     ProjectRole,
     ProjectState,
     ProjectVisibility,
@@ -276,6 +277,22 @@ def project_totals(user, *, today: date) -> ProjectTotals:
     ).one()
 
     return ProjectTotals(*row)
+
+
+def latest_event_id(project: Proyecto, task=None) -> int:
+    """El último evento del historial del proyecto, o de una de sus tareas; 0 si no hay. Todo lo
+    que cambia lo que se ve deja un evento, así que otro número significa que hay algo nuevo.
+
+    Sirve el id y no la fecha: los cambios de un proyecto pasan de a uno (`base.lock_project`), y
+    el id se toma ya con el turno.
+    """
+    of = (
+        ProjectHistory.proyecto_id == project.id
+        if task is None
+        else ProjectHistory.tarea_id == task.id
+    )
+
+    return db.session.scalar(db.select(func.max(ProjectHistory.id)).where(of)) or 0
 
 
 def favorite_ids(user, projects) -> set[int]:

@@ -16,6 +16,9 @@
 // Con `data-confirm-modal="near"` el cuadro es pequeño y se abre junto al enlace: así se cambia
 // un dato de una tarea sin salir de su vista.
 //
+// Un botón de un formulario GET sirve igual que un enlace: abre la dirección a la que iría, con lo
+// que hay marcado en el formulario (projects/_selection.html).
+//
 // Antes de navegar avisa con `wd:navigate`: una vista que sabe renovarse sola
 // (projects/live-view.js) lo cancela y no hace falta recargar.
 //
@@ -97,7 +100,7 @@ const close = () => {
 // esa dirección), el navegador no recargaría: se fija la dirección y se recarga, para que
 // la página muestre lo nuevo y su aviso.
 const navigate = (href) => {
-    const asked = new CustomEvent("wd:navigate", { cancelable: true, detail: { href } });
+    const asked = new CustomEvent("wd:navigate", { cancelable: true, detail: { href, opener } });
 
     if (!document.dispatchEvent(asked)) {
         sending = false;
@@ -224,7 +227,19 @@ const show = async (html) => {
     return true;
 };
 
+const address = (element) => {
+    if (element.href) return element.href;
+
+    const url = new URL(element.formAction);
+
+    url.search = new URLSearchParams(new FormData(element.form));
+
+    return url.href;
+};
+
 const open = async (link) => {
+    const href = address(link);
+
     dialog ??= build();
     opener = link;
     link.setAttribute("aria-busy", "true");
@@ -233,7 +248,7 @@ const open = async (link) => {
     link.closest("details[open]")?.removeAttribute("open");
 
     try {
-        const response = await fetch(link.href, { headers: FETCH, credentials: "same-origin" });
+        const response = await fetch(href, { headers: FETCH, credentials: "same-origin" });
         const target = await redirectTarget(response.clone());
 
         // La acción ya no corresponde (el ticket cambió): el servidor manda al detalle con
@@ -244,10 +259,10 @@ const open = async (link) => {
         }
 
         if (!response.ok || !(await show(await response.text()))) {
-            window.location.assign(link.href);
+            window.location.assign(href);
         }
     } catch {
-        window.location.assign(link.href);
+        window.location.assign(href);
     } finally {
         link.removeAttribute("aria-busy");
     }
@@ -288,7 +303,7 @@ const submit = async (form, submitter) => {
 };
 
 document.addEventListener("click", (event) => {
-    const link = event.target.closest("a[data-confirm-modal]");
+    const link = event.target.closest("a[data-confirm-modal], button[data-confirm-modal]");
 
     if (!link || event.defaultPrevented || event.button !== 0) return;
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

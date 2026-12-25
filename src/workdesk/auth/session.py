@@ -35,7 +35,9 @@ def is_sessionless_request() -> bool:
 # una sesión expirada no recibe datos. Pero no cuentan como actividad: si contaran, una
 # pestaña abandonada renovaría la sesión sin parar y el límite de inactividad nunca se
 # aplicaría (RNF-013).
-PASSIVE_ENDPOINTS = frozenset({"notifications.unread_count"})
+PASSIVE_ENDPOINTS = frozenset(
+    {"notifications.unread_count", "tasks.project_news", "tasks.task_news"}
+)
 
 # Pantalla donde se cambia la contraseña. Un usuario con cambio obligatorio
 # pendiente solo puede acceder a ella, cerrar sesión y a las rutas técnicas.

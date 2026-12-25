@@ -47,6 +47,12 @@ class FieldForm(RuledForm):
     version = OptionalIntegerField("Versión")
 
 
+class BulkForm(FieldForm):
+    """El valor nuevo de varias tareas (`bulk.py`)."""
+
+    modo = StringField("Qué hacer con lo que ya tienen")
+
+
 class CustomValueField(StringField):
     """El valor de un campo personalizado. Si el formulario no lo trae, está vacío: así llega una
     casilla sin marcar."""

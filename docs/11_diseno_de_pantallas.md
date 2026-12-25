@@ -3338,9 +3338,9 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 
 ## 41.1 ter. Pantallas de los proyectos (`v2.0.0`, en curso)
 
-> Diseño del 2026-12-25, antes de programar. Las maquetas están en la sección 39 (14 a 25) y las reglas en `06`, RN-190 a RN-199. Los datos son ficticios: «hoy» es el 13 de enero de 2027.
+> Diseño del 2026-12-25, antes de programar. Las maquetas están en la sección 39 (14 a 25) y las reglas en `06`, RN-190 a RN-201. Los datos son ficticios: «hoy» es el 13 de enero de 2027.
 
-**Lo que existe (entregas 2 a 6).** El resto de esta sección sigue planificado:
+**Lo que existe (entregas 2 a 7).** El resto de esta sección sigue planificado:
 
 - **Menú:** «Proyectos» y «Mis tareas».
 - **Portada:** cuatro indicadores de proyectos (En curso, Por empezar, En pausa y Atrasados), que abren el listado que cuentan; búsqueda, cinco filtros y siete vistas rápidas; y tarjetas, 12 por página, con los favoritos primero. Se abre en «Abiertos». Cada tarjeta muestra su avance. Sobre la búsqueda, «Mis próximas tareas» (tres) y «Próximos hitos» (los de los siguientes 30 días, hasta cuatro), solo si hay algo que mostrar. La maqueta los ponía a la derecha; arriba no angostan las tarjetas y en el celular se ven primero.
@@ -3352,11 +3352,15 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **Tablero** (`/projects/<n>/board`): las columnas y tarjetas de la maqueta, con carriles opcionales por responsable, prioridad o tarea principal. Cada columna crea una tarea en su estado, salvo las de *Hecha*: una tarea no nace terminada. Las fechas de una tarjeta son día y mes.
 - **Mover una tarjeta:** se arrastra o se usa su botón «Mover», que sirve con el teclado y sin JavaScript. Si el servidor rechaza el cambio, la tarjeta vuelve a su lugar y se dice por qué.
 - **Tabla** (`/projects/<n>/table`): una fila por tarea, sin árbol, agrupada por estado al abrirla, con las columnas responsable, término, etiquetas y todos los campos del proyecto. Cada grupo dice cuántas tareas tiene y suma sus números, y una última fila da el total. El título de cada columna ordena por ella, y con otro clic, al revés. Con muchas columnas se desplaza de lado y el título de la tarea queda a la vista. Muestra 100 tareas por página.
-- **«Columnas» y «Campos»,** en la barra de la Tabla, son menús: el primero elige lo que se ve y el segundo filtra por los campos personalizados. La selección de varias tareas de la maqueta llega con la entrega 7.
+- **«Columnas» y «Campos»,** en la barra de la Tabla, son menús: el primero elige lo que se ve y el segundo filtra por los campos personalizados.
 - **Una casilla de la Tabla** se marca con un clic, sin abrir nada. Un enlace se abre en otra pestaña y tiene un lápiz al lado para cambiarlo.
 - **Etiquetas:** en la tarea, en las tarjetas del Tablero y en la Tabla. La Lista no las muestra, como en su maqueta, para no alargar las filas.
 - **Configuración:** cada etiqueta y cada campo dice cuántas tareas lo usan. Lo archivado queda al final de su tarjeta, con «Restaurar».
-- **Filtros de las tres vistas:** texto o código, responsable, fecha, etiqueta (si el proyecto tiene) y, en la Lista y la Tabla, estado. Quedan en la dirección, así que se pueden compartir. Las vistas guardadas llegan con la entrega 7.
+- **Filtros de las tres vistas:** texto o código, responsable, fecha, etiqueta (si el proyecto tiene) y, en la Lista y la Tabla, estado. Quedan en la dirección, así que se pueden compartir.
+- **«Vistas»,** al comienzo de la barra de las tres: un menú con las del proyecto y las propias. El botón dice cuál está abierta y, si se cambió algo, «Con cambios». Desde ahí se guarda, se actualiza, se cambia el nombre y se elimina.
+- **Seleccionar varias tareas,** en la Lista y la Tabla: una casilla a la izquierda de cada tarea que la persona puede cambiar, y otra en el encabezado para todas las que están a la vista. Con la primera aparece abajo una barra fija: cuántas son, Estado, Responsable, Prioridad, Etiquetas y «Quitar selección». Después de un cambio siguen marcadas. Sin JavaScript funciona igual, sin el contador ni la casilla del encabezado.
+- **«Hay novedades»:** un aviso arriba y al centro, con «Recargar». En las vistas recarga en el mismo lugar; en la página de una tarea avisa si se perdería un texto a medio escribir.
+- **Atajos de teclado:** los explica una ventana que abre `?` o el botón del teclado, al final de la barra. En el celular ese botón no se muestra. Se desactivan en «Mi cuenta».
 - **Cambiar un dato en su lugar:** cada dato que la persona puede cambiar es un enlace a una página pequeña (`/tasks/<n>/fields/<dato>`). Con JavaScript se abre en un cuadro junto a él y la vista se actualiza sin recargar.
 - **«Deshacer»** aparece en el aviso de esos cambios durante 12 segundos, y no se va mientras se tenga el mouse o el foco encima.
 - **Panel lateral:** muestra la tarea sobre la Lista, el Tablero o la Tabla. La dirección termina en `#tarea-<n>`, así que recargar o compartir el enlace la vuelve a abrir. Lo que se estaba escribiendo se conserva al cambiar otro dato. En el celular ocupa toda la pantalla.

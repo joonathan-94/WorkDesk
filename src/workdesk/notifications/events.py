@@ -466,6 +466,26 @@ def notify_task_state(task: Tarea, actor: User, followers: list[User]) -> None:
     )
 
 
+def notify_tasks_state(followed: dict[User, list[Tarea]], actor: User) -> None:
+    """Varias tareas de un proyecto pasaron juntas a un mismo estado: un solo aviso por persona
+    con las que sigue."""
+    for person, own in followed.items():
+        if len(own) == 1:
+            notify_task_state(own[0], actor, [person])
+            continue
+
+        _send(
+            Audience.PROYECTO,
+            E.TAREA_ESTADO_CAMBIADO,
+            _others(_viewers(own[0], [person]), actor),
+            title="Cambio de estado",
+            message=(
+                f"{len(own)} tareas del proyecto {own[0].proyecto.codigo} pasaron a "
+                f"«{own[0].estado.nombre}»: {_codes(own)}."
+            ),
+        )
+
+
 def notify_tasks_due(tasks: list[Tarea], *, overdue: bool) -> None:
     """Las tareas que vencen o ya vencieron: un solo aviso por persona con todas las suyas. Una
     sin responsable se avisa a los Responsables de su proyecto o a los técnicos de su ticket."""

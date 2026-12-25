@@ -10,6 +10,7 @@ from .authorization import can_access_groups as can_access_groups
 from .authorization import can_assign_self as can_assign_self
 from .authorization import can_attach_files as can_attach_files
 from .authorization import can_change_priority as can_change_priority
+from .authorization import can_change_saved_view as can_change_saved_view
 from .authorization import can_change_state as can_change_state
 from .authorization import can_choose_requesters as can_choose_requesters
 from .authorization import can_close_directly as can_close_directly

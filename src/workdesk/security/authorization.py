@@ -231,6 +231,15 @@ def can_create_task(user, project) -> bool:
     return can_manage_project(user, project) or _participates_in(user, project)
 
 
+def can_change_saved_view(user, view, project) -> bool:
+    """Cambiar o eliminar una vista guardada que la persona ve: la propia, quien la creó; la
+    compartida, quien gestiona el proyecto."""
+    if view.compartida:
+        return can_manage_project(user, project)
+
+    return view.usuario_id == user.id and can_view_project(user, project)
+
+
 def can_edit_task(user, task) -> bool:
     """Cambiar una tarea: datos, responsables, estado, avance, bloqueo y verificación.
 
