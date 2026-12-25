@@ -10,6 +10,8 @@ juntos, y el commit lo hace quien llama.
 
 from collections.abc import Iterable
 
+from sqlalchemy.exc import IntegrityError
+
 from ..audit import record_admin_event
 from ..extensions import db
 from ..models import ProjectEvent, Proyecto, Role, User
@@ -47,7 +49,7 @@ def lock_project(project: Proyecto) -> Proyecto:
     if found is None:
         raise ProjectRuleError("El proyecto ya no existe.")
 
-    db.session.expire(project, ["miembros_vigentes", "estados_tarea"])
+    db.session.expire(project, ["miembros_vigentes", "estados_tarea", "etiquetas", "campos"])
 
     return project
 
@@ -60,6 +62,29 @@ def require_editable(project: Proyecto) -> None:
         raise ProjectRuleError(
             f"El proyecto está {project.estado_nombre.lower()}: primero hay que reabrirlo."
         )
+
+
+def lock_editable(project: Proyecto, item=None) -> None:
+    """Bloquea un proyecto que admite cambios y relee `item`, lo suyo que se va a cambiar."""
+    lock_project(project)
+    require_editable(project)
+
+    if item is not None:
+        db.session.refresh(item)
+
+
+def flush_unique(constraint: str, problems: dict[str, str]) -> None:
+    """Escribe los cambios; si repiten algo que el índice `constraint` impide, lanza
+    `ProjectDataError` con `problems`. Se llama dentro de un `begin_nested`."""
+    try:
+        db.session.flush()
+    except IntegrityError as error:
+        name = getattr(getattr(error.orig, "diag", None), "constraint_name", None)
+
+        if name != constraint:
+            raise
+
+        raise ProjectDataError(problems) from error
 
 
 def lock_staff(user_ids: Iterable[int]) -> dict[int, User]:

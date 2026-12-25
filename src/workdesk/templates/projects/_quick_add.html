@@ -1,0 +1,9 @@
+{# La última fila de la Lista y de la Tabla: crea una tarea con su título y Enter. #}
+<form class="quick-add quick-add--row" method="post" action="{{ url_for('tasks.new_task', public_id=project.public_id) }}" data-busy-label="Creando…">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="volver" value="{{ here }}">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    <label class="visually-hidden" for="quick-title">Título de la tarea nueva</label>
+    <input class="quick-add__input" id="quick-title" name="titulo" type="text" maxlength="{{ max_title }}" placeholder="Escribe el título de una tarea y pulsa Enter" autocomplete="off" data-focus-key="quick-title" required>
+    <button class="btn btn-outline-secondary btn-sm quick-add__button" type="submit">Crear</button>
+</form>

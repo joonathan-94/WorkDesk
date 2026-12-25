@@ -1,0 +1,51 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import select_field, text_field, textarea_field %}
+
+{% set heading = "Editar campo" if field else "Nuevo campo" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Configuración", back),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, project.codigo ~ " · " ~ project.nombre) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {{ text_field(form.nombre, required=True, maxlength=max_name, autofocus=True, hint="Por ejemplo, Proveedor o Fecha de entrega.") }}
+
+            {% if field %}
+                <p class="small text-secondary">
+                    Tipo: <strong>{{ field.tipo_nombre }}</strong>. No se cambia, porque sus valores
+                    dependen de él.
+                </p>
+            {% else %}
+                {{ select_field(form.tipo, types, placeholder="Elige un tipo", required=True, hint="Después no se cambia.") }}
+            {% endif %}
+
+            {% if is_list %}
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6">Opciones</legend>
+                    {% for name, text in options %}
+                        <input class="form-control form-control-sm mb-2" name="{{ name }}" type="text" value="{{ text }}" maxlength="{{ max_option }}" autocomplete="off" aria-label="Opción {{ loop.index }}">
+                    {% endfor %}
+                    <div class="form-text">Deja una en blanco para quitarla de la lista. Las tareas que la tienen la conservan.</div>
+                </fieldset>
+                {{ textarea_field(form.nuevas, label="Agregar opciones", rows=3, hint="Una por línea.") }}
+            {% elif not field %}
+                {{ textarea_field(form.nuevas, label="Opciones", rows=4, hint="Solo para una lista de opciones. Escribe una por línea.") }}
+            {% endif %}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if field else 'Crear campo' }}</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

@@ -299,7 +299,8 @@ El modelo se organiza en los siguientes dominios:
 | Proyectos (`v2.0.0`) | `tipos_proyecto`, `proyectos`, `proyectos_miembros`, `proyectos_favoritos`, `estados_tarea_proyecto` |
 | Tareas (`v2.0.0`) | `tipos_tarea`, `tareas`, `tareas_responsables`, `tareas_verificacion`, `tareas_observadores`, `menciones`, `historial_proyecto` |
 | Vínculos de las tareas (`v2.0.0`) | `tareas_tickets`, `tareas_activos` |
-| Etiquetas, campos y vistas (`v2.0.0`, planificado) | Las de la sección 13 ter.5 |
+| Etiquetas y campos (`v2.0.0`) | `etiquetas`, `tareas_etiquetas`, `campos_personalizados`, `opciones_campo`, `valores_campo` |
+| Vistas guardadas (`v2.0.0`, planificado) | `vistas_guardadas` |
 
 ---
 
@@ -1034,9 +1035,9 @@ Relación N:M entre tickets y activos (RN-188), como la de los artículos: `tick
 
 # 13 ter. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Diseño cerrado el 2026-12-25. Existen las tablas de las secciones 13 ter.1 a 13 ter.4 (migraciones `create_projects_tables`, `create_tasks_tables` y `create_ticket_tasks_and_task_links`); las demás están planificadas. Cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
+> Diseño cerrado el 2026-12-25. Existen las tablas de las secciones 13 ter.1 a 13 ter.5 (migraciones `create_projects_tables`, `create_tasks_tables`, `create_ticket_tasks_and_task_links` y `create_project_labels_and_custom_fields`), salvo `vistas_guardadas`, que está planificada. Cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
 
-Reglas en `06_reglas_de_negocio.md`, RN-190 a RN-198. Todas las claves foráneas son `ON DELETE RESTRICT`, como en el resto del modelo.
+Reglas en `06_reglas_de_negocio.md`, RN-190 a RN-199. Todas las claves foráneas son `ON DELETE RESTRICT`, como en el resto del modelo.
 
 ```mermaid
 erDiagram
@@ -1135,16 +1136,20 @@ Más la creación y la modificación, con su autor.
 
 Que la tarea sea de un proyecto lo comprueba el servicio: una clave foránea no puede mirar una columna de la otra tabla.
 
-## 13 ter.5 Etiquetas, campos y vistas (entregas 6 y 7)
+## 13 ter.5 Etiquetas y campos (entrega 6, implementado) y vistas guardadas (entrega 7, planificado)
 
 | Tabla | Contenido |
 | --- | --- |
-| `etiquetas` y `tareas_etiquetas` | Etiquetas de cada proyecto, con su tono. |
+| `etiquetas` y `tareas_etiquetas` | Etiquetas de cada proyecto, con su tono y su vigencia, y las tareas que tiene cada una. |
 | `campos_personalizados` y `opciones_campo` | Los campos de cada proyecto: nombre, `tipo`, orden y vigencia, con las opciones de las listas. |
-| `valores_campo` | Un valor por tarea y campo, en la columna de su tipo (`valor_texto`, `valor_numero`, `valor_fecha`, `valor_opcion_id`, `valor_usuario_id` o `valor_casilla`). Solo una puede tener contenido (CHECK). |
+| `valores_campo` | Un valor por tarea y campo, en la columna de su tipo (`valor_texto`, `valor_numero`, `valor_fecha`, `valor_opcion_id`, `valor_usuario_id` o `valor_casilla`). Exactamente una tiene contenido (CHECK): sin valor no hay fila, y una casilla sin marcar tampoco la tiene. |
 | `vistas_guardadas` | Filtros, agrupación, orden y columnas en JSONB, de una persona o compartidos con un proyecto. |
 
-La búsqueda usa en `tareas` una columna `tsvector` generada, con índice GIN.
+- **Cada cosa en su proyecto.** `tareas_etiquetas` y `valores_campo` repiten `proyecto_id`, y sus claves foráneas compuestas (`proyecto_id, tarea_id` y `proyecto_id, etiqueta_id` o `campo_id`) impiden que una tarea use algo de otro. Otra (`campo_id, valor_opcion_id`) exige que la opción sea de ese campo.
+- **Nombres:** únicos entre los vigentes del proyecto, sin distinguir mayúsculas (índice único parcial sobre `lower(nombre)`). Así el nombre de algo archivado queda libre.
+- **Un valor con su tipo** ordena y suma en la base sin conversiones: `valor_numero` es `NUMERIC(16,4)` y `valor_fecha`, `DATE`.
+
+La búsqueda de la entrega 7 usará en `tareas` una columna `tsvector` generada, con índice GIN.
 
 ## 13 ter.6 Índices previstos
 
@@ -1157,6 +1162,8 @@ La búsqueda usa en `tareas` una columna `tsvector` generada, con índice GIN.
 Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en un proyecto y 500 tarjetas en un tablero.
 
 **Medido en la entrega 4** con 10 proyectos de 2000 tareas: el Tablero usa `ix_tareas_estado` e `ix_tareas_padre` y su consulta más lenta tarda 22 ms; ninguna de la Lista pasa de 4 ms. No hizo falta ningún índice nuevo.
+
+**Medido en la entrega 6,** con los mismos proyectos, 80 campos, 106 666 valores y 40 000 etiquetas puestas: la consulta que ordena y agrupa la Tabla tarda entre 2 y 7 ms y usa `ix_valores_campo_campo_id` e `ix_tareas_etiquetas_etiqueta_id`.
 
 ---
 

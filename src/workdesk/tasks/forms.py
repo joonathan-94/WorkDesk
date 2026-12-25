@@ -16,6 +16,7 @@ class TaskForm(RuledForm):
     fecha_fin = StringField("Término previsto")
     estimacion = StringField("Estimación")
     responsables = IdListField("Responsables")
+    etiquetas = IdListField("Etiquetas")
     # Solo al crear: después, el estado se cambia en la página de la tarea.
     estado = OptionalIntegerField("Estado")
 
@@ -39,8 +40,28 @@ class FieldForm(RuledForm):
     fecha_inicio = StringField("Inicio previsto")
     fecha_fin = StringField("Término previsto")
     responsables = IdListField("Responsables")
+    etiquetas = IdListField("Etiquetas")
+    tipo_id = StringField("Tipo")
+    estimacion = StringField("Estimación")
 
     version = OptionalIntegerField("Versión")
+
+
+class CustomValueField(StringField):
+    """El valor de un campo personalizado. Si el formulario no lo trae, está vacío: así llega una
+    casilla sin marcar."""
+
+    def process_formdata(self, valuelist):
+        self.data = valuelist[0] if valuelist else ""
+
+
+def with_custom_fields(form_class: type[RuledForm], fields) -> type[RuledForm]:
+    """`form_class` con un campo más por cada campo personalizado de `fields`."""
+    return type(
+        form_class.__name__,
+        (form_class,),
+        {field.clave: CustomValueField(field.nombre) for field in fields},
+    )
 
 
 class AssetTasksForm(RuledForm):

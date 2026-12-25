@@ -42,6 +42,7 @@ from ..projects.members import open_membership
 from ..projects.states import active_states
 from ..security import can_manage_project
 from ..sla.periods import current_time
+from .custom import clean_custom, clean_labels, set_custom, set_labels
 from .queries import followers
 from .upkeep import close_assignments, follow, open_assignments, person_name
 from .validation import clean_task_data, shown_value
@@ -110,10 +111,13 @@ def create_task(
     assignee_ids: list[int] = (),
     state_id: int | None = None,
     parent: Tarea | None = None,
+    label_ids: list[int] = (),
+    custom: dict[str, str] | None = None,
     notify: bool = True,
 ) -> Tarea:
-    """Crea una tarea con los textos de `raw`. Quien la crea empieza a seguirla. Sin `notify`,
-    quien llama avisa a los responsables (al crear varias a la vez, un solo aviso)."""
+    """Crea una tarea con los textos de `raw` y, por su clave, los de `custom` (sus campos
+    personalizados). Quien la crea empieza a seguirla. Sin `notify`, quien llama avisa a los
+    responsables (al crear varias a la vez, un solo aviso)."""
     open_project(project)
 
     if parent is not None:
@@ -123,7 +127,11 @@ def create_task(
         if blocker is not None:
             raise ProjectRuleError(blocker)
 
-    values = clean_task_data(raw)
+    values, labels, custom_values = _all_valid(
+        lambda: clean_task_data(raw),
+        lambda: clean_labels(project, label_ids),
+        lambda: clean_custom(project, custom or {}),
+    )
     state = _starting_state(project, state_id)
     people = _new_assignees(project, set(), set(assignee_ids), actor)
     task = Tarea(
@@ -138,6 +146,8 @@ def create_task(
     )
     db.session.add(task)
     db.session.flush()
+    set_labels(task, labels)
+    set_custom(task, custom_values)
     follow(task, actor.id)
     record_event(
         E.TAREA_CREADA,
@@ -165,8 +175,12 @@ def update_task(
     actor: User,
     assignee_ids: list[int],
     expected_version: int | None,
+    label_ids: list[int] | None = None,
+    custom: dict[str, str] | None = None,
 ) -> bool:
-    """Cambia los datos y los responsables. `False`, sin historial, si nada cambió."""
+    """Cambia los datos y los responsables. `False`, sin historial, si nada cambió. Sin
+    `label_ids` las etiquetas quedan como están, igual que los campos que no vengan en
+    `custom`."""
     open_task(task)
 
     if task.version != expected_version:
@@ -175,28 +189,38 @@ def update_task(
             "revisa los datos actuales y vuelve a intentarlo."
         )
 
-    values = clean_task_data(raw, current=task, has_subtasks=has_subtasks(task))
+    values, labels, custom_values = _all_valid(
+        lambda: clean_task_data(raw, current=task, has_subtasks=has_subtasks(task)),
+        lambda: None if label_ids is None else clean_labels(task.proyecto, label_ids),
+        lambda: clean_custom(task.proyecto, custom or {}, task),
+    )
     current = {a.usuario_id: a.usuario for a in task.responsables_vigentes}
     added = _new_assignees(task.proyecto, set(current), set(assignee_ids), actor)
     removed = [user for user_id, user in current.items() if user_id not in set(assignee_ids)]
     changed = {field: v for field, v in values.items() if getattr(task, field) != v}
+    old = {field: shown_value(field, getattr(task, field)) for field in changed}
+    new = {field: shown_value(field, value) for field, value in changed.items()}
 
-    if not changed and not added and not removed:
+    for field, value in changed.items():
+        setattr(task, field, value)
+
+    if labels is not None and (names := set_labels(task, labels)):
+        old["etiquetas"], new["etiquetas"] = names
+
+    if shown := set_custom(task, custom_values):
+        old["campos"], new["campos"] = shown
+
+    if not new and not added and not removed:
         return False
 
-    if changed:
-        old = {field: shown_value(field, getattr(task, field)) for field in changed}
-
-        for field, value in changed.items():
-            setattr(task, field, value)
-
+    if new:
         record_event(
             E.TAREA_MODIFICADA,
             project=task.proyecto,
             task=task,
             actor=actor,
             old=old,
-            new={field: shown_value(field, value) for field, value in changed.items()},
+            new=new,
         )
 
     _touch(task, actor)
@@ -205,6 +229,23 @@ def update_task(
         _assign(task, added, removed, actor)
 
     return True
+
+
+def _all_valid(*cleaners) -> list:
+    """Lo que devuelve cada uno, o un solo `ProjectDataError` con los problemas de todos: la
+    persona los ve juntos y no de a uno."""
+    results, problems = [], {}
+
+    for clean in cleaners:
+        try:
+            results.append(clean())
+        except ProjectDataError as error:
+            problems |= error.problems
+
+    if problems:
+        raise ProjectDataError(problems)
+
+    return results
 
 
 def has_subtasks(task: Tarea) -> bool:

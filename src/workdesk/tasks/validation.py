@@ -2,10 +2,11 @@
 (docs/06, RN-193)."""
 
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
-from ..cleaning import normalize_newlines, parse_int, single_line
+from ..cleaning import normalize_newlines, parse_decimal, parse_int, single_line
 from ..extensions import db
+from ..formatting import format_number
 from ..models import Prioridad, Tarea, TipoTarea
 from ..models.tarea import (
     MAX_ESTIMATE,
@@ -146,13 +147,9 @@ def _estimate(raw: dict, problems: dict) -> Decimal | None:
     if text is None:
         return None
 
-    try:
-        # Aquí se escribe con coma; `Decimal` solo entiende el punto.
-        value = Decimal(text.replace(",", "."))
-    except InvalidOperation:
-        value = None
+    value = parse_decimal(text)
 
-    if value is None or not value.is_finite() or not 0 < value <= MAX_ESTIMATE:
+    if value is None or not 0 < value <= MAX_ESTIMATE:
         problems["estimacion"] = "Escribe un número mayor que cero, por ejemplo 4 o 2,5."
         return None
 
@@ -172,7 +169,7 @@ def current_raw(task: Tarea) -> dict:
         "prioridad_id": str(task.prioridad_id or ""),
         "fecha_inicio": str(task.fecha_inicio or ""),
         "fecha_fin": str(task.fecha_fin or ""),
-        "estimacion": "" if task.estimacion is None else shown_estimate(task.estimacion),
+        "estimacion": "" if task.estimacion is None else format_number(task.estimacion),
     }
 
 
@@ -188,11 +185,6 @@ def shown_value(field: str, value):
         return value.isoformat()
 
     if isinstance(value, Decimal):
-        return shown_estimate(value)
+        return format_number(value)
 
     return value
-
-
-def shown_estimate(value: Decimal) -> str:
-    """«4» o «2,5»: sin ceros de más y con coma."""
-    return f"{value.normalize():f}".replace(".", ",")

@@ -256,7 +256,7 @@
     JavaScript (common/checklist-filter.js): sin él, se ve la lista completa
     y el formulario funciona igual.
 #}
-{% macro checkbox_list_field(field, choices, legend, hint=None, empty_text="No hay opciones disponibles.", hide_legend=False) %}
+{% macro checkbox_list_field(field, choices, legend, hint=None, empty_text="No hay opciones disponibles.", hide_legend=False, filter_text="Filtrar por nombre o usuario") %}
     <fieldset
         class="mb-3"
         data-checklist
@@ -285,7 +285,7 @@
                     class="form-control form-control-sm"
                     id="{{ field.id }}-filter"
                     type="search"
-                    placeholder="Filtrar por nombre o usuario"
+                    placeholder="{{ filter_text }}"
                     autocomplete="off"
                 >
             </div>

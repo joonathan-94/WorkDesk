@@ -12,6 +12,7 @@ from datetime import date
 from ..models import Tarea, User
 from ..projects.base import ProjectRuleError
 from . import service
+from .custom import custom_field, raw_custom
 from .validation import current_raw
 
 FIELDS = {
@@ -21,6 +22,9 @@ FIELDS = {
     "dates": "Fechas",
     "priority": "Prioridad",
     "progress": "Avance",
+    "labels": "Etiquetas",
+    "type": "Tipo",
+    "estimate": "Estimación",
 }
 
 
@@ -34,7 +38,8 @@ class Change:
 def change_field(
     task: Tarea, field: str, values: dict, *, actor: User, version: int | None
 ) -> Change:
-    """Cambia `field` por lo que traen `values`.
+    """Cambia `field`, uno de `FIELDS` o la clave de un campo personalizado, por lo que traen
+    `values`.
 
     La versión se exige solo en lo que se escribe sobre un valor anterior; mover una tarea o
     informar su avance vale igual aunque otra persona haya cambiado, por ejemplo, su título.
@@ -89,14 +94,16 @@ def undo_change(task: Tarea, undo: dict, *, actor: User) -> None:
 
 
 def _update(task: Tarea, values: dict, actor: User, version: int | None) -> bool:
-    texts = {name: value for name, value in values.items() if name != "responsables"}
+    raw = current_raw(task)
 
     return service.update_task(
         task,
-        {**current_raw(task), **texts},
+        {name: values.get(name, text) for name, text in raw.items()},
         actor=actor,
         assignee_ids=values.get("responsables", _assignee_ids(task)),
         expected_version=version,
+        label_ids=values.get("etiquetas"),
+        custom=values,
     )
 
 
@@ -116,11 +123,21 @@ def _current(task: Tarea, field: str) -> dict:
     if field == "assignees":
         return {"responsables": _assignee_ids(task)}
 
+    if field == "labels":
+        return {"etiquetas": [label.id for label in task.etiquetas]}
+
+    custom = custom_field(task.proyecto, field)
+
+    if custom is not None:
+        return {field: raw_custom(task, custom)}
+
     raw = current_raw(task)
     names = {
         "title": ("titulo",),
         "dates": ("fecha_inicio", "fecha_fin"),
         "priority": ("prioridad_id",),
+        "type": ("tipo_id",),
+        "estimate": ("estimacion",),
     }[field]
 
     return {name: raw[name] for name in names}

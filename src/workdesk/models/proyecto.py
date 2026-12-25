@@ -246,6 +246,12 @@ class Proyecto(ModificationMixin, db.Model):
         order_by="EstadoTareaProyecto.orden, EstadoTareaProyecto.id",
         viewonly=True,
     )
+    etiquetas = relationship("Etiqueta", order_by="func.lower(Etiqueta.nombre)", viewonly=True)
+    campos = relationship(
+        "CampoPersonalizado",
+        order_by="CampoPersonalizado.orden, CampoPersonalizado.id",
+        viewonly=True,
+    )
 
     @property
     def codigo(self) -> str:

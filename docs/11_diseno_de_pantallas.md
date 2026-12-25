@@ -3103,7 +3103,7 @@ Las maquetas 14 a 25 son las del módulo de proyectos. Están dibujadas con las 
 
 ---
 
-## 39.20. Proyecto: tabla (`v2.0.0`, planificado)
+## 39.20. Proyecto: tabla (`v2.0.0`)
 
 ![Mockup - Proyecto: tabla](assets/mockups/mockup_20_proyecto_tabla.jpg)
 
@@ -3121,7 +3121,7 @@ Las maquetas 14 a 25 son las del módulo de proyectos. Están dibujadas con las 
 
 ---
 
-## 39.23. Proyecto: configuración (`v2.0.0`, planificado)
+## 39.23. Proyecto: configuración (`v2.0.0`)
 
 ![Mockup - Proyecto: configuración](assets/mockups/mockup_23_proyecto_configuracion.jpg)
 
@@ -3338,32 +3338,37 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 
 ## 41.1 ter. Pantallas de los proyectos (`v2.0.0`, en curso)
 
-> Diseño del 2026-12-25, antes de programar. Las maquetas están en la sección 39 (14 a 25) y las reglas en `06`, RN-190 a RN-197. Los datos son ficticios: «hoy» es el 13 de enero de 2027.
+> Diseño del 2026-12-25, antes de programar. Las maquetas están en la sección 39 (14 a 25) y las reglas en `06`, RN-190 a RN-199. Los datos son ficticios: «hoy» es el 13 de enero de 2027.
 
-**Lo que existe (entregas 2 a 5).** El resto de esta sección sigue planificado:
+**Lo que existe (entregas 2 a 6).** El resto de esta sección sigue planificado:
 
 - **Menú:** «Proyectos» y «Mis tareas».
 - **Portada:** cuatro indicadores de proyectos (En curso, Por empezar, En pausa y Atrasados), que abren el listado que cuentan; búsqueda, cinco filtros y siete vistas rápidas; y tarjetas, 12 por página, con los favoritos primero. Se abre en «Abiertos». Cada tarjeta muestra su avance. Sobre la búsqueda, «Mis próximas tareas» (tres) y «Próximos hitos» (los de los siguientes 30 días, hasta cuatro), solo si hay algo que mostrar. La maqueta los ponía a la derecha; arriba no angostan las tarjetas y en el celular se ven primero.
 - **Crear y editar:** los tres bloques de la maqueta. La metodología se elige en tarjetas con su botón de opción a la vista. A un Técnico no se le muestran «Quién lo ve» ni «Grupo».
-- **El proyecto:** encabezado con la estrella, «Editar», la acción que corresponde al estado y «Más acciones». Un proyecto terminado o archivado muestra un aviso con la fecha y, si se canceló, el motivo. Pestañas: **Resumen**, **Lista**, **Tablero**, **Archivos**, **Historial** y **Configuración** (personas y estados).
+- **El proyecto:** encabezado con la estrella, «Editar», la acción que corresponde al estado y «Más acciones». Un proyecto terminado o archivado muestra un aviso con la fecha y, si se canceló, el motivo. Pestañas: **Resumen**, **Lista**, **Tablero**, **Tabla**, **Archivos**, **Historial** y **Configuración** (personas, estados, etiquetas y campos).
 - **Resumen:** cuatro indicadores (avance, tareas hechas, las que vencen hoy con las atrasadas, y bloqueadas), «Necesitan atención» (atrasadas, que vencen hoy o bloqueadas), «Avance por tarea principal» (la maqueta decía «por fase», pero no todos los proyectos tienen fases), la actividad reciente, los datos, los tickets y equipos vinculados y las personas.
 - **La tarea** (`/tasks/<n>`): una página completa. Descripción, subtareas, lista de verificación y, en pestañas, la conversación, los archivos y el historial; a la derecha, los datos, con el cambio de estado y el avance a mano, y «Tickets y equipos», con «Gestionar».
 - **Lista** (`/projects/<n>/list`): el árbol completo, con las tareas que tienen subtareas en una fila destacada que se pliega. Lo plegado se recuerda mientras dure la pestaña del navegador. La última fila crea una tarea con su título y Enter.
 - **Tablero** (`/projects/<n>/board`): las columnas y tarjetas de la maqueta, con carriles opcionales por responsable, prioridad o tarea principal. Cada columna crea una tarea en su estado, salvo las de *Hecha*: una tarea no nace terminada. Las fechas de una tarjeta son día y mes.
 - **Mover una tarjeta:** se arrastra o se usa su botón «Mover», que sirve con el teclado y sin JavaScript. Si el servidor rechaza el cambio, la tarjeta vuelve a su lugar y se dice por qué.
-- **Filtros de las dos vistas:** texto o código, responsable, fecha y, en la Lista, estado. Quedan en la dirección, así que se pueden compartir. El de etiquetas llega con la entrega 6 y las vistas guardadas, con la 7.
+- **Tabla** (`/projects/<n>/table`): una fila por tarea, sin árbol, agrupada por estado al abrirla, con las columnas responsable, término, etiquetas y todos los campos del proyecto. Cada grupo dice cuántas tareas tiene y suma sus números, y una última fila da el total. El título de cada columna ordena por ella, y con otro clic, al revés. Con muchas columnas se desplaza de lado y el título de la tarea queda a la vista. Muestra 100 tareas por página.
+- **«Columnas» y «Campos»,** en la barra de la Tabla, son menús: el primero elige lo que se ve y el segundo filtra por los campos personalizados. La selección de varias tareas de la maqueta llega con la entrega 7.
+- **Una casilla de la Tabla** se marca con un clic, sin abrir nada. Un enlace se abre en otra pestaña y tiene un lápiz al lado para cambiarlo.
+- **Etiquetas:** en la tarea, en las tarjetas del Tablero y en la Tabla. La Lista no las muestra, como en su maqueta, para no alargar las filas.
+- **Configuración:** cada etiqueta y cada campo dice cuántas tareas lo usan. Lo archivado queda al final de su tarjeta, con «Restaurar».
+- **Filtros de las tres vistas:** texto o código, responsable, fecha, etiqueta (si el proyecto tiene) y, en la Lista y la Tabla, estado. Quedan en la dirección, así que se pueden compartir. Las vistas guardadas llegan con la entrega 7.
 - **Cambiar un dato en su lugar:** cada dato que la persona puede cambiar es un enlace a una página pequeña (`/tasks/<n>/fields/<dato>`). Con JavaScript se abre en un cuadro junto a él y la vista se actualiza sin recargar.
 - **«Deshacer»** aparece en el aviso de esos cambios durante 12 segundos, y no se va mientras se tenga el mouse o el foco encima.
-- **Panel lateral:** muestra la tarea sobre la Lista o el Tablero. La dirección termina en `#tarea-<n>`, así que recargar o compartir el enlace la vuelve a abrir. Lo que se estaba escribiendo se conserva al cambiar otro dato. En el celular ocupa toda la pantalla.
+- **Panel lateral:** muestra la tarea sobre la Lista, el Tablero o la Tabla. La dirección termina en `#tarea-<n>`, así que recargar o compartir el enlace la vuelve a abrir. Lo que se estaba escribiendo se conserva al cambiar otro dato. En el celular ocupa toda la pantalla.
 - **«Mis tareas»** (`/my-tasks`): las cuatro secciones de la maqueta y cuatro filtros: Pendientes, Proyectos, Tickets y Hechas. La casilla termina la tarea sin recargar la página, y el aviso de una de proyecto ofrece «Deshacer». En el celular, la fecha pasa debajo del título.
 - **En el ticket,** solo para el personal: la tarjeta «Tareas», bajo la descripción, con cuántas están hechas, una casilla por tarea y «Agregar», que se abre en el modal. En la columna lateral, «Proyecto», con las tareas vinculadas, su estado y su avance. «Resolver» no se oculta: si falta algo, un aviso lo nombra.
 - **Vincular:** una pantalla desde el ticket (`/tickets/<n>/project-tasks`: buscar una tarea o crear una en un proyecto) y otra desde la tarea (`/tasks/<n>/links`: buscar un ticket o un equipo, o crear un ticket con sus datos).
 - **Crear tareas desde equipos** (`/projects/<n>/tasks/from-assets`, con un enlace en «Nueva tarea»): se buscan y se marcan, uno a uno o todos los de la lista. El texto «Renovar» se completa con cada equipo.
 - **Menciones:** se escribe `@usuario`; con JavaScript, un botón por persona lo escribe en la conversación.
 - **Un paso de la verificación** es un botón con papel de casilla: se marca con un clic o con Enter y funciona sin JavaScript.
-- **Confirmaciones:** completar, pausar, cancelar, archivar, eliminar, quitar a una persona, un vínculo o la tarea de un ticket, desactivar un estado, bloquear una tarea y eliminar un comentario o un archivo usan el modal común y tienen su página sin JavaScript.
+- **Confirmaciones:** completar, pausar, cancelar, archivar, eliminar, quitar a una persona, un vínculo o la tarea de un ticket, desactivar un estado, archivar una etiqueta o un campo, bloquear una tarea y eliminar un comentario o un archivo usan el modal común y tienen su página sin JavaScript.
 - **Administración:** «Proyectos» (el interruptor), «Tipos de proyecto» y «Tipos de tarea».
-- **Tono de un estado:** no se ofrece el rojo, reservado para lo vencido y lo bloqueado.
+- **Tono de un estado o de una etiqueta:** no se ofrece el rojo, reservado para lo vencido y lo bloqueado.
 
 **El diseño completo:**
 

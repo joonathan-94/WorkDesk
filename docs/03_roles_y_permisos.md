@@ -307,7 +307,7 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Crear un proyecto privado                 |        ❌       |    ✅    |      ✅     |       ✅       |
 | Crear un proyecto de equipo               |        ❌       |    ❌    |      ✅     |       ✅       |
 | Ver un proyecto                           |        ❌       |  ✅ (4)  |  ✅ (4)    |       ✅       |
-| Gestionar un proyecto (datos, personas, estados, completar, cancelar y archivar) | ❌ | ✅ (5) | ✅ (5) | ✅ |
+| Gestionar un proyecto (datos, personas, estados, etiquetas, campos, completar, cancelar y archivar) | ❌ | ✅ (5) | ✅ (5) | ✅ |
 | Eliminar un proyecto que nunca tuvo contenido |    ❌       |    ❌    |      ❌     |       ✅       |
 | Crear tareas en un proyecto               |        ❌       |  ✅ (4)  |  ✅ (4)    |       ✅       |
 | Editar una tarea (datos, estado, avance, pasos y bloqueo) | ❌ | ✅ (6) | ✅ (6) |  ✅  |
@@ -623,7 +623,7 @@ Esto es consistente con la visión de WorkDesk como una plataforma que podrá ev
 
 # 17 bis. Proyectos y tareas (`v2.0.0`, en curso)
 
-> Los proyectos, sus personas y sus estados existen desde la entrega 2, y las tareas, con sus comentarios y archivos, desde la entrega 3. La Lista y el Tablero (entrega 4) no agregan permisos: cada persona ve y cambia en ellos lo mismo que en la página de cada tarea. Las tareas de un ticket, los vínculos y «Mis tareas» existen desde la entrega 5. Las etiquetas y los campos siguen planificados. Las reglas están en `06_reglas_de_negocio.md`, RN-190 a RN-198. Cada entrega de `v2.0.0` pasa sus filas a la matriz de la sección 5, que una prueba compara con las políticas.
+> Los proyectos, sus personas y sus estados existen desde la entrega 2, y las tareas, con sus comentarios y archivos, desde la entrega 3. La Lista y el Tablero (entrega 4) no agregan permisos: cada persona ve y cambia en ellos lo mismo que en la página de cada tarea. Las tareas de un ticket, los vínculos y «Mis tareas» existen desde la entrega 5. Las etiquetas, los campos personalizados y la Tabla existen desde la entrega 6: los define quien gestiona el proyecto y les pone valor quien puede editar cada tarea. Las reglas están en `06_reglas_de_negocio.md`, RN-190 a RN-199. Cada entrega de `v2.0.0` pasa sus filas a la matriz de la sección 5, que una prueba compara con las políticas.
 
 El módulo es solo para el personal: el Solicitante no accede a los proyectos ni ve las tareas de un ticket.
 

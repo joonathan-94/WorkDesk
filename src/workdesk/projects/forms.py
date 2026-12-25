@@ -59,6 +59,23 @@ class StateForm(RuledForm):
         return {name: self[name].data for name in ("nombre", "categoria", "tono", "limite_en_curso")}
 
 
+class LabelForm(RuledForm):
+    nombre = StringField("Nombre")
+    tono = StringField("Tono")
+
+    def raw(self) -> dict:
+        return {"nombre": self.nombre.data, "tono": self.tono.data}
+
+
+class CustomFieldForm(RuledForm):
+    """Un campo personalizado. Las opciones que ya tiene llegan aparte, una por casilla de texto
+    (`opcion-<id>`)."""
+
+    nombre = StringField("Nombre")
+    tipo = StringField("Tipo")
+    nuevas = TextAreaField("Opciones")
+
+
 class MemberForm(FlaskForm):
     usuario = OptionalIntegerField("Persona")
     papel = StringField("Papel")

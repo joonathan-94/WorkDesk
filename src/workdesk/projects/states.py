@@ -4,8 +4,6 @@ Cada proyecto pone nombre, tono y orden a sus estados; la categoría es fija des
 porque de ella salen el avance y los avisos. Un estado no se borra: se desactiva.
 """
 
-from sqlalchemy.exc import IntegrityError
-
 from ..audit import AuditAction
 from ..cleaning import single_line
 from ..extensions import db
@@ -21,8 +19,8 @@ from .base import (
     ProjectDataError,
     ProjectRuleError,
     audit_project,
-    lock_project,
-    require_editable,
+    flush_unique,
+    lock_editable,
 )
 
 # Sin uno de estos no se podría crear, terminar o cancelar una tarea.
@@ -117,7 +115,7 @@ def add_state(project: Proyecto, raw: dict, *, actor) -> EstadoTareaProyecto:
         raise ProjectDataError({"categoria": "Elige una categoría de la lista."})
 
     values = _clean(raw, category)
-    _lock_editable(project)
+    lock_editable(project)
     state = EstadoTareaProyecto(
         proyecto_id=project.id, categoria=category, orden=0, activo=True, **values
     )
@@ -135,7 +133,7 @@ def add_state(project: Proyecto, raw: dict, *, actor) -> EstadoTareaProyecto:
 def update_state(project: Proyecto, state: EstadoTareaProyecto, raw: dict, *, actor) -> bool:
     """Cambia nombre, tono y límite. `False`, sin auditar, si nada cambió."""
     values = _clean(raw, state.categoria)
-    _lock_editable(project, state)
+    lock_editable(project, state)
     changed = {field: v for field, v in values.items() if getattr(state, field) != v}
 
     if not changed:
@@ -156,7 +154,7 @@ def update_state(project: Proyecto, state: EstadoTareaProyecto, raw: dict, *, ac
 
 def move_state(project: Proyecto, state: EstadoTareaProyecto, *, up: bool, actor) -> bool:
     """Intercambia el estado con su vecino en uso. `False` si ya está en ese extremo."""
-    _lock_editable(project, state)
+    lock_editable(project, state)
     states = active_states(project)
 
     if state not in states:
@@ -185,7 +183,7 @@ def deactivate_state(
     move_to: int | None = None,
 ) -> None:
     """Desactiva el estado. Sus tareas, si tiene, pasan a `move_to`, de la misma categoría."""
-    _lock_editable(project, state)
+    lock_editable(project, state)
 
     if not state.activo:
         raise ProjectRuleError("Este estado ya está desactivado.")
@@ -211,7 +209,7 @@ def deactivate_state(
 
 
 def activate_state(project: Proyecto, state: EstadoTareaProyecto, *, actor) -> None:
-    _lock_editable(project, state)
+    lock_editable(project, state)
 
     if state.activo:
         raise ProjectRuleError("Este estado ya está en uso.")
@@ -230,14 +228,6 @@ def activate_state(project: Proyecto, state: EstadoTareaProyecto, *, actor) -> N
 
 
 # --- Piezas comunes -------------------------------------------------------------------------
-
-
-def _lock_editable(project: Proyecto, state: EstadoTareaProyecto | None = None) -> None:
-    lock_project(project)
-    require_editable(project)
-
-    if state is not None:
-        db.session.refresh(state)
 
 
 def _clean(raw: dict, category: str) -> dict:
@@ -266,16 +256,10 @@ def _clean(raw: dict, category: str) -> dict:
 
 
 def _flush_name() -> None:
-    """Escribe el cambio; dos estados en uso con el mismo nombre los rechaza el índice único."""
-    try:
-        db.session.flush()
-    except IntegrityError as error:
-        name = getattr(getattr(error.orig, "diag", None), "constraint_name", None)
-
-        if name != "uq_estados_tarea_proyecto_nombre_lower":
-            raise
-
-        raise ProjectDataError({"nombre": "Ya hay un estado en uso con ese nombre."}) from error
+    flush_unique(
+        "uq_estados_tarea_proyecto_nombre_lower",
+        {"nombre": "Ya hay un estado en uso con ese nombre."},
+    )
 
 
 def _place_after_category(project: Proyecto, state: EstadoTareaProyecto) -> None:

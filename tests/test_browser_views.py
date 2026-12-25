@@ -1,4 +1,4 @@
-"""La Lista, el Tablero y el panel lateral de un proyecto en un navegador de verdad.
+"""La Lista, el Tablero, la Tabla y el panel lateral de un proyecto en un navegador de verdad.
 
 Lo que se cambia desde una vista se guarda sin recargar la página: `stays` marca la ventana, y
 una recarga borraría la marca. Al final de cada prueba no debe haber errores de script, peticiones
@@ -14,13 +14,16 @@ import pytest
 
 from src.workdesk.extensions import db
 from src.workdesk.formatting import local_day
-from src.workdesk.models import ProjectHistory, Tarea, TipoTarea, User
+from src.workdesk.models import FieldType, ProjectHistory, Tarea, TipoTarea, User
+from src.workdesk.projects.fields import add_field
+from src.workdesk.projects.labels import add_label
 from src.workdesk.projects.queries import list_staff
 from src.workdesk.projects.service import ACTIONS, create_project
 from src.workdesk.projects.service import change_state as change_project
 from src.workdesk.projects.states import update_state
 from src.workdesk.sla.periods import current_time
 from src.workdesk.tasks import service
+from src.workdesk.tasks.changes import current_raw
 from src.workdesk.tasks.comments import add_comment
 from tests import test_browser
 from tests.demo_data import DEMO_PASSWORD
@@ -104,6 +107,7 @@ def project(seeded, app):
         service.block_task(printer, "El proveedor no confirma la entrega", actor=lead)
         build("Migrar los datos" + "DeCadaPersona" * 5, None, -6, -3)
         build("Entrega a los usuarios", 1, end=23, tipo_id=milestone)
+        fields = add_data(project, lead, others[1], [order, network, printer])
         db.session.commit()
 
         return SimpleNamespace(
@@ -114,7 +118,50 @@ def project(seeded, app):
             network=network.public_id,
             printer=printer.public_id,
             buying=buying.public_id,
+            fields=fields,
         )
+
+
+def add_data(project, lead, person, tasks) -> dict[str, str]:
+    """Etiquetas y un campo personalizado de cada tipo, con valores en `tasks`: `{tipo: clave}`."""
+    labels = [
+        add_label(project, {"nombre": name, "tono": tone}, actor=lead).id
+        for name, tone in (("Compras", "purple"), ("Redes", "blue"), ("Espera proveedor", "amber"))
+    ]
+    fields = {
+        kind: add_field(project, name, kind, options, actor=lead)
+        for name, kind, options in (
+            ("Proveedor", FieldType.TEXTO, ""),
+            ("Costo", FieldType.NUMERO, ""),
+            ("Entrega", FieldType.FECHA, ""),
+            ("Sede", FieldType.LISTA, "Casa matriz\nSucursal norte"),
+            ("Quién revisa", FieldType.PERSONA, ""),
+            ("Aprobada", FieldType.CASILLA, ""),
+            ("Orden de compra", FieldType.ENLACE, ""),
+        )
+    }
+    values = {
+        FieldType.TEXTO: "Austral Computación Ltda.",
+        FieldType.NUMERO: "1.250.000,5",
+        FieldType.FECHA: "2026-11-20",
+        FieldType.LISTA: str(fields[FieldType.LISTA].opciones[1].id),
+        FieldType.PERSONA: str(person.id),
+        FieldType.CASILLA: "si",
+        FieldType.ENLACE: "https://intranet.local/compras/ordenes/" + "2026" * 12,
+    }
+
+    for task in tasks:
+        service.update_task(
+            task,
+            current_raw(task),
+            actor=lead,
+            assignee_ids=[a.usuario_id for a in task.responsables_vigentes],
+            expected_version=task.version,
+            label_ids=labels,
+            custom={fields[kind].clave: value for kind, value in values.items()},
+        )
+
+    return {kind: field.clave for kind, field in fields.items()}
 
 
 @pytest.fixture()
@@ -200,6 +247,52 @@ def test_the_views_pass_the_checks(project, visitor, width, theme):
     assert "\n".join(f"{n}: {f}" for n, f in bad.items() if f) == ""
 
 
+@pytest.mark.parametrize("width", [1280, 390])
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_the_table_and_its_data_pass_the_checks(project, visitor, width, theme):
+    page = visitor("/table", theme=theme, width=width)
+    results = {}
+
+    def check(name):
+        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+
+    check("tabla")
+
+    for menu in ("Campos", "Columnas"):
+        page.locator("details.action-menu > summary").filter(has_text=menu).click()
+        check(menu)
+        page.keyboard.press("Escape")
+
+    row = page.locator(f"#tarea-{project.order}")
+
+    for name in ("Cambiar Sede", "Cambiar Etiquetas"):
+        row.get_by_role("link", name=name).click()
+        expect(page.locator("dialog.confirm-modal")).to_be_visible()
+        check(name)
+        page.keyboard.press("Escape")
+
+    keys = "&".join(f"col={key}" for key in ("prioridad", "tipo", "estimacion", "avance", "inicio"))
+
+    for path in (
+        f"/table?agrupar={project.fields['LISTA']}&{keys}",
+        "/table?agrupar=no&orden=-termino",
+        "/table?q=nadaigual",
+        "/tasks/new",
+        "/settings",
+        "/labels/new",
+        "/fields/new",
+        f"/fields/{project.fields['LISTA'].removeprefix('custom-')}/edit",
+    ):
+        visit(page, project.url + path)
+        check(path)
+
+    visit(page, f"/tasks/{project.order}")
+    check("detalle")
+
+    bad = {name: {k: v for k, v in found.items() if v} for name, found in results.items()}
+    assert "\n".join(f"{n}: {f}" for n, f in bad.items() if f) == ""
+
+
 # --- Lista ------------------------------------------------------------------------------------
 
 
@@ -277,6 +370,60 @@ def test_folding_hides_the_subtasks_and_is_remembered(project, visitor):
     toggle.click()
     visit(page, f"{project.url}/list?q=orden")
     expect(child).to_be_visible()
+
+
+# --- Tabla ------------------------------------------------------------------------------------
+
+
+def test_the_table_changes_in_place_with_its_totals(app, project, visitor):
+    page = visitor("/table")
+    row = page.locator(f"#tarea-{project.order}")
+    scroller = page.locator(".data-table")
+    total = page.locator(".data-table__group--all")
+    expect(total).to_contain_text("3.750.001,5")
+
+    with stays(page):
+        box = row.get_by_role("checkbox", name="Aprobada")
+        expect(box).to_have_attribute("aria-checked", "true")
+        box.click()
+        expect(box).to_have_attribute("aria-checked", "false")
+        expect(box).to_be_focused()
+        # La tabla no vuelve a la primera columna.
+        assert scroller.evaluate("node => node.scrollLeft") > 0
+
+        page.get_by_role("button", name="Deshacer").click()
+        expect(box).to_have_attribute("aria-checked", "true")
+
+        row.get_by_role("link", name="Cambiar Costo").click()
+        dialog = page.locator("dialog.confirm-modal")
+        dialog.get_by_label("Costo").fill("mucho")
+        dialog.get_by_role("button", name="Guardar").click()
+        expect(dialog).to_contain_text("Escribe un número")
+        dialog.get_by_label("Costo").fill("0,5")
+        dialog.get_by_role("button", name="Guardar").click()
+        expect(total).to_contain_text("2.500.001,5")
+
+
+def test_the_first_column_of_the_table_stays_in_view(project, visitor):
+    page = visitor("/table")
+    title = page.locator(f"#tarea-{project.order} th")
+    before = title.bounding_box()["x"]
+    assert page.locator(".data-table").evaluate("node => node.scrollLeft") == 0
+    page.locator(".data-table").evaluate("node => node.scrollTo(500, 0)")
+    assert page.locator(".data-table").evaluate("node => node.scrollLeft") > 100
+    assert abs(title.bounding_box()["x"] - before) < 2
+
+
+def test_the_columns_and_the_order_go_in_the_address(project, visitor):
+    page = visitor("/table?q=orden")
+    page.locator("details.action-menu > summary").filter(has_text="Columnas").click()
+    page.get_by_label("Prioridad", exact=True).check()
+    page.get_by_role("button", name="Mostrar").click()
+    expect(page.get_by_role("columnheader", name="Prioridad")).to_be_visible()
+    page.get_by_role("columnheader", name="Tarea").get_by_role("link").click()
+    expect(page.locator('th[aria-sort="ascending"]')).to_contain_text("Tarea")
+    assert "q=orden" in page.url and "col=prioridad" in page.url and "orden=tarea" in page.url
+    expect(page.locator(".task-table__row")).to_have_count(1)
 
 
 # --- Tablero ----------------------------------------------------------------------------------

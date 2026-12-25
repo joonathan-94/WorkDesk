@@ -1,0 +1,242 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state, pagination_nav, priority_badge %}
+{% from "projects/_macros.html" import avatar_group, blocked_badge, day, field_link, progress as progress_bar, tone_badge %}
+{% from "projects/_task_filters.html" import compact_select, task_filters %}
+{% from "tasks/_custom.html" import custom_value, label_badges %}
+{% from "tasks/_macros.html" import return_field %}
+
+{% block title %}Tabla · {{ project.codigo }} {{ project.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-views.css') }}">
+{% endblock %}
+
+{# Lo que muestra una celda. #}
+{% macro cell_value(row, column) %}
+    {%- set task = row.task -%}
+    {%- if column.custom %}{{ custom_value(task, column.custom) }}
+    {%- elif column.key == 'estado' %}{{ tone_badge(task.estado) }}
+    {%- elif column.key == 'responsable' and task.responsables_vigentes %}{{ avatar_group(task.responsables_vigentes|map(attribute='usuario')|list) }}
+    {%- elif column.key == 'inicio' and task.fecha_inicio %}{{ day(task.fecha_inicio) }}
+    {%- elif column.key == 'termino' and task.fecha_fin %}
+        {%- set pending = not task.terminada -%}
+        {%- if pending and task.fecha_fin < today %}<span class="project-late">{{ day(task.fecha_fin) }}<span class="visually-hidden">, atrasada</span></span>
+        {%- elif pending and task.fecha_fin == today %}<span class="task-today">Hoy</span>
+        {%- else %}{{ day(task.fecha_fin) }}{% endif -%}
+    {%- elif column.key == 'etiquetas' and task.etiquetas %}{{ label_badges(task.etiquetas) }}
+    {%- elif column.key == 'prioridad' and task.prioridad %}{{ priority_badge(task.prioridad) }}
+    {%- elif column.key == 'tipo' and task.tipo %}{{ task.tipo.nombre }}
+    {%- elif column.key == 'estimacion' and task.estimacion is not none %}{{ task.estimacion|number }}
+    {%- elif column.key == 'avance' and row.percent is not none %}{{ progress_bar(row.percent, "Avance de " ~ task.codigo) }}
+    {%- else %}<span class="field-empty">—</span>{% endif -%}
+{% endmacro %}
+
+{# Una casilla se marca con un clic: un formulario de un solo botón. #}
+{% macro check_cell(row, field) %}
+    {%- set checked = field.id in row.task.valores -%}
+    {%- if row.can_edit %}
+        <form method="post" action="{{ url_for('tasks.change_task_field', public_id=row.task.public_id, field=field.clave) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="version" value="{{ row.task.version }}">
+            {{ return_field(here) }}
+            <button
+                class="my-task__check"
+                type="submit"
+                role="checkbox"
+                aria-checked="{{ 'true' if checked else 'false' }}"
+                aria-label="{{ field.nombre }} de {{ row.task.codigo }}"
+                name="{{ field.clave }}"
+                value="{{ '' if checked else 'si' }}"
+                data-focus-key="{{ row.task.public_id }}-{{ field.clave }}"
+            ><i class="bi bi-{{ 'check-square-fill' if checked else 'square' }}" aria-hidden="true"></i></button>
+        </form>
+    {%- else %}{{ 'Sí' if checked else 'No' }}{% endif -%}
+{% endmacro %}
+
+{# Con `{%-` para no enviar sangría de más: hay muchas celdas. #}
+{% macro table_cell(row, column) %}
+    {%- set task = row.task -%}
+    {%- set is_link = column.custom and column.custom.tipo == 'ENLACE' and column.custom.id in task.valores -%}
+    <td{% if column.numeric %} class="data-table__number"{% endif %}>
+        {%- if column.custom and column.custom.tipo == 'CASILLA' %}{{ check_cell(row, column.custom) }}
+        {%- elif not row.can_edit or (column.key == 'avance' and not row.can_report) or (task.es_hito and column.key in ('inicio', 'estimacion', 'avance')) %}{{ cell_value(row, column) }}
+        {%- elif is_link %}
+            <span class="data-table__link">{{ cell_value(row, column) }}{% call field_link(task, column.edit, 'Cambiar ' ~ column.label, here) %}<i class="bi bi-pencil" aria-hidden="true"></i>{% endcall %}</span>
+        {%- else %}{% call field_link(task, column.edit, 'Cambiar ' ~ column.label, here, key=task.public_id ~ '-' ~ column.key) %}{{ cell_value(row, column) }}{% endcall %}
+        {%- endif -%}
+    </td>
+{%- endmacro %}
+
+{# El título de una columna: con un clic ordena por ella, y con otro, al revés. #}
+{% macro column_title(key, label) %}
+    {% if key in sort_urls %}
+        {% set current = options.order == key %}
+        <a class="data-table__sort" href="{{ sort_urls[key] }}" title="Ordenar por {{ label }}">{{ label }}
+            {%- if current %} <i class="bi bi-arrow-{{ 'down' if options.descending else 'up' }}" aria-hidden="true"></i>{% endif -%}
+        </a>
+    {% else %}{{ label }}{% endif %}
+{% endmacro %}
+
+{% macro sort_state(key) %}{% if options.order == key %}aria-sort="{{ 'descending' if options.descending else 'ascending' }}"{% endif %}{% endmacro %}
+
+{# Los totales de un grupo, cada uno bajo su columna. Una celda sin total queda vacía. #}
+{% macro total_cells(totals) %}
+    {%- for column in options.columns %}<td{% if column.numeric %} class="data-table__number"{% endif %}>{% if column.key in totals %}<span class="visually-hidden">Suma: </span>{{ totals[column.key] }}{% endif %}</td>{% endfor -%}
+{% endmacro %}
+
+{# Lo que ya dice la dirección y este formulario no cambia. #}
+{% macro kept_params(params, without) %}
+    {%- for name, values in params.items() if name not in without %}{% for value in values %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}{% endfor -%}
+{% endmacro %}
+
+{# El filtro de un campo personalizado, según su tipo. #}
+{% macro field_filter(field) %}
+    {% set texts = filters.custom[field.clave][1] if field.clave in filters.custom else ('', '') %}
+    <div class="field-filter">
+        {% if field.tipo in ('NUMERO', 'FECHA') %}
+            {% set kind = 'date' if field.tipo == 'FECHA' else 'text' %}
+            <span class="field-filter__name" id="{{ field.clave }}-name">{{ field.nombre }}</span>
+            <span class="field-filter__range" role="group" aria-labelledby="{{ field.clave }}-name">
+                <input class="form-control form-control-sm" name="{{ field.clave }}" type="{{ kind }}" value="{{ texts[0] }}" placeholder="Desde" aria-label="Desde">
+                <input class="form-control form-control-sm" name="{{ field.clave ~ until }}" type="{{ kind }}" value="{{ texts[1] }}" placeholder="Hasta" aria-label="Hasta">
+            </span>
+        {% else %}
+            <label class="field-filter__name" for="{{ field.clave }}">{{ field.nombre }}</label>
+            {% if field.tipo in ('TEXTO', 'ENLACE') %}
+                <input class="form-control form-control-sm" id="{{ field.clave }}" name="{{ field.clave }}" type="search" value="{{ texts[0] }}" maxlength="100" placeholder="Contiene">
+            {% else %}
+                <select class="form-select form-select-sm" id="{{ field.clave }}" name="{{ field.clave }}">
+                    <option value="">Todas las tareas</option>
+                    {% for value, text in ([('si', 'Marcada'), ('no', 'Sin marcar')] if field.tipo == 'CASILLA' else field_filters[field.clave]) %}
+                        <option value="{{ value }}" {% if value == texts[0] %}selected{% endif %}>{{ text }}</option>
+                    {% endfor %}
+                </select>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{% block content %}
+    {% set tab = 'tabla' %}
+    {% include "projects/_header.html" %}
+
+    <div class="view-toolbar view-toolbar--table">
+        {% call task_filters(url_for('projects.table_page', public_id=project.public_id), filters, people, due_labels, labels, clear_url) %}
+            {{ compact_select("estado", "Estado", states, filters.state, "Todos los estados") }}
+
+            <label class="visually-hidden" for="agrupar">Agrupar por</label>
+            <select class="form-select form-select-sm task-filters__select" id="agrupar" name="agrupar">
+                {% for value, text in groups %}
+                    <option value="{{ value }}" {% if value == options.group %}selected{% endif %}>{{ text if loop.first else 'Agrupar: ' ~ text }}</option>
+                {% endfor %}
+            </select>
+            {{ kept_params(params, params.keys() - {'col': 1, 'orden': 1}.keys()) }}
+
+            {% if fields %}
+                <details class="action-menu">
+                    <summary class="btn btn-outline-secondary btn-sm"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Campos{% if filters.custom %} ({{ filters.custom|length }}){% endif %}</summary>
+                    <div class="action-menu__list filter-panel">
+                        {% for field in fields %}{{ field_filter(field) }}{% endfor %}
+                        <button class="btn btn-primary btn-sm" type="submit">Filtrar</button>
+                    </div>
+                </details>
+            {% endif %}
+        {% endcall %}
+
+        <details class="action-menu">
+            <summary class="btn btn-outline-secondary btn-sm"><i class="bi bi-layout-three-columns me-1" aria-hidden="true"></i>Columnas</summary>
+            <form class="action-menu__list filter-panel" method="get" action="{{ url_for('projects.table_page', public_id=project.public_id) }}">
+                {{ kept_params(params, ['col']) }}
+                <fieldset>
+                    <legend class="visually-hidden">Columnas que se ven</legend>
+                    {% for column in all_columns %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="col-{{ column.key }}" name="col" value="{{ column.key }}" {% if column in options.columns %}checked{% endif %}>
+                            <label class="form-check-label" for="col-{{ column.key }}">{{ column.label }}</label>
+                        </div>
+                    {% endfor %}
+                </fieldset>
+                <button class="btn btn-primary btn-sm" type="submit">Mostrar</button>
+            </form>
+        </details>
+    </div>
+
+    {# Lo que projects/live-view.js reemplaza después de cada cambio. #}
+    <div
+        data-live
+        data-project="{{ project.public_id }}"
+        data-panel-url="{{ url_for('tasks.panel', public_id=0, volver=here) }}"
+    >
+        <div class="card task-table-card">
+            {% if table.count %}
+                <div class="data-table" data-keep-scroll="table" tabindex="0" role="group" aria-label="Tabla de tareas">
+                    <table class="table table-stack align-middle mb-0 task-table">
+                        <thead>
+                            <tr>
+                                <th scope="col" {{ sort_state('tarea') }}>{{ column_title('tarea', 'Tarea') }}</th>
+                                {% for column in options.columns %}
+                                    <th scope="col" {{ sort_state(column.key) }} {% if column.numeric %}class="data-table__number"{% endif %}>{{ column_title(column.key, column.label) }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for group in table.groups %}
+                                {% if group.label is not none %}
+                                    <tr class="data-table__group">
+                                        <th scope="row">
+                                            <span class="data-table__name">
+                                                {% if group.tone %}{{ tone_badge({'tono': group.tone, 'nombre': group.label}) }}{% else %}<span class="text-break">{{ group.label }}</span>{% endif %}
+                                                <span class="data-table__count">{{ group.count }} {{ 'tarea' if group.count == 1 else 'tareas' }}</span>
+                                            </span>
+                                        </th>
+                                        {{- total_cells(group.totals) }}
+                                    </tr>
+                                {% endif %}
+                                {% for row in group.rows %}
+                                    {%- set task = row.task %}
+                                    <tr class="task-table__row" id="tarea-{{ task.public_id }}" data-task="{{ task.public_id }}">
+                                        <th scope="row">
+                                            <span class="task-table__title">
+                                                <span class="project-code">{{ task.codigo }}</span>
+                                                <a class="task-table__link" href="{{ url_for('tasks.detail', public_id=task.public_id) }}" data-open-task="{{ task.public_id }}">{{ task.titulo }}</a>
+                                                {%- if task.bloqueada %}{{ blocked_badge(task) }}{% endif %}
+                                            </span>
+                                        </th>
+                                        {%- for column in options.columns %}{{ table_cell(row, column) }}{% endfor %}
+                                    </tr>
+                                {% endfor %}
+                            {% endfor %}
+                            {% if table.totals %}
+                                <tr class="data-table__group data-table__group--all">
+                                    <th scope="row"><span class="data-table__name">Total <span class="data-table__count">{{ table.count }} {{ 'tarea' if table.count == 1 else 'tareas' }}</span></span></th>
+                                    {{- total_cells(table.totals) }}
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            {% elif filters.narrowed %}
+                {% call empty_state("Ninguna tarea coincide con los filtros", icon="search") %}
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ clear_url }}">Ver todas</a>
+                {% endcall %}
+            {% else %}
+                {% call empty_state(
+                    "Todavía no hay tareas",
+                    "Escribe abajo el título de la primera y pulsa Enter." if can_add_task else None,
+                    icon="check2-square",
+                ) %}{% endcall %}
+            {% endif %}
+
+            {% if can_add_task %}{% include "projects/_quick_add.html" %}{% endif %}
+        </div>
+
+        {{ pagination_nav(table.pagination, 'projects.table_page', dict(params, public_id=project.public_id)) }}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/live-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/task-panel.js') }}"></script>
+{% endblock %}

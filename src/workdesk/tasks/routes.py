@@ -21,8 +21,8 @@ from flask_wtf import FlaskForm
 
 from ..attached_files import discard_files
 from ..extensions import db
-from ..formatting import local_day
-from ..models import TaskCategory
+from ..formatting import format_number, local_day
+from ..models import FieldType, TaskCategory
 from ..models.comment import MAX_COMMENT_LENGTH
 from ..models.tarea import (
     MAX_STEP_LENGTH,
@@ -32,8 +32,10 @@ from ..models.tarea import (
 from ..projects.access import require_module_on, return_url, staff_only, visible_project
 from ..projects.base import ProjectDataError, ProjectRuleError, full_name
 from ..projects.content_routes import file_rows, save_files, upload_context
+from ..projects.fields import active_fields
 from ..projects.forms import ActionForm, RowForm
 from ..projects.history import shown_event, task_events
+from ..projects.labels import active_labels
 from ..projects.queries import list_staff
 from ..projects.states import active_states
 from ..query_params import int_arg
@@ -67,8 +69,21 @@ from .comments import (
     get_comment,
     list_comments,
 )
+from .custom import (
+    custom_field,
+    field_options,
+    field_people,
+    raw_custom,
+    shown_custom,
+)
 from .files import add_task_files, list_task_files
-from .forms import FieldForm, TaskCommentForm, TaskForm, TextForm
+from .forms import (
+    FieldForm,
+    TaskCommentForm,
+    TaskForm,
+    TextForm,
+    with_custom_fields,
+)
 from .links import (
     all_tickets_closed,
     create_task_for_ticket,
@@ -86,7 +101,6 @@ from .queries import (
     ticket_number_of,
 )
 from .upkeep import person_name
-from .validation import shown_estimate
 
 bp = Blueprint("tasks", __name__)
 bp.before_request(require_module_on)
@@ -148,7 +162,8 @@ def _task_context(task) -> dict:
         and service.subtask_blocker(task) is None,
         "progress": project_progress(project),
         "progress_blocker": service.progress_blocker(task, with_subtasks=bool(subtasks)),
-        "estimate": None if task.estimacion is None else shown_estimate(task.estimacion),
+        "custom_fields": active_fields(project),
+        "estimate": None if task.estimacion is None else format_number(task.estimacion),
         "subtasks": subtasks,
         "ticket_links": ticket_links,
         "asset_links": list_asset_links(task),
@@ -280,7 +295,8 @@ def new_task(public_id: int):
 
         return redirect(back)
 
-    form = TaskForm()
+    fields = active_fields(project)
+    form = with_custom_fields(TaskForm, fields)()
 
     if request.method == "GET":
         form.estado.data = service.default_state(project).id
@@ -294,6 +310,8 @@ def new_task(public_id: int):
             "assignee_ids": form.responsables.data,
             "state_id": form.estado.data,
             "parent": parent,
+            "label_ids": form.etiquetas.data,
+            "custom": {field.clave: form[field.clave].data for field in fields},
         }
 
         try:
@@ -368,11 +386,19 @@ def edit_task(public_id: int):
 
         return redirect(back_url(task))
 
-    form = TaskForm(obj=task, responsables=assigned)
+    fields = active_fields(task.proyecto)
+    form = with_custom_fields(TaskForm, fields)(
+        obj=task,
+        responsables=assigned,
+        **{field.clave: raw_custom(task, field) for field in fields},
+    )
     del form.estado
 
+    if request.method == "GET":
+        form.etiquetas.data = [label.id for label in task.etiquetas]
+
     if request.method == "GET" and task.estimacion is not None:
-        form.estimacion.data = shown_estimate(task.estimacion)
+        form.estimacion.data = format_number(task.estimacion)
 
     if form.validate_on_submit():
         try:
@@ -382,6 +408,8 @@ def edit_task(public_id: int):
                 actor=current_actor(),
                 assignee_ids=form.responsables.data,
                 expected_version=form.version.data,
+                label_ids=form.etiquetas.data,
+                custom={field.clave: form[field.clave].data for field in fields},
             )
             db.session.commit()
         except ProjectDataError as error:
@@ -422,9 +450,33 @@ def _form_page(form: TaskForm, project, back: str, *, task=None, parent=None, ti
         priorities=options(list_priorities(task.prioridad_id if task else None)),
         states=[(state.id, state.nombre) for state in service.starting_states(project)],
         people=assignable_people(project, task),
+        labels=[(label.id, label.nombre) for label in active_labels(project)],
         max_title=MAX_TASK_TITLE_LENGTH,
         max_description=MAX_TASK_DESCRIPTION_LENGTH,
+        **_custom_inputs(active_fields(project), task),
     )
+
+
+def _custom_inputs(fields, task=None) -> dict:
+    """Lo que necesitan los campos personalizados para escribirse (`tasks/_custom.html`)."""
+    has_person = any(field.tipo == FieldType.PERSONA for field in fields)
+
+    return {
+        "custom_fields": fields,
+        "custom_options": {
+            field.id: [(str(o.id), o.nombre) for o in field_options(field, task)]
+            for field in fields
+            if field.tipo == FieldType.LISTA
+        },
+        "custom_people": [
+            (str(user_id), name)
+            for user_id, name in field_people(
+                list_staff(), task.valores.values() if task is not None else ()
+            )
+        ]
+        if has_person
+        else [],
+    }
 
 
 def assignable_people(project, task=None) -> list[tuple[int, str]]:
@@ -463,16 +515,21 @@ _FIELD_INPUTS = {
     "dates": ("fecha_inicio", "fecha_fin"),
     "priority": ("prioridad_id",),
     "progress": ("valor",),
+    "labels": ("etiquetas",),
+    "type": ("tipo_id",),
+    "estimate": ("estimacion",),
 }
 
 
 @bp.route("/tasks/<int:public_id>/fields/<field>", methods=["GET", "POST"])
 @staff_only
 def change_task_field(public_id: int, field: str):
-    """Cambia un solo dato. La página es pequeña; con JavaScript se abre junto al dato."""
+    """Cambia un solo dato: uno de `FIELDS` o un campo personalizado («custom-12»). La página es
+    pequeña; con JavaScript se abre junto al dato."""
     task = editable_task(public_id)
+    custom = custom_field(task.proyecto, field)
 
-    if field not in FIELDS:
+    if field not in FIELDS and custom is None:
         abort(404)
 
     if task.proyecto.solo_lectura:
@@ -491,8 +548,10 @@ def change_task_field(public_id: int, field: str):
 
         return redirect(back_url(task))
 
+    form_class = with_custom_fields(FieldForm, [custom] if custom else [])
+
     if request.method == "POST":
-        form = FieldForm()
+        form = form_class()
         # El token CSRF ya se comprobó; los valores los valida el servicio.
         form.validate()
 
@@ -500,7 +559,7 @@ def change_task_field(public_id: int, field: str):
             change = change_field(
                 task,
                 field,
-                {name: form[name].data for name in _FIELD_INPUTS[field]},
+                {name: form[name].data for name in _FIELD_INPUTS.get(field, (field,))},
                 actor=current_actor(),
                 version=form.version.data,
             )
@@ -516,17 +575,22 @@ def change_task_field(public_id: int, field: str):
         else:
             if change.undo is not None:
                 session[UNDO_KEY] = change.undo
-                flash(_change_message(task, field), "undo")
+                flash(_change_message(task, field, custom), "undo")
 
             if change.warning:
                 flash(change.warning, "warning")
 
             return redirect(back_url(task))
     else:
-        form = FieldForm(
+        form = form_class(
             obj=task,
             valor=task.avance,
             responsables=[assignment.usuario_id for assignment in task.responsables_vigentes],
+            **({field: raw_custom(task, custom)} if custom else {}),
+        )
+        form.etiquetas.data = [label.id for label in task.etiquetas]
+        form.estimacion.data = (
+            "" if task.estimacion is None else format_number(task.estimacion)
         )
 
     return render_template(
@@ -535,17 +599,31 @@ def change_task_field(public_id: int, field: str):
         project=task.proyecto,
         form=form,
         field=field,
-        label=FIELDS[field],
+        custom=custom,
+        label=custom.nombre if custom else FIELDS[field],
         back=back_url(task),
         states=active_states(task.proyecto) if field == "status" else (),
         priorities=list_priorities(task.prioridad_id) if field == "priority" else (),
         people=assignable_people(task.proyecto, task) if field == "assignees" else (),
+        labels=active_labels(task.proyecto) if field == "labels" else (),
+        types=list_task_types(task.tipo_id) if field == "type" else (),
         max_title=MAX_TASK_TITLE_LENGTH,
+        **_custom_inputs([custom] if custom else [], task),
     )
 
 
-def _change_message(task, field: str) -> str:
+def _change_message(task, field: str, custom=None) -> str:
     code = task.codigo
+
+    if custom is not None:
+        value = shown_custom(task, custom)
+
+        return f"{code}: «{custom.nombre}» " + (
+            "quedó sin valor." if value is None else f"ahora es {value}."
+        )
+
+    if field in ("labels", "type", "estimate"):
+        return f"{code} cambió de {FIELDS[field].lower()}."
 
     if field == "title":
         return f"{code} ahora se llama «{task.titulo}»."

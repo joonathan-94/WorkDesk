@@ -23,6 +23,25 @@
     </form>
 {% endmacro %}
 
+{# Lo archivado de una lista, con «Restaurar». #}
+{% macro archived_items(items, endpoint, key) %}
+    {% set archived = items|rejectattr('activo')|list %}
+    {% if archived %}
+        <h3 class="small fw-semibold mt-3 mb-1">Archivado</h3>
+        <ul class="row-list">
+            {% for item in archived %}
+                <li>
+                    <span class="row-list__main text-secondary">{{ item.nombre }}</span>
+                    {% if editable %}{{ row_button(endpoint, '', 'Restaurar ' ~ item.nombre, text='Restaurar', **{key: item.id}) }}{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endmacro %}
+
+{# Las tareas que usan algo, dicho en palabras. #}
+{% macro used_by(count) %}{% if count %}{{ count }} {{ 'tarea' if count == 1 else 'tareas' }}{% else %}Sin usar{% endif %}{% endmacro %}
+
 {% block content %}
     {% set tab = 'configuracion' %}
     {% include "projects/_header.html" %}
@@ -90,6 +109,40 @@
                             {% endif %}
                         </form>
                     {% endif %}
+                </div>
+            </section>
+
+            <section class="card mt-4" id="etiquetas" aria-labelledby="labels-title">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <h2 class="h6 mb-0" id="labels-title">Etiquetas</h2>
+                        {% if editable %}
+                            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.label_new', public_id=project.public_id) }}">
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva etiqueta
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <ul class="row-list">
+                        {% for label in project.etiquetas if label.activo %}
+                            <li>
+                                <span class="row-list__main">
+                                    <span class="badge badge-soft badge-tone-{{ label.tono }}">{{ label.nombre }}</span>
+                                    <span class="small text-secondary ms-1">{{ used_by(label_tasks.get(label.id)) }}</span>
+                                </span>
+                                {% if editable %}
+                                    <span class="row-list__actions">
+                                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.label_edit', public_id=project.public_id, label_id=label.id) }}" aria-label="Editar {{ label.nombre }}">Editar</a>
+                                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.label_archive', public_id=project.public_id, label_id=label.id) }}" aria-label="Archivar {{ label.nombre }}" data-confirm-modal>Archivar</a>
+                                    </span>
+                                {% endif %}
+                            </li>
+                        {% else %}
+                            <li class="text-secondary">Sirven para agrupar tareas por tema, por ejemplo «Compras» o «Redes».</li>
+                        {% endfor %}
+                    </ul>
+
+                    {{ archived_items(project.etiquetas, 'projects.label_restore', 'label_id') }}
                 </div>
             </section>
         </div>
@@ -162,6 +215,43 @@
                         Siempre queda al menos un estado de «Por hacer», uno de «Hecha» y uno de «Cancelada».
                         Uno con tareas se puede desactivar si hay otro de su categoría que las reciba.
                     </p>
+                </div>
+            </section>
+
+            <section class="card mt-4" id="campos" aria-labelledby="fields-title">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <h2 class="h6 mb-0" id="fields-title">Campos personalizados</h2>
+                        {% if editable %}
+                            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.field_new', public_id=project.public_id) }}">
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo campo
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <ul class="row-list">
+                        {% for field in project.campos if field.activo %}
+                            <li>
+                                <i class="bi bi-{{ field.icono }} task-row__icon" aria-hidden="true"></i>
+                                <span class="row-list__main">
+                                    {{ field.nombre }}
+                                    <span class="d-block small text-secondary">{{ field.tipo_nombre }} · {{ used_by(field_tasks.get(field.id)) }}</span>
+                                </span>
+                                {% if editable %}
+                                    <span class="row-list__actions">
+                                        {{ row_button('projects.field_move', 'arriba', 'Subir ' ~ field.nombre, icon='arrow-up', disabled=loop.first, field_id=field.id) }}
+                                        {{ row_button('projects.field_move', 'abajo', 'Bajar ' ~ field.nombre, icon='arrow-down', disabled=loop.last, field_id=field.id) }}
+                                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.field_edit', public_id=project.public_id, field_id=field.id) }}" aria-label="Editar {{ field.nombre }}">Editar</a>
+                                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.field_archive', public_id=project.public_id, field_id=field.id) }}" aria-label="Archivar {{ field.nombre }}" data-confirm-modal>Archivar</a>
+                                    </span>
+                                {% endif %}
+                            </li>
+                        {% else %}
+                            <li class="text-secondary">Datos que solo tiene este proyecto, por ejemplo «Proveedor» o «Fecha de entrega». Aparecen en cada tarea y en la Tabla.</li>
+                        {% endfor %}
+                    </ul>
+
+                    {{ archived_items(project.campos, 'projects.field_restore', 'field_id') }}
                 </div>
             </section>
         </div>

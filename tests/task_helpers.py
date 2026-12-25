@@ -4,6 +4,7 @@ from datetime import date
 
 from src.workdesk.extensions import db
 from src.workdesk.models import (
+    FieldType,
     Notificacion,
     ProjectHistory,
     Proyecto,
@@ -11,23 +12,52 @@ from src.workdesk.models import (
     TaskCategory,
     TipoTarea,
 )
+from src.workdesk.projects.fields import add_field
+from src.workdesk.projects.labels import add_label
 from src.workdesk.tasks import service
 from tests.project_helpers import who
 
 MONDAY = date(2026, 11, 9)
 
 
-def new_task(team, project, title="Revisar la red", *, by="tec", to=(), parent=None, **changes):
+def new_task(
+    team,
+    project,
+    title="Revisar la red",
+    *,
+    by="tec",
+    to=(),
+    parent=None,
+    label_ids=(),
+    custom=None,
+    **changes,
+):
     task = service.create_task(
         project,
         {"titulo": title, **changes},
         actor=who(team, by),
         assignee_ids=[team[key]["id"] for key in to],
         parent=parent,
+        label_ids=label_ids,
+        custom=custom,
     )
     db.session.commit()
 
     return task
+
+
+def new_label(team, project, name, tone="blue", *, by="tec"):
+    label = add_label(project, {"nombre": name, "tono": tone}, actor=who(team, by))
+    db.session.commit()
+
+    return label
+
+
+def new_field(team, project, name, kind=FieldType.TEXTO, options="", *, by="tec"):
+    field = add_field(project, name, kind, options, actor=who(team, by))
+    db.session.commit()
+
+    return field
 
 
 def state_of(project, category) -> int:

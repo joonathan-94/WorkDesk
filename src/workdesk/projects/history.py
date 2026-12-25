@@ -36,6 +36,8 @@ STYLES = {
     E.PROYECTO_MIEMBRO_CAMBIADO: EventStyle("cambió el papel de una persona", "person-gear", "purple"),
     E.PROYECTO_MIEMBRO_RETIRADO: EventStyle("quitó a una persona", "person-dash", "gray"),
     E.PROYECTO_ESTADOS_MODIFICADOS: EventStyle("cambió los estados de las tareas", "sliders"),
+    E.PROYECTO_ETIQUETAS_MODIFICADAS: EventStyle("cambió las etiquetas del proyecto", "tags"),
+    E.PROYECTO_CAMPOS_MODIFICADOS: EventStyle("cambió los campos del proyecto", "input-cursor-text"),
     E.TAREA_CREADA: EventStyle("creó", "plus-circle", "green"),
     E.TAREA_MODIFICADA: EventStyle("editó", "pencil"),
     E.TAREA_ESTADO_CAMBIADO: EventStyle("cambió el estado de", "arrow-repeat"),
@@ -74,6 +76,7 @@ FIELD_LABELS = {
     "fecha_inicio": "Inicio previsto",
     "fecha_fin": "Término previsto",
     "estimacion": "Estimación",
+    "etiquetas": "Etiquetas",
     "bloqueo": "Motivo",
     "agregados": "Ahora también",
     "quitados": "Ya no",
@@ -92,6 +95,12 @@ FIELD_LABELS = {
     "reactivado": "Reactivó",
     "orden": "Orden",
     "limite_en_curso": "Límite en curso",
+    "etiqueta": "Etiqueta",
+    "campo": "Campo",
+    "tipo": "Tipo",
+    "opciones": "Opciones",
+    "archivado": "Archivó",
+    "restaurado": "Restauró",
 }
 
 # De un texto largo se dice que cambió, no qué decía.
@@ -188,6 +197,13 @@ def describe(entry: ProjectHistory) -> list[str]:
         else:
             lines.append(f"{label}: {_shown(new.get(field, old.get(field)))}")
 
+    # Los campos personalizados, con el nombre que tenían entonces.
+    before = old.get("campos", {})
+    lines += [
+        f"{name}: {before.get(name) or 'sin definir'} → {value or 'sin definir'}"
+        for name, value in new.get("campos", {}).items()
+    ]
+
     return lines
 
 
@@ -196,7 +212,7 @@ def _shown(value) -> str:
         return "sin definir"
 
     if isinstance(value, list):
-        return ", ".join(value) or "nadie"
+        return ", ".join(value) or "ninguna"
 
     try:
         return date.fromisoformat(value).strftime("%d-%m-%Y")

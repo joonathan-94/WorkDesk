@@ -1,6 +1,7 @@
 """Formato de datos para las plantillas."""
 
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from flask import current_app
@@ -123,6 +124,15 @@ def local_datetime(value: datetime | None) -> str:
         value = value.replace(tzinfo=UTC)
 
     return value.astimezone(app_zone()).strftime("%d-%m-%Y %H:%M")
+
+
+def format_number(value: Decimal | int) -> str:
+    """«1.500» o «2,5»: puntos de miles, coma decimal y sin ceros de más."""
+    text = f"{value:,f}" if isinstance(value, Decimal) else f"{value:,}"
+    whole, _, decimals = text.partition(".")
+    decimals = decimals.rstrip("0")
+
+    return whole.replace(",", ".") + (f",{decimals}" if decimals else "")
 
 
 # --- Barras dibujadas en el servidor -----------------------------------------------------

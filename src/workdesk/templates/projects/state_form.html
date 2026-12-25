@@ -6,8 +6,6 @@
 {% block title %}{{ heading }}{% endblock %}
 
 {% block content %}
-    {% set back = url_for('projects.settings_page', public_id=project.public_id) %}
-
     {{ breadcrumb([
         ("Proyectos", url_for('projects.index')),
         (project.codigo, url_for('projects.detail', public_id=project.public_id)),

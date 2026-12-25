@@ -60,6 +60,8 @@ AUDIT_ACTION_LABELS: dict[AuditAction, str] = {
     AuditAction.PROYECTO_MIEMBRO_CAMBIADO: "Cambio de papel en un proyecto",
     AuditAction.PROYECTO_MIEMBRO_RETIRADO: "Persona retirada de un proyecto",
     AuditAction.PROYECTO_ESTADOS_MODIFICADOS: "Estados de tarea modificados",
+    AuditAction.PROYECTO_ETIQUETAS_MODIFICADAS: "Etiquetas de un proyecto modificadas",
+    AuditAction.PROYECTO_CAMPOS_MODIFICADOS: "Campos de un proyecto modificados",
     AuditAction.REASIGNACION_MASIVA: "Reasignación masiva",
     AuditAction.SLA_RECALCULADO: "SLA recalculado desde la consola",
     AuditAction.DATOS_EXPORTADOS: "Datos exportados",

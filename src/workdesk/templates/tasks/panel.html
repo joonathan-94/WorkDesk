@@ -2,6 +2,7 @@
    projects/task-panel.js. `volver` es la vista, con esta tarea abierta. #}
 {% from "_ui_macros.html" import priority_badge %}
 {% from "projects/_macros.html" import avatar, day, field_link, progress as progress_bar, task_dates, tone_badge %}
+{% from "tasks/_custom.html" import custom_value, label_badges %}
 {% from "tasks/_macros.html" import action_form, return_field %}
 
 {# Una fila de datos. Si se puede cambiar, su valor es un enlace a su editor. #}
@@ -71,6 +72,21 @@
         {% call fact("Prioridad", "priority", "Cambiar la prioridad", can_edit) %}
             {%- if task.prioridad %}{{ priority_badge(task.prioridad) }}{% else %}<span class="field-empty">Sin prioridad</span>{% endif -%}
         {% endcall %}
+        {% if task.etiquetas or (can_edit and project.etiquetas|selectattr('activo')|list) %}
+            {% call fact("Etiquetas", "labels", "Cambiar las etiquetas", can_edit) %}
+                {%- if task.etiquetas %}{{ label_badges(task.etiquetas) }}{% else %}<span class="field-empty">Sin etiquetas</span>{% endif -%}
+            {% endcall %}
+        {% endif %}
+        {% for field in custom_fields if can_edit or field.id in task.valores %}
+            {% if field.tipo == 'ENLACE' and field.id in task.valores %}
+                <div class="task-panel__fact">
+                    <dt>{{ field.nombre }}</dt>
+                    <dd>{{ custom_value(task, field) }} {% if can_edit %}{% call field_link(task, field.clave, 'Cambiar ' ~ field.nombre, volver, key="panel-" ~ field.clave) %}<i class="bi bi-pencil" aria-hidden="true"></i>{% endcall %}{% endif %}</dd>
+                </div>
+            {% else %}
+                {% call fact(field.nombre, field.clave, "Cambiar " ~ field.nombre, can_edit) %}{{ custom_value(task, field) }}{% endcall %}
+            {% endif %}
+        {% endfor %}
         {% if estimate %}
             <div class="task-panel__fact"><dt>Estimación</dt><dd>{{ estimate }} {{ project.unidad_estimacion }}</dd></div>
         {% endif %}

@@ -2143,7 +2143,7 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 ## RN-193 — Tareas de un proyecto (`v2.0.0`)
 
-* **Obligatorio:** solo el título. Puede tener descripción, tipo, prioridad, responsables, fechas, estimación y una lista de verificación de hasta 100 pasos. Las etiquetas y los campos llegan en la entrega 6.
+* **Obligatorio:** solo el título. Puede tener descripción, tipo, prioridad, responsables, fechas, estimación y una lista de verificación de hasta 100 pasos. También las etiquetas y los campos propios de su proyecto (RN-199).
 * **Estimación:** en puntos en un proyecto Scrum y en horas en los demás. Es informativa.
 * Una tarea nueva no nace terminada: empieza en un estado *Sin empezar*, *Por hacer* o *En curso*.
 * **Subtareas:** hasta tres niveles, siempre dentro del mismo proyecto.
@@ -2186,17 +2186,15 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 * El vínculo queda en el historial de la tarea y, como evento interno, en el del ticket. Ahí solo se dice el número de la tarea, porque quien lo lee puede no ver el proyecto.
 * En un proyecto terminado o archivado, los vínculos quedan como están.
 
-## RN-197 — Comentarios, avisos, etiquetas y vistas (`v2.0.0`)
+## RN-197 — Comentarios, avisos y vistas guardadas (`v2.0.0`)
 
-Los comentarios, las menciones y los avisos existen desde la entrega 3, y «Mis tareas», desde la 5. Las etiquetas y los campos llegan en la entrega 6 y las vistas guardadas, en la 7.
+Los comentarios, las menciones y los avisos existen desde la entrega 3, y «Mis tareas», desde la 5. Las vistas guardadas están planificadas para la 7.
 
 * **Comentarios** en las tareas y **archivos** en las tareas y en el proyecto: las mismas reglas que en los tickets (plazo de edición, tipos y tamaños). Son siempre internos. La conversación ocurre en la tarea: el proyecto no tiene una aparte.
 * **Menciones.** `@usuario` avisa a esa persona solo si puede ver el proyecto. Editar el comentario avisa únicamente a quienes se agregaron.
 * **Avisos internos:** al ser asignado o mencionado, el día laboral anterior al vencimiento y cuando la tarea vence sin terminar. Quien la sigue recibe los cambios de estado y los comentarios. Nadie recibe avisos por lo que hizo.
 * Los de vencimiento se envían una vez por fecha, en un solo resumen por persona. Si la fecha cambia, se avisa de nuevo. Los de una tarea sin responsable los reciben los Responsables del proyecto o, si es de un ticket, sus técnicos. No se avisa de un proyecto terminado o archivado ni de un ticket resuelto o cerrado.
 * **«Mis tareas»** reúne las de proyectos y tickets en Vencidas, Hoy, Próximos 7 días y Más adelante. Las que no tienen fecha van al final de la última. Muestra lo que está por hacer: no aparecen las de un proyecto terminado o archivado ni las de un ticket resuelto o cerrado. Se termina una tarea marcándola; la de un proyecto pasa a su primer estado de la categoría *Hecha*, con las reglas de siempre.
-* **Etiquetas:** propias de cada proyecto, con un tono de la paleta cerrada.
-* **Campos personalizados:** texto, número, fecha, lista de opciones, persona, casilla y enlace. El servidor valida cada valor según su tipo y no hay fórmulas. Un campo en uso se archiva y conserva sus valores.
 * **Vistas guardadas:** personales o compartidas con el proyecto. Las compartidas las crea y edita quien gestiona el proyecto. Una vista solo guarda filtros: nunca muestra algo que la persona no pueda ver.
 
 ## RN-198 — Lista, Tablero y «Deshacer» (`v2.0.0`)
@@ -2205,10 +2203,23 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3, y «Mis 
 * **El Tablero** tiene una columna por estado activo, salvo los de la categoría *Cancelada*, y una tarjeta por cada tarea sin subtareas. Las tarjetas van por fecha de término, sin orden manual.
 * Las columnas de la categoría *Hecha* muestran las 20 terminadas hace menos y un enlace a la Lista con todas.
 * **El límite de tareas en curso** cuenta todas las tareas del estado, aunque un filtro esconda algunas.
-* **Cambiar un solo dato** (título, estado, responsables, fechas, prioridad o avance) sigue las mismas reglas y permisos que editar la tarea completa.
+* **Cambiar un solo dato** (título, estado, responsables, fechas, prioridad, avance, etiquetas, tipo, estimación o un campo personalizado) sigue las mismas reglas y permisos que editar la tarea completa.
 * **Deshacer.** Quien acaba de cambiar uno de esos datos puede deshacerlo desde el aviso, una vez y solo su último cambio. Si alguien modificó la tarea después, no se deshace nada. Deshacer es otro cambio: el historial conserva los dos.
 * Deshacer el fin de una tarea bloqueada la vuelve a bloquear con su motivo, y recupera sus fechas reales.
 * Quien se quita de una tarea y por eso ya no la puede editar sí puede deshacer ese cambio.
+
+## RN-199 — Etiquetas, campos personalizados y Tabla (`v2.0.0`)
+
+* **Son de cada proyecto.** Los define quien lo gestiona y les pone valor quien puede editar la tarea. Una tarea nunca tiene una etiqueta ni un campo de otro proyecto: lo impide la base.
+* **Etiquetas:** hasta 50 en uso, con un nombre que no se repite y un tono de la paleta cerrada. El rojo no se ofrece.
+* **Campos:** hasta 30 en uso, de siete tipos: texto, número, fecha, lista de opciones, persona, casilla y enlace. No hay fórmulas y el tipo no cambia después de crearlo. Ninguno es obligatorio.
+* **El servidor valida cada valor según su tipo.** Un número admite hasta cuatro decimales y se escribe como en Chile: «1.500» es mil quinientos y «2,5», dos y medio. Una persona es alguien del personal con la cuenta activa. Un enlace empieza con `http://` o `https://`.
+* **Archivar en lugar de borrar.** Una etiqueta o un campo archivado deja de verse en las tareas, las vistas y los formularios; el historial conserva lo que ocurrió. Al restaurarlo, vuelve con las tareas y los valores que tenía.
+* **Las opciones de una lista,** hasta 100, se renombran, se agregan y se quitan. Las tareas que tienen una opción quitada la conservan, igual que a una persona cuya cuenta se desactivó.
+* Los cambios de valor quedan en el historial de la tarea, con el nombre que el campo tenía en ese momento.
+* **La Tabla** muestra las columnas que se elijan, agrupa por estado, responsable, prioridad, tipo o cualquier campo, y ordena por casi todas las columnas. Una tarea con varios responsables va en el grupo del primero, así no se cuenta dos veces.
+* **Los totales** suman los números de todas las tareas del grupo que cumplen los filtros, aunque el grupo siga en otra página.
+* La Tabla no agrega permisos: cada persona ve y cambia lo mismo que en la Lista.
 
 ---
 
