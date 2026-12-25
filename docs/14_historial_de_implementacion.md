@@ -183,9 +183,17 @@ La fase `v0.2.0` completó:
 - el selector (entrega 6): cada persona elige «Según el sistema», «Claro» u «Oscuro» desde el menú o desde «Mi cuenta», y la elección se guarda en su cuenta (la única migración de la versión).
 - el cierre (entrega 7): tres capturas en oscuro, la versión `1.1.0`, la revisión del código y de la documentación de la versión, y la suite completa.
 
+## Implementado en `v1.2.0`
+
+- los activos (entrega 1): la ficha de cada equipo, quién lo tiene y quién lo tuvo, la baja sin borrar y «Mis equipos» en «Mi cuenta».
+- el importador (entrega 2): activos y usuarios desde un CSV, con vista previa y todo o nada; las contraseñas nunca van en el archivo.
+- los equipos de un ticket (entrega 3): el personal ve los de quien pidió ayuda y anota cuál falla.
+- el ciclo de vida (entrega 4): los tickets de cada equipo, «revisar reemplazo» y los avisos de vida útil y de garantía.
+- el cierre (entrega 5): `seed-demo-assets`, dos capturas nuevas y las demás al día, la escala medida con activos, la revisión del código y de los documentos, y la versión `1.2.0`.
+
 ---
 
-# 2. Hitos de v0.3.0 a v1.1.0
+# 2. Hitos de v0.3.0 a v1.2.0
 
 ## Hito completado: v0.3.0
 
@@ -792,6 +800,20 @@ La primera versión posterior al MVP, y la primera de las tres prioridades de la
 - **Entrega 5, la auditoría en los dos temas.** El recorrido de cada pantalla con los cuatro roles, las pantallas fuera del recorrido y una prueba nueva de lo que solo aparece al abrir algo (menús, modal, nota interna, aviso, visor de imágenes, sugerencias, archivo rechazado) corren ahora la auditoría de accesibilidad también en oscuro. Además se revisaron 55 pantallas lado a lado, y la revisión cambió dos valores: los botones secundarios tenían en oscuro el mismo color que un campo (parecían un hueco en la tarjeta) y la nota interna era un violeta mucho más fuerte que su tinte apenas visible del claro. La auditoría encontró cuatro fallos, y casi todos existían ya en el tema claro sin que ninguna prueba abriera esos componentes: el anillo de foco de la cruz que cierra la barra lateral del celular (2,65:1), la cruz del modal de 23 px, el gris de una nota interna (4,34:1) y las miniaturas del visor, que tomaban el color del navegador. Y la propia auditoría tenía tres fallas: se saltaba un control que ya tenía el foco (así nunca midió esa cruz, porque la trampa de foco de Bootstrap se lo devolvía), podía leer colores a mitad de una transición y medía el visor contra la página en vez de contra su velo. Se vio porque la prueba fallaba solo con carga y no a solas.
 - **Entrega 6, el selector.** La elección es de la cuenta (`usuarios.preferencia_tema`, la única migración de la versión) y no solo del navegador: así se ve igual en cualquier equipo. Con sesión, el servidor la escribe en `<html>`, y «Claro» y «Oscuro» llegan puestos desde el servidor, de modo que funcionan sin JavaScript; «Según el sistema», lo que tiene una cuenta nueva, lo resuelve el script y sigue al equipo si cambia con la página abierta. El script copia la elección al navegador para que el Login, que no tiene sesión, la respete. Se elige en el menú del usuario (al instante, sin recargar) o en «Mi cuenta». No pasa por la auditoría administrativa: es una preferencia de la persona, como el idioma de un programa. Al cambiar quién manda (la cuenta y no el navegador), el recorrido oscuro de las pruebas, que forzaba el tema en el navegador, habría vuelto al claro sin avisar; lo evitó una aserción puesta en la entrega 5, y ahora las pruebas piden el tema oscuro al sistema, como lo haría un equipo de verdad.
 - **Entrega 7, el cierre.** Tres capturas en oscuro (el dashboard del personal, un ticket con su nota interna y el celular), generadas con el mismo script de `v1.0.0`, que ahora pide al navegador el tema del sistema, sin cambiar nada en la base; el tope de las capturas sube de 3 a 4 MB. La versión pasa a `1.1.0` y la documentación quedó al día.
+
+## Hito completado: v1.2.0
+
+```text
+v1.2.0 — Activos
+```
+
+La segunda prioridad de la hoja de ruta. Hasta aquí un ticket decía «la impresora no imprime» sin que nadie pudiera saber cuál, desde cuándo falla ni si vale la pena repararla otra vez. Esta versión añade el inventario y lo une a los tickets, en cinco entregas.
+
+- **Entrega 1, la ficha y la asignación.** La primera decisión fue no guardar «asignado» como un estado: se deduce de la asignación vigente, así que los dos datos no pueden contradecirse. Que un equipo lo tenga una sola persona lo garantiza un índice único parcial, y una asignación cerrada no se modifica ni se borra. Esa misma protección dio el primer problema: cerrar una asignación se guardaba en dos pasos y el segundo quedaba rechazado; ahora es un solo `UPDATE`. De paso caducó una prueba de los reportes que miraba «los últimos 30 días» con datos fijos de noviembre: la aplicación estaba bien y la prueba ahora fija su fecha.
+- **Entrega 2, el importador.** Un inventario que se llena a mano, uno por uno, no se llena nunca. El importador es común a activos y usuarios, y su idea central es que **la vista previa es la importación de verdad, deshecha**: no hay una segunda versión de las reglas que pueda quedar distinta. Una columna que no se reconoce detiene todo, en lugar de perder sus datos en silencio. En los usuarios, cada cuenta recibe una contraseña temporal que se ve una sola vez, y un archivo no puede crear Administradores. Un archivo de Windows casi en el límite de tamaño habría pasado la revisión y fallado al confirmar, porque sus tildes ocupan más al volver en UTF-8; quedó corregido con su prueba.
+- **Entrega 3, los equipos de un ticket.** Siguió el patrón de los artículos vinculados y casi no tuvo sorpresas. El detalle ofrece los equipos que tiene ahora quien pidió ayuda y los vincula con un clic; cualquier otro se busca. Para el Solicitante no cambia nada: ni la tarjeta ni los eventos del historial le llegan.
+- **Entrega 4, el ciclo de vida.** Con los tickets unidos a sus equipos ya se puede contar. «Revisar reemplazo» se marca por vida útil cumplida o por tres tickets en doce meses, y un duplicado no cuenta, porque es la misma falla dos veces. Los avisos se pensaron contra el caso incómodo: importar un inventario antiguo cumpliría decenas de vidas útiles el mismo día, así que se envía uno solo con el resumen. Y se guarda la fecha avisada, no un «ya avisado»: si la garantía se extiende, se avisa de nuevo sin borrar ninguna marca. La auditoría de accesibilidad encontró un fallo anterior: en una notificación sin leer, el texto secundario no llegaba a AA en claro (4,37:1) y el foco casi no se veía en oscuro.
+- **Entrega 5, el cierre.** `seed-demo-assets` carga 32 equipos que cuentan la misma historia que los tickets de la demostración: el notebook de Andrés que se calentaba está en reparación y ya tiene otro, y la impresora de Contabilidad acumuló tres fallas. Una prueba lo carga en cada día de dos años distintos, porque las fechas son relativas y un fin de semana o un febrero podían dejar una entrega antes de la compra. Al regenerar las capturas, el script falló a mitad de camino y dejó la carpeta vacía: borraba las anteriores antes de tener las nuevas y no esperaba la recarga tras subir un archivo; las dos cosas están corregidas. `measure_scale.py` no medía los activos: ahora los multiplica también, y el filtro «revisar reemplazo» tarda 65 ms con 2016. El percentil 95 general subió de 296 a 429 ms, pero el código de `v1.1.0` medido el mismo día dio 423: lo que cambió fue el equipo, no la aplicación, y el README publica la cifra nueva. La suite cierra con 5877 tests.
 
 ---
 
@@ -1400,7 +1422,7 @@ Los 12 tests nuevos (`tests/test_authorization.py`) cubren: anónimo redirigido 
 
 ---
 
-# 5. Anexo: resumen técnico de cada entrega, de `v0.6.0` a `v1.1.0`
+# 5. Anexo: resumen técnico de cada entrega, de `v0.6.0` a `v1.2.0`
 
 El resumen que `PROJECT_CONTEXT.md` llevaba de cada entrega desde `v0.6.0`, con sus cifras, mediciones y decisiones, movido aquí sin reescribirlo cuando aquel archivo pasó a ser un resumen del estado actual (`v1.0.0`, entrega 9). Completa el relato de las secciones anteriores; cómo funciona hoy cada pieza está en `19_referencia_tecnica.md`.
 
@@ -2191,7 +2213,35 @@ Sin migraciones ni dependencias nuevas.
 
 Sin migraciones ni dependencias nuevas. `scripts/capture_screenshots.py` toma tres capturas en oscuro (`18-dashboard-oscuro.jpg`, `19-ticket-oscuro.jpg` y `20-movil-oscuro.jpg`) pidiendo al navegador el tema del sistema; `tests/test_screenshots.py` sube el tope total de 3 a 4 MB. `VERSION = "1.1.0"`, `SECURITY.md`, el README y los documentos al día. **Tests:** 5721 pasan y 1 se salta (9 min 26 s con `-n 6`).
 
+### Los activos y su asignación (entrega 1 de `v1.2.0`)
+
+**Una migración** (`create_assets_tables`: `activos` y `activos_asignaciones`); sin dependencias nuevas. Paquete `assets/` (rutas `/assets...`), reglas de la ficha en `assets/validation.py`, bloqueo de la fila más `version` al editar y la asignación vista al asignar o devolver, `can_manage_assets` y `can_retire_assets`, seis acciones de auditoría y «Mis equipos» en `/account`. RN-186. **Tests:** 5768 pasan y 1 se salta.
+
+### El importador CSV (entrega 2 de `v1.2.0`)
+
+Sin migraciones ni dependencias nuevas. Paquete `imports/` (`reader`, `runner` y `views`) y un `ImportSpec` por área: `/assets/import` (hasta 500) y `/users/import` (hasta 200, solo el Administrador). Los hashes de las contraseñas se calculan antes de abrir la transacción. RN-187. **Tests:** 5814 pasan y 1 se salta.
+
+### Los equipos de un ticket (entrega 3 de `v1.2.0`)
+
+**Una migración** (`create_ticket_assets_table`: `tickets_activos`); sin dependencias nuevas. `tickets/asset_links.py`, la tarjeta «Equipos» del detalle, `/tickets/<n>/assets` y dos eventos internos del historial. RN-188. **Tests:** 5829 pasan y 1 se salta.
+
+### El ciclo de vida de un activo (entrega 4 de `v1.2.0`)
+
+**Una migración** (`add_asset_lifecycle_notices`: las fechas avisadas en `activos` y `notificaciones.activo_id`); sin dependencias nuevas. `assets/lifecycle.py` con la regla en SQL y en Python (una prueba las compara), `run_asset_notices` en el planificador, dos avisos configurables con una audiencia nueva (Administradores) y **Administración → Activos** (`ASSET_REVIEW_TICKETS` y `ASSET_WARRANTY_NOTICE_DAYS`). RN-189. Ocho mutaciones, las ocho detectadas. **Tests:** 5865 pasan y 1 se salta.
+
+### Cierre (entrega 5 de `v1.2.0`)
+
+Sin migraciones ni dependencias nuevas.
+
+- **`seed-demo-assets`** (`seeds/demo_assets.py`, `demo_assets_data.py` y `cli/assets.py`): 32 equipos con sus entregas y 32 vínculos con los tickets de la demostración.
+- **`scripts/capture_screenshots.py`:** `21-activos.jpg` y `22-ficha-de-un-activo.jpg`, las otras 20 al día con el menú nuevo, y las anteriores se borran solo cuando las nuevas ya están.
+- **`scripts/measure_scale.py`:** `--assets` (2000) y cuatro pantallas más. Con 20 088 tickets, 100 068 eventos y 2016 activos: mediana 64 ms, p95 429 ms, máximo 578 ms (reportes de un año del Supervisor) y como mucho 23 consultas por pantalla. `v1.1.0`, medida a continuación en el mismo equipo: p95 423 ms y máximo 555 ms.
+- **Instalación limpia** en un esquema construido solo con las migraciones y los comandos reales, con el recorrido de los activos de `docs/18` comprobado paso a paso: 32 equipos, 4 por revisar, 2 garantías por vencer y un solo envío de avisos en dos pasadas del planificador.
+- **Tests:** 5877 pasan y 1 se salta (11 min 19 s con `-n 6`; `tests/test_seed_demo_assets.py`, 12).
+
 ### Ramas y Pull Requests de cada versión
+
+`v1.2.0` se construyó en 5 entregas (PR #107 a #111): los activos y su asignación (PR #107), el importador CSV (PR #108), los equipos de un ticket (PR #109), el ciclo de vida (PR #110) y el cierre (PR #111). **Tres migraciones** (en las entregas 1, 3 y 4) y ninguna dependencia nueva.
 
 `v1.1.0` se construyó en 7 entregas (PR #98 a #104): la marca aligerada (PR #98), el cimiento (PR #99), la paleta oscura (PR #100), la marca y las pantallas propias (PR #101), la auditoría en los dos temas (PR #102), el selector (PR #103) y el cierre (PR #104). **Una migración** (`add_theme_preference_to_users`, en el selector) y ninguna dependencia nueva.
 

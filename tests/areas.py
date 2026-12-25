@@ -96,6 +96,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_imports",
         "test_ticket_assets",
         "test_asset_lifecycle",
+        "test_seed_demo_assets",
     ),
     # Los dashboards por rol y la carga de trabajo (v0.6.0).
     "dashboards": (

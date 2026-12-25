@@ -450,7 +450,7 @@ Alcance: **sin descubrimiento automático** de equipos ni agentes. Los datos se 
 - Los datos se ven solo por el personal y por la persona asignada (P6).
 - Se desactiva en lugar de borrar. Todo queda auditado.
 
-**Dependencias.** Usuarios y ubicaciones. **Esfuerzo:** alto, por la importación y el historial.
+**Dependencias.** Usuarios y ubicaciones. **Esfuerzo:** alto, por la importación y el historial. **Hecho** en `v1.2.0` (`06`, RN-186).
 
 ### EVO-18 — Ficha del solicitante en el ticket y vínculo ticket-activo
 
@@ -458,7 +458,7 @@ Alcance: **sin descubrimiento automático** de equipos ni agentes. Los datos se 
 
 **Reglas.** El panel es solo para el personal. El vínculo es N:M con unicidad por par. El solicitante ve únicamente sus propios equipos.
 
-**Dependencias.** EVO-17. **Esfuerzo:** medio.
+**Dependencias.** EVO-17. **Esfuerzo:** medio. **Hecho** en `v1.2.0` (`06`, RN-188).
 
 ### EVO-19 — Historial por activo y ciclo de vida
 
@@ -472,7 +472,7 @@ Alcance: **sin descubrimiento automático** de equipos ni agentes. Los datos se 
 
 **Qué es.** Un importador común: se sube un CSV, se ve una vista previa con la validación de cada fila (las mismas reglas que los formularios) y se confirma; se importa **todo o nada**, en una sola transacción. Los usuarios se crean con el cambio de contraseña obligatorio: **la contraseña nunca va en el CSV**. Decidido al implementarlo (2026-12-25): se genera una distinta por persona y se muestran una sola vez al terminar, como en un alta individual; tampoco se crean Administradores por CSV (`06`, RN-187). Cada importación queda en la auditoría.
 
-**Dependencias.** EVO-17 y usuarios (`v0.2.0`). **Esfuerzo:** medio. **Versión:** `v1.2.0`.
+**Dependencias.** EVO-17 y usuarios (`v0.2.0`). **Esfuerzo:** medio. **Hecho** en `v1.2.0`.
 
 ### Opciones a decidir al empezar la ola (2026-12-05)
 

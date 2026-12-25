@@ -3242,7 +3242,7 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 ## 41.1 bis. Pantallas de los activos (`v1.2.0`)
 
 - **Listado** (`/assets`, opción «Activos» del menú del personal): búsqueda por código, marca, modelo, serie, IP o persona, y filtros por tipo, condición, asignación, ubicación, ciclo de vida («Revisar reemplazo» o «Garantía por vencer») e inventario (empieza por los que están en servicio). Vacío guiado y, en el celular, tarjetas.
-- **Ficha** (`/assets/<id>`): los datos a la izquierda, quién lo tiene y el formulario para asignar o reasignar a la derecha, y debajo el historial de asignaciones. La devolución, la baja y la reactivación se confirman en el modal, con un motivo opcional.
+- **Ficha** (`/assets/<id>`): los datos a la izquierda, quién lo tiene y el formulario para asignar o reasignar a la derecha, y debajo los tickets del equipo y el historial de asignaciones. La devolución, la baja y la reactivación se confirman en el modal, con un motivo opcional.
 - **Alta y edición:** tres bloques (identificación, características, ubicación y ciclo de vida); solo el código, el tipo y la condición son obligatorios. Todos los errores aparecen a la vez, cada uno junto a su campo.
 - **Condición:** verde operativo, ámbar en reparación, rojo extraviado y gris dado de baja, siempre con su nombre.
 - **Ciclo de vida:** la insignia ámbar «Revisar reemplazo» acompaña a la condición en el listado y en la ficha, donde un aviso explica el motivo. La ficha suma el fin de la vida útil, si la garantía venció o está por vencer y la sección «Tickets del equipo»: total, últimos 12 meses, frecuencia y la lista, de 10 en 10.

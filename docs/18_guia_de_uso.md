@@ -323,6 +323,14 @@ python -m flask --app src.workdesk seed-demo-articles
 
 Carga 11 artículos de ejemplo con los servicios reales: publicados y borradores, públicos y privados, destacados y de distintas categorías. Si ya cargaste los tickets de demostración, vincula cinco artículos con su ticket. Necesita `seed-catalogs` y `seed-demo`, usa las categorías `Redes`, `Hardware`, `Correo` e `Impresoras` si existen (si no, la de respaldo, y te avisa), no repite un artículo ya cargado y no se ejecuta con `APP_ENV=production`.
 
+### Activos de demostración
+
+```bash
+python -m flask --app src.workdesk seed-demo-assets
+```
+
+Carga 32 equipos (notebooks, impresoras, teléfonos, equipos de red y un servidor) con quién los tiene, quién los tuvo y desde cuándo. Hay de todo: disponibles, en reparación, uno extraviado, dos dados de baja, cuatro con «Revisar reemplazo» y dos con la garantía por vencer. Si ya cargaste los tickets de demostración, une cada equipo con los suyos: la impresora `IMP-0401` tiene tres. Necesita `seed-demo`, no repite un activo ya cargado y no se ejecuta con `APP_ENV=production`.
+
 ### Usuarios de demostración
 
 `seed-demo` crea estas cuentas, todas con la contraseña que escribiste al ejecutarlo. El username es lo que se escribe en el login.
@@ -337,7 +345,7 @@ Tu cuenta de Administrador es la que creaste con `create-admin`. Para cambiar de
 
 ### 1. Como Administrador
 
-1. Inicia sesión. La barra lateral muestra **Dashboard**, **Tickets**, **Crear ticket**, **Administración** y **Mi cuenta**.
+1. Inicia sesión. La barra lateral muestra todas las opciones, entre ellas **Activos**, **Grupos** y **Administración**.
 2. **Crear ticket:** envía el formulario incompleto (por ejemplo, solo con el título). Cada campo obligatorio que falta muestra su error y el formulario conserva lo que ya habías escrito. Luego créalo bien, marcando dos solicitantes (el buscador filtra la lista). Debes ver el aviso `Ticket #N creado correctamente.` y el detalle con estado `Nuevo`, el creador y los solicitantes.
 3. **Tickets:** comprueba las pestañas **Todos**, **Abiertos** y **Cerrados** con sus contadores. Con los tickets de demostración verás `Todos 108`, `Abiertos 76` y `Cerrados 32` (más los que hayas creado tú, y antes de que el planificador cierre los Resueltos antiguos) y seis páginas de 20 en «Todos»; al cambiar de página se conserva lo que hayas filtrado.
 4. **Buscar:** escribe `impresora`: con los tickets de demostración aparecen doce, porque la palabra está en títulos y en descripciones. Escribe `#7` y aparece solo el ticket 7. El buscador de la barra superior hace lo mismo.
@@ -458,7 +466,17 @@ Un Técnico o un Solicitante que abre `/groups` recibe **Acceso denegado**: pert
 8. **Liberar un bloqueo.** Con `diego.soto` editando un ticket, entra como `marcela.rojas` en ese ticket y pulsa **Liberar bloqueo**: la pantalla de Diego avisa que perdió la reserva.
 9. **Auditoría.** Como Administrador abre **Administración → Auditoría**. En **Administrativa** verás lo que hiciste en los pasos anteriores (el tamaño de archivo, el SLA, los avisos), con el antes y el después en «Detalle». En **Accesos**, tus inicios de sesión. Si antes te equivocaste de contraseña, también ese intento fallido con su causa. En **Tickets**, filtra por un número para ver toda su historia, notas internas incluidas.
 
-### 7. El detalle del ticket, los archivos y el celular
+### 7. Los activos
+
+Con los [activos de demostración](#activos-de-demostración) cargados:
+
+1. Como `diego.soto`, abre **Activos** y filtra **Ciclo de vida → Revisar reemplazo**: aparecen cuatro equipos. Abre `IMP-0401` y verás por qué: tres tickets en 12 meses, con su lista.
+2. Abre `NB-0102`: hoy lo tiene Sebastián y el historial muestra que antes fue de Constanza.
+3. Abre el ticket `mi computador esta muy lento`, de Lorena: la tarjeta **Equipos** ya tiene su notebook y ofrece vincular la impresora que también está a su cargo.
+4. Como `lorena.torres`, en **Mi cuenta → Mis equipos** solo están los suyos, y el ticket no muestra la tarjeta **Equipos**.
+5. Como `marcela.rojas`, abre `NB-0104` y pulsa **Dar de baja**. Sale del listado y se encuentra con **Inventario → Dados de baja**, desde donde se reactiva.
+
+### 8. El detalle del ticket, los archivos y el celular
 
 1. **Pestañas.** Abre el ticket #64 como `marcela.rojas`: **Conversación**, **Archivos** e **Historial**. La pestaña elegida queda en la dirección, así que recargar la página la conserva. El historial es una línea de tiempo con un filtro por tipo de evento.
 2. **Visor de imágenes.** En **Archivos**, arrastra una captura de pantalla al recuadro de subida (los tickets de demostración solo traen archivos de texto) y pulsa su miniatura: se abre el visor de WorkDesk, con zoom, rotación y galería, y se cierra con Escape. **Descargar todo** baja un ZIP con lo que esa persona puede ver.
