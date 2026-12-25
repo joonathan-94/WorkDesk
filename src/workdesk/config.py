@@ -81,6 +81,10 @@ class Config:
     # Días sin actividad del personal para marcar un ticket en trabajo (0 lo desactiva).
     INACTIVE_TICKET_DAYS = settings.INACTIVE_TICKET_DAYS.from_environment()
     DUPLICATE_MIN_WORDS = settings.DUPLICATE_MIN_WORDS.from_environment()
+    # Activos: tickets en 12 meses para sugerir el reemplazo y días de aviso antes de que
+    # termine la garantía (0 desactiva cada uno).
+    ASSET_REVIEW_TICKETS = settings.ASSET_REVIEW_TICKETS.from_environment()
+    ASSET_WARRANTY_NOTICE_DAYS = settings.ASSET_WARRANTY_NOTICE_DAYS.from_environment()
     # Interruptores (también en `settings.py`): el SLA, el cierre automático y la ubicación
     # obligatoria al crear un ticket.
     SLA_ENABLED = settings.SLA_ENABLED.from_environment()

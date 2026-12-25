@@ -990,7 +990,7 @@ usuario_modificacion_id
 
 # 13 bis. Activos tecnológicos (`v1.2.0`)
 
-Reglas en `06_reglas_de_negocio.md`, RN-186. Migración `create_assets_tables`.
+Reglas en `06_reglas_de_negocio.md`, RN-186 y RN-189. Migraciones `create_assets_tables` y `add_asset_lifecycle_notices`.
 
 ## 13 bis.1 `activos`
 
@@ -1007,6 +1007,7 @@ Comparte con los catálogos las columnas de vigencia y trazabilidad (`activo`, c
 | `ubicacion_id` | BIGINT | Sí | FK a `ubicaciones`. |
 | `fecha_entrega`, `fecha_fin_garantia` | DATE | Sí | |
 | `vida_util_meses` | INTEGER | Sí | Vida útil estimada. |
+| `vida_util_avisada`, `garantia_avisada` | DATE | Sí | El vencimiento del que ya se avisó (RN-189): si la fecha cambia, la nueva se avisa. |
 | `observaciones` | TEXT | Sí | Solo las ve el personal. |
 | `version` | INTEGER | No | Detecta ediciones simultáneas de la ficha. Asignar no la cambia. |
 | `fecha_baja`, `usuario_baja_id` | TIMESTAMPTZ, BIGINT | Sí | De la baja vigente; el historial completo está en la auditoría. |
@@ -1601,6 +1602,7 @@ Entidad transaccional persistente con estado de lectura. El contenido original d
 | `id` | BIGINT | No | PK. |
 | `usuario_id` | BIGINT | No | Destinatario. |
 | `ticket_id` | BIGINT | Sí | Ticket asociado; nullable para avisos generales. |
+| `activo_id` | BIGINT | Sí | Activo asociado (desde `v1.2.0`, RN-189). |
 | `tipo_evento` | VARCHAR | No | Código controlado del evento que origina la notificación. |
 | `titulo` | VARCHAR | Sí | Título breve. |
 | `mensaje` | TEXT | No | Contenido. |
@@ -1908,6 +1910,8 @@ La definición de cada parámetro numérico (su clave, su variable de entorno, s
 | `carga.dias_sin_actividad` | `INACTIVE_TICKET_DAYS` | 7 | 0 a 365 (0 desactiva la marca «sin actividad reciente») |
 | `duplicados.ventana_dias` | `DUPLICATE_WINDOW_DAYS` | 30 | 0 a 365 (0 desactiva la advertencia) |
 | `duplicados.palabras_en_comun` | `DUPLICATE_MIN_WORDS` | 2 | 1 a 5 |
+| `activos.tickets_para_revisar` | `ASSET_REVIEW_TICKETS` | 3 | 0 a 100 (0 deja de contar los tickets) |
+| `activos.aviso_garantia_dias` | `ASSET_WARRANTY_NOTICE_DAYS` | 30 | 0 a 365 (0 desactiva el aviso) |
 | `sla.habilitado` | `SLA_ENABLED` | `true` | `true` o `false` |
 | `cierre.auto_cierre_habilitado` | `AUTO_CLOSE_ENABLED` | `true` | `true` o `false` |
 | `ubicaciones.obligatoria` | `LOCATION_REQUIRED` | `false` | `true` o `false` (solo rige con alguna ubicación activa) |

@@ -199,6 +199,15 @@ DUPLICATE_MIN_WORDS = IntSetting(
     "DUPLICATE_MIN_WORDS", "duplicados.palabras_en_comun", 2, maximum=5
 )
 
+# Activos (RN-189): con cuántos tickets en los últimos 12 meses se sugiere revisar el reemplazo
+# de un equipo y cuántos días antes se avisa del fin de su garantía. 0 desactiva cada uno.
+ASSET_REVIEW_TICKETS = IntSetting(
+    "ASSET_REVIEW_TICKETS", "activos.tickets_para_revisar", 3, minimum=0, maximum=100
+)
+ASSET_WARRANTY_NOTICE_DAYS = IntSetting(
+    "ASSET_WARRANTY_NOTICE_DAYS", "activos.aviso_garantia_dias", 30, minimum=0, maximum=365
+)
+
 # Interruptores generales. Con el SLA apagado no se muestra ni se avisa; el reloj de cada
 # ticket se sigue calculando para que al encenderlo los datos estén al día.
 SLA_ENABLED = BoolSetting("SLA_ENABLED", "sla.habilitado", True)
@@ -305,6 +314,8 @@ INT_SETTINGS: tuple[IntSetting, ...] = (
     UPLOAD_MAX_FILES_PER_TICKET,
     DUPLICATE_WINDOW_DAYS,
     DUPLICATE_MIN_WORDS,
+    ASSET_REVIEW_TICKETS,
+    ASSET_WARRANTY_NOTICE_DAYS,
     RETENTION_NOTIFICATIONS_DAYS,
     RETENTION_AUTH_EVENTS_DAYS,
     RETENTION_DELETED_FILES_DAYS,

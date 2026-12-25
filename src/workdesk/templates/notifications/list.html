@@ -102,9 +102,9 @@
                                 {% endif %}
                             </div>
 
-                            {# Con ticket, el título lo abre (y la marca como leída); un
-                               aviso general es solo texto. #}
-                            {% if ticket %}
+                            {# Con ticket o activo, el título lo abre (y la marca como leída);
+                               un aviso general es solo texto. #}
+                            {% if notification.se_abre %}
                                 <form
                                     method="post"
                                     action="{{ url_for('notifications.open_notification', notification_id=notification.id) }}"
@@ -129,6 +129,10 @@
                             {% if ticket %}
                                 <span class="small text-secondary">
                                     Ticket #{{ ticket.public_id }}
+                                </span>
+                            {% elif notification.activo %}
+                                <span class="small text-secondary">
+                                    Activo {{ notification.activo.codigo }}
                                 </span>
                             {% endif %}
                         </div>

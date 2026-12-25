@@ -43,6 +43,8 @@ class NotificationEvent(StrEnum):
     SLA_PROXIMO_A_VENCER = "SLA_PROXIMO_A_VENCER"
     SLA_VENCIDO = "SLA_VENCIDO"
     SLA_PRIORIDAD_BAJADA = "SLA_PRIORIDAD_BAJADA"
+    ACTIVO_VIDA_UTIL_CUMPLIDA = "ACTIVO_VIDA_UTIL_CUMPLIDA"
+    ACTIVO_GARANTIA_POR_VENCER = "ACTIVO_GARANTIA_POR_VENCER"
 
 
 NOTIFICATION_EVENT_LABELS = {
@@ -60,6 +62,8 @@ NOTIFICATION_EVENT_LABELS = {
     NotificationEvent.SLA_PROXIMO_A_VENCER: "SLA próximo a vencer",
     NotificationEvent.SLA_VENCIDO: "SLA vencido",
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "Prioridad bajada con el SLA en riesgo",
+    NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: "Vida útil de un activo cumplida",
+    NotificationEvent.ACTIVO_GARANTIA_POR_VENCER: "Garantía de un activo por vencer",
 }
 
 # Icono de Bootstrap Icons de cada evento (docs/11, sección 12).
@@ -78,7 +82,17 @@ NOTIFICATION_EVENT_ICONS = {
     NotificationEvent.SLA_PROXIMO_A_VENCER: "hourglass-split",
     NotificationEvent.SLA_VENCIDO: "exclamation-triangle",
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "arrow-down-circle",
+    NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: "pc-display",
+    NotificationEvent.ACTIVO_GARANTIA_POR_VENCER: "shield-exclamation",
 }
+
+# Los avisos de activos: sin un activo concreto, son de varios a la vez.
+ASSET_NOTIFICATION_EVENTS = frozenset(
+    {
+        NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA,
+        NotificationEvent.ACTIVO_GARANTIA_POR_VENCER,
+    }
+)
 
 
 class NotificationContentImmutableError(Exception):
@@ -89,6 +103,7 @@ class NotificationContentImmutableError(Exception):
 _CONTENT_COLUMNS = (
     "usuario_id",
     "ticket_id",
+    "activo_id",
     "tipo_evento",
     "titulo",
     "mensaje",
@@ -146,6 +161,13 @@ class Notificacion(db.Model):
         nullable=True,
     )
 
+    # El activo del que habla el aviso (RN-189), si es de uno solo.
+    activo_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("activos.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+
     tipo_evento: Mapped[str] = mapped_column(
         String,
         nullable=False,
@@ -181,6 +203,16 @@ class Notificacion(db.Model):
     )
 
     ticket = relationship("Ticket")
+    activo = relationship("Activo")
+
+    @property
+    def se_abre(self) -> bool:
+        """Si lleva a alguna pantalla: su ticket, su activo o el listado de activos."""
+        return (
+            self.ticket_id is not None
+            or self.activo_id is not None
+            or self.tipo_evento in ASSET_NOTIFICATION_EVENTS
+        )
 
     @property
     def etiqueta(self) -> str:

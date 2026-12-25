@@ -464,7 +464,7 @@ Alcance: **sin descubrimiento automático** de equipos ni agentes. Los datos se 
 
 **Qué es.** Una vista por activo con todos los tickets vinculados, la frecuencia de reparaciones y una marca de «revisar reemplazo» según un umbral configurable. Un aviso interno a Supervisores y Administradores cuando el activo supera su vida útil estimada.
 
-**Dependencias.** EVO-17, EVO-18 y notificaciones (`v0.5.0`). **Esfuerzo:** medio.
+**Dependencias.** EVO-17, EVO-18 y notificaciones (`v0.5.0`). **Esfuerzo:** medio. **Hecho** en `v1.2.0`, con el aviso de garantía (`06`, RN-189).
 
 ### EVO-48 — Importador CSV de activos y usuarios
 

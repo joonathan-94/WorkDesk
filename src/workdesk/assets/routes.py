@@ -17,11 +17,13 @@ from ..security import (
     current_actor,
     roles_required,
 )
+from ..sla.periods import current_time
 from ..status_filter import STATUS_ACTIVE, VALID_STATUSES
 from ..users.forms import ReasonForm
 from . import bp
 from .forms import AssetForm, AssignForm
 from .importer import ASSET_IMPORT, build_context
+from .lifecycle import CYCLE_FILTERS, cycles_of, list_asset_tickets, local_day
 from .queries import (
     ASSIGNMENT_FILTERS,
     AssetFilters,
@@ -55,10 +57,14 @@ ALL_STATUSES = "todos"
 def list_assets_page():
     locations = list_locations()
     filters = _read_filters(locations)
+    today = local_day(current_time())
+    pagination = list_assets(filters, page_arg(), today=today)
 
     return render_template(
         "assets/list.html",
-        pagination=list_assets(filters, page_arg()),
+        pagination=pagination,
+        cycles=cycles_of(pagination.items, today),
+        cycle_options=CYCLE_FILTERS,
         filters=filters,
         filtered=filters != AssetFilters(),
         types=ASSET_TYPE_LABELS,
@@ -81,6 +87,7 @@ def _read_filters(locations) -> AssetFilters:
         condition=option("condicion", ASSET_CONDITION_LABELS),
         assignment=option("asignacion", ASSIGNMENT_FILTERS),
         location_id=choice_arg("ubicacion", locations),
+        cycle=option("ciclo", CYCLE_FILTERS),
         status=option("estado", VALID_STATUSES | {ALL_STATUSES}) or STATUS_ACTIVE,
     )
 
@@ -91,10 +98,13 @@ def detail(asset_id: int):
     asset = _asset_or_404(asset_id)
     can_assign = asset.activo and asset.estado == AssetCondition.OPERATIVO
     current = asset.asignacion_vigente
+    today = local_day(current_time())
 
     return render_template(
         "assets/detail.html",
         asset=asset,
+        cycle=cycles_of([asset], today)[asset.id],
+        tickets=list_asset_tickets(asset, page_arg()),
         current=current,
         can_retire=can_retire_assets(current_user),
         assign_form=(

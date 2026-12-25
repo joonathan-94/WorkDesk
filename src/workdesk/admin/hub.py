@@ -134,6 +134,13 @@ HUB_SECTIONS = (
                 args=(("slug", "operacion"),),
             ),
             HubCard(
+                title="Activos",
+                description="Revisión de reemplazo y aviso de garantía.",
+                icon="pc-display",
+                endpoint="admin.settings_screen",
+                args=(("slug", "activos"),),
+            ),
+            HubCard(
                 title="Retención",
                 description="Conservación de la información.",
                 icon="archive",

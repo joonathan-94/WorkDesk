@@ -864,7 +864,7 @@ Entrega 7 de `v0.5.0`. Reglas completas en `docs/06` (RN-169, que precisa RN-88 
 
 Entrega 8 de `v0.5.0`, en `src/workdesk/scheduler.py`. Reglas completas en `docs/06` (RN-170, que aplica RN-58, RN-59 y RN-91) y `docs/10` (secciones 84 a 87). **Incluye una migración** (`add_sla_notice_marks_to_sla_periods`). Sin pantallas nuevas.
 
-**El comando.** `run-scheduler` (ver "Detalle de los comandos") es un comando propio, sin APScheduler ni otra dependencia: sin opciones se queda en marcha y repite las dos tareas cada `SCHEDULER_INTERVAL_SECONDS` segundos (60 por defecto, `--interval` lo cambia; Ctrl+C lo detiene); con `--once` hace una pasada y termina, para el Programador de tareas de Windows o `cron`. Es un proceso separado del web, con el mismo código y la misma base de datos. Si algún elemento falla, `--once` termina con error.
+**El comando.** `run-scheduler` (ver "Detalle de los comandos") es un comando propio, sin APScheduler ni otra dependencia: sin opciones se queda en marcha y repite sus tareas cada `SCHEDULER_INTERVAL_SECONDS` segundos (60 por defecto, `--interval` lo cambia; Ctrl+C lo detiene); con `--once` hace una pasada y termina, para el Programador de tareas de Windows o `cron`. Es un proceso separado del web, con el mismo código y la misma base de datos. Si algún elemento falla, `--once` termina con error.
 
 **Idempotencia.** Las tareas se pueden repetir, o correr dos planificadores a la vez, sin duplicar nada. Cada elemento (un período, un ticket) se procesa en **su propia transacción**: se bloquea el **ticket** (siempre el ticket primero y su período después, que es el orden de los cambios de estado y de prioridad), se **vuelve a comprobar** que sigue correspondiendo (otra transacción pudo cambiarlo desde que se lo encontró) y solo entonces se actúa y se confirma. Un fallo deshace solo ese elemento, se registra en el log y se sigue con los demás. Este módulo es de los pocos que hace commit: es quien inicia las transacciones.
 
@@ -908,11 +908,13 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 
 ### Activos (`v1.2.0`)
 
-`src/workdesk/assets/`, reglas en `docs/06` (RN-186) y tablas en `docs/09` (13 bis).
+`src/workdesk/assets/`, reglas en `docs/06` (RN-186 y RN-189) y tablas en `docs/09` (13 bis).
 
 - **`validation.py`** (`clean_asset_data`) es la única fuente de las reglas de la ficha: recibe textos y devuelve los valores limpios o un `AssetDataError` con todos los problemas por campo. El formulario no lleva validadores; el importador usará la misma función.
 - **`service.py`:** alta, edición, asignación, devolución, baja y reactivación. Cada operación bloquea primero la fila del activo. Editar compara `version`; asignar y devolver, la asignación que mostraba la pantalla. Un código o una serie repetidos los decide el índice único (por su nombre se sabe qué campo es), así que dos altas simultáneas tampoco los repiten.
 - **`queries.py`:** el listado trae en una consulta quién tiene cada activo y dónde está; `assets_of` es lo único que se muestra a quien no es del personal.
+- **`lifecycle.py`** (RN-189): la frecuencia de tickets, «revisar reemplazo» y lo que vence. La regla está en SQL (`cycle_condition`, el filtro) y en Python (`cycles_of`, lo que muestra cada fila, con una consulta para toda la página); un test comprueba que coinciden.
+- **Avisos** (`run_asset_notices`, en el planificador): `claim_*` toma con `FOR NO KEY UPDATE SKIP LOCKED` los activos cuya fecha no se avisó, guarda esa fecha y los devuelve; el aviso va en la misma transacción. Se guarda la fecha y no un «ya avisado», así que corregir la ficha no necesita borrar ninguna marca. No cambia `version`.
 - **`importer.py`** describe el CSV de los activos (ver «Importador CSV»).
 - **Permisos:** `can_manage_assets` (el personal) y `can_retire_assets` (Supervisor y Administrador).
 - **Inmutabilidad:** `models/activo.py` rechaza cambiar una asignación cerrada o eliminar una.
@@ -1083,7 +1085,7 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 
 `backup-create`, `backup-verify` y `backup-list` crean, comprueban (sin la base de datos; por defecto el más reciente) y listan los respaldos de `BACKUPS_DIR` (ver «Respaldos (entrega 8 de `v0.8.0`)» en `docs/14_historial_de_implementacion.md`, sección 5). `backup-verify` termina con error si el respaldo no se debe restaurar. `backup-restore` los restaura, con todas las comprobaciones de «Restauración y estado del sistema».
 
-`run-scheduler` (`src/workdesk/scheduler.py`, entrega 8 de `v0.5.0`, ver "Planificador"): avisa de los SLA próximos a vencer y vencidos y cierra los tickets `Resuelto` que nadie validó. Sin opciones queda en marcha (bucle cada `SCHEDULER_INTERVAL_SECONDS`, `--interval` lo cambia, Ctrl+C lo detiene); con `--once` hace una pasada. En el bucle solo imprime cuando hubo algo que hacer; con `--once` informa `SLA próximo a vencer: N. SLA vencido: N. Tickets cerrados automáticamente: N. Errores: N.` y falla si algún elemento falló. Se puede repetir sin riesgo.
+`run-scheduler` (`src/workdesk/scheduler.py`, entrega 8 de `v0.5.0`, ver "Planificador"): avisa de los SLA próximos a vencer y vencidos y cierra los tickets `Resuelto` que nadie validó y, desde `v1.2.0`, avisa de la vida útil y la garantía de los activos (`Avisos de activos: N.`, solo si hubo). Sin opciones queda en marcha (bucle cada `SCHEDULER_INTERVAL_SECONDS`, `--interval` lo cambia, Ctrl+C lo detiene); con `--once` hace una pasada. En el bucle solo imprime cuando hubo algo que hacer; con `--once` informa `SLA próximo a vencer: N. SLA vencido: N. Tickets cerrados automáticamente: N. Errores: N.` y falla si algún elemento falló. Se puede repetir sin riesgo.
 
 `seed-demo-notifications` (`src/workdesk/seeds/demo_notifications.py`, entrega 5 de `v0.5.0`): deja cinco notificaciones de ejemplo por persona para ver el centro de notificaciones y la campana, para ver el centro con datos sin tener que provocar eventos (ver "Notificaciones internas").
 

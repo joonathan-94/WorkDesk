@@ -7,7 +7,7 @@ tareas de esta fase son consultas a la base de datos que se pueden repetir sin r
 o en un bucle simple que se deja en un proceso aparte, con el mismo código que la
 aplicación web y la misma base de datos.
 
-Hay dos tareas:
+Hay tres tareas:
 
 - **Avisos de SLA** (`run_sla_notices`): cuando un período de SLA en marcha alcanza su
   umbral de aviso o vence, avisa **una sola vez** a quien corresponde
@@ -16,6 +16,9 @@ Hay dos tareas:
   período (`fecha_aviso_umbral_enviado` y `fecha_aviso_vencimiento_enviado`).
 - **Cierre automático** (`run_auto_close`): cierra los tickets `Resuelto` que nadie
   validó en `AUTO_CLOSE_HOURS` horas (`tickets/lifecycle.py`, `close_automatically`).
+- **Avisos de activos** (`run_asset_notices`): la vida útil cumplida y la garantía por vencer
+  (`assets/lifecycle.py`, RN-189), en un solo aviso aunque sean muchos. Aquí la unidad no es
+  el elemento sino el aviso: los activos que nombra y sus marcas van en una transacción.
 
 **Idempotencia.** Ejecutar una tarea dos veces, o dos planificadores a la vez, no
 duplica nada. Cada elemento se procesa en **su propia transacción**: se bloquea el
@@ -40,10 +43,16 @@ from flask import current_app
 from sqlalchemy import and_, or_
 
 from . import settings
+from .assets.lifecycle import claim_life_over, claim_warranty_due, local_day
 from .configuration import forget_cached_settings, initial_value, value_of
 from .extensions import db
 from .models import Estado, PeriodoSla, Ticket, TicketEvent
-from .notifications.events import notify_sla_breach, notify_sla_warning
+from .notifications.events import (
+    notify_assets_life_over,
+    notify_assets_warranty_due,
+    notify_sla_breach,
+    notify_sla_warning,
+)
 from .retention import run_retention
 from .security.authorization import RESOLVED_STATE
 from .sla.periods import current_time, sla_enabled
@@ -72,6 +81,8 @@ class SchedulerResult:
     breaches: int = 0
     closed: int = 0
     failures: int = 0
+    # Activos avisados por su vida útil o su garantía.
+    assets: int = 0
     # Lo que borró la retención (`retention.py`), sumando todas sus políticas.
     retained: int = 0
 
@@ -259,11 +270,42 @@ def run_auto_close(now: datetime | None = None) -> tuple[int, int]:
     return closed, failures
 
 
+# --- Avisos de activos --------------------------------------------------------
+
+
+def run_asset_notices(now: datetime | None = None) -> tuple[int, int]:
+    """Avisa de los activos que cumplieron su vida útil y de las garantías por vencer.
+    Devuelve de cuántos avisó y cuántos avisos fallaron."""
+    today = local_day(now or current_time())
+    announced = failures = 0
+
+    for claim, notify in (
+        (claim_life_over, notify_assets_life_over),
+        (claim_warranty_due, notify_assets_warranty_due),
+    ):
+        try:
+            assets = claim(today)
+
+            if assets:
+                notify(assets)
+
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            failures += 1
+            logger.exception("No se pudo avisar de los activos (%s).", claim.__name__)
+            continue
+
+        announced += len(assets)
+
+    return announced, failures
+
+
 # --- Ejecución ----------------------------------------------------------------
 
 
 def run_once(now: datetime | None = None) -> SchedulerResult:
-    """Ejecuta las dos tareas una vez. `now` es el instante de referencia (por defecto,
+    """Ejecuta las tareas una vez. `now` es el instante de referencia (por defecto,
     el de la base de datos); lo usan los tests."""
     # Lo que un pase anterior leyó de la configuración puede haber cambiado: el planificador
     # vive más que una petición, así que no hay nada que lo renueve solo.
@@ -271,13 +313,15 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
     now = now or current_time()
     notices, notice_failures = run_sla_notices(now)
     closed, close_failures = run_auto_close(now)
+    assets, asset_failures = run_asset_notices(now)
     _remove_stale_uploads()
     retention = run_retention(now)
     result = SchedulerResult(
         warnings=notices.warnings,
         breaches=notices.breaches,
         closed=closed,
-        failures=notice_failures + close_failures + retention.failures,
+        failures=notice_failures + close_failures + asset_failures + retention.failures,
+        assets=assets,
         retained=retention.removed,
     )
     _beat(result)

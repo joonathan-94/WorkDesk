@@ -227,7 +227,28 @@ GROUPS = (
             ),
         ),
     ),
-
+    SettingsGroup(
+        slug="activos",
+        title="Activos",
+        description="Cuándo revisar el reemplazo de un equipo y avisar de su garantía.",
+        fields=(
+            SettingField(
+                settings.ASSET_REVIEW_TICKETS,
+                "Tickets en 12 meses para marcar «revisar reemplazo»",
+                "Un equipo con esta cantidad de tickets se marca en el inventario. También se "
+                "marca el que cumplió su vida útil estimada. Solo informa; 0 deja de contar "
+                "los tickets.",
+                unit="tickets",
+            ),
+            SettingField(
+                settings.ASSET_WARRANTY_NOTICE_DAYS,
+                "Aviso antes de que termine la garantía",
+                "Con cuántos días de anticipación se avisa a los Supervisores y "
+                "Administradores; 0 no avisa.",
+                unit="días",
+            ),
+        ),
+    ),
     SettingsGroup(
         slug="retencion",
         title="Retención",

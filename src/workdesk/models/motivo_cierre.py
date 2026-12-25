@@ -4,6 +4,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 from ..extensions import db
 from ._catalog import CatalogAuditMixin
 
+# El motivo que fija el flujo de duplicados (`tickets/relations.py`).
+DUPLICATE_CLOSE_REASON = "DUPLICADO"
+
 
 class MotivoCierre(CatalogAuditMixin, db.Model):
     """Clasificación del cierre de un ticket (docs/09, 12.4).

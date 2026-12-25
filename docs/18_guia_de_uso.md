@@ -161,6 +161,7 @@ Desde **Administración**, el Administrador cambia sin tocar el `.env` los plazo
 | Comentarios y edición | Tiempo para corregir un comentario propio y la reserva de un ticket mientras se edita |
 | Creación de tickets | Si la ubicación es obligatoria y la sensibilidad de la advertencia de duplicados |
 | Carga y planificador | La marca de «carga alta» y la frecuencia del planificador |
+| Activos | Con cuántos tickets se sugiere revisar el reemplazo de un equipo y con cuántos días se avisa del fin de su garantía |
 | SLA | Los objetivos por prioridad, el calendario laboral y el interruptor general del SLA |
 | Notificaciones | Qué aviso interno recibe cada destinatario |
 | Auditoría | No cambia nada: consulta quién hizo qué, los accesos y la historia de cada ticket (ver más abajo) |
@@ -182,6 +183,8 @@ Desde **Administración**, el Administrador cambia sin tocar el `.env` los plazo
 - En la ficha, **Asignar** entrega el equipo a una persona. Si ya lo tenía alguien, **Reasignar** cierra esa asignación y abre la nueva; **Registrar devolución** lo deja disponible. El historial muestra todas.
 - Un equipo que no sirve más no se borra: un Supervisor o el Administrador lo **da de baja** y sigue consultable con el filtro **Inventario → Dados de baja**.
 - Cada persona ve los equipos que tiene en **Mi cuenta → Mis equipos**.
+- **Tickets del equipo**, en la ficha, reúne todos los que se le vincularon y cada cuánto aparece uno.
+- **Revisar reemplazo** marca los que ya cumplieron su vida útil o fallan seguido (3 tickets en 12 meses). El filtro **Ciclo de vida** los lista, y también las garantías por vencer. Con el planificador en marcha, los Supervisores y Administradores reciben un aviso. Los dos plazos se cambian en **Administración → Activos**.
 
 **En un ticket**, la tarjeta **Equipos** muestra los que tiene quien lo pidió: **Vincular** deja anotado cuál falla. Para otro (una impresora, el equipo de otra persona), entra en **Gestionar** y búscalo.
 

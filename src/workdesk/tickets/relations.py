@@ -46,6 +46,7 @@ from ..models import (
     TipoRelacionTicket,
     User,
 )
+from ..models.motivo_cierre import DUPLICATE_CLOSE_REASON
 from .lifecycle import change_state
 from .service import (
     CLOSED_STATE_CODE,
@@ -53,7 +54,6 @@ from .service import (
     get_ticket_by_public_id,
     record_ticket_event,
 )
-from .state_actions import DUPLICATE_CLOSE_REASON
 from .versioning import begin_ticket_operation, lock_ticket
 
 # Contexto opcional de una relación.

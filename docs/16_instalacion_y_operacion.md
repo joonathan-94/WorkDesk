@@ -216,6 +216,8 @@ Solo `SECRET_KEY` y `DATABASE_URL` son obligatorias para arrancar la aplicación
 | `AUTO_CLOSE_HOURS` | `24` | Horas que un ticket puede estar Resuelto sin que su solicitante lo valide antes de que el planificador lo cierre solo (también si no tiene solicitantes). Debe ser mayor que cero. |
 | `DUPLICATE_WINDOW_DAYS` | `30` | Días hacia atrás en los que se buscan tickets parecidos al crear uno. `0` desactiva la advertencia. Máximo 365. |
 | `DUPLICATE_MIN_WORDS` | `2` | Palabras del título que deben coincidir para considerarlos parecidos (1 a 5). |
+| `ASSET_REVIEW_TICKETS` | `3` | Tickets en los últimos 12 meses con los que un activo se marca «revisar reemplazo». `0` deja de contarlos. Máximo 100. |
+| `ASSET_WARRANTY_NOTICE_DAYS` | `30` | Días antes del fin de la garantía de un activo en que se avisa a los Supervisores y Administradores. `0` no avisa. Máximo 365. |
 | `SLA_ENABLED` | `true` | Si el SLA se muestra y avisa. Se puede cambiar desde Administración → SLA (el valor guardado reemplaza a esta variable). |
 | `AUTO_CLOSE_ENABLED` | `true` | Si el planificador cierra solo los tickets resueltos que nadie valida. Se puede cambiar desde Administración → Cierre y reapertura. |
 | `LOCATION_REQUIRED` | `false` | Si la ubicación es obligatoria al crear un ticket. Solo se exige mientras haya alguna ubicación activa. Se puede cambiar desde Administración → Creación de tickets. |
@@ -394,7 +396,7 @@ Abre esa dirección en el navegador e inicia sesión con el Administrador que cr
 
 ## Ejecutar el planificador
 
-Los avisos de SLA («próximo a vencer» y «vencido») y el cierre automático de los tickets Resueltos que nadie valida los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de WorkDesk, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses WorkDesk:
+Los avisos de SLA («próximo a vencer» y «vencido»), el cierre automático de los tickets Resueltos que nadie valida y los avisos de los activos (vida útil cumplida y garantía por vencer) los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de WorkDesk, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses WorkDesk:
 
 ```bash
 python -m flask --app src.workdesk run-scheduler
