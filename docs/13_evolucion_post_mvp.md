@@ -227,7 +227,7 @@ Al llegar `v2.5.0` la ayuda cubre también los activos y los proyectos.
 
 **Qué es.** Dividir un ticket complejo en tareas asignables a distintas personas o grupos (por ejemplo, preparar un puesto de trabajo: una tarea de hardware y otra de cuentas), sin perder el control del ticket padre.
 
-**Diseño.** Tareas ligeras (título, responsable, estado simple pendiente o hecha, fecha opcional), **no** tickets completos: así no se duplican SLA, estados ni permisos. Opcionalmente, impedir resolver el ticket con tareas pendientes. Cada tarea tiene su historial.
+**Diseño.** Tareas ligeras (título, responsable, estado simple pendiente o hecha, fecha opcional), **no** tickets completos: así no se duplican SLA, estados ni permisos. Con tareas pendientes, el ticket no se puede resolver (decisión del 2026-12-25; `06`, RN-195). Cada tarea tiene su historial.
 
 **Relación.** Prepara la evolución hacia la gestión de tareas y proyectos (`02_objetivos.md`, sección 11.1; `05_requisitos_no_funcionales.md`, RNF-096) y comparte entidad con las tareas de proyecto de la ola 5 (EVO-23): la misma tabla `tareas`, con un contenedor que es un ticket o un proyecto. Los campos propios de proyecto (jerarquía, avance, fechas planificadas, dependencias) son opcionales y estas tareas no los usan. Se implementa junto con EVO-23, en `v2.0.0` (decisión del 2026-12-05), para diseñar la tabla una sola vez (sección 8). **Esfuerzo:** medio a alto.
 
@@ -532,7 +532,7 @@ Concreta las secciones 11.1 a 11.3 de `02_objetivos.md` y **cierra la decisión 
 
 ### Roles y permisos
 
-Propuesta de partida, que se confirmará en el análisis de `v2.0.0` (`03_roles_y_permisos.md`). La autorización se aplica siempre en backend: 404 si no se puede ver el proyecto o la tarea y 403 si se ve pero no se puede modificar, como en los tickets.
+Confirmados en el análisis de `v2.0.0` (2026-12-25); el detalle está en `03_roles_y_permisos.md`, sección 17 bis. La autorización se aplica siempre en backend: 404 si no se puede ver el proyecto o la tarea y 403 si se ve pero no se puede modificar, como en los tickets.
 
 | Capacidad | Solicitante | Técnico | Supervisor | Administrador |
 | --- | --- | --- | --- | --- |
@@ -542,12 +542,12 @@ Propuesta de partida, que se confirmará en el análisis de `v2.0.0` (`03_roles_
 | Crear un proyecto de equipo | — | No | Sí | Sí |
 | Editar el proyecto, sus miembros, su estructura de tareas, fechas y dependencias, sus estados, campos, etiquetas, sprints, versiones y automatizaciones; guardar línea base | — | Solo sus proyectos privados | Como Responsable, o en los proyectos de sus grupos | Todos |
 | Completar, pausar, cancelar o archivar un proyecto | — | Solo sus proyectos privados | Como Responsable, o en los proyectos de sus grupos | Todos |
-| Actualizar las tareas que tiene asignadas (estado, avance, comentarios y adjuntos) | — | Sí | Sí | Sí |
+| Crear tareas en un proyecto del que es miembro, y editar las que creó o tiene asignadas | — | Sí | Sí | Sí |
 | Crear y editar plantillas de proyecto (EVO-28) y portafolios (EVO-55) | — | No | Sí | Sí |
 | Eliminar un proyecto vacío | — | No | No | Sí |
 | Habilitar o deshabilitar el módulo y administrar los tipos de proyecto y de tarea | — | No | No | Sí |
 
-**Roles dentro del proyecto.** El *Responsable* (uno o varios) gestiona su estructura; el *Miembro* participa y actualiza sus tareas. El rol del proyecto no amplía lo que permite el rol global: un Técnico puede ser Responsable de un proyecto privado suyo, pero no de uno de equipo.
+**Roles dentro del proyecto.** El *Responsable* (uno o varios) gestiona su estructura; el *Miembro* crea tareas y edita las que creó o tiene asignadas. El rol del proyecto no amplía lo que permite el rol global: un Técnico puede ser Responsable de un proyecto privado suyo, pero no de uno de equipo.
 
 **Visibilidad.** *Privado*: lo ven sus miembros y los Administradores. *De equipo*: además lo ven los Supervisores de los grupos asociados al proyecto. El Administrador ve todos los proyectos, incluidos los privados, y la interfaz lo indica («Visible para sus miembros y Administradores»).
 
@@ -601,10 +601,10 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 **Reglas.**
 - Las tareas de un ticket (EVO-10) usan solo Pendiente y Hecha.
-- **Avance.** En una tarea sin subtareas lo informa su responsable (la categoría *Hecha* equivale a 100 %). En una tarea con subtareas se calcula a partir de ellas, ponderado por su duración planificada en días laborales, y no se edita; el avance del proyecto se calcula igual con sus tareas de primer nivel. Una tarea con subtareas solo pasa a *Hecha* cuando todas están hechas o canceladas.
+- **Avance.** En una tarea sin subtareas lo informa quien puede editarla (la categoría *Hecha* equivale a 100 %). En una tarea con subtareas se calcula a partir de ellas, ponderado por su duración planificada en días laborales, y no se edita; el avance del proyecto se calcula igual con sus tareas de primer nivel. Una tarea con subtareas solo pasa a *Hecha* cuando todas están hechas o canceladas.
 - **Hito.** Una tarea de duración cero (una sola fecha) que marca un punto de control. No lleva estimación ni avance parcial.
 - **Lista de verificación.** Pasos simples dentro de una tarea (texto y marcado), que no son subtareas ni tienen responsable.
-- **Responsables.** Varios por tarea. Asignar una tarea a alguien que no es miembro del proyecto lo agrega como Miembro y se le avisa.
+- **Responsables.** Varios por tarea. Un Miembro asigna a quienes ya participan; si quien gestiona el proyecto asigna a alguien de fuera, esa persona queda agregada como Miembro y se le avisa.
 - **Comentarios y adjuntos** (de tareas y de proyectos, solo para el personal): reutilizan los componentes de los tickets (`v0.4.0`), con las mismas validaciones y el mismo almacenamiento en `instance/uploads/`.
 - **Menciones y observadores.** `@usuario` en un comentario avisa a esa persona (si puede ver el proyecto), y cualquiera del personal puede **seguir** una tarea para recibir sus avisos. Se construyen aquí y los tickets los reutilizan (EVO-35 y EVO-47).
 - **Notificaciones internas:** al ser asignado o mencionado, cuando la tarea está por vencer y cuando vence sin terminar (planificador de `v0.5.0`), y a quien la sigue.
@@ -657,7 +657,7 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 **Cómo se usa.**
 - **Crear un ticket desde una tarea.** Abre «Crear ticket» con el título y la descripción precargados y editables; al crearlo queda vinculado. Usa la misma pantalla y las mismas reglas de creación de siempre.
-- **Crear una tarea desde un ticket,** o vincularlo a una existente: desde el panel lateral del ticket, en un proyecto que la persona pueda gestionar.
+- **Crear una tarea desde un ticket,** o vincularlo a una existente: desde el panel lateral del ticket, en un proyecto donde la persona pueda crear tareas.
 - **Panel «Proyecto» en el ticket,** solo para el personal: las tareas vinculadas con su proyecto, estado y avance, limitado a los proyectos que la persona puede ver. Desde la tarea se ven los tickets vinculados con su estado.
 - **Tareas desde activos:** elegir varios activos (por ejemplo, los equipos de una sucursal) crea una tarea por activo, vinculada a él.
 
@@ -837,7 +837,7 @@ La ola se reparte en cuatro versiones, cada una utilizable por sí sola. Cada en
 
 ### Entidades previstas (orientativo)
 
-Lista para el análisis de `v2.0.0`; no se incorpora a `09_modelo_de_datos.md` hasta abordar cada versión.
+Las de `v2.0.0` ya están diseñadas en `09_modelo_de_datos.md`, sección 13 ter. Las demás no se incorporan hasta abordar cada versión.
 
 | Entidad | Para qué |
 | --- | --- |
@@ -866,7 +866,7 @@ Lista para el análisis de `v2.0.0`; no se incorpora a `09_modelo_de_datos.md` h
 
 ### Puntos de diseño que quedan abiertos
 
-1. **Eliminar un proyecto vacío con un historial inmutable.** El historial del proyecto es append-only (P7) y no puede borrarse con él. Al analizar EVO-22 se decidirá cómo conciliarlo; por ejemplo, registrar la creación y la eliminación en la auditoría administrativa y hacer que el historial del proyecto empiece con su primera tarea o vínculo.
+1. **Eliminar un proyecto vacío con un historial inmutable.** *Resuelto el 2026-12-25:* mientras está vacío, sus cambios van a la auditoría administrativa y su historial empieza con el primer contenido (`06`, RN-192).
 2. **El Gantt propio.** Su prueba de concepto, al empezar EVO-26, confirma la decisión o lleva a evaluar una librería con los criterios de allí.
 3. **Cambios en el calendario laboral con tareas ya programadas.** Si el Administrador modifica el calendario (por ejemplo, un feriado nuevo), las fechas de las tareas ya programadas no se mueven solas: se avisa de las tareas afectadas y se ofrece reprogramarlas con la vista previa de EVO-25.
 4. **Las métricas, desde el historial o desde instantáneas.** EVO-52 y EVO-54 se calculan primero desde el historial; si la escala lo pide, el planificador guardará una instantánea diaria. Se decide midiendo.
@@ -911,6 +911,10 @@ Lista para el análisis de `v2.0.0`; no se incorpora a `09_modelo_de_datos.md` h
 | 2026-12-05 | Se adelantan a la ola 5 las ausencias (EVO-08) y el motor de automatizaciones (EVO-57), y EVO-10 se hace con EVO-23. Las menciones, los observadores, las vistas guardadas, los atajos, el aviso de novedades y la búsqueda de texto completo se construyen primero en los proyectos y los tickets los reutilizan. |
 | 2026-12-05 | El tiempo real (SSE o WebSockets) queda a evaluar con un caso real: el aviso de novedades por polling (EVO-41) cubre la necesidad, y si algo se vuelve lento la respuesta es medir y optimizar consultas, índices y procesos, no abrir conexiones persistentes. |
 | 2026-12-05 | Quedan descartados de forma permanente el multidioma, la multiempresa, el correo, la nube, el inicio de sesión externo y la inteligencia artificial (P1 y P3). |
+| 2026-12-25 | En un proyecto, un Miembro crea tareas y edita las que creó o tiene asignadas; las demás son del Responsable. |
+| 2026-12-25 | Un proyecto creado por error se puede eliminar solo si nunca tuvo contenido, y lo hace el Administrador. Mientras está vacío, sus cambios van a la auditoría; su historial empieza con el primer contenido y no se borra. |
+| 2026-12-25 | Un ticket con tareas internas pendientes no se puede resolver ni cerrar directamente. Sí se puede cancelar, cerrar como duplicado o de forma excepcional. |
+| 2026-12-25 | Las tareas y los proyectos usan las tablas de comentarios y archivos de los tickets, con un solo dueño por fila, en lugar de tablas aparte (`10`, sección 61). |
 
 ---
 

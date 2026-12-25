@@ -815,6 +815,16 @@ La segunda prioridad de la hoja de ruta. Hasta aquí un ticket decía «la impre
 - **Entrega 4, el ciclo de vida.** Con los tickets unidos a sus equipos ya se puede contar. «Revisar reemplazo» se marca por vida útil cumplida o por tres tickets en doce meses, y un duplicado no cuenta, porque es la misma falla dos veces. Los avisos se pensaron contra el caso incómodo: importar un inventario antiguo cumpliría decenas de vidas útiles el mismo día, así que se envía uno solo con el resumen. Y se guarda la fecha avisada, no un «ya avisado»: si la garantía se extiende, se avisa de nuevo sin borrar ninguna marca. La auditoría de accesibilidad encontró un fallo anterior: en una notificación sin leer, el texto secundario no llegaba a AA en claro (4,37:1) y el foco casi no se veía en oscuro.
 - **Entrega 5, el cierre.** `seed-demo-assets` carga 32 equipos que cuentan la misma historia que los tickets de la demostración: el notebook de Andrés que se calentaba está en reparación y ya tiene otro, y la impresora de Contabilidad acumuló tres fallas. Una prueba lo carga en cada día de dos años distintos, porque las fechas son relativas y un fin de semana o un febrero podían dejar una entrega antes de la compra. Al regenerar las capturas, el script falló a mitad de camino y dejó la carpeta vacía: borraba las anteriores antes de tener las nuevas y no esperaba la recarga tras subir un archivo; las dos cosas están corregidas. `measure_scale.py` no medía los activos: ahora los multiplica también, y el filtro «revisar reemplazo» tarda 65 ms con 2016. El percentil 95 general subió de 296 a 429 ms, pero el código de `v1.1.0` medido el mismo día dio 423: lo que cambió fue el equipo, no la aplicación, y el README publica la cifra nueva. La suite cierra con 5877 tests.
 
+## Hito en curso: v2.0.0
+
+```text
+v2.0.0 — Proyectos I: núcleo, vistas y colaboración
+```
+
+La tercera prioridad de la hoja de ruta y el módulo más grande desde los tickets, en ocho entregas.
+
+- **Entrega 1, el análisis y las maquetas.** Sin código, para corregir el diseño cuando todavía es barato. Se cerraron tres decisiones: un Miembro crea tareas y edita las suyas, un proyecto creado por error se puede eliminar si nunca tuvo contenido, y un ticket con tareas pendientes no se resuelve. Escribirlas como reglas mostró casos que nadie había mirado. Eliminar un proyecto chocaba con un historial que no se borra; se resolvió haciendo que ese historial empiece con el primer contenido. Impedir solo «Resolver» dejaba el cierre directo como atajo. Y con el módulo apagado, unas tareas que nadie puede ver habrían dejado tickets imposibles de resolver. Las doce maquetas se dibujaron con las hojas de estilo reales, así que lo que se aprueba es lo que se puede construir, y con una sola historia de datos: al sumar las tareas de cada tablero se vio que dos cifras de la portada no cuadraban.
+
 ---
 
 # 3. Revisión final de la fase de v0.4.0 (entrega 12)
@@ -2238,6 +2248,10 @@ Sin migraciones ni dependencias nuevas.
 - **`scripts/measure_scale.py`:** `--assets` (2000) y cuatro pantallas más. Con 20 088 tickets, 100 068 eventos y 2016 activos: mediana 64 ms, p95 429 ms, máximo 578 ms (reportes de un año del Supervisor) y como mucho 23 consultas por pantalla. `v1.1.0`, medida a continuación en el mismo equipo: p95 423 ms y máximo 555 ms.
 - **Instalación limpia** en un esquema construido solo con las migraciones y los comandos reales, con el recorrido de los activos de `docs/18` comprobado paso a paso: 32 equipos, 4 por revisar, 2 garantías por vencer y un solo envío de avisos en dos pasadas del planificador.
 - **Tests:** 5877 pasan y 1 se salta (11 min 19 s con `-n 6`; `tests/test_seed_demo_assets.py`, 12).
+
+### Análisis y maquetas (entrega 1 de `v2.0.0`)
+
+Sin código, migraciones ni dependencias nuevas. RN-190 a RN-197 (`06`), permisos (`03`, sección 17 bis), modelo (`09`, sección 13 ter), comentarios y archivos compartidos (`10`, sección 61), pantallas (`11`, sección 41.1 ter) y las maquetas 14 a 25, en JPG (2,3 MB en total). Lo planificado se marca siempre como tal y no entra en la matriz de permisos ni en la de trazabilidad.
 
 ### Ramas y Pull Requests de cada versión
 

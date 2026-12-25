@@ -296,6 +296,7 @@ El modelo se organiza en los siguientes dominios:
 | Concurrencia | `bloqueos_edicion_tickets` |
 | Recuperación | `historial_backups` |
 | Activos (`v1.2.0`) | `activos`, `activos_asignaciones`, `tickets_activos` |
+| Proyectos y tareas (`v2.0.0`, planificado) | Las de la sección 13 ter |
 
 ---
 
@@ -1025,6 +1026,122 @@ Relación temporal entre un activo y una persona, como las de los solicitantes y
 ## 13 bis.3 `tickets_activos`
 
 Relación N:M entre tickets y activos (RN-188), como la de los artículos: `ticket_id`, `activo_id`, `usuario_creacion_id` y `fecha_creacion`, con `UNIQUE (ticket_id, activo_id)`. Desvincular borra la fila; lo que pasó queda en `historial_ticket`. Migración `create_ticket_assets_table`.
+
+---
+
+# 13 ter. Proyectos y tareas (`v2.0.0`, planificado)
+
+> Diseño cerrado el 2026-12-25. Ninguna de estas tablas existe todavía: cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
+
+Reglas en `06_reglas_de_negocio.md`, RN-190 a RN-197. Todas las claves foráneas son `ON DELETE RESTRICT`, como en el resto del modelo.
+
+```mermaid
+erDiagram
+    PROYECTOS ||--o{ PROYECTOS_MIEMBROS : tiene
+    PROYECTOS ||--o{ ESTADOS_TAREA_PROYECTO : define
+    PROYECTOS ||--o{ TAREAS : contiene
+    TICKETS ||--o{ TAREAS : contiene
+    TAREAS ||--o{ TAREAS : subtareas
+    ESTADOS_TAREA_PROYECTO ||--o{ TAREAS : clasifica
+    TAREAS ||--o{ TAREAS_RESPONSABLES : asigna
+    TAREAS ||--o{ TAREAS_TICKETS : vincula
+    TICKETS ||--o{ TAREAS_TICKETS : vincula
+    TAREAS ||--o{ TAREAS_ACTIVOS : vincula
+    ACTIVOS ||--o{ TAREAS_ACTIVOS : vincula
+    TAREAS ||--o{ COMENTARIOS : recibe
+    TAREAS ||--o{ ARCHIVOS : adjunta
+```
+
+## 13 ter.1 Proyectos (entrega 2)
+
+| Tabla | Contenido |
+| --- | --- |
+| `tipos_proyecto` | Catálogo administrable: TI, Infraestructura, Desarrollo, Logística, Personal y Otro. |
+| `proyectos` | `public_id` (secuencia propia, se muestra `P-12`), nombre, objetivo, tipo, `metodologia`, `estado`, `visibilidad`, prioridad, grupo, fechas previstas y reales, `motivo_cancelacion`, `fecha_archivado`, creación, modificación y `version`. |
+| `proyectos_miembros` | Relación temporal: proyecto, persona, `rol` (`RESPONSABLE` o `MIEMBRO`), inicio y fin, y quién agregó y quitó. |
+| `proyectos_favoritos` | Los proyectos que cada persona marcó con una estrella. |
+| `estados_tarea_proyecto` | Los estados de cada proyecto: nombre, `categoria`, `tono`, orden, `limite_en_curso` y vigencia. |
+| `historial_proyecto` | Eventos de solo añadir. Empieza con el primer contenido (RN-192). |
+
+- `metodologia`, `estado`, `visibilidad`, `rol` y `categoria` son listas cerradas con su CHECK.
+- El término previsto no es anterior al inicio. Un proyecto cancelado siempre tiene motivo.
+- Un índice único parcial impide que una persona participe dos veces a la vez en el mismo proyecto.
+- Que siempre quede un Responsable lo comprueba el servicio con el proyecto bloqueado: una restricción no puede contar filas.
+- **Eliminar un proyecto vacío** borra en una transacción su configuración (miembros, favoritos, estados, etiquetas, campos y vistas compartidas) y después el proyecto. Es la única eliminación física del módulo. Si hubiera una fila en `historial_proyecto`, la clave foránea la impediría.
+
+## 13 ter.2 `tareas` (entrega 3)
+
+Una sola tabla para las tareas de un proyecto y las de un ticket.
+
+| Campo | Tipo | Nulo | Descripción |
+| --- | --- | --- | --- |
+| `public_id` | BIGINT | No | Secuencia propia; se muestra `T-112`. |
+| `proyecto_id`, `ticket_id` | BIGINT | Sí | El contenedor: exactamente uno de los dos. |
+| `tarea_padre_id`, `nivel` | BIGINT, SMALLINT | Sí, No | Hasta tres niveles. |
+| `titulo` | VARCHAR(200) | No | |
+| `descripcion` | TEXT | Sí | |
+| `tipo_id` | BIGINT | Sí | FK a `tipos_tarea`. |
+| `estado_id` | BIGINT | Sí | Obligatorio en un proyecto; vacío en un ticket. |
+| `prioridad_id` | BIGINT | Sí | El catálogo de los tickets. |
+| `posicion` | INTEGER | No | Orden entre sus hermanas. |
+| `fecha_inicio`, `fecha_fin` | DATE | Sí | Previstas. |
+| `fecha_inicio_real`, `fecha_fin_real` | DATE | Sí | |
+| `estimacion` | NUMERIC(8,2) | Sí | En puntos u horas, según el proyecto. |
+| `avance` | SMALLINT | No | De 0 a 100. En una tarea con subtareas no se usa: se calcula. |
+| `motivo_bloqueo` | VARCHAR(500) | Sí | Con texto, la tarea está bloqueada. |
+| `hecha`, `activo` | BOOLEAN | No | Solo para las tareas de un ticket: terminada y no quitada. |
+| `vencimiento_avisado` | DATE | Sí | La fecha de la que ya se avisó. |
+| `version` | INTEGER | No | Detecta ediciones simultáneas. |
+
+Más la creación y la modificación, con su autor.
+
+- `num_nonnulls(proyecto_id, ticket_id) = 1`.
+- Dos claves foráneas compuestas, `(proyecto_id, estado_id)` y `(proyecto_id, tarea_padre_id)`, garantizan que el estado y la tarea padre son **del mismo proyecto**.
+- Una tarea de un ticket no tiene padre, estado, estimación ni avance (CHECK).
+- La jerarquía se lee con una consulta recursiva. El avance no se guarda (RN-194).
+
+| Tabla | Contenido |
+| --- | --- |
+| `tipos_tarea` | Catálogo administrable con icono y tono: Tarea, Hito, Entregable, Épica, Historia, Error y Mejora. |
+| `tareas_responsables` | Relación temporal, como la de los técnicos de un ticket. |
+| `tareas_verificacion` | Los pasos de la lista de verificación: texto, marcado y orden. |
+| `tareas_observadores` | Quién sigue cada tarea. |
+| `menciones` | A quién se mencionó en cada comentario; evita avisar dos veces. |
+| `historial_tarea` | Eventos de solo añadir. |
+
+## 13 ter.3 Comentarios, archivos y avisos (entrega 3)
+
+`comentarios` y `archivos` pasan a servir también a las tareas y los proyectos, en lugar de duplicarse:
+
+- `ticket_id` admite NULL y se suman `tarea_id` y `proyecto_id`, con `num_nonnulls(ticket_id, tarea_id, proyecto_id) = 1`;
+- un comentario que no es de un ticket es siempre `INTERNO` (CHECK), de modo que cualquier consulta que filtre por visibilidad lo protege;
+- las filas actuales no cambian.
+
+`notificaciones` suma `tarea_id`, como hizo con `activo_id`.
+
+## 13 ter.4 Vínculos (entrega 5)
+
+`tareas_tickets` y `tareas_activos`: relaciones temporales entre una tarea y un ticket o un activo, con quién vinculó y desvinculó. Un índice único parcial admite cada par una sola vez a la vez.
+
+## 13 ter.5 Etiquetas, campos y vistas (entregas 6 y 7)
+
+| Tabla | Contenido |
+| --- | --- |
+| `etiquetas` y `tareas_etiquetas` | Etiquetas de cada proyecto, con su tono. |
+| `campos_personalizados` y `opciones_campo` | Los campos de cada proyecto: nombre, `tipo`, orden y vigencia, con las opciones de las listas. |
+| `valores_campo` | Un valor por tarea y campo, en la columna de su tipo (`valor_texto`, `valor_numero`, `valor_fecha`, `valor_opcion_id`, `valor_usuario_id` o `valor_casilla`). Solo una puede tener contenido (CHECK). |
+| `vistas_guardadas` | Filtros, agrupación, orden y columnas en JSONB, de una persona o compartidos con un proyecto. |
+
+La búsqueda usa en `tareas` una columna `tsvector` generada, con índice GIN.
+
+## 13 ter.6 Índices previstos
+
+- `tareas (proyecto_id, estado_id, posicion)` para el tablero y `tareas (proyecto_id, tarea_padre_id, posicion)` para la lista;
+- `tareas (ticket_id)`, parcial, para el detalle de un ticket;
+- `tareas_responsables (usuario_id)`, parcial sobre las vigentes, para «Mis tareas»;
+- `proyectos_miembros (usuario_id)`, parcial sobre las vigentes, para la visibilidad.
+
+Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en un proyecto y 500 tarjetas en un tablero.
 
 ---
 
@@ -2763,7 +2880,7 @@ calendario_proyectos
 
 Estas capacidades forman parte de la evolución futura de WorkDesk y no del sistema de tickets MVP.
 
-Su definición para después del MVP está en `13_evolucion_post_mvp.md` (ola 5, EVO-22 a EVO-29 y EVO-50 a EVO-57), con una lista orientativa de las entidades previstas; se incorporarán a este modelo cuando se aborden (`v2.0.0` a `v2.3.0`). No existirá un `calendario_proyectos` propio (los proyectos usan el calendario laboral de `v0.5.0`, y su vista Calendario es el calendario único de la aplicación, al que EVO-11 sumará los turnos), y la tabla `tareas` servirá tanto a las tareas de un proyecto como a las tareas internas de un ticket (EVO-10).
+Su definición para después del MVP está en `13_evolucion_post_mvp.md` (ola 5, EVO-22 a EVO-29 y EVO-50 a EVO-57), con una lista orientativa de las entidades previstas; las de `v2.0.0` ya están diseñadas en la sección 13 ter y las demás se incorporarán cuando se aborden (`v2.1.0` a `v2.3.0`). No existirá un `calendario_proyectos` propio (los proyectos usan el calendario laboral de `v0.5.0`, y su vista Calendario es el calendario único de la aplicación, al que EVO-11 sumará los turnos), y la tabla `tareas` servirá tanto a las tareas de un proyecto como a las tareas internas de un ticket (EVO-10).
 
 ---
 

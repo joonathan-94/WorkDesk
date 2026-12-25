@@ -2073,6 +2073,23 @@ El alcance está en `13`, sección 7, y las reglas en `06`, RN-186. **Entregas:*
 
 **Cierre de la versión.** `v1.2.0` cumple lo planificado: el inventario se llena a mano o desde un CSV, cada equipo dice quién lo tiene y quién lo tuvo, un ticket anota cuál falló, y con eso WorkDesk sabe cuáles conviene reemplazar. Se sumó la garantía, que era una opción por decidir. Las licencias de software y la etiqueta con código QR quedan para evaluar con un caso real (`13`, sección 7). El relato está en `docs/14` (hito `v1.2.0`).
 
+### Proyectos I (`v2.0.0`)
+
+El alcance está en `13`, sección 8; las reglas en `06`, RN-190 a RN-197; los permisos en `03`, sección 17 bis; las tablas en `09`, sección 13 ter; y las pantallas en `11`, sección 41.1 ter.
+
+| Entrega | Qué deja |
+| --- | --- |
+| 1. Análisis y maquetas | Las reglas, los permisos, el modelo y doce maquetas, sin código |
+| 2. Proyectos y miembros | La portada, crear y editar un proyecto, sus miembros y estados, completarlo, cancelarlo y archivarlo, eliminar uno vacío y el interruptor del módulo |
+| 3. Tareas | La página de una tarea, subtareas, verificación, avance, comentarios, archivos, menciones, seguidores, historial y avisos |
+| 4. Lista y Tablero | Las dos vistas, el panel lateral, la edición en línea con «Deshacer» y la creación rápida |
+| 5. Tickets y activos | «Mis tareas», las tareas de un ticket con su regla al resolver, y los vínculos |
+| 6. Etiquetas, campos y Tabla | Los datos propios de cada proyecto y la vista Tabla |
+| 7. Productividad | Vistas guardadas, búsqueda, atajos, aviso de novedades y acciones masivas |
+| 8. Cierre | Cuatro proyectos de demostración, la escala medida, las capturas y la revisión total |
+
+**Punto de partida**, para comparar al cerrar (`v1.2.0`, 2026-12-25): 5877 pruebas en 11 min 19 s, 36 tablas y 34 migraciones; con 20 088 tickets, una mediana de 64 ms y un p95 de 429 ms por pantalla.
+
 ### Tiempo real: evaluación posterior al MVP
 
 El MVP no utiliza WebSockets (RNF-095 y ARQ-022): las notificaciones se actualizan por polling cada 30 segundos y al navegar entre páginas. Después de `v1.0.0` conviene evaluar si hace falta empujar eventos al navegador (comentarios, cambios de estado, avisos) y con qué mecanismo:
@@ -2116,7 +2133,7 @@ La regla para el desarrollo de interfaz sigue siendo usar siempre tokens (`docs/
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v1.2.0` están integradas en `main` y etiquetadas (la de `v1.2.0`, al integrar su cierre):
+`v0.1.0` a `v1.2.0` están integradas en `main` y etiquetadas:
 
 ```text
 main
@@ -2133,10 +2150,10 @@ main
 → v1.0.0 integrado (PR #87 a #96) y etiquetado: el MVP
 → plan posterior al MVP (PR #97)
 → v1.1.0 integrado (PR #98 a #104) y etiquetado: el tema oscuro
-→ v1.2.0 integrado (PR #107 a #111): los activos
+→ v1.2.0 integrado (PR #107 a #111) y etiquetado: los activos
 ```
 
-El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). Lo siguiente es `v2.0.0`, el núcleo de los proyectos (sección 32 y `13`, sección 8). En cada versión se repite lo que funcionó en las diez fases del MVP:
+El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, está en marcha: su primera entrega es el análisis y las maquetas (`docs/v200-projects-design`), y la siguiente, los proyectos y sus miembros (sección 32). En cada versión se repite lo que funcionó en las diez fases del MVP:
 
 ```text
 1. medir la base de partida (tests, tiempos, escala);

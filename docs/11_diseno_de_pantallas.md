@@ -3065,6 +3065,80 @@ Las restantes vistas reutilizan el mismo Design System.
 
 ---
 
+Las maquetas 14 a 25 son las del módulo de proyectos. Están dibujadas con las hojas de estilo reales de WorkDesk y descritas en la sección 41.1 ter.
+
+## 39.14. Proyectos (`v2.0.0`, planificado)
+
+![Mockup - Proyectos](assets/mockups/mockup_14_proyectos.jpg)
+
+---
+
+## 39.15. Crear proyecto (`v2.0.0`, planificado)
+
+![Mockup - Crear proyecto](assets/mockups/mockup_15_crear_proyecto.jpg)
+
+---
+
+## 39.16. Proyecto: resumen (`v2.0.0`, planificado)
+
+![Mockup - Proyecto: resumen](assets/mockups/mockup_16_proyecto_resumen.jpg)
+
+---
+
+## 39.17. Proyecto: lista (`v2.0.0`, planificado)
+
+![Mockup - Proyecto: lista](assets/mockups/mockup_17_proyecto_lista.jpg)
+
+---
+
+## 39.18. Proyecto: tablero (`v2.0.0`, planificado)
+
+![Mockup - Proyecto: tablero](assets/mockups/mockup_18_proyecto_tablero.jpg)
+
+---
+
+## 39.19. Tarea en el panel lateral (`v2.0.0`, planificado)
+
+![Mockup - Tarea en el panel lateral](assets/mockups/mockup_19_tarea_panel_lateral.jpg)
+
+---
+
+## 39.20. Proyecto: tabla (`v2.0.0`, planificado)
+
+![Mockup - Proyecto: tabla](assets/mockups/mockup_20_proyecto_tabla.jpg)
+
+---
+
+## 39.21. Mis tareas (`v2.0.0`, planificado)
+
+![Mockup - Mis tareas](assets/mockups/mockup_21_mis_tareas.jpg)
+
+---
+
+## 39.22. Ticket con tareas (`v2.0.0`, planificado)
+
+![Mockup - Ticket con tareas](assets/mockups/mockup_22_ticket_con_tareas.jpg)
+
+---
+
+## 39.23. Proyecto: configuración (`v2.0.0`, planificado)
+
+![Mockup - Proyecto: configuración](assets/mockups/mockup_23_proyecto_configuracion.jpg)
+
+---
+
+## 39.24. Tablero en tema oscuro (`v2.0.0`, planificado)
+
+![Mockup - Tablero en tema oscuro](assets/mockups/mockup_24_tablero_oscuro.jpg)
+
+---
+
+## 39.25. Proyecto en el celular (`v2.0.0`, planificado)
+
+![Mockup - Proyecto en el celular](assets/mockups/mockup_25_proyecto_mobile.jpg)
+
+---
+
 # 40. Convención de archivos visuales
 
 Estructura recomendada:
@@ -3096,7 +3170,19 @@ docs/
         ├── mockup_10_base_conocimiento.png
         ├── mockup_11_detalle_ticket_solicitante_mobile.png
         ├── mockup_12_carga_trabajo.png
-        └── mockup_13_configuracion_sla.png
+        ├── mockup_13_configuracion_sla.png
+        ├── mockup_14_proyectos.jpg
+        ├── mockup_15_crear_proyecto.jpg
+        ├── mockup_16_proyecto_resumen.jpg
+        ├── mockup_17_proyecto_lista.jpg
+        ├── mockup_18_proyecto_tablero.jpg
+        ├── mockup_19_tarea_panel_lateral.jpg
+        ├── mockup_20_proyecto_tabla.jpg
+        ├── mockup_21_mis_tareas.jpg
+        ├── mockup_22_ticket_con_tareas.jpg
+        ├── mockup_23_proyecto_configuracion.jpg
+        ├── mockup_24_tablero_oscuro.jpg
+        └── mockup_25_proyecto_mobile.jpg
 ```
 
 Reglas:
@@ -3105,7 +3191,7 @@ Reglas:
 - sin espacios;
 - sin tildes;
 - prefijo consistente;
-- extensión `.png`.
+- extensión `.png`, o `.jpg` desde la maqueta 14, que pesa mucho menos.
 
 ---
 
@@ -3249,6 +3335,27 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **«Mis equipos»**, en «Mi cuenta»: aparece solo si la persona tiene alguno.
 - **Equipos del ticket:** en el detalle, una tarjeta «Equipos» solo para el personal, con los vinculados y, bajo «De quien lo solicita», los que tiene esa persona con un botón «Vincular». «Gestionar» abre `/tickets/<n>/assets`, con el buscador para cualquier otro y «Desvincular», que se confirma en el modal.
 - **Importar** (`/assets/import` y `/users/import`, desde el botón de cada listado): subir el archivo, con la plantilla y la explicación de cada columna; revisar, con la vista previa o la tabla de problemas; y confirmar. Los usuarios terminan en una pantalla con las contraseñas temporales y «Copiar todas», que avisa de que no se verán de nuevo.
+
+## 41.1 ter. Pantallas de los proyectos (`v2.0.0`, planificado)
+
+> Diseño del 2026-12-25, antes de programar. Las maquetas están en la sección 39 (14 a 25) y las reglas en `06`, RN-190 a RN-197. Los datos son ficticios: «hoy» es el 13 de enero de 2027.
+
+- **Menú.** «Proyectos» y «Mis tareas», después de «Crear ticket» y solo para el personal.
+- **Portada** (`/projects`, maqueta 14): cuatro indicadores, los proyectos en tarjetas con su avance, y a la derecha las próximas tareas de la persona y los hitos cercanos. Empieza por los que están en curso, con los favoritos primero.
+- **Crear proyecto** (`/projects/new`, 15): tres bloques. Solo el nombre y la metodología son obligatorios. Quien lo crea queda como Responsable. Un Técnico no ve la opción «De equipo».
+- **El proyecto** (`/projects/<n>`): el mismo encabezado en todas sus pestañas. Cada una es una dirección propia, así que funcionan sin JavaScript y se pueden compartir.
+  - **Resumen** (16): avance, tareas hechas, las que vencen y las bloqueadas; avance por fase, actividad, datos, miembros y vínculos. La salud y las actualizaciones de estado llegan en `v2.3.0`.
+  - **Lista** (17): las tareas en árbol, con las fases plegables. La última fila crea una tarea con su título y Enter.
+  - **Tablero** (18 y 24): una columna por estado activo. Una tarea con subtareas no es una tarjeta: su nombre encabeza las de sus subtareas. Los estados de la categoría *Cancelada* no ocupan columna. «2 / 3» es el límite de tareas en curso; al pasarlo, cambia de color y avisa.
+  - **Tabla** (20): columnas a elección, también los campos personalizados, agrupadas y con edición en la celda. Al seleccionar varias aparece la barra de acciones.
+  - **Archivos** e **Historial**: como los de un ticket.
+  - **Configuración** (23): miembros, estados, etiquetas y campos. Solo la ve quien gestiona el proyecto.
+- **La tarea** (`/tasks/<n>`): una página completa y, con JavaScript, un panel lateral (19) sobre cualquier vista, sin perder el lugar.
+- **«Mis tareas»** (`/my-tasks`, 21): Vencidas, Hoy, Próximos 7 días y Más adelante. Dice de qué proyecto o ticket viene cada una y se termina marcándola.
+- **En el ticket** (22), solo para el personal: la tarjeta «Tareas», bajo la descripción, y el panel «Proyecto», en la columna lateral. Si hay tareas pendientes, al intentar resolver un aviso dice cuáles faltan. El botón «Resolver» no se oculta ni se bloquea: así la persona sabe por qué no puede.
+- **Arrastrar una tarjeta** tiene siempre una alternativa: el menú de la tarjeta con «Mover a…», que se usa con el teclado y, sin JavaScript, es un formulario.
+- **Celular** (25): las columnas del tablero se recorren de lado, las tablas se apilan como en el resto de WorkDesk y el panel de la tarea ocupa toda la pantalla.
+- **Color:** solo tokens, en los dos temas. El estado, la etiqueta y el bloqueo llevan siempre su nombre; el rojo se reserva para lo vencido y lo bloqueado.
 
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
@@ -3518,7 +3625,8 @@ Componentes UI                     ✅
 Responsive                         ✅
 Accesibilidad                      ✅
 8 wireframes                       ✅
-13 mockups                         ✅
+13 mockups del MVP                 ✅
+12 mockups de proyectos            ✅ (diseño de `v2.0.0`)
 Revisión global de consistencia    ✅
 Identidad visual oficial            ✅
 Branding de Login                    ✅
