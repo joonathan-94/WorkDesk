@@ -69,7 +69,7 @@ La versión `v1.0.0`, el MVP completo, está:
 - comprobada en dos instalaciones limpias reales siguiendo el README;
 - mergeada en `main` (PR #87 a #96).
 
-Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro` y `v1.2.0 — Activos` están etiquetadas (la de `v1.2.0`, al integrar su cierre).
+Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro` y `v1.2.0 — Activos` están etiquetadas.
 
 ## Rama estable
 
@@ -82,10 +82,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v120-closing
+docs/v200-projects-design
 ```
 
-La quinta y última entrega de `v1.2.0`: los activos de demostración (`seed-demo-assets`), las capturas al día, la escala medida con activos, la revisión de la versión y `1.2.0`. Sin migraciones ni dependencias nuevas. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La primera entrega de `v2.0.0`: el análisis del módulo de proyectos y doce maquetas, **sin código**. Las reglas (`docs/06`, RN-190 a RN-197), los permisos (`docs/03`, sección 17 bis), las tablas (`docs/09`, sección 13 ter) y las pantallas (`docs/11`, sección 41.1 ter) están marcadas como «planificado»: nada de eso existe todavía. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -189,7 +189,7 @@ El inventario, unido a los tickets. El relato está en `docs/14` (hito `v1.2.0`)
 v2.0.0 — Proyectos I: núcleo, vistas y colaboración
 ```
 
-`v1.2.0`, los activos, está terminada. Lo siguiente, según la hoja de ruta (`docs/12_roadmap.md`, sección 32), es `v2.0.0`, el núcleo del módulo de proyectos, en ocho entregas (`docs/13_evolucion_post_mvp.md`, sección 8). Como cada versión, empieza por medir y por cerrar por escrito lo que los documentos no decidan. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+`v2.0.0`, el núcleo del módulo de proyectos, se hace en ocho entregas (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 8). La primera, el análisis y las maquetas, está hecha. La siguiente es la primera con código: los proyectos y sus miembros. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
 `v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos; después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 

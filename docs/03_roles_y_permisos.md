@@ -605,6 +605,32 @@ Esto es consistente con la visión de WorkDesk como una plataforma que podrá ev
 
 ---
 
+# 17 bis. Proyectos y tareas (`v2.0.0`, planificado)
+
+> Todavía no existe en el código. Las reglas están en `06_reglas_de_negocio.md`, RN-190 a RN-197. Cada entrega de `v2.0.0` pasará sus filas a la matriz de la sección 5, que una prueba compara con las políticas.
+
+El módulo es solo para el personal: el Solicitante no accede a los proyectos ni ve las tareas de un ticket.
+
+| Acción | Técnico | Supervisor | Administrador |
+| --- | --- | --- | --- |
+| Ver un proyecto | Si es miembro | Si es miembro o, si es de equipo, supervisa su grupo | Todos |
+| Crear un proyecto privado | ✅ | ✅ | ✅ |
+| Crear un proyecto de equipo | ❌ | ✅ | ✅ |
+| Gestionar un proyecto: datos, miembros, estados, etiquetas, campos y cualquier tarea | Como Responsable de un proyecto privado | Como Responsable o, si es de equipo, si supervisa su grupo | Todos |
+| Crear tareas | Si es miembro | Si es miembro o lo gestiona | Todos |
+| Editar una tarea | Si la creó o la tiene asignada | Igual, o si gestiona el proyecto | Todas |
+| Comentar, adjuntar archivos y seguir una tarea | Si ve el proyecto | Si ve el proyecto | ✅ |
+| Completar, pausar, cancelar o archivar un proyecto | Si lo gestiona | Si lo gestiona | Todos |
+| Eliminar un proyecto que nunca tuvo contenido | ❌ | ❌ | ✅ |
+| Crear, editar, terminar y quitar las tareas de un ticket | ✅ | ✅ | ✅ |
+| Administrar los tipos de proyecto y de tarea, y encender o apagar el módulo | ❌ | ❌ | ✅ |
+
+**Responsable y Miembro** son roles dentro del proyecto y no amplían el rol de la cuenta: un Técnico puede ser Responsable de un proyecto privado, pero no de uno de equipo.
+
+Como en los tickets, el servidor responde 404 si la persona no puede ver el proyecto y 403 si lo ve, pero no puede hacer esa acción.
+
+---
+
 # 18. Fuera del alcance de este documento
 
 Este documento **no define**:

@@ -1862,6 +1862,11 @@ Sistema de archivos
 
 El contenido del archivo no será almacenado como `BYTEA` dentro de PostgreSQL para el MVP.
 
+**Comentarios y archivos compartidos (`v2.0.0`, planificado).** Las tareas y los proyectos usarán las tablas `comentarios` y `archivos` de los tickets, con un solo dueño por fila garantizado por la base (`09`, sección 13 ter.3).
+
+- **Por qué no tablas aparte:** los respaldos, la restauración, la retención y la validación de archivos leen hoy una sola tabla. Con dos habría que duplicar cada una, y olvidar una dejaría archivos fuera de un respaldo sin que nadie lo note.
+- **El riesgo que se acepta:** `ticket_id` deja de ser obligatorio, así que una consulta que dé por hecho que siempre hay un ticket fallaría. La entrega 3 revisará cada consulta de esas tablas y añadirá una prueba con comentarios y archivos de tareas en todas las pantallas, reportes, respaldos y retención de los tickets.
+
 ---
 
 # 62. Directorio de archivos
