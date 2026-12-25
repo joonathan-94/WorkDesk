@@ -1,0 +1,75 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+{% from "assets/_macros.html" import condition_badge, link_row %}
+
+{% block title %}Equipos del ticket #{{ ticket.public_id }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Tickets", url_for('tickets.list_tickets_page')),
+        ("#" ~ ticket.public_id, url_for('tickets.detail', public_id=ticket.public_id)),
+        ("Equipos", None),
+    ]) }}
+
+    {{ page_header("Equipos del ticket", '#' ~ ticket.public_id ~ ' · ' ~ ticket.titulo) }}
+
+    <section class="card mb-3" aria-labelledby="linked-title">
+        <div class="card-body">
+            <h2 class="h6" id="linked-title">Equipos vinculados ({{ links|length }})</h2>
+            {% if links %}
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                    {% for link in links %}
+                        <li class="d-flex flex-wrap justify-content-between gap-2">
+                            <span class="text-break">
+                                <a href="{{ url_for('assets.detail', asset_id=link.activo_id) }}">{{ link.activo.codigo }}</a>
+                                <span class="small text-secondary">{{ link.activo.descripcion_corta }}</span>
+                                {{ condition_badge(link.activo) }}
+                            </span>
+                            <a
+                                class="btn btn-link btn-sm p-0"
+                                href="{{ url_for('tickets.remove_ticket_asset', public_id=ticket.public_id, link_id=link.id) }}"
+                                data-confirm-modal
+                                aria-label="Desvincular {{ link.activo.codigo }}"
+                            >Desvincular</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="small text-secondary mb-0">Este ticket no tiene equipos vinculados.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if suggested %}
+        <section class="card mb-3" aria-labelledby="suggested-title">
+            <div class="card-body">
+                <h2 class="h6" id="suggested-title">De quien lo solicita</h2>
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                    {% for asset in suggested %}{{ link_row(asset, ticket, csrf_token()) }}{% endfor %}
+                </ul>
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="card" aria-labelledby="search-title">
+        <div class="card-body">
+            <h2 class="h6" id="search-title">Vincular otro equipo</h2>
+
+            <form method="get" action="{{ url_for('tickets.assets_page', public_id=ticket.public_id) }}" role="search">
+                <label class="visually-hidden" for="q">Buscar equipos</label>
+                <div class="input-group mb-3">
+                    <input class="form-control" type="search" id="q" name="q" value="{{ query }}" maxlength="{{ query_max }}" placeholder="Código, marca, modelo, serie, IP o persona">
+                    <button class="btn btn-outline-primary" type="submit">Buscar</button>
+                </div>
+            </form>
+
+            {% if results %}
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                    {% for asset in results %}{{ link_row(asset, ticket, csrf_token()) }}{% endfor %}
+                </ul>
+            {% elif query %}
+                <p class="small text-secondary mb-0">No hay equipos para vincular con «{{ query }}».</p>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

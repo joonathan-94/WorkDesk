@@ -6,6 +6,7 @@ archivo no cambió ninguna URL ni ningún `url_for`. Lo que comparten está en
 `common.py`. Importar cada módulo aquí es lo que registra sus rutas.
 """
 
+from . import assets as assets
 from . import assignment as assignment
 from . import attachments as attachments
 from . import comments as comments

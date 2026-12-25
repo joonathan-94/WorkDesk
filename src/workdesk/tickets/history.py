@@ -95,6 +95,8 @@ EVENT_STYLES: dict[TicketEvent, tuple[str, str, str]] = {
     TicketEvent.SLA_VENCIDO: ("alarm", "red", _CHANGE),
     TicketEvent.ARTICULO_VINCULADO: ("journal-plus", "slate", _CHANGE),
     TicketEvent.ARTICULO_DESVINCULADO: ("journal-minus", "gray", _CHANGE),
+    TicketEvent.ACTIVO_VINCULADO: ("pc-display", "slate", _CHANGE),
+    TicketEvent.ACTIVO_DESVINCULADO: ("pc-display", "gray", _CHANGE),
 }
 _UNKNOWN_STYLE = ("dot", "gray", _CHANGE)
 
@@ -282,6 +284,16 @@ def _article_link(old, new, entry):
         lines.append("Creado desde la resolución")
 
     return lines
+
+
+# --- Activos --------------------------------------------------------------------------
+
+
+@describes(TicketEvent.ACTIVO_VINCULADO, TicketEvent.ACTIVO_DESVINCULADO)
+def _asset_link(old, new, entry):
+    data = new or old
+
+    return [f"Equipo: {_shown(data.get('codigo'))} ({data.get('descripcion') or '—'})"]
 
 
 # --- SLA --------------------------------------------------------------------

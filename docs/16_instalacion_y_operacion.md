@@ -753,6 +753,9 @@ GET POST  /knowledge/<id>/actions/<accion>
 GET       /tickets/<id>/knowledge
 POST      /tickets/<id>/knowledge/add
 GET POST  /tickets/<id>/knowledge/<link_id>/remove
+GET       /tickets/<id>/assets
+POST      /tickets/<id>/assets/add
+GET POST  /tickets/<id>/assets/<link_id>/remove
 GET POST  /tickets/<id>/lock/revoke
 GET       /groups
 GET POST  /groups/new

@@ -284,7 +284,7 @@ def test_every_confirmation_screen_can_be_closed_from_the_modal():
         if "data-confirm\n" in path.read_text(encoding="utf-8").replace("\r\n", "\n")
     ]
 
-    assert len(screens) == 17
+    assert len(screens) == 18
 
     for path in screens:
         text = path.read_text(encoding="utf-8")

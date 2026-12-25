@@ -26,6 +26,7 @@ from ...security import (
     can_edit_comment,
     can_edit_ticket,
     can_link_articles,
+    can_manage_assets,
     can_manage_assignments,
     can_manage_relations,
     can_manage_requesters,
@@ -37,6 +38,7 @@ from ...security import (
 from ...sla.evaluation import evaluate_ticket_sla
 from ...sla.periods import list_periods
 from .. import bp
+from ..asset_links import list_asset_links, suggested_assets
 from ..attachments import list_attachments
 from ..comments import list_comments
 from ..forms import CommentForm
@@ -85,6 +87,8 @@ def render_detail(ticket, comment_form):
         available_actions(ticket, current_user)
     )
     show_relations = can_manage_relations(current_user)
+    show_assets = can_manage_assets(current_user)
+    asset_links = list_asset_links(ticket) if show_assets else []
 
     return render_template(
         "tickets/detail.html",
@@ -134,6 +138,10 @@ def render_detail(ticket, comment_form):
         # Artículos vinculados que esta persona puede leer (el filtro está en la consulta).
         article_links=list_links(ticket, current_user),
         can_link_articles=can_link_articles(current_user),
+        # Equipos: solo el personal (el Solicitante no recibe ni la consulta).
+        show_assets=show_assets,
+        asset_links=asset_links,
+        suggested_assets=suggested_assets(ticket, asset_links) if show_assets else [],
         sla_period_rows=_sla_period_rows(ticket) if is_staff else [],
         # La tarjeta del solicitante (solo personal): sus datos de contacto y cuántos
         # tickets tiene.

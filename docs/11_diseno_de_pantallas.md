@@ -3246,6 +3246,7 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **Alta y edición:** tres bloques (identificación, características, ubicación y ciclo de vida); solo el código, el tipo y la condición son obligatorios. Todos los errores aparecen a la vez, cada uno junto a su campo.
 - **Condición:** verde operativo, ámbar en reparación, rojo extraviado y gris dado de baja, siempre con su nombre.
 - **«Mis equipos»**, en «Mi cuenta»: aparece solo si la persona tiene alguno.
+- **Equipos del ticket:** en el detalle, una tarjeta «Equipos» solo para el personal, con los vinculados y, bajo «De quien lo solicita», los que tiene esa persona con un botón «Vincular». «Gestionar» abre `/tickets/<n>/assets`, con el buscador para cualquier otro y «Desvincular», que se confirma en el modal.
 - **Importar** (`/assets/import` y `/users/import`, desde el botón de cada listado): subir el archivo, con la plantilla y la explicación de cada columna; revisar, con la vista previa o la tabla de problemas; y confirmar. Los usuarios terminan en una pantalla con las contraseñas temporales y «Copiar todas», que avisa de que no se verán de nuevo.
 
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)

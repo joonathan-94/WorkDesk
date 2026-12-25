@@ -295,7 +295,7 @@ El modelo se organiza en los siguientes dominios:
 | Administración | `configuracion`, `politicas_retencion` |
 | Concurrencia | `bloqueos_edicion_tickets` |
 | Recuperación | `historial_backups` |
-| Activos (`v1.2.0`) | `activos`, `activos_asignaciones` |
+| Activos (`v1.2.0`) | `activos`, `activos_asignaciones`, `tickets_activos` |
 
 ---
 
@@ -1020,6 +1020,10 @@ Relación temporal entre un activo y una persona, como las de los solicitantes y
 
 - Un índice único parcial admite **una sola asignación vigente por activo**.
 - El modelo rechaza modificar una asignación cerrada y eliminar cualquiera.
+
+## 13 bis.3 `tickets_activos`
+
+Relación N:M entre tickets y activos (RN-188), como la de los artículos: `ticket_id`, `activo_id`, `usuario_creacion_id` y `fecha_creacion`, con `UNIQUE (ticket_id, activo_id)`. Desvincular borra la fila; lo que pasó queda en `historial_ticket`. Migración `create_ticket_assets_table`.
 
 ---
 

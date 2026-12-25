@@ -88,15 +88,18 @@ TICKET_ROUTES = {
     "tickets.preview_ticket_attachment": EVERYONE,
     # El personal.
     "tickets.add_ticket_article": STAFF,
+    "tickets.add_ticket_asset": STAFF,
     "tickets.add_ticket_relation": STAFF,
     "tickets.add_ticket_requester": STAFF,
     "tickets.change_ticket_priority": STAFF,
     "tickets.edit_ticket": STAFF,
+    "tickets.assets_page": STAFF,
     "tickets.knowledge_page": STAFF,
     "tickets.mark_ticket_duplicate": STAFF,
     "tickets.relations_page": STAFF,
     "tickets.release_ticket_lock": STAFF,
     "tickets.remove_ticket_article": STAFF,
+    "tickets.remove_ticket_asset": STAFF,
     "tickets.remove_ticket_relation": STAFF,
     "tickets.remove_ticket_requester": STAFF,
     "tickets.remove_ticket_technician": STAFF,  # el Técnico, solo su propia asignación

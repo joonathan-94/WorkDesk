@@ -118,15 +118,22 @@ def get_asset(asset_id: int) -> Activo | None:
 def assets_of(user: User) -> list[Activo]:
     """Los activos que tiene ahora una persona. Es lo único que ve quien no es del personal
     (docs/06, RN-186), y solo los suyos."""
+    return assets_held_by([user.id])
+
+
+def assets_held_by(user_ids) -> list[Activo]:
+    """Los activos que tienen ahora esas personas, con quién tiene cada uno."""
     return list(
         db.session.scalars(
             db.select(Activo)
             .join(ActivoAsignacion, ActivoAsignacion.activo_id == Activo.id)
             .where(
-                ActivoAsignacion.usuario_id == user.id,
+                ActivoAsignacion.usuario_id.in_(user_ids),
                 ActivoAsignacion.fecha_fin.is_(None),
             )
-            .options(joinedload(Activo.asignacion_vigente))
+            .options(
+                joinedload(Activo.asignacion_vigente).joinedload(ActivoAsignacion.usuario)
+            )
             .order_by(func.lower(Activo.codigo))
         )
     )

@@ -80,10 +80,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v120-csv-import
+feature/v120-ticket-assets
 ```
 
-La segunda entrega de `v1.2.0`: el importador CSV de activos y usuarios (RN-187). **Sin migraciones ni dependencias nuevas.** La primera, la ficha de los activos y su asignación (RN-186), está integrada (PR #107). La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La tercera entrega de `v1.2.0`: los equipos de un ticket (RN-188). **Una migración** (`create_ticket_assets_table`) y ninguna dependencia nueva. Ya están integradas la ficha de los activos y su asignación (RN-186, PR #107) y el importador CSV (RN-187, PR #108). La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -568,7 +568,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente treinta y dos migraciones:
+Existen actualmente treinta y tres migraciones:
 
 ```text
 create_roles_table
@@ -603,6 +603,7 @@ add_file_purge_date_to_attachments
 replace_state_and_priority_colors_with_tones
 add_theme_preference_to_users
 create_assets_tables
+create_ticket_assets_table
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) antes de la tabla que la usa, y la elimina en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -862,6 +863,9 @@ GET, POST  /knowledge/<id>/actions/<accion>
 GET        /tickets/<public_id>/knowledge
 POST       /tickets/<public_id>/knowledge/add
 GET, POST  /tickets/<public_id>/knowledge/<link_id>/remove
+GET        /tickets/<public_id>/assets
+POST       /tickets/<public_id>/assets/add
+GET, POST  /tickets/<public_id>/assets/<link_id>/remove
 GET, POST  /tickets/<public_id>/lock/revoke
 GET        /groups
 GET, POST  /groups/new
