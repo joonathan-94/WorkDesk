@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import breadcrumb %}
+{% from "_ui_macros.html" import breadcrumb, pagination_nav, priority_badge, state_badge %}
 {% from "_form_macros.html" import select_field %}
-{% from "assets/_macros.html" import condition_badge, person_name %}
+{% from "assets/_macros.html" import condition_badge, person_name, review_badge, review_reasons %}
 
 {% block title %}Activo {{ asset.codigo }}{% endblock %}
 
@@ -24,6 +24,7 @@
 
             <p class="page-description">
                 {{ condition_badge(asset) }}
+                {{ review_badge(cycle) }}
                 <span class="ms-1">{{ asset.descripcion_corta }}</span>
             </p>
         </div>
@@ -69,6 +70,12 @@
         </div>
     {% endif %}
 
+    {% if cycle.needs_review %}
+        <div class="alert alert-warning">
+            Conviene revisar el reemplazo de este equipo: {{ review_reasons(cycle) }}.
+        </div>
+    {% endif %}
+
     <div class="row g-4">
         <div class="col-lg-7">
             <section class="card h-100" aria-labelledby="data-title">
@@ -87,7 +94,10 @@
                         {{ row("Ubicación", asset.ubicacion.nombre if asset.ubicacion) }}
                         {{ row("Fecha de entrega", day(asset.fecha_entrega)) }}
                         {{ row("Vida útil estimada", asset.vida_util_meses ~ (" mes" if asset.vida_util_meses == 1 else " meses") if asset.vida_util_meses) }}
-                        {{ row("Fin de la garantía", day(asset.fecha_fin_garantia)) }}
+                        {% if asset.fin_vida_util %}
+                            {{ row("Fin de la vida útil", day(asset.fin_vida_util) ~ (" (cumplida)" if cycle.life_over else "")) }}
+                        {% endif %}
+                        {{ row("Fin de la garantía", day(asset.fecha_fin_garantia) ~ (" (vencida)" if cycle.warranty_over else " (por vencer)" if cycle.warranty_due else "")) }}
                     </dl>
 
                     {% if asset.observaciones %}
@@ -151,6 +161,62 @@
             </section>
         </div>
     </div>
+
+    <section class="card mt-4" aria-labelledby="tickets-title">
+        <div class="card-body{% if tickets.items %} pb-0{% endif %}">
+            <h2 class="h6 mb-3" id="tickets-title">Tickets del equipo</h2>
+
+            {% if tickets.total %}
+                <dl class="row mb-2">
+                    {{ row("Tickets en total", cycle.tickets|string) }}
+                    {{ row("En los últimos 12 meses", cycle.recent_tickets|string) }}
+                    {% if cycle.days_between is not none %}
+                        {{ row("Un ticket cada", "menos de un día" if cycle.days_between == 0 else "1 día" if cycle.days_between == 1 else cycle.days_between ~ " días, en promedio") }}
+                    {% endif %}
+                </dl>
+                {% if tickets.total != cycle.tickets %}
+                    <p class="small text-secondary">Los cerrados como duplicados no se cuentan.</p>
+                {% endif %}
+            {% else %}
+                <p class="text-secondary mb-0">Ningún ticket está vinculado a este equipo.</p>
+            {% endif %}
+        </div>
+
+        {% if tickets.items %}
+            <div class="table-responsive">
+                <table class="table table-stack align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Ticket</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Prioridad</th>
+                            <th scope="col">Creado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in tickets.items %}
+                            <tr>
+                                <td class="text-break">
+                                    <a href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}">#{{ ticket.public_id }}</a>
+                                    {{ ticket.titulo }}
+                                </td>
+                                <td>
+                                    {{ state_badge(ticket.estado) }}
+                                    {% if ticket.motivo_cierre and ticket.motivo_cierre.codigo == 'DUPLICADO' %}
+                                        <span class="small text-secondary">Duplicado</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ priority_badge(ticket.prioridad) }}</td>
+                                <td>{{ ticket.fecha_creacion|local_datetime }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    {{ pagination_nav(tickets, 'assets.detail', {'asset_id': asset.id}) }}
 
     <section class="card mt-4" aria-labelledby="history-title">
         <div class="card-body pb-0">

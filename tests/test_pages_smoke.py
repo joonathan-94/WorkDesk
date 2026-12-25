@@ -100,6 +100,7 @@ ADMIN_PAGES = [
     "/admin/settings/colaboracion",
     "/admin/settings/operacion",
     "/admin/settings/creacion",
+    "/admin/settings/activos",
     "/admin/settings/retencion",
     "/admin/notifications",
     "/admin/audit",

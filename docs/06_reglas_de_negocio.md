@@ -1799,7 +1799,7 @@ Aplica y precisa RN-93 en la implementación de `v0.5.0` (entrega 5): la infraes
 * **Quien genera el aviso decide a quién.** Crear una notificación no comprueba si el destinatario puede ver el ticket ni si el evento es interno: esa decisión es de quien la genera y debe seguir las mismas reglas de visibilidad del historial (un Solicitante nunca recibe un aviso de una nota interna ni del SLA). Lo único que el servicio impone es que el destinatario esté activo: a un usuario desactivado no se le crea nada. Un aviso puede no tener ticket (aviso general).
 * **La campana** muestra cuántas notificaciones sin leer tiene la persona (sin número si no hay; «99+» a partir de 100) y lleva al centro. El número lo calcula el servidor en cada página y, con JavaScript, se actualiza cada 30 segundos consultando `GET /notifications/unread-count` (sin caché). Es una mejora progresiva y no hay actualización en tiempo real: queda para después del MVP. Esa consulta automática **no cuenta como actividad** de la persona y no renueva la sesión: si contara, una pestaña abandonada mantendría viva la sesión y el límite de inactividad (RNF-013) nunca se aplicaría. Con la sesión ya expirada responde `401` y la campana deja de consultar; el aviso «Tu sesión expiró» lo recibe la persona en su siguiente acción.
 * **El centro** (`/notifications`, los cuatro roles) lista las notificaciones de la más reciente a la más antigua, 20 por página, con las pestañas **Todas** y **No leídas** y sus contadores. Las no leídas se distinguen por un punto y un fondo suave (también para un lector de pantalla). Se puede marcar una como leída o todas a la vez.
-* **Abrir** una notificación con ticket la marca como leída y lleva al ticket. Abrirla no es un permiso: si la persona ya no puede ver el ticket, el ticket responde 404 como siempre. Una notificación sin ticket solo se marca.
+* **Abrir** una notificación con ticket la marca como leída y lleva al ticket. Abrirla no es un permiso: si la persona ya no puede ver el ticket, el ticket responde 404 como siempre. Una notificación de un activo lleva a su ficha, o al inventario filtrado si habla de varios (RN-189); una general solo se marca.
 * **Una acción, un POST con CSRF.** Marcar y abrir cambian algo, así que nunca son un GET; los formularios conservan el filtro y la página para volver al mismo punto del listado.
 
 **Datos de demostración.** Mientras ningún evento del sistema genera avisos (entrega 6), `seed-demo-notifications` deja notificaciones de ejemplo escritas para cada rol, apuntando a tickets que esa persona puede ver (ver `19_referencia_tecnica.md`, «Detalle de los comandos»).
@@ -1886,7 +1886,7 @@ Aplica RF-053, RF-113, RF-119, RF-120 y RF-122 (`v0.7.0`). Solo el Administrador
 
 Aplica RN-97, RF-087 y RF-121 (`v0.7.0`). Solo el Administrador elige qué avisos internos se envían, desde Administración.
 
-* **Catálogo cerrado.** Los avisos posibles son los de RN-168 y RN-170, cada uno para sus destinatarios (solicitantes, técnicos asignados o supervisores). Se pueden apagar y volver a encender, pero no crear: un Solicitante nunca recibe algo interno.
+* **Catálogo cerrado.** Los avisos posibles son los de RN-168, RN-170 y RN-189, cada uno para sus destinatarios (solicitantes, técnicos asignados, supervisores o administradores). Se pueden apagar y volver a encender, pero no crear: un Solicitante nunca recibe algo interno.
 * **Obligatorios.** Siempre se envían la revisión de una solución resuelta a los solicitantes (RN-95) y la reapertura a los técnicos (RN-96).
 * **Efecto.** Un aviso apagado deja de crearse desde ese momento; los ya enviados no se borran y los que se omitieron no se reenvían al volver a encenderlo. Lo que se registra en el historial (incluido un incumplimiento de SLA) no cambia.
 * **Auditoría y conflictos.** Como el resto de la configuración (RN-171).
@@ -2096,6 +2096,17 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 * El detalle ofrece, para vincularlos con un clic, los equipos que tienen **ahora** los solicitantes del ticket. Cualquier otro se busca.
 * Se permite también en un ticket cerrado, porque no lo modifica.
 * El vínculo y su retirada quedan en el historial como eventos internos. **El Solicitante no ve nada de esto:** sus equipos los ve en «Mi cuenta» (RN-186).
+
+---
+
+## RN-189 — Ciclo de vida de un activo (`v1.2.0`)
+
+* **Historial.** La ficha muestra todos los tickets vinculados, cuántos hubo en los últimos 12 meses y cada cuántos días aparece uno, en promedio. Un ticket cerrado como duplicado se lista, pero no se cuenta: es la misma falla dos veces.
+* **Fin de la vida útil.** Es la fecha de entrega más la vida útil estimada. Sin una de las dos no se calcula nada.
+* **«Revisar reemplazo».** Se marca el activo que cumplió su vida útil o que llegó a **3 tickets en los últimos 12 meses** (`ASSET_REVIEW_TICKETS`, configurable; 0 deja de contar los tickets). Solo informa: no cambia el activo ni impide usarlo.
+* **Avisos.** El planificador avisa a los Supervisores y Administradores cuando un activo cumple su vida útil y **30 días antes** de que termine su garantía (`ASSET_WARRANTY_NOTICE_DAYS`, configurable; 0 no avisa). De una garantía ya vencida no se avisa. El Administrador puede apagar cada aviso (RN-172).
+* **Una vez por fecha.** No se repite, salvo que la fecha cambie: una garantía extendida se avisa de nuevo cuando se acerque la nueva. Si en una pasada corresponden varios activos, se envía **un solo aviso** que los resume.
+* **Dados de baja y extraviados.** No se marcan ni generan avisos.
 
 ---
 

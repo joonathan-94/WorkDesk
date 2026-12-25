@@ -14,6 +14,21 @@
     {% endif %}
 {% endmacro %}
 
+{# «Revisar reemplazo», con el porqué como ayuda (RN-189). #}
+{% macro review_badge(cycle) %}
+    {% if cycle.needs_review %}
+        <span class="badge badge-soft badge-soft-warning" title="{{ review_reasons(cycle) }}">
+            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Revisar reemplazo
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{% macro review_reasons(cycle) %}
+    {%- if cycle.life_over %}cumplió su vida útil estimada{% endif %}
+    {%- if cycle.life_over and cycle.many_tickets %} y {% endif %}
+    {%- if cycle.many_tickets %}tuvo {{ cycle.recent_tickets }} {{ 'ticket' if cycle.recent_tickets == 1 else 'tickets' }} en los últimos 12 meses{% endif -%}
+{% endmacro %}
+
 {% macro person_name(person) %}
     {{- person.nombre }} {{ person.apellido }}
     {%- if not person.activo %} <span class="small text-secondary">(cuenta inactiva)</span>{% endif -%}

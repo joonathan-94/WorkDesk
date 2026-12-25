@@ -80,10 +80,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v120-ticket-assets
+feature/v120-asset-lifecycle
 ```
 
-La tercera entrega de `v1.2.0`: los equipos de un ticket (RN-188). **Una migración** (`create_ticket_assets_table`) y ninguna dependencia nueva. Ya están integradas la ficha de los activos y su asignación (RN-186, PR #107) y el importador CSV (RN-187, PR #108). La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La cuarta entrega de `v1.2.0`: el historial de cada activo, «revisar reemplazo» y los avisos de vida útil y de garantía (RN-189). **Una migración** (`add_asset_lifecycle_notices`) y ninguna dependencia nueva. Ya están integradas la ficha de los activos y su asignación (RN-186, PR #107), el importador CSV (RN-187, PR #108) y los equipos de un ticket (RN-188, PR #109). La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -296,7 +296,7 @@ Cada área es un paquete de `src/workdesk/` con sus rutas, formularios y servici
 | `sla` | Calendario laboral, políticas por prioridad, períodos y su evaluación en Python y en SQL |
 | `notifications` | Avisos internos, su catálogo configurable y la campana |
 | `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y reportes |
-| `assets` | Activos tecnológicos: ficha, asignación con historial y baja (`v1.2.0`) |
+| `assets` | Activos tecnológicos: ficha, asignación con historial, baja y ciclo de vida (`v1.2.0`) |
 | `imports` | El importador CSV común; cada área declara sus columnas (`v1.2.0`) |
 | `knowledge` | Base de conocimiento, vínculos con tickets y sugerencias |
 | `audit`, `backups`, `system`, `admin` | Auditoría, respaldos y restauración, estado del sistema, hub y configuración |
@@ -441,7 +441,7 @@ No deben versionarse:
 
 La configuración utiliza variables de entorno cargadas mediante `python-dotenv`.
 
-Los 17 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos y duplicados) y los 3 interruptores (SLA, cierre automático y ubicación obligatoria) se definen una sola vez en `src/workdesk/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
+Los 19 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos, duplicados y activos) y los 3 interruptores (SLA, cierre automático y ubicación obligatoria) se definen una sola vez en `src/workdesk/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
 
 Variables principales:
 
@@ -481,6 +481,8 @@ RETENTION_BACKUPS_ENABLED
 RETENTION_BACKUPS_KEEP
 DUPLICATE_WINDOW_DAYS
 DUPLICATE_MIN_WORDS
+ASSET_REVIEW_TICKETS
+ASSET_WARRANTY_NOTICE_DAYS
 SCHEDULER_INTERVAL_SECONDS
 WORKLOAD_HIGH_ACTIVE_TICKETS
 INACTIVE_TICKET_DAYS
@@ -521,6 +523,8 @@ SLA_ENABLED=true
 LOCATION_REQUIRED=false
 DUPLICATE_WINDOW_DAYS=30
 DUPLICATE_MIN_WORDS=2
+ASSET_REVIEW_TICKETS=3
+ASSET_WARRANTY_NOTICE_DAYS=30
 SCHEDULER_INTERVAL_SECONDS=60
 WORKLOAD_HIGH_ACTIVE_TICKETS=10
 INACTIVE_TICKET_DAYS=7
@@ -568,7 +572,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente treinta y tres migraciones:
+Existen actualmente treinta y cuatro migraciones:
 
 ```text
 create_roles_table
@@ -604,6 +608,7 @@ replace_state_and_priority_colors_with_tones
 add_theme_preference_to_users
 create_assets_tables
 create_ticket_assets_table
+add_asset_lifecycle_notices
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) antes de la tabla que la usa, y la elimina en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -665,7 +670,7 @@ Lo esencial de cada área; su funcionamiento completo (modelos, reglas, rutas y 
 - **Tickets:** número público por secuencia de PostgreSQL, control optimista con `version`, solicitantes y técnicos como relaciones temporales, historial de solo añadir con visibilidad por evento, comentarios y notas internas, adjuntos con firma de bytes, relaciones y duplicados, bloqueo temporal de edición, resolución, validación, cierre y reapertura por un único camino (`change_state`). Ver «Modelo de tickets» y siguientes.
 - **Tiempo laboral y SLA:** un solo motor (`worktime.py`), un calendario versionado y administrable, una política por prioridad y períodos que continúan el consumo (nunca se reinicia el reloj). El estado del SLA tiene su equivalente SQL probado. Ver «Tiempo laboral» a «Indicadores de SLA».
 - **Notificaciones internas:** solo para usuarios activos, sin copiar contenido, con quién recibe qué decidido en `notifications/events.py`. Ver «Notificaciones internas».
-- **Planificador** (`run-scheduler`): avisos de SLA, cierre automático y retención, cada elemento en su transacción y sin duplicar nada. Ver «Planificador».
+- **Planificador** (`run-scheduler`): avisos de SLA y de activos, cierre automático y retención, cada elemento en su transacción y sin duplicar nada. Ver «Planificador».
 
 ---
 

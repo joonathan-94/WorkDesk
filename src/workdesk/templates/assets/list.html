@@ -1,6 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import page_header, empty_state, pagination_nav %}
-{% from "assets/_macros.html" import condition_badge, person_name %}
+{% from "assets/_macros.html" import condition_badge, person_name, review_badge %}
 
 {% block title %}Activos{% endblock %}
 
@@ -52,6 +52,7 @@
             {{ filter_select("condicion", "Condición", conditions.items(), filters.condition, all="Todas") }}
             {{ filter_select("asignacion", "Asignación", [("asignado", "Asignados"), ("disponible", "Sin asignar")], filters.assignment) }}
             {{ filter_select("ubicacion", "Ubicación", location_options, filters.location_id, all="Todas") }}
+            {{ filter_select("ciclo", "Ciclo de vida", cycle_options.items(), filters.cycle) }}
             {{ filter_select("estado", "Inventario", [("activo", "En servicio"), ("inactivo", "Dados de baja"), ("todos", "Todos")], filters.status, all=None) }}
 
             <div class="col-12 d-flex flex-wrap gap-2">
@@ -88,7 +89,10 @@
                                     >{{ asset.codigo }}</a>
                                 </td>
                                 <td class="text-break">{{ asset.descripcion_corta }}</td>
-                                <td>{{ condition_badge(asset) }}</td>
+                                <td>
+                                    {{ condition_badge(asset) }}
+                                    {{ review_badge(cycles[asset.id]) }}
+                                </td>
                                 <td>
                                     {% if asset.asignacion_vigente %}
                                         {{ person_name(asset.asignacion_vigente.usuario) }}

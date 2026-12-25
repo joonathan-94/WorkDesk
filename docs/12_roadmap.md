@@ -2069,7 +2069,7 @@ Cada versión se trabaja como las fases del MVP (sección 33): entregas pequeña
 
 ### Activos (`v1.2.0`)
 
-El alcance está en `13`, sección 7, y las reglas en `06`, RN-186. **Entregas:** 1 la ficha del activo y su asignación ✓ (PR #107) · 2 el importador CSV de activos y usuarios ✓ (PR #108) · 3 los equipos del solicitante en el ticket y el vínculo ticket-activo ✓ · 4 el historial por activo, «revisar reemplazo» y los avisos de vida útil y de garantía · 5 el cierre.
+El alcance está en `13`, sección 7, y las reglas en `06`, RN-186. **Entregas:** 1 la ficha del activo y su asignación ✓ (PR #107) · 2 el importador CSV de activos y usuarios ✓ (PR #108) · 3 los equipos del solicitante en el ticket y el vínculo ticket-activo ✓ (PR #109) · 4 el historial por activo, «revisar reemplazo» y los avisos de vida útil y de garantía ✓ · 5 el cierre.
 
 ### Tiempo real: evaluación posterior al MVP
 
@@ -2133,7 +2133,7 @@ main
 → v1.1.0 integrado (PR #98 a #104) y etiquetado: el tema oscuro
 ```
 
-El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). Está en curso `v1.2.0`, los activos (sección 32), que empezó por la ficha y su asignación (`feature/v120-assets`, PR #107) y siguió con el importador CSV (`feature/v120-csv-import`, PR #108) y con los equipos de un ticket (`feature/v120-ticket-assets`). En cada versión se repite lo que funcionó en las diez fases del MVP:
+El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). Está en curso `v1.2.0`, los activos (sección 32), que empezó por la ficha y su asignación (`feature/v120-assets`, PR #107) y siguió con el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109) y el ciclo de vida de cada activo (`feature/v120-asset-lifecycle`). En cada versión se repite lo que funcionó en las diez fases del MVP:
 
 ```text
 1. medir la base de partida (tests, tiempos, escala);

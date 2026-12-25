@@ -25,8 +25,8 @@ def register(app: Flask) -> None:
         "SCHEDULER_INTERVAL_SECONDS).",
     )
     def run_scheduler_command(once: bool, interval: int | None) -> None:
-        """Avisa de los SLA próximos a vencer o vencidos y cierra los tickets Resueltos
-        que nadie validó.
+        """Avisa de los SLA próximos a vencer o vencidos, cierra los tickets Resueltos que
+        nadie validó y avisa de los activos con la vida útil cumplida o la garantía por vencer.
 
         Sin opciones se queda en marcha y repite las tareas cada pocos segundos (se
         detiene con Ctrl+C). Con --once las ejecuta una vez. Las tareas se pueden
@@ -44,6 +44,9 @@ def register(app: Flask) -> None:
                 f"Tickets cerrados automáticamente: {result.closed}. "
                 f"Errores: {result.failures}."
             )
+
+            if result.assets:
+                click.echo(f"Avisos de activos: {result.assets}.")
 
             if result.retained:
                 noun = "elemento eliminado" if result.retained == 1 else "elementos eliminados"

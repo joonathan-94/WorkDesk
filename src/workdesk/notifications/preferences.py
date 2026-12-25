@@ -28,20 +28,24 @@ E = NotificationEvent
 
 
 class Audience(StrEnum):
-    """Los destinatarios de un aviso, según su papel en el ticket."""
+    """Los destinatarios de un aviso, según su papel en el ticket (o su rol, en los avisos
+    que no son de un ticket)."""
 
     SOLICITANTES = "SOLICITANTES"
     TECNICOS = "TECNICOS"
     SUPERVISORES = "SUPERVISORES"
+    ADMINISTRADORES = "ADMINISTRADORES"
 
 
 AUDIENCE_LABELS = {
     Audience.SOLICITANTES: "Solicitantes",
     Audience.TECNICOS: "Técnicos asignados",
     Audience.SUPERVISORES: "Supervisores",
+    Audience.ADMINISTRADORES: "Administradores",
 }
 
 S, T, V = Audience.SOLICITANTES, Audience.TECNICOS, Audience.SUPERVISORES
+A = Audience.ADMINISTRADORES
 
 
 @dataclass(frozen=True)
@@ -104,6 +108,14 @@ RULES: tuple[NotificationRule, ...] = (
     NotificationRule(E.SLA_VENCIDO, V, "El SLA de un ticket de su grupo vence."),
     NotificationRule(
         E.SLA_PRIORIDAD_BAJADA, V, "Se baja la prioridad de un ticket con el SLA en riesgo."
+    ),
+    *(
+        NotificationRule(event, audience, description)
+        for event, description in (
+            (E.ACTIVO_VIDA_UTIL_CUMPLIDA, "Un activo cumple su vida útil estimada."),
+            (E.ACTIVO_GARANTIA_POR_VENCER, "La garantía de un activo está por terminar."),
+        )
+        for audience in (V, A)
     ),
 )
 

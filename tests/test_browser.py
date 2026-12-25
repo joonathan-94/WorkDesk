@@ -1655,13 +1655,15 @@ def test_the_screens_of_an_asset_pass_the_checks_with_real_data(seeded, app, liv
     """El recorrido abre el inventario vacío; aquí hay equipos en cada condición, con historial,
     y la baja se confirma en el modal. Quien tiene un equipo lo ve en «Mi cuenta»."""
     from src.workdesk.assets.service import assign_asset, create_asset, return_asset
+    from src.workdesk.models import TicketAsset
+    from src.workdesk.scheduler import run_asset_notices
     from tests.test_assets_service import raw
 
     with app.app_context():
         person = lambda role: db.session.scalar(db.select(User).where(User.username == ROLE_USERS[role]))
         actor, holder = person("SUPERVISOR"), person("SOLICITANTE")
         laptop = create_asset(
-            raw(marca="Dell", modelo="Latitude 5440", fecha_entrega="2026-01-15", vida_util_meses="48",
+            raw(marca="Dell", modelo="Latitude 5440", fecha_entrega="2020-01-15", vida_util_meses="48",
                 observaciones="Teclado en español.\nIncluye cargador."),
             actor=actor,
         )
@@ -1670,16 +1672,30 @@ def test_the_screens_of_an_asset_pass_the_checks_with_real_data(seeded, app, liv
         assign_asset(laptop, holder.id, actor=actor, seen_assignment_id=None)
         create_asset(raw(codigo="IMP-1", tipo="IMPRESORA", estado="EN_REPARACION"), actor=actor)
         create_asset(raw(codigo="TEL-1", tipo="TELEFONO", estado="EXTRAVIADO"), actor=actor)
+
+        # Cumplió su vida útil y falla seguido: la insignia, el aviso y dos páginas de tickets.
+        for ticket_id in db.session.scalars(db.select(Ticket.id).order_by(Ticket.id.desc()).limit(12)):
+            db.session.add(
+                TicketAsset(ticket_id=ticket_id, activo_id=laptop.id, usuario_creacion_id=actor.id)
+            )
+
         db.session.commit()
+        assert run_asset_notices() == (1, 0)
         url = f"/assets/{laptop.id}"
 
     page, problems = open_page(browser, live_server, theme)
     sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
     results = {}
 
-    for path in ("/assets?estado=todos", url, f"{url}/edit"):
+    for path in ("/assets?estado=todos", url, f"{url}/edit", "/notifications"):
         visit(page, path)
         results[path] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+
+    with page.expect_navigation():
+        page.get_by_role("button", name="Vida útil cumplida").click()
+
+    expect(page).to_have_url(re.compile(f"{url}$"))
+    expect(page.locator("main")).to_contain_text("Conviene revisar el reemplazo")
 
     requester, requester_problems = open_page(browser, live_server, theme)
     sign_in(requester, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)

@@ -1,6 +1,7 @@
 """Lecturas de los activos: el listado del personal, la ficha y los equipos de una persona."""
 
 from dataclasses import dataclass
+from datetime import date
 
 from sqlalchemy import func
 from sqlalchemy.orm import contains_eager, joinedload, selectinload
@@ -8,7 +9,9 @@ from sqlalchemy.orm import contains_eager, joinedload, selectinload
 from ..extensions import db
 from ..models import Activo, ActivoAsignacion, Ubicacion, User
 from ..search import escape_like
+from ..sla.periods import current_time
 from ..status_filter import STATUS_ACTIVE, STATUS_INACTIVE
+from .lifecycle import cycle_condition, local_day
 
 PAGE_SIZE = 20
 MAX_SEARCH_LENGTH = 100
@@ -27,6 +30,7 @@ class AssetFilters:
     condition: str = ""
     assignment: str = ""
     location_id: int | None = None
+    cycle: str = ""
     status: str = STATUS_ACTIVE
 
     def params(self) -> dict:
@@ -37,12 +41,16 @@ class AssetFilters:
             "condicion": self.condition or None,
             "asignacion": self.assignment or None,
             "ubicacion": self.location_id,
+            "ciclo": self.cycle or None,
             "estado": self.status,
         }
 
 
-def list_assets(filters: AssetFilters, page: int = 1):
-    """Una página de activos con quién los tiene y dónde están, en una sola consulta."""
+def list_assets(filters: AssetFilters, page: int = 1, *, today: date | None = None):
+    """Una página de activos con quién los tiene y dónde están, en una sola consulta.
+
+    `today` decide el filtro del ciclo de vida: la pantalla pasa el mismo que usa para las
+    insignias."""
     statement = (
         db.select(Activo)
         .outerjoin(Activo.asignacion_vigente)
@@ -83,6 +91,9 @@ def list_assets(filters: AssetFilters, page: int = 1):
 
     if filters.location_id is not None:
         statement = statement.where(Activo.ubicacion_id == filters.location_id)
+
+    if filters.cycle:
+        statement = statement.where(cycle_condition(filters.cycle, today or local_day(current_time())))
 
     if filters.assignment == ASSIGNED:
         statement = statement.where(ActivoAsignacion.id.is_not(None))

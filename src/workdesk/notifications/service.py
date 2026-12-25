@@ -26,7 +26,7 @@ from sqlalchemy.orm import joinedload
 
 from ..cleaning import blank_to_none
 from ..extensions import db
-from ..models import Notificacion, NotificationEvent, Ticket, User
+from ..models import Activo, Notificacion, NotificationEvent, Ticket, User
 
 PAGE_SIZE = 20
 
@@ -60,12 +60,13 @@ def notify(
     message: str,
     title: str | None = None,
     ticket: Ticket | None = None,
+    asset: Activo | None = None,
 ) -> Notificacion | None:
     """Crea una notificación para `recipient`, o devuelve None si está inactivo.
 
     `event` debe pertenecer al vocabulario (`NotificationEvent`). El mensaje es
-    obligatorio (hasta `MAX_MESSAGE_LENGTH` caracteres); el título y el ticket,
-    opcionales (sin ticket es un aviso general). Lanza `NotificationRuleError` si
+    obligatorio (hasta `MAX_MESSAGE_LENGTH` caracteres); el título y el ticket o el
+    activo, opcionales (sin ninguno es un aviso general). Lanza `NotificationRuleError` si
     algo no es válido, sin dejar nada pendiente.
     """
     try:
@@ -98,6 +99,7 @@ def notify(
     notification = Notificacion(
         usuario_id=recipient.id,
         ticket_id=None if ticket is None else ticket.id,
+        activo_id=None if asset is None else asset.id,
         tipo_evento=event.value,
         titulo=title,
         mensaje=message,
@@ -115,6 +117,7 @@ def notify_many(
     message: str,
     title: str | None = None,
     ticket: Ticket | None = None,
+    asset: Activo | None = None,
 ) -> list[Notificacion]:
     """Notifica a varias personas, una sola vez a cada una (sin repetidos) y sin
     contar a los inactivos. Devuelve las notificaciones creadas."""
@@ -127,7 +130,7 @@ def notify_many(
 
         seen.add(recipient.id)
         notification = notify(
-            recipient, event, message=message, title=title, ticket=ticket
+            recipient, event, message=message, title=title, ticket=ticket, asset=asset
         )
 
         if notification is not None:
@@ -167,11 +170,11 @@ def list_notifications(
     """Una página de las notificaciones del usuario, de la más reciente a la más antigua.
 
     `view` es `VIEW_ALL` o `VIEW_UNREAD` (cualquier otro valor se trata como todas).
-    El ticket se carga con la misma consulta: mostrar una fila no lanza más.
+    El ticket y el activo se cargan con la misma consulta: mostrar una fila no lanza más.
     """
     statement = (
         db.select(Notificacion)
-        .options(joinedload(Notificacion.ticket))
+        .options(joinedload(Notificacion.ticket), joinedload(Notificacion.activo))
         .where(Notificacion.usuario_id == user.id)
         .order_by(Notificacion.fecha_creacion.desc(), Notificacion.id.desc())
     )

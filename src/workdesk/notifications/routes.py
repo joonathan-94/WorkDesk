@@ -10,7 +10,9 @@ como leída: un GET no debe cambiar nada).
 from flask import abort, jsonify, redirect, render_template, request, url_for
 from flask_login import login_required
 
+from ..assets.lifecycle import CYCLE_REVIEW, CYCLE_WARRANTY
 from ..extensions import db
+from ..models import Notificacion, NotificationEvent
 from ..query_params import page_arg
 from ..security import current_actor
 from . import bp
@@ -25,6 +27,11 @@ from .service import (
 )
 
 LIST_ENDPOINT = "notifications.list_notifications_page"
+
+_ASSET_LISTS = {
+    NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: CYCLE_REVIEW,
+    NotificationEvent.ACTIVO_GARANTIA_POR_VENCER: CYCLE_WARRANTY,
+}
 
 
 @bp.get("")
@@ -57,21 +64,31 @@ def read_notification(notification_id: int):
 @bp.post("/<int:notification_id>/open")
 @login_required
 def open_notification(notification_id: int):
-    """Marca la notificación como leída y abre su ticket (o vuelve al listado si es
-    un aviso general). Si el usuario ya no puede ver el ticket, el propio ticket
-    responde 404: abrirlo no es un permiso."""
+    """Marca la notificación como leída y abre su ticket o su activo (o vuelve al listado si
+    es un aviso general). Si el usuario ya no puede verlo, lo rechaza la propia pantalla:
+    abrirlo no es un permiso."""
     notification = mark_as_read(current_actor(), notification_id)
 
     if notification is None:
         abort(404)
 
-    ticket = notification.ticket
+    target = _target(notification)
     db.session.commit()
 
-    if ticket is None:
-        return _back_to_list()
+    return _back_to_list() if target is None else redirect(target)
 
-    return redirect(url_for("tickets.detail", public_id=ticket.public_id))
+
+def _target(notification: Notificacion) -> str | None:
+    if notification.ticket is not None:
+        return url_for("tickets.detail", public_id=notification.ticket.public_id)
+
+    if notification.activo_id is not None:
+        return url_for("assets.detail", asset_id=notification.activo_id)
+
+    # Un aviso de varios activos abre el inventario ya filtrado.
+    cycle = _ASSET_LISTS.get(notification.tipo_evento)
+
+    return url_for("assets.list_assets_page", ciclo=cycle) if cycle else None
 
 
 @bp.post("/read-all")

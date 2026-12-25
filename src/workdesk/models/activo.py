@@ -1,3 +1,4 @@
+from calendar import monthrange
 from datetime import date, datetime
 from enum import StrEnum
 
@@ -151,6 +152,11 @@ class Activo(CatalogAuditMixin, db.Model):
     vida_util_meses: Mapped[int | None] = mapped_column(Integer, nullable=True)
     fecha_fin_garantia: Mapped[date | None] = mapped_column(Date, nullable=True)
 
+    # El vencimiento del que ya se avisó (RN-189). Se guarda la fecha y no un «ya avisado»: si
+    # la ficha se corrige o la garantía se extiende, la fecha nueva se avisa sola.
+    vida_util_avisada: Mapped[date | None] = mapped_column(Date, nullable=True)
+    garantia_avisada: Mapped[date | None] = mapped_column(Date, nullable=True)
+
     observaciones: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     version: Mapped[int] = mapped_column(
@@ -191,6 +197,24 @@ class Activo(CatalogAuditMixin, db.Model):
     def descripcion_corta(self) -> str:
         """«Notebook Dell Latitude 5440»: el tipo con la marca y el modelo que se sepan."""
         return " ".join(part for part in (self.tipo_nombre, self.marca, self.modelo) if part)
+
+    @property
+    def fin_vida_util(self) -> date | None:
+        """Cuándo se cumple la vida útil estimada; None si falta la entrega o la duración.
+
+        Suma meses como PostgreSQL (`life_end` en `assets/lifecycle.py`): un mes después del
+        31 de enero es el último día de febrero.
+        """
+        if self.fecha_entrega is None or self.vida_util_meses is None:
+            return None
+
+        years, month = divmod(self.fecha_entrega.month - 1 + self.vida_util_meses, 12)
+        year, month = self.fecha_entrega.year + years, month + 1
+
+        if year > date.max.year:
+            return date.max
+
+        return date(year, month, min(self.fecha_entrega.day, monthrange(year, month)[1]))
 
 
 class ActivoAsignacion(db.Model):

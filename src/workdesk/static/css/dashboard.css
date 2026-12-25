@@ -212,6 +212,9 @@
 }
 
 .notification-list li.is-unread {
+    /* Como en el centro de notificaciones (layout.css). */
+    --wd-text-muted: var(--wd-text-secondary-on-background);
+
     background: var(--wd-primary-soft);
 }
 

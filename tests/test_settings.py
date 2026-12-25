@@ -107,12 +107,14 @@ def test_the_password_length_is_bounded_on_both_sides():
 
 def test_zero_turns_a_feature_off_only_where_that_makes_sense():
     # 0 apaga la marca de carga alta, la de «sin actividad reciente», la advertencia de
-    # duplicados y el límite de intentos fallidos por equipo.
+    # duplicados, el límite de intentos fallidos por equipo y lo de los activos.
     off_switches = {
         "WORKLOAD_HIGH_ACTIVE_TICKETS",
         "INACTIVE_TICKET_DAYS",
         "DUPLICATE_WINDOW_DAYS",
         "LOGIN_MAX_FAILED_PER_IP",
+        "ASSET_REVIEW_TICKETS",
+        "ASSET_WARRANTY_NOTICE_DAYS",
     }
 
     for key in off_switches:

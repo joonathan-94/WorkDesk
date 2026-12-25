@@ -60,10 +60,6 @@ AUTO_CLOSE_REASON = "INACTIVIDAD"
 DIRECT_CLOSE_DEFAULT_REASON = "CIERRE_DIRECTO"
 DIRECT_CLOSE_REASONS = (DIRECT_CLOSE_DEFAULT_REASON, "CANCELACION")
 
-# Lo fija el flujo de duplicados (`tickets/relations.py`), que cierra el ticket
-# duplicado con el mismo mecanismo del cierre directo.
-DUPLICATE_CLOSE_REASON = "DUPLICADO"
-
 
 def _by_role(policy: Callable) -> Callable:
     """Adapta una política que solo mira el rol a la firma

@@ -437,6 +437,7 @@ def test_hub_links_only_the_implemented_sections(
         "Notificaciones",
         "Archivos",
         "Carga y planificador",
+        "Activos",
         "Retención",
         "Seguridad y sesión",
         "Auditoría",

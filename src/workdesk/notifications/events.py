@@ -19,12 +19,14 @@ aquí, en un único lugar, y la toman las operaciones de los tickets al terminar
 Nada de aquí hace commit: los avisos se confirman o se revierten junto con la operación
 que los provoca, igual que su evento de historial.
 
-Este módulo no importa el paquete `tickets` (que es quien lo usa): trabaja sobre el
-ticket y los usuarios que recibe.
+Este módulo no importa los paquetes `tickets` ni `assets` (que son quienes lo usan):
+trabaja sobre lo que recibe.
 """
 
+from datetime import date
+
 from ..extensions import db
-from ..models import NotificationEvent, Role, StateAction, Ticket, User
+from ..models import Activo, NotificationEvent, Role, StateAction, Ticket, User
 from ..security import STAFF_ROLES, RoleCode
 from .preferences import Audience, is_enabled
 from .service import notify_many
@@ -335,6 +337,75 @@ def notify_comment(ticket: Ticket, actor: User, *, internal: bool) -> None:
         )
 
 
+# --- Activos (RN-189) ---------------------------------------------------------
+
+
+def notify_assets_life_over(assets: list[Activo]) -> None:
+    """Avisa de los activos que cumplieron su vida útil estimada."""
+    asset = assets[0]
+    _send_about_assets(
+        assets,
+        E.ACTIVO_VIDA_UTIL_CUMPLIDA,
+        title="Vida útil cumplida",
+        one=(
+            f"{asset.codigo} ({asset.descripcion_corta}) cumplió su vida útil estimada el "
+            f"{_day(asset.fin_vida_util)}: conviene revisar su reemplazo."
+        ),
+        many=f"{len(assets)} activos cumplieron su vida útil estimada: {_codes(assets)}.",
+    )
+
+
+def notify_assets_warranty_due(assets: list[Activo]) -> None:
+    """Avisa de los activos cuya garantía está por terminar."""
+    asset = assets[0]
+    _send_about_assets(
+        assets,
+        E.ACTIVO_GARANTIA_POR_VENCER,
+        title="Garantía por vencer",
+        one=(
+            f"La garantía de {asset.codigo} ({asset.descripcion_corta}) termina el "
+            f"{_day(asset.fecha_fin_garantia)}."
+        ),
+        many=f"La garantía de {len(assets)} activos está por terminar: {_codes(assets)}.",
+    )
+
+
+def _send_about_assets(
+    assets: list[Activo], event: NotificationEvent, *, title: str, one: str, many: str
+) -> None:
+    """Un solo aviso por persona, aunque sean muchos activos: importar un inventario
+    antiguo no puede llenar la campana de nadie."""
+    alone = len(assets) == 1
+
+    for audience, role in (
+        (Audience.SUPERVISORES, RoleCode.SUPERVISOR),
+        (Audience.ADMINISTRADORES, RoleCode.ADMINISTRADOR),
+    ):
+        _send(
+            audience,
+            event,
+            _active_people(role),
+            title=title,
+            message=one if alone else many,
+            asset=assets[0] if alone else None,
+        )
+
+
+# Cuántos códigos se nombran en un aviso de varios activos.
+_NAMED_ASSETS = 3
+
+
+def _codes(assets: list[Activo]) -> str:
+    named = ", ".join(asset.codigo for asset in assets[:_NAMED_ASSETS])
+    rest = len(assets) - _NAMED_ASSETS
+
+    return f"{named} y {rest} más" if rest > 0 else named
+
+
+def _day(value: date) -> str:
+    return value.strftime("%d-%m-%Y")
+
+
 # --- Piezas comunes -----------------------------------------------------------
 
 
@@ -370,11 +441,15 @@ def _supervisors_of(ticket: Ticket) -> list[User]:
         if responsible:
             return responsible
 
+    return _active_people(RoleCode.SUPERVISOR)
+
+
+def _active_people(role: RoleCode) -> list[User]:
     return list(
         db.session.scalars(
             db.select(User)
             .join(Role, Role.id == User.rol_id)
-            .where(Role.codigo == RoleCode.SUPERVISOR.value, User.activo.is_(True))
+            .where(Role.codigo == role.value, User.activo.is_(True))
             .order_by(User.id)
         )
     )
