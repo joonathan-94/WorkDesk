@@ -91,6 +91,7 @@
             {% include "tickets/detail/_summary.html" %}
             {% include "tickets/detail/_sla.html" %}
             <div class="mt-4">
+                {% if show_assets %}{% include "tickets/detail/_assets.html" %}{% endif %}
                 {% include "tickets/detail/_relations.html" %}
                 {% include "tickets/detail/_knowledge.html" %}
             </div>

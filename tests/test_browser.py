@@ -1751,6 +1751,47 @@ def test_a_csv_is_reviewed_and_imported_in_the_browser(seeded, live_server, brow
     assert problems.errors == []
 
 
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_the_equipment_of_a_ticket_passes_the_checks_with_real_data(seeded, app, live_server, browser, theme):
+    from src.workdesk.assets.service import assign_asset, create_asset
+    from tests.test_assets_service import raw
+
+    number = _ticket_in_state(app, "EN_PROGRESO")
+
+    with app.app_context():
+        actor = db.session.scalar(db.select(User).where(User.username == ROLE_USERS["SUPERVISOR"]))
+        ticket = db.session.scalar(db.select(Ticket).where(Ticket.public_id == number))
+        holder = ticket.solicitantes_vigentes[0].solicitante_id
+        create_asset(raw(codigo="IMP-1", tipo="IMPRESORA", estado="EN_REPARACION"), actor=actor)
+
+        for code in ("NB-1", "NB-2"):
+            laptop = create_asset(raw(codigo=code, marca="Dell", modelo="Latitude 5440"), actor=actor)
+            assign_asset(laptop, holder, actor=actor, seen_assignment_id=None)
+
+        db.session.commit()
+
+    page, problems = open_page(browser, live_server, theme)
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    visit(page, f"/tickets/{number}")
+
+    with page.expect_navigation():
+        page.get_by_role("button", name="Vincular NB-1").click()
+
+    results = {"detalle": inspect(page, theme) | {"desborde": horizontal_overflow(page)}}
+    visit(page, f"/tickets/{number}/assets?q=imp")
+
+    with page.expect_navigation():
+        page.get_by_role("button", name="Vincular IMP-1").click()
+
+    results["gestión"] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+    page.get_by_role("link", name="Desvincular IMP-1").click()
+    expect(page.locator("dialog.confirm-modal")).to_contain_text("dejará de aparecer")
+    results["modal"] = inspect(page, theme)
+
+    assert [found for found in results.values() if any(found.values())] == []
+    assert problems.errors == []
+
+
 # La imagen de marca que se ve y las que pidió el navegador.
 _BRAND_SHOWN = """() => [...document.querySelectorAll('img.wd-brand-light, img.wd-brand-dark')]
     .filter((img) => img.checkVisibility())

@@ -36,3 +36,22 @@
         {{ field_errors(field) }}
     </div>
 {% endmacro %}
+
+{# Un activo que se puede vincular a un ticket, con su botón. #}
+{% macro link_row(asset, ticket, token, back="", show_holder=True) %}
+    <li class="d-flex justify-content-between align-items-center gap-2">
+        <span class="text-break">
+            <a class="link-quiet" href="{{ url_for('assets.detail', asset_id=asset.id) }}">{{ asset.codigo }}</a>
+            <span class="small text-secondary">
+                {{ asset.descripcion_corta }}
+                {%- if show_holder and asset.asignacion_vigente %} · {{ asset.asignacion_vigente.usuario.nombre }} {{ asset.asignacion_vigente.usuario.apellido }}{% endif %}
+            </span>
+        </span>
+        <form method="post" action="{{ url_for('tickets.add_ticket_asset', public_id=ticket.public_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ token }}">
+            <input type="hidden" name="activo" value="{{ asset.id }}">
+            {% if back %}<input type="hidden" name="volver" value="{{ back }}">{% endif %}
+            <button class="btn btn-outline-secondary btn-sm" type="submit" aria-label="Vincular {{ asset.codigo }}">Vincular</button>
+        </form>
+    </li>
+{% endmacro %}

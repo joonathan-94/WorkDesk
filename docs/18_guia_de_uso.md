@@ -183,6 +183,8 @@ Desde **Administración**, el Administrador cambia sin tocar el `.env` los plazo
 - Un equipo que no sirve más no se borra: un Supervisor o el Administrador lo **da de baja** y sigue consultable con el filtro **Inventario → Dados de baja**.
 - Cada persona ve los equipos que tiene en **Mi cuenta → Mis equipos**.
 
+**En un ticket**, la tarjeta **Equipos** muestra los que tiene quien lo pidió: **Vincular** deja anotado cuál falla. Para otro (una impresora, el equipo de otra persona), entra en **Gestionar** y búscalo.
+
 **Importar muchos de una vez.** En **Activos** y en **Administración → Usuarios**, el botón **Importar** crea hasta 500 activos o 200 cuentas desde un CSV:
 
 1. Pulsa **Descargar plantilla**, ábrela en Excel y completa una fila por equipo o por persona. La misma pantalla explica cada columna; las opcionales se pueden borrar.

@@ -67,6 +67,8 @@ TICKET_SCREENS = (
     "tickets.knowledge_page",
     "tickets.revoke_ticket_lock",
     "tickets.remove_ticket_article",
+    "tickets.assets_page",
+    "tickets.remove_ticket_asset",
 )
 
 MAIN_NAVIGATION = (

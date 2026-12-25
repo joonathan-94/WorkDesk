@@ -12,6 +12,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
     event,
     func,
     inspect,
@@ -255,6 +256,33 @@ class ActivoAsignacion(db.Model):
     usuario = relationship("User", foreign_keys=[usuario_id])
     asignado_por = relationship("User", foreign_keys=[asignado_por_usuario_id])
     retirado_por = relationship("User", foreign_keys=[retirado_por_usuario_id])
+
+
+class TicketAsset(db.Model):
+    """Un ticket vinculado a un activo (EVO-18). Un mismo par, una sola vez."""
+
+    __tablename__ = "tickets_activos"
+    __table_args__ = (
+        UniqueConstraint("ticket_id", "activo_id", name="uq_tickets_activos_par"),
+        Index("ix_tickets_activos_activo_id", "activo_id"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    ticket_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("tickets.id", ondelete="RESTRICT"), nullable=False
+    )
+    activo_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("activos.id", ondelete="RESTRICT"), nullable=False
+    )
+    usuario_creacion_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("usuarios.id", ondelete="RESTRICT"), nullable=False
+    )
+    fecha_creacion: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    activo = relationship("Activo")
+    ticket = relationship("Ticket")
 
 
 @event.listens_for(ActivoAsignacion, "before_update")

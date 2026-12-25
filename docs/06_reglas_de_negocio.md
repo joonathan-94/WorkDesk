@@ -2090,6 +2090,15 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 ---
 
+## RN-188 — Equipos de un ticket (`v1.2.0`)
+
+* El personal vincula a un ticket uno o más activos **en servicio** y los desvincula; un mismo activo, una sola vez por ticket. Un activo dado de baja después sigue vinculado.
+* El detalle ofrece, para vincularlos con un clic, los equipos que tienen **ahora** los solicitantes del ticket. Cualquier otro se busca.
+* Se permite también en un ticket cerrado, porque no lo modifica.
+* El vínculo y su retirada quedan en el historial como eventos internos. **El Solicitante no ve nada de esto:** sus equipos los ve en «Mi cuenta» (RN-186).
+
+---
+
 # 24. Auditoría administrativa
 
 ## RN-118 — Acciones administrativas

@@ -1,0 +1,38 @@
+{% from "assets/_macros.html" import condition_badge, link_row %}
+{# Los equipos del ticket: los vinculados y, para vincularlos con un clic, los que tiene quien lo
+   pidió. Solo llega al personal. #}
+<section class="card mb-4" aria-labelledby="ticket-assets-title">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2">
+        <h2 class="section-title" id="ticket-assets-title">
+            Equipos
+            <span class="text-secondary fw-normal">({{ asset_links|length }})</span>
+        </h2>
+        <a class="small" href="{{ url_for('tickets.assets_page', public_id=ticket.public_id) }}">Gestionar</a>
+    </div>
+    <div class="card-body">
+        {% if asset_links %}
+            <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                {% for link in asset_links %}
+                    <li class="text-break">
+                        <i class="bi bi-pc-display text-secondary me-1" aria-hidden="true"></i><a class="link-quiet" href="{{ url_for('assets.detail', asset_id=link.activo_id) }}">{{ link.activo.codigo }}</a>
+                        <span class="small text-secondary">{{ link.activo.descripcion_corta }}</span>
+                        {% if not link.activo.activo or link.activo.estado != 'OPERATIVO' %}
+                            {{ condition_badge(link.activo) }}
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% elif not suggested_assets %}
+            <p class="small text-secondary mb-0">Este ticket no tiene equipos vinculados.</p>
+        {% endif %}
+
+        {% if suggested_assets %}
+            <h3 class="small text-secondary fw-normal{% if asset_links %} mt-3{% endif %} mb-2">De quien lo solicita</h3>
+            <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                {% for asset in suggested_assets %}
+                    {{ link_row(asset, ticket, csrf_token(), back="detalle", show_holder=ticket.solicitantes_vigentes|length > 1) }}
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</section>

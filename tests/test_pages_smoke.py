@@ -136,6 +136,7 @@ TICKET_SCREENS = [
     "status/close-exceptional",
     "status/reopen",
     "knowledge",
+    "assets",
 ]
 
 

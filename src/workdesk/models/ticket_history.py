@@ -60,6 +60,8 @@ class TicketEvent(StrEnum):
     SLA_VENCIDO = "SLA_VENCIDO"
     ARTICULO_VINCULADO = "ARTICULO_VINCULADO"
     ARTICULO_DESVINCULADO = "ARTICULO_DESVINCULADO"
+    ACTIVO_VINCULADO = "ACTIVO_VINCULADO"
+    ACTIVO_DESVINCULADO = "ACTIVO_DESVINCULADO"
 
 
 class HistoryVisibility(StrEnum):
@@ -127,6 +129,9 @@ DEFAULT_EVENT_VISIBILITY = {
     # a un artículo privado.
     TicketEvent.ARTICULO_VINCULADO: HistoryVisibility.INTERNO,
     TicketEvent.ARTICULO_DESVINCULADO: HistoryVisibility.INTERNO,
+    # Qué equipo falló es del personal, como todo el inventario (docs/06, RN-186).
+    TicketEvent.ACTIVO_VINCULADO: HistoryVisibility.INTERNO,
+    TicketEvent.ACTIVO_DESVINCULADO: HistoryVisibility.INTERNO,
     # El SLA es solo del personal (docs/06, RN-169): el Solicitante no ve que un
     # ticket venció ni cuándo. Lo registra el planificador (RN-91 y RN-170).
     TicketEvent.SLA_VENCIDO: HistoryVisibility.INTERNO,
@@ -159,6 +164,8 @@ TICKET_EVENT_LABELS = {
     TicketEvent.RELACION_ELIMINADA: "Relación eliminada",
     TicketEvent.ARTICULO_VINCULADO: "Artículo vinculado",
     TicketEvent.ARTICULO_DESVINCULADO: "Artículo desvinculado",
+    TicketEvent.ACTIVO_VINCULADO: "Equipo vinculado",
+    TicketEvent.ACTIVO_DESVINCULADO: "Equipo desvinculado",
     TicketEvent.SLA_VENCIDO: "SLA vencido",
 }
 

@@ -917,6 +917,10 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 - **Permisos:** `can_manage_assets` (el personal) y `can_retire_assets` (Supervisor y Administrador).
 - **Inmutabilidad:** `models/activo.py` rechaza cambiar una asignación cerrada o eliminar una.
 
+### Equipos de un ticket (`v1.2.0`)
+
+`tickets/asset_links.py` y `tickets/routes/assets.py`, reglas en `docs/06` (RN-188). Siguen el patrón de los artículos vinculados: se bloquea el ticket, la unicidad la decide el índice y el evento es interno. `suggested_assets` propone lo que tienen los solicitantes vigentes y no está vinculado. El detalle solo hace estas dos consultas para el personal.
+
 ### Importador CSV (`v1.2.0`)
 
 `src/workdesk/imports/`, común a los activos y a los usuarios; reglas en `docs/06` (RN-187).
