@@ -648,6 +648,16 @@ El módulo es solo para el personal: el Solicitante no accede a los proyectos ni
 
 Como en los tickets, el servidor responde 404 si la persona no puede ver el proyecto y 403 si lo ve, pero no puede hacer esa acción.
 
+**Planificación (`v2.1.0`, planificada).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz con cada entrega.
+
+| Acción | Técnico | Supervisor | Administrador |
+| --- | --- | --- | --- |
+| Ver el Gantt, la ruta crítica, las líneas base y el calendario | Si ve el proyecto | Si ve el proyecto | ✅ |
+| Mover o alargar una tarea, y fijar sus fechas | Si puede editarla y también las que se desplazan | Igual | Todas |
+| Agregar, cambiar y quitar dependencias; guardar una línea base | Si gestiona el proyecto | Si gestiona el proyecto | ✅ |
+| Usar una plantilla | ✅ (proyectos privados) | ✅ | ✅ |
+| Crear, cambiar y archivar plantillas | ❌ | ✅ | ✅ |
+
 Un ticket vinculado a un proyecto privado lo ve todo el personal, pero el proyecto no: el panel «Proyecto» del ticket muestra solo las tareas que esa persona puede ver, y el historial del ticket dice únicamente su número.
 
 ---

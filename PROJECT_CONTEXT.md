@@ -84,10 +84,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v200-closing
+docs/v210-gantt-design
 ```
 
-La octava y última entrega de `v2.0.0`: los proyectos de demostración, la escala medida, las capturas y la revisión de toda la versión. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La primera entrega de `v2.1.0`: las reglas de la planificación, once maquetas y un prototipo del Gantt, sin código en la aplicación. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -208,7 +208,7 @@ El módulo de proyectos, solo para el personal. El relato está en `docs/14` (hi
 v2.1.0 — Proyectos II: planificación
 ```
 
-`v2.0.0`, el núcleo del módulo de proyectos, está completa. `v2.1.0` agrega la planificación en siete entregas: fases, hitos y dependencias, programación automática con ruta crítica, un Gantt propio, líneas base, el calendario y las plantillas (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 8). De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+`v2.0.0`, el núcleo del módulo de proyectos, está completa. `v2.1.0` agrega la planificación en nueve entregas: el diseño y un prototipo del Gantt (en curso), las dependencias, el Gantt para ver, la programación con ruta crítica, el Gantt para editar, las líneas base, el calendario, las plantillas y el cierre (`docs/12_roadmap.md`, sección 32; reglas en `docs/06`, RN-202 a RN-209; pantallas en `docs/11`, sección 41.1 quater). Nada de esto existe todavía en la aplicación. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
 `v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos (`v2.0.0` hecho, en ocho); después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 

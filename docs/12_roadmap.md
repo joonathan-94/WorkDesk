@@ -2054,7 +2054,7 @@ La hoja de ruta posterior al MVP se aprobó el 2026-12-05. Primero van las tres 
 | `v1.1.0` | Tema oscuro | 7 | Un tema oscuro con contraste AA en todas las pantallas y la elección de cada persona (más abajo) |
 | `v1.2.0` | Activos | 5 | La ficha del activo y su asignación, un importador CSV de activos y usuarios, los equipos del solicitante en el ticket y el historial por activo |
 | `v2.0.0` | Proyectos I: núcleo, vistas y colaboración | 8 | Proyectos con metodología (clásico, Kanban, Scrum o personal), tareas con estados propios y campos personalizados, vistas Lista, Tablero y Tabla, «Mis tareas» y vínculos con tickets y activos |
-| `v2.1.0` | Proyectos II: planificación | 7 | Dependencias, programación automática con ruta crítica, un Gantt propio, líneas base, el calendario y las plantillas |
+| `v2.1.0` | Proyectos II: planificación | 9 | Dependencias, programación automática con ruta crítica, un Gantt propio, líneas base, el calendario y las plantillas |
 | `v2.2.0` | Proyectos III: ágil y software | 5 | Sprints, versiones con notas de versión, errores escalados desde tickets y métricas ágiles |
 | `v2.3.0` | Proyectos IV: portafolio, recursos y automatización | 7 | Ausencias, carga combinada de tickets y tareas, salud e informes, portafolios, documentos y registro RAID, y automatizaciones |
 | `v2.4.0` | Productividad y reportes de tickets | 7 | Respuestas predefinidas, plantilla por categoría, cumplimiento del SLA en porcentaje, búsqueda de texto completo y buscador global, aviso de novedades, vistas guardadas, atajos e impresión |
@@ -2097,6 +2097,24 @@ El alcance está en `13`, sección 8; las reglas en `06`, RN-190 a RN-201; los p
 Los tiempos no se comparan uno a uno: el equipo no está igual de ocupado cada día y las pantallas no son las mismas. Lo que muestran es que el módulo no hizo más lento lo que ya había.
 
 **Cierre de la versión.** `v2.0.0` cumple lo planificado: el personal lleva sus proyectos en WorkDesk con la forma de trabajo que elija, cada tarea se une a los tickets y equipos que le dieron origen, y los tickets siguen funcionando igual. Las metas de escala de `13`, sección 8, se cumplen con 2000 tareas en un proyecto. Quedan para `v2.1.0` las dependencias entre tareas, el Gantt, el calendario y las plantillas. El relato está en `docs/14` (hito `v2.0.0`).
+
+### Proyectos II (`v2.1.0`)
+
+El alcance está en `13`, sección 8 (EVO-25, EVO-26 y EVO-28); las reglas en `06`, RN-202 a RN-209; las tablas en `09`, sección 13 ter.7; y las pantallas en `11`, sección 41.1 quater.
+
+| Entrega | Qué deja |
+| --- | --- |
+| 1. Diseño y prototipo ✓ | Las reglas, el modelo, once maquetas y un prototipo del Gantt con el trazado de las flechas, sin código en la aplicación (PR #120) |
+| 2. Dependencias | Los cuatro tipos con sus días de espera, la tarjeta en la tarea y las fechas calculadas de una tarea con subtareas |
+| 3. El Gantt, para ver | Barras, hitos, flechas, escalas, plegado, la cadena de una tarea, el celular y la tabla sin JavaScript |
+| 4. Programación | La vista previa al mover una tarea, las fechas fijas, la holgura y la ruta crítica |
+| 5. El Gantt, para editar | Mover, alargar y unir, con el mouse y el teclado |
+| 6. Líneas base | Guardarlas, compararlas y reprogramar cuando cambia el calendario laboral |
+| 7. Calendario | El mes y la semana con las tareas y los hitos |
+| 8. Plantillas | La galería, crear un proyecto desde una y guardar un proyecto como plantilla |
+| 9. Cierre | Los datos de demostración, las capturas, la escala medida y la versión `2.1.0` |
+
+Estaban previstas siete entregas. Son nueve porque el prototipo del Gantt pasó a la primera, para resolver el mayor riesgo antes de programar, y porque ver y editar se separaron: así el Gantt se puede usar desde la tercera.
 
 ### Tiempo real: evaluación posterior al MVP
 
@@ -2162,7 +2180,7 @@ main
 → v2.0.0 integrado (PR #112 a #119) y etiquetado: el núcleo de los proyectos
 ```
 
-El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, se hizo en ocho: el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114), las vistas Lista y Tablero (`feature/v200-views`, PR #115), «Mis tareas» con los vínculos (`feature/v200-my-tasks`, PR #116), las etiquetas, los campos y la vista Tabla (`feature/v200-fields`, PR #117) y las vistas guardadas, la búsqueda y las acciones masivas (`feature/v200-productivity`, PR #118) y el cierre (`chore/v200-closing`, PR #119). Lo siguiente es `v2.1.0`, la planificación de los proyectos (sección 32), que empieza con su propia decisión. En cada versión se repite lo que funcionó en las diez fases del MVP:
+El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, se hizo en ocho: el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114), las vistas Lista y Tablero (`feature/v200-views`, PR #115), «Mis tareas» con los vínculos (`feature/v200-my-tasks`, PR #116), las etiquetas, los campos y la vista Tabla (`feature/v200-fields`, PR #117) y las vistas guardadas, la búsqueda y las acciones masivas (`feature/v200-productivity`, PR #118) y el cierre (`chore/v200-closing`, PR #119). `v2.1.0`, la planificación de los proyectos, empezó con su diseño y un prototipo del Gantt (`docs/v210-gantt-design`, PR #120; sección 32). En cada versión se repite lo que funcionó en las diez fases del MVP:
 
 ```text
 1. medir la base de partida (tests, tiempos, escala);

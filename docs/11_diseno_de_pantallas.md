@@ -3139,6 +3139,74 @@ Las maquetas 14 a 25 son las del módulo de proyectos. Están dibujadas con las 
 
 ---
 
+Las maquetas 26 a 36 son las de la planificación de proyectos, descritas en la sección 41.1 quater.
+
+## 39.26. Gantt (`v2.1.0`)
+
+![Mockup - Gantt](assets/mockups/mockup_26_gantt.jpg)
+
+---
+
+## 39.27. Gantt: flechas entre tareas largas que se superponen (`v2.1.0`)
+
+![Mockup - Gantt: flechas entre tareas largas que se superponen](assets/mockups/mockup_27_gantt_flechas.jpg)
+
+---
+
+## 39.28. Gantt: la cadena de una tarea (`v2.1.0`)
+
+![Mockup - Gantt: la cadena de una tarea](assets/mockups/mockup_28_gantt_cadena.jpg)
+
+---
+
+## 39.29. Gantt: vista previa al mover una tarea (`v2.1.0`)
+
+![Mockup - Gantt: vista previa al mover una tarea](assets/mockups/mockup_29_gantt_vista_previa.jpg)
+
+---
+
+## 39.30. Gantt: ruta crítica en tema oscuro (`v2.1.0`)
+
+![Mockup - Gantt: ruta crítica en tema oscuro](assets/mockups/mockup_30_gantt_ruta_critica_oscuro.jpg)
+
+---
+
+## 39.31. Gantt: unir dos tareas (`v2.1.0`)
+
+![Mockup - Gantt: unir dos tareas](assets/mockups/mockup_31_gantt_unir_tareas.jpg)
+
+---
+
+## 39.32. Gantt: línea base (`v2.1.0`)
+
+![Mockup - Gantt: línea base](assets/mockups/mockup_32_gantt_linea_base.jpg)
+
+---
+
+## 39.33. Dependencias de una tarea (`v2.1.0`)
+
+![Mockup - Dependencias de una tarea](assets/mockups/mockup_33_tarea_dependencias.jpg)
+
+---
+
+## 39.34. Calendario (`v2.1.0`)
+
+![Mockup - Calendario](assets/mockups/mockup_34_calendario.jpg)
+
+---
+
+## 39.35. Plantillas de proyecto (`v2.1.0`)
+
+![Mockup - Plantillas de proyecto](assets/mockups/mockup_35_plantillas.jpg)
+
+---
+
+## 39.36. Gantt en el celular (`v2.1.0`)
+
+![Mockup - Gantt en el celular](assets/mockups/mockup_36_gantt_celular.jpg)
+
+---
+
 # 40. Convención de archivos visuales
 
 Estructura recomendada:
@@ -3182,7 +3250,18 @@ docs/
         ├── mockup_22_ticket_con_tareas.jpg
         ├── mockup_23_proyecto_configuracion.jpg
         ├── mockup_24_tablero_oscuro.jpg
-        └── mockup_25_proyecto_mobile.jpg
+        ├── mockup_25_proyecto_mobile.jpg
+        ├── mockup_26_gantt.jpg
+        ├── mockup_27_gantt_flechas.jpg
+        ├── mockup_28_gantt_cadena.jpg
+        ├── mockup_29_gantt_vista_previa.jpg
+        ├── mockup_30_gantt_ruta_critica_oscuro.jpg
+        ├── mockup_31_gantt_unir_tareas.jpg
+        ├── mockup_32_gantt_linea_base.jpg
+        ├── mockup_33_tarea_dependencias.jpg
+        ├── mockup_34_calendario.jpg
+        ├── mockup_35_plantillas.jpg
+        └── mockup_36_gantt_celular.jpg
 ```
 
 Reglas:
@@ -3392,6 +3471,55 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **Arrastrar una tarjeta** tiene siempre una alternativa: el menú de la tarjeta con «Mover a…», que se usa con el teclado y, sin JavaScript, es un formulario.
 - **Celular** (25): las columnas del tablero se recorren de lado, las tablas se apilan como en el resto de WorkDesk y el panel de la tarea ocupa toda la pantalla.
 - **Color:** solo tokens, en los dos temas. El estado, la etiqueta y el bloqueo llevan siempre su nombre; el rojo se reserva para lo vencido y lo bloqueado.
+
+## 41.1 quater. Planificación de los proyectos (`v2.1.0`)
+
+> Diseño del 2026-12-26, antes de programar. Las maquetas son las 26 a 36 de la sección 39 y las reglas están en `06`, RN-202 a RN-209. Las del Gantt no son dibujos: son capturas de un prototipo que funciona, con las hojas de estilo reales y datos parecidos a los de la maqueta 17.
+
+### Qué se tomó de otras herramientas
+
+| Lo que hacen | Dónde se ve | En WorkDesk |
+| --- | --- | --- |
+| Flechas en ángulo recto que salen y entran por el lado que indica el tipo | Microsoft Project, DHTMLX | Igual, con esquinas redondeadas |
+| Resaltar el camino de una tarea para no perderse entre líneas | Microsoft Project («Task Path») | Basta señalarla: azul lo que va antes, morado lo que va después |
+| Ocultar todas las flechas | Microsoft Project | «Todas», «Solo al señalar» o «Ninguna» |
+| Unir dos barras arrastrando desde un punto de su borde | Instagantt, Zoho Projects | Igual, y mientras se arrastra una frase dice qué significa |
+| Al plegar una fase, sus flechas pasan a la fase en lugar de desaparecer | RadiantQ | Igual |
+| Ruta crítica con su propio color | Microsoft Project, DHTMLX | Naranja; el rojo sigue reservado para lo vencido y lo bloqueado |
+
+El problema conocido de estos diagramas es que, con muchas dependencias, las líneas se enciman y no se sabe de dónde vienen. Ocultarlas no lo resuelve (Microsoft Project oculta todas o ninguna), así que aquí el esfuerzo está en trazarlas bien.
+
+### Las flechas
+
+El trazado decide por dónde va cada una, en este orden:
+
+1. **El lado dice el tipo.** «Empieza junto con» sale de la orilla izquierda de la primera y entra por la izquierda de la segunda, sin cruzar ninguna de las dos barras. «Empieza cuando termina» sale por la derecha. «Termina junto con» va de derecha a derecha. Un hito dura un instante, así que recibe por el lado que quede más cerca.
+2. **No pasa por detrás de otra tarea** si hay otro camino: usa los pasillos entre filas.
+3. **Las que comparten origen o destino comparten la línea** y se separan al final, como un peine.
+4. **Las que no tienen relación se separan** 7 px, para que no parezcan una sola.
+5. **Donde dos se cruzan, la horizontal se corta** un instante. Así se ve cuál sigue.
+6. **Entre tareas seguidas, la flecha cae sobre el inicio de la siguiente:** es el camino más corto.
+7. **Primero se trazan las cortas,** que tienen menos opciones; en una segunda vuelta, las que quedaron cruzadas buscan otro camino.
+
+El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna flecha use. Si no hay lugar, queda solo en la lista.
+
+**Medido en el prototipo,** con 30 trazados al azar (diez proyectos de 80 tareas en las tres escalas, 2343 flechas): 1 pasa por detrás de una barra, 7 tramos quedan encimados y hay 274 cruces, contra 490 antes de sumar la segunda vuelta y elegir el carril que menos cruza. Ninguna sale por el lado equivocado. Con 500 tareas y 434 flechas, trazarlas todas toma unos 20 ms.
+
+### La vista
+
+- **Pestaña «Gantt»,** después de «Tabla». A la izquierda, la lista plegable con las fechas y los días laborales; a la derecha, las barras. La lista y el encabezado quedan fijos al desplazarse, y el mes que se mira se lee siempre.
+- **Barras:** el color es el del estado y una franja abajo muestra el avance. Una tarea con subtareas es una barra fina; un hito, un rombo. Los fines de semana y feriados van sombreados y una línea marca hoy.
+- **Escalas:** Días, Semanas y Meses, y un botón «Hoy».
+- **«Ruta crítica»** y **«Línea base»** se encienden y apagan. La línea base se dibuja como una franja gris bajo la barra actual.
+- **Mover** una barra, **alargarla** por un borde o **unir** dos desde los círculos que aparecen al señalarla. Las que se desplazarían se ven con borde punteado mientras se arrastra, y la vista previa dice cuántas son y cómo cambia el término del proyecto, con «Aplicar» y «Cancelar».
+- **Con el teclado:** Tab pasa de una barra a otra, las flechas la mueven un día y con Mayúsculas la alargan. Unir se hace en la tarjeta «Dependencias» de la tarea.
+- **Movimiento:** las barras aparecen de izquierda a derecha al abrir; al cambiar de escala, plegar o aplicar un cambio, se deslizan a su nuevo lugar; y en la cadena resaltada unos destellos recorren las flechas en el sentido del trabajo. Con «reducir movimiento» no hay nada de esto.
+- **La tarea** suma la tarjeta «Dependencias» (qué va antes y qué va después, con frases) y «Planificación», con la duración, la holgura y la línea base.
+- **Calendario** (`/calendar`): una opción del menú del personal, por mes o semana, con las capas a la derecha.
+- **Plantillas** (`/projects/templates`): una galería con una miniatura del cronograma. Se llega desde «Crear proyecto».
+- **Celular:** la lista muestra solo el nombre y el cronograma se recorre de lado, sin editar.
+
+**Lo que el prototipo dejó por resolver** al programarlo: con 500 tareas, cada paso del arrastre toma unos 45 ms, porque se dibujan todas las filas. La versión final dibuja solo las que están a la vista.
 
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
