@@ -78,6 +78,8 @@ FIELD_LABELS = {
     "avance": "Avance",
     "fecha_inicio": "Inicio previsto",
     "fecha_fin": "Término previsto",
+    "fecha_fija": "Fecha fija",
+    "movida_con": "Se movió con",
     "estimacion": "Estimación",
     "etiquetas": "Etiquetas",
     "bloqueo": "Motivo",
@@ -120,18 +122,19 @@ def record_event(
     old: dict | None = None,
     new: dict | None = None,
     context: dict | None = None,
-) -> None:
-    db.session.add(
-        ProjectHistory(
-            proyecto_id=project.id,
-            tarea_id=None if task is None else task.id,
-            actor_usuario_id=actor.id,
-            tipo_evento=ProjectEvent(event).value,
-            valor_anterior=old or None,
-            valor_nuevo=new or None,
-            contexto=context or None,
-        )
+) -> ProjectHistory:
+    entry = ProjectHistory(
+        proyecto_id=project.id,
+        tarea_id=None if task is None else task.id,
+        actor_usuario_id=actor.id,
+        tipo_evento=ProjectEvent(event).value,
+        valor_anterior=old or None,
+        valor_nuevo=new or None,
+        contexto=context or None,
     )
+    db.session.add(entry)
+
+    return entry
 
 
 def has_content(project) -> bool:

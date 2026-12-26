@@ -24,6 +24,7 @@ FIELDS = (
     "prioridad_id",
     "fecha_inicio",
     "fecha_fin",
+    "fecha_fija",
     "estimacion",
 )
 
@@ -58,6 +59,9 @@ def clean_task_data(raw: dict, *, current: Tarea | None = None, has_subtasks=Fal
 
     if start is not None and end is not None and end < start:
         problems["fecha_fin"] = "El término no puede ser anterior al inicio."
+
+    # Sin fechas no hay nada que fijar.
+    values["fecha_fija"] = bool(raw.get("fecha_fija") and (start or end))
 
     if problems:
         raise ProjectDataError(problems)
@@ -175,6 +179,7 @@ def current_raw(task: Tarea) -> dict:
         "prioridad_id": str(task.prioridad_id or ""),
         "fecha_inicio": str(task.fecha_inicio or ""),
         "fecha_fin": str(task.fecha_fin or ""),
+        "fecha_fija": task.fecha_fija,
         "estimacion": "" if task.estimacion is None else format_number(task.estimacion),
     }
 
@@ -186,6 +191,9 @@ def shown_value(field: str, value):
 
     if field in _CATALOG_FIELDS:
         return db.session.get(_CATALOG_FIELDS[field][0], value).nombre
+
+    if isinstance(value, bool):
+        return "Sí" if value else "No"
 
     if isinstance(value, date):
         return value.isoformat()

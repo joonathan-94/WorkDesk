@@ -13,6 +13,9 @@ from ..models import Tarea, User
 from ..projects.base import ProjectRuleError
 from . import service
 from .custom import custom_field, raw_custom
+from .dependencies import get_dependency
+from .dependency_changes import remove_dependency, update_dependency
+from .scheduling import undo_shifts
 from .validation import current_raw
 
 FIELDS = {
@@ -28,11 +31,18 @@ FIELDS = {
 }
 
 
+# Lo que se deshace cuando lo que movió otras tareas fue una dependencia.
+DEPENDENCY = "dependencia"
+
+
 @dataclass(frozen=True)
 class Change:
     # Lo necesario para deshacerlo, listo para guardarse en la sesión. None: nada cambió.
     undo: dict | None
     warning: str | None = None
+
+    def __bool__(self) -> bool:
+        return self.undo is not None
 
 
 def change_field(
@@ -77,7 +87,8 @@ def change_field(
 
 
 def undo_change(task: Tarea, undo: dict, *, actor: User) -> None:
-    """Vuelve a poner lo que había antes de `undo`."""
+    """Vuelve a poner lo que había antes de `undo`, también en las tareas que se movieron con
+    ella."""
     service.open_task(task)
 
     if task.version != undo["version"]:
@@ -85,7 +96,12 @@ def undo_change(task: Tarea, undo: dict, *, actor: User) -> None:
 
     field, before = undo["campo"], undo["antes"]
 
-    if field == "status":
+    if undo.get("movidas"):
+        undo_shifts(task.proyecto, undo["movidas"], actor=actor)
+
+    if field == DEPENDENCY:
+        _undo_dependency(task, before, actor)
+    elif field == "status":
         service.change_state(task, before["valor"], actor=actor)
         # Las fechas reales son las de antes: la tarea no se empezó ni se terminó otra vez.
         task.fecha_inicio_real = _day(before["inicio_real"])
@@ -98,6 +114,18 @@ def undo_change(task: Tarea, undo: dict, *, actor: User) -> None:
         service.set_progress(task, before["valor"], actor=actor)
     else:
         _update(task, before, actor, task.version)
+
+
+def _undo_dependency(task: Tarea, before: dict, actor: User) -> None:
+    dependency = get_dependency(task, before["id"])
+
+    if dependency is None:
+        raise ProjectRuleError("La dependencia cambió después: ya no se puede deshacer.")
+
+    if "tipo" in before:
+        update_dependency(dependency, before["tipo"], str(before["dias"]), actor=actor)
+    else:
+        remove_dependency(dependency, actor=actor)
 
 
 def _update(
@@ -147,7 +175,7 @@ def _current(task: Tarea, field: str) -> dict:
     raw = current_raw(task)
     names = {
         "title": ("titulo",),
-        "dates": ("fecha_inicio", "fecha_fin"),
+        "dates": ("fecha_inicio", "fecha_fin", "fecha_fija"),
         "priority": ("prioridad_id",),
         "type": ("tipo_id",),
         "estimate": ("estimacion",),

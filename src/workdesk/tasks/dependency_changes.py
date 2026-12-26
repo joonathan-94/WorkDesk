@@ -1,7 +1,7 @@
 """Agregar, cambiar y quitar dependencias entre tareas (EVO-25; docs/06, RN-203).
 
-Unen dos tareas de un proyecto, nunca una con subtareas, y nunca forman un círculo. Aquí no se mueve
-ninguna fecha. Nada hace commit.
+Unen dos tareas de un proyecto, nunca una con subtareas, y nunca forman un círculo. Las fechas las mueve
+`scheduling.py`. Nada hace commit.
 """
 
 import re
@@ -169,20 +169,21 @@ def add_dependency(
 
 def update_dependency(
     dependency: TareaDependencia, kind: str | None, days: str | None, *, actor: User
-) -> bool:
-    """Cambia el tipo y los días de espera. `False` si no cambió nada."""
+) -> TareaDependencia | None:
+    """Cambia el tipo y los días de espera: cierra la que había y abre otra, que devuelve. None si
+    no cambió nada."""
     kind, wait = clean_terms(kind, days)
     task, other = _open_again(dependency)
 
     if (dependency.tipo, dependency.dias_espera) == (kind, wait):
-        return False
+        return None
 
     old = told(dependency.tipo, dependency.dias_espera, other)
     _close(dependency, actor)
-    _open(task, other, kind, wait, actor)
+    changed = _open(task, other, kind, wait, actor)
     _record(E.DEPENDENCIA_CAMBIADA, task, actor, old=old, new=told(kind, wait, other))
 
-    return True
+    return changed
 
 
 def remove_dependency(dependency: TareaDependencia, *, actor: User) -> None:

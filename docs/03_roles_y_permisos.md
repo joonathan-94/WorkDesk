@@ -315,6 +315,7 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Gestionar las tareas de un ticket (agregar, editar, terminar y quitar) | ❌ | ✅ | ✅ |   ✅   |
 | Vincular una tarea de proyecto con tickets y activos | ❌   |  ✅ (6)  |  ✅ (6)    |       ✅       |
 | Gestionar las dependencias entre tareas (agregar, cambiar y quitar) | ❌ | ✅ (5) | ✅ (5) |  ✅  |
+| Mover o alargar una tarea con las que se desplazan, y fijar sus fechas | ❌ | ✅ (7) | ✅ (7) | ✅ |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
 >
@@ -329,6 +330,8 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 > **(5)** El Técnico, como Responsable de un proyecto privado. El Supervisor, como Responsable o, si es de equipo, si supervisa su grupo.
 >
 > **(6)** Si la creó, si la tiene asignada o si gestiona el proyecto. En un proyecto terminado, cancelado o archivado, nadie.
+>
+> **(7)** Si puede editar esa tarea y todas las que se desplazan. Si no, ve cuáles son y a quién pedírselo.
 
 ---
 
@@ -649,7 +652,7 @@ El módulo es solo para el personal: el Solicitante no accede a los proyectos ni
 
 Como en los tickets, el servidor responde 404 si la persona no puede ver el proyecto y 403 si lo ve, pero no puede hacer esa acción.
 
-**Planificación (`v2.1.0`, en curso).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz de la sección 5 con cada entrega; la de las dependencias ya está. Ver el Gantt (entrega 3) no agrega ninguna: lo abre quien ve el proyecto.
+**Planificación (`v2.1.0`, en curso).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz de la sección 5 con cada entrega; ya están las de las dependencias (entrega 2) y mover una tarea (entrega 4). Ver el Gantt, la holgura y la ruta crítica no agrega ninguna: lo hace quien ve el proyecto.
 
 | Acción | Técnico | Supervisor | Administrador |
 | --- | --- | --- | --- |

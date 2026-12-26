@@ -25,6 +25,28 @@
     min-height: 40px;
 }
 
+.gantt-critical[aria-pressed="true"] {
+    border-color: var(--wd-tone-orange-strong);
+
+    background: var(--wd-tone-orange-bg);
+    color: var(--wd-tone-orange-text);
+}
+
+.gantt-critical-note {
+    display: flex;
+    gap: 8px;
+
+    margin: -4px 0 1rem;
+
+    color: var(--wd-text-secondary-on-background);
+
+    font-size: 0.875rem;
+}
+
+.gantt-critical-note[hidden] {
+    display: none;
+}
+
 .segmented {
     display: inline-flex;
 
@@ -113,6 +135,10 @@
     text-align: right;
 
     font-variant-numeric: tabular-nums;
+}
+
+.gantt__slack {
+    white-space: nowrap;
 }
 
 .gantt__table .task-table__progress {
@@ -235,7 +261,7 @@
 }
 
 /* Lo demás se sigue leyendo con un lector de pantalla; a la vista lo dice el dibujo. */
-.gantt.is-ready .gantt__table > * > tr > :is(:nth-child(2), :nth-child(3), :nth-child(6), :nth-child(7)),
+.gantt.is-ready .gantt__table > * > tr > :is(:nth-child(2), :nth-child(3), :nth-child(n + 6)),
 .gantt.is-ready .task-table__title > :is(.badge, .project-code) {
     position: absolute;
 
@@ -470,7 +496,7 @@
     fill: var(--bar-soft);
     stroke: var(--bar-strong);
 
-    transition: stroke-width var(--wd-duration-fast) ease;
+    transition: fill var(--wd-duration-normal) ease, stroke var(--wd-duration-normal) ease, stroke-width var(--wd-duration-fast) ease;
 }
 
 .gantt-bar:hover .gantt-bar__box {
@@ -499,6 +525,19 @@
 .gantt-bar.is-alert .gantt-bar__box {
     stroke: var(--wd-danger);
     stroke-width: 2;
+}
+
+/* Con «Ruta crítica», las que no pueden atrasarse van en naranja y las demás, en gris. */
+.shows-critical .gantt-bar.is-critical {
+    --bar-soft: var(--wd-tone-orange-bg);
+    --bar-strong: var(--wd-tone-orange-strong);
+    --bar-text: var(--wd-tone-orange-text);
+}
+
+.shows-critical .gantt-bar:not(.is-critical, .is-group) {
+    --bar-soft: var(--wd-surface);
+    --bar-strong: var(--wd-border-strong);
+    --bar-text: var(--wd-text-muted);
 }
 
 /* Solo se sabe cuándo empieza o cuándo termina. */
@@ -573,6 +612,18 @@
 
 .gantt-link.is-problem .gantt-link__line {
     stroke-width: 2;
+}
+
+.shows-critical .gantt-link:not(.is-critical) {
+    opacity: 0.35;
+}
+
+.shows-critical .gantt-link.is-critical {
+    --link: var(--wd-tone-orange-strong);
+}
+
+.shows-critical .gantt-link.is-critical .gantt-link__line {
+    stroke-width: 2.25;
 }
 
 .gantt-link:not(.is-problem):hover,
@@ -713,6 +764,10 @@
     color: var(--wd-tone-amber-text);
 }
 
+.gantt-tip > .is-critical {
+    color: var(--wd-tone-orange-text);
+}
+
 .gantt-tip > .is-before-it {
     color: var(--wd-primary);
 }
@@ -764,6 +819,15 @@
 
 .gantt-key--problem {
     color: var(--wd-tone-amber-strong);
+}
+
+.gantt-key--critical {
+    height: 11px;
+
+    border: 2px solid var(--wd-tone-orange-strong);
+    border-radius: 3px;
+
+    background: var(--wd-tone-orange-bg);
 }
 
 .gantt-key--late {

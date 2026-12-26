@@ -243,11 +243,18 @@ def test_a_dependency_is_added_changed_and_removed_from_the_task(work, visitor, 
     expect(page.locator("h1")).to_contain_text("¿Cuál es la otra tarea?")
     assert horizontal_overflow(page) == []
     page.get_by_role("button", name="Entrega a los usuarios").click()
+
+    # Con ella la tarea se mueve: antes de guardar, se muestra.
+    expect(page.locator("h1")).to_contain_text("Se mueve")
+    expect(card).to_have_count(0)
+    assert horizontal_overflow(page) == []
+    page.get_by_role("button", name="Aplicar").click()
     expect(card).to_contain_text("Termina junto con")
 
     card.get_by_role("link", name=f"Cambiar la dependencia con T-{work.order}").click()
     modal.get_by_label("Días de espera").fill("5")
     modal.get_by_role("button", name="Guardar").click()
+    modal.get_by_role("button", name="Aplicar").click()
     expect(card).to_contain_text("Empieza cuando termina, 5 días después")
 
     # La otra tarea la cuenta desde su lado.

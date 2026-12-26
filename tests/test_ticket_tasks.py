@@ -234,6 +234,7 @@ def test_whoever_leaves_the_staff_leaves_the_pending_ones(ctx, number):
         {"avance": 10},
         {"descripcion": "No va"},
         {"motivo_bloqueo": "No va"},
+        {"fecha_fija": True},
         {"ticket_id": None},
         {"hecha": True, "activo": False, "proyecto_id": 1},
     ],

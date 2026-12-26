@@ -272,15 +272,28 @@ Son cuatro formas de ver las mismas tareas. Los filtros quedan en la dirección 
 
 ### El Gantt
 
-Cada tarea con fechas es una barra, y las flechas dicen qué depende de qué. Por ahora se mira; las fechas se cambian desde la tarea.
+Cada tarea con fechas es una barra, y las flechas dicen qué depende de qué. Por ahora se mira; las fechas se cambian desde la tarea (ver «Mover una tarea», más abajo).
 
 - **Las barras:** el color es el de su estado y la franja de abajo, su avance. Una barra fina es una tarea con subtareas y un rombo, un hito. La línea vertical marca hoy, y los fines de semana y feriados van sombreados.
 - **Señala una tarea** para ver su cadena: en azul, lo que va antes; en morado, lo que viene después. Las demás se atenúan. Con el teclado ocurre lo mismo al pasar por cada fila.
 - **Una flecha en ámbar** es una dependencia que no se cumple. Señálala para saber qué fecha debería ser.
+- **Ruta crítica** pinta en naranja las tareas que no pueden atrasarse sin atrasar el proyecto. Señala cualquier otra para saber cuánto puede atrasarse.
 - **Días, Semanas y Meses** cambian la escala y **Hoy** vuelve a la fecha actual. Para moverte, arrastra el fondo.
 - **Las flechas** se ven todas, solo al señalar una tarea o ninguna. El Gantt recuerda tu elección en cada proyecto.
 - **Haz clic en una barra** para abrir la tarea a un lado.
 - **En el celular,** la lista muestra solo los nombres y el cronograma se desliza con el dedo.
+
+### Mover una tarea
+
+Cambia sus fechas desde la Lista, la Tabla, el panel o su página. Si otras dependen de ella, WorkDesk las mueve por ti, pero antes te muestra qué va a pasar:
+
+- **La vista previa** dice qué tareas se mueven, sus fechas de antes y después, y si cambia el término del proyecto. Nada cambia hasta que pulsas **Aplicar**.
+- **Solo las posterga.** Si adelantas una tarea, las demás se quedan donde estaban. Cada una conserva los días laborales que dura.
+- **No se mueven** las terminadas, las que están en curso ni las que tienen **Fecha fija**. Si una de ellas queda mal, se avisa qué fecha debería tener.
+- **Fecha fija** se marca junto a las fechas. Sirve para lo que ya se acordó con alguien, como una entrega. Tú la puedes cambiar igual.
+- **Si se mueve una tarea que no puedes editar,** no puedes aplicarlo, y la ventana dice a quién pedírselo.
+- **Deshacer** devuelve todas a su lugar, mientras nadie las haya cambiado.
+- **La holgura,** en la tarjeta **Planificación** de cada tarea, es cuántos días laborales puede atrasarse sin mover el término del proyecto. Si no tiene ninguna, dice **Ruta crítica**.
 
 ## La base de conocimiento
 
@@ -423,7 +436,7 @@ Carga 32 equipos (notebooks, impresoras, teléfonos, equipos de red y un servido
 python -m flask --app src.workdesk seed-demo-projects
 ```
 
-Carga cuatro proyectos con 48 tareas, uno por cada forma de trabajar. Las fechas se cuentan desde el día en que lo ejecutas, así que siempre hay algo hecho, algo en curso y algo atrasado. Sus tareas dependen unas de otras, y hay una dependencia que no se cumple, para ver cómo se avisa.
+Carga cuatro proyectos con 48 tareas, uno por cada forma de trabajar. Las fechas se cuentan desde el día en que lo ejecutas, así que siempre hay algo hecho, algo en curso y algo atrasado. Sus tareas dependen unas de otras, y hay una dependencia que no se cumple, para ver cómo se avisa, y una tarea con fecha fija.
 
 | Proyecto | Forma de trabajo | Para ver |
 | --- | --- | --- |
@@ -611,10 +624,10 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 **Las dependencias:**
 
 1. Como `marcela.rojas`, crea un proyecto **Clásico** con `diego.soto` y tres tareas: `Comprar`, de lunes a viernes de la próxima semana; `Instalar`, que empieza ese mismo viernes; y `Capacitar`, sin fechas.
-2. Abre `Instalar`. En **Dependencias**, deja «empieza cuando termina», escribe `Comprar` en **Otra tarea** y pulsa **Agregar**. Un aviso dice que debería empezar el lunes siguiente.
-3. Pulsa **Editar** y corrige la fecha: el aviso desaparece.
+2. Abre `Instalar`. En **Dependencias**, deja «empieza cuando termina», escribe `Comprar` en **Otra tarea** y pulsa **Agregar**. La vista previa muestra que `Instalar` pasa al lunes siguiente: pulsa **Aplicar**.
+3. En **Planificación → Cambiar**, vuelve a poner el viernes como inicio: se guarda, y un aviso dice que debería empezar el lunes. Pulsa **Deshacer**.
 4. Abre `Comprar` e intenta que empiece cuando termina `Instalar`: no se puede, y el mensaje muestra el círculo.
-5. En `Instalar`, pulsa **Cambiar** y pon 2 días de espera. Después pásala a «En curso»: el cambio se hace y un aviso dice que `Comprar` todavía no termina.
+5. En `Instalar`, pulsa **Cambiar**, pon 2 días de espera y aplica la vista previa. Después pásala a «En curso»: el cambio se hace y un aviso dice que `Comprar` todavía no termina.
 6. En `Capacitar`, agrega dos subtareas con fechas: las suyas se calculan solas y ya no se pueden escribir.
 7. Como `diego.soto`, las dependencias se ven, pero sin botones para cambiarlas.
 
@@ -629,6 +642,16 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 7. Elige **Solo al señalar** y recarga: sigue elegido.
 8. Filtra por `diego.soto` y guarda la vista en **Vistas**. Al abrirla, vuelve el mismo cronograma.
 9. Cambia al tema oscuro y achica la ventana al ancho de un celular: se desliza de lado y se leen los nombres.
+
+**La programación** (con los [proyectos de demostración](#proyectos-de-demostración) cargados):
+
+1. Como `marcela.rojas`, abre el Gantt de «Renovación de equipos de la sucursal». Haz clic en la barra `Renovar PC-0201`, pulsa sus fechas, marca **Fecha fija** y guarda: aparece un alfiler junto a su nombre.
+2. Haz clic en `Preparar la imagen` y atrasa su término dos semanas. En vez de guardarse, una ventana muestra las tareas que se mueven y el nuevo término del proyecto, y avisa que `Renovar PC-0201` tiene fecha fija. Pulsa **Cancelar**: nada cambió.
+3. Repítelo y pulsa **Aplicar**: las barras se deslizan a su nuevo lugar. Pulsa **Deshacer**: vuelven todas. Aplícalo otra vez.
+4. Pulsa **Ruta crítica**: en naranja, la cadena que decide el término del proyecto. Señala una barra gris: dice cuánto puede atrasarse.
+5. Abre la página de `Preparar la imagen`: **Planificación** dice «Ruta crítica». Más abajo, **Historial** muestra el cambio, y el de `Renovar NB-0104` dice con qué tarea se movió.
+6. Atrasa otra semana la misma tarea y deja abierta la vista previa. En otra ventana, cambia las fechas de `Renovar NB-0104`. Vuelve y pulsa **Aplicar**: no se aplica y se muestra cómo quedaría ahora.
+7. Como `diego.soto`, atrasa `Preparar la imagen`, que es suya: no puede aplicarlo, porque también se mueven tareas de otras personas, y la ventana dice a quién pedírselo.
 
 **La Lista y el Tablero:**
 

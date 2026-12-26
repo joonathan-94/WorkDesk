@@ -2,6 +2,7 @@
 (docs/06, RN-206; docs/11, 41.1 quater). La tabla de la que lee está en `test_project_gantt.py`."""
 
 import re
+from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -133,6 +134,108 @@ def test_the_arrows_are_clear_in_many_projects(plan, visitor):
     assert (found["behind"], found["wrong"]) == (0, 0)
     assert found["stacked"] / found["arrows"] < 0.005
     assert found["cross"] / found["arrows"] < 0.12
+
+
+# --- La ruta crítica --------------------------------------------------------------------------
+
+
+def critical(page) -> set[str]:
+    return set(page.locator(".gantt-bar.is-critical").evaluate_all("all => all.map((b) => b.dataset.bar)"))
+
+
+def stroke(page, number) -> str:
+    return bar(page, number).locator(".gantt-bar__box").first.evaluate("box => getComputedStyle(box).stroke")
+
+
+def test_the_critical_path_is_highlighted_and_remembered(plan, visitor):
+    page = visitor()
+    note = page.locator("[data-critical-note]")
+    image, bases = plan.of("Preparar la imagen"), plan.of("Comprar bases")
+    before = stroke(page, image)
+
+    assert critical(page) == {
+        plan.of(title)
+        for title in ("Preparar la imagen", "Renovar NB-0104", "Acompañar", "Borrar", "Entrega final")
+    }
+    expect(note).to_be_hidden()
+
+    option(page, "Ruta crítica").click()
+    expect(option(page, "Ruta crítica")).to_have_attribute("aria-pressed", "true")
+    expect(note).to_contain_text("Estas 5 tareas no pueden atrasarse")
+    settled(page)
+    assert stroke(page, image) not in (before, stroke(page, bases))
+    assert page.locator(".gantt-link.is-critical").count() == 4
+
+    page.reload()
+    expect(page.locator(".gantt__chart")).to_have_class(re.compile("shows-critical"))
+    expect(note).to_be_visible()
+
+    # Sigue ahí al cambiar la escala, y se apaga con el mismo botón.
+    option(page, "Meses").click()
+    expect(page.locator(".gantt__chart")).to_have_class(re.compile("shows-critical"))
+    option(page, "Ruta crítica").click()
+    expect(note).to_be_hidden()
+    settled(page)
+    assert stroke(page, image) == before
+
+
+def test_pointing_at_a_task_tells_its_slack_and_its_fixed_date(plan, visitor):
+    page = visitor(height=1400)
+    tip = page.locator(".gantt-tip")
+
+    bar(page, plan.of("Preparar la imagen")).hover()
+    expect(tip).to_contain_text("Ruta crítica: si se atrasa, se atrasa el proyecto")
+
+    bar(page, plan.of("Renovar PC-0201")).hover()
+    expect(tip).to_contain_text("Fecha fija: no se mueve sola")
+    expect(tip).to_contain_text(re.compile(r"Puede atrasarse \d+ días sin mover el término"))
+    expect(row(page, plan.of("Renovar PC-0201")).locator(".task-fixed")).to_be_visible()
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_the_critical_path_passes_the_checks(plan, visitor, theme):
+    page = visitor(theme=theme)
+    option(page, "Ruta crítica").click()
+    settled(page)
+
+    assert inspect(page, theme) == {}
+    assert horizontal_overflow(page) == []
+
+
+# --- Mover una tarea --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("theme", "width"), [("light", 1280), ("dark", 390)])
+def test_moving_a_task_from_its_panel_previews_applies_and_undoes(plan, visitor, theme, width):
+    page = visitor(theme=theme, width=width)
+    image, first = plan.of("Preparar la imagen"), plan.of("Renovar NB-0104")
+    dates = row(page, first).locator(".gantt__dates .visually-hidden")
+    before = dates.text_content()
+
+    row(page, image).locator("[data-open-task]").click()
+    panel = page.locator(".task-panel")
+    panel.get_by_role("link", name="Cambiar las fechas").click()
+    dialog = page.locator(".confirm-modal")
+    end = dialog.get_by_label("Término previsto")
+    end.fill((date.fromisoformat(end.input_value()) + timedelta(days=7)).isoformat())
+    dialog.get_by_role("button", name="Guardar").click()
+
+    # La vista previa llega al mismo cuadro, que deja de estar junto al dato.
+    expect(dialog.locator(".confirm-modal__title")).to_have_text(re.compile(r"También se mueven \d tareas"))
+    expect(dialog).not_to_have_class(re.compile("confirm-modal--near"))
+    expect(dialog).to_contain_text("El proyecto termina el")
+    expect(dialog).to_contain_text("Renovar PC-0201 (bodega) tiene fecha fija y no se mueve")
+    settled(page)
+    assert inspect(page, theme) == {}
+    assert horizontal_overflow(page) == []
+    assert dates.text_content() == before
+
+    dialog.get_by_role("button", name="Aplicar").click()
+    expect(dialog).to_be_hidden()
+    expect(dates).not_to_have_text(before)
+
+    page.locator("[data-toast]").get_by_role("button", name="Deshacer").click()
+    expect(dates).to_have_text(before)
 
 
 # --- Accesibilidad ----------------------------------------------------------------------------

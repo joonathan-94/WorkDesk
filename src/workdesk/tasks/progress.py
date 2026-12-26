@@ -30,11 +30,21 @@ class TaskNode:
     reported: int
     start: date | None
     end: date | None
+    # Si la programación no la mueve (`schedule.py`).
+    fixed: bool = False
     children: list["TaskNode"] = field(default_factory=list)
 
     @property
     def counts(self) -> bool:
         return self.category != TaskCategory.CANCELADA and not self.milestone
+
+    @property
+    def dates_calculated(self) -> bool:
+        """Si toma sus fechas de sus subtareas (`dates.py`)."""
+        return any(
+            child.category != TaskCategory.CANCELADA and (child.start or child.end)
+            for child in self.children
+        )
 
 
 class ProjectProgress:
@@ -61,11 +71,11 @@ class ProjectProgress:
         return bool(self._nodes[task_id].children)
 
     def dates_calculated(self, task_id: int) -> bool:
-        """Si toma sus fechas de sus subtareas (`dates.py`)."""
-        return any(
-            child.category != TaskCategory.CANCELADA and (child.start or child.end)
-            for child in self._nodes[task_id].children
-        )
+        return self._nodes[task_id].dates_calculated
+
+    @property
+    def nodes(self) -> Iterable[TaskNode]:
+        return self._nodes.values()
 
     @property
     def done(self) -> int:
@@ -127,6 +137,7 @@ def progress_of(projects, workdays: Workdays | None = None) -> dict[int, Project
             Tarea.avance,
             Tarea.fecha_inicio,
             Tarea.fecha_fin,
+            Tarea.fecha_fija,
         )
         .join(EstadoTareaProyecto, EstadoTareaProyecto.id == Tarea.estado_id)
         .outerjoin(TipoTarea, TipoTarea.id == Tarea.tipo_id)
@@ -134,11 +145,9 @@ def progress_of(projects, workdays: Workdays | None = None) -> dict[int, Project
         .order_by(Tarea.nivel, Tarea.posicion, Tarea.id)
     )
 
-    for project_id, task_id, parent_id, category, kind, reported, start, end in rows:
+    for project_id, task_id, parent_id, category, kind, *values in rows:
         nodes[project_id].append(
-            TaskNode(
-                task_id, parent_id, category, kind == MILESTONE_CODE, reported, start, end
-            )
+            TaskNode(task_id, parent_id, category, kind == MILESTONE_CODE, *values)
         )
 
     length = (workdays or Workdays()).length

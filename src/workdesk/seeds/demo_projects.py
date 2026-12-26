@@ -408,6 +408,7 @@ class _Story:
                 "prioridad_id": base.priorities.get(item.priority),
                 "fecha_inicio": base.days.text(item.start),
                 "fecha_fin": base.days.text(item.end),
+                "fecha_fija": item.fixed,
                 "estimacion": item.hours,
             },
             actor=self.lead,

@@ -101,6 +101,9 @@ class Tarea(ModificationMixin, db.Model):
             "tipo_id, prioridad_id, fecha_inicio, estimacion, motivo_bloqueo) = 0)",
             name="ck_tareas_de_ticket",
         ),
+        CheckConstraint(
+            "ticket_id IS NULL OR NOT fecha_fija", name="ck_tareas_fecha_fija_de_proyecto"
+        ),
         # El tablero (por estado) y la lista (por tarea superior).
         Index("ix_tareas_estado", "proyecto_id", "estado_id", "posicion"),
         Index("ix_tareas_padre", "proyecto_id", "tarea_padre_id", "posicion"),
@@ -151,6 +154,10 @@ class Tarea(ModificationMixin, db.Model):
 
     fecha_inicio: Mapped[date | None] = mapped_column(Date, nullable=True)
     fecha_fin: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # La programación no la mueve (RN-204).
+    fecha_fija: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
     # Las pone el sistema al empezarla y al terminarla.
     fecha_inicio_real: Mapped[date | None] = mapped_column(Date, nullable=True)
     fecha_fin_real: Mapped[date | None] = mapped_column(Date, nullable=True)

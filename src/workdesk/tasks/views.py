@@ -31,7 +31,7 @@ from ..projects.labels import active_labels
 from ..projects.states import active_states
 from ..search import escape_like, text_search_query
 from ..security import can_edit_task
-from .progress import project_progress
+from .progress import ProjectProgress, project_progress
 from .queries import ROW_OPTIONS
 from .service import STARTING_CATEGORIES
 from .upkeep import person_name
@@ -234,6 +234,8 @@ class TaskList:
     rows: list[ListRow]
     # Cuántas hay con los filtros puestos; `rows` puede traer solo las primeras.
     total: int
+    # El de todas las tareas del proyecto, también las que no se muestran.
+    progress: ProjectProgress
 
     @property
     def cut(self) -> bool:
@@ -296,6 +298,7 @@ def task_list(
             for task in filter(None, map(tasks.get, visible))
         ],
         len(ordered),
+        progress,
     )
 
 

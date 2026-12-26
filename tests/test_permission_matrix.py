@@ -106,6 +106,7 @@ OBJECT_ROWS = {
     "Comentar, adjuntar archivos y seguir una tarea": "tests/test_tasks_screens.py",
     "Vincular una tarea de proyecto": "tests/test_task_links.py",
     "Gestionar las dependencias": "tests/test_task_dependencies.py",
+    "Mover o alargar una tarea": "tests/test_task_scheduling.py",
 }
 
 

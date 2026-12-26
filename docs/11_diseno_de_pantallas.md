@@ -3478,7 +3478,7 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 
 **Construido hasta ahora:** la tarjeta «Dependencias» de la tarea (entrega 2). Sigue la maqueta 33, con dos diferencias. Si una dependencia no se cumple, debajo aparece qué fecha debería ser. Y si lo escrito en «Otra tarea» coincide con varias, una pantalla pregunta cuál. En el panel lateral se ven sin cambiarlas, con un enlace a la tarea. Donde las fechas se calculan dice «Se calculan con sus subtareas.» y no se ofrece editarlas.
 
-Y el Gantt para ver (entrega 3), con lo que describe esta sección salvo editar, la ruta crítica y la línea base. Al construirlo cambió esto:
+Y el Gantt para ver (entrega 3), con lo que describe esta sección salvo editar y la línea base. Al construirlo cambió esto:
 
 - **Nada pasa ya por detrás de una barra ajena.** El prototipo dejaba 5 casos en 5067 flechas, más 26 que rozaban un borde: no miraba la primera fila después de cada pasillo. Corregirlo sube los cruces de 395 a 429, y vale la pena, porque un cruce se lee y una flecha escondida no.
 - **Los destellos de la cadena recorren las flechas cuatro veces** y se detienen: algo que se mueve sin parar cansa y distrae.
@@ -3486,6 +3486,16 @@ Y el Gantt para ver (entrega 3), con lo que describe esta sección salvo editar,
 - **El fondo se arrastra** para recorrer el cronograma, y la escala y las flechas elegidas se recuerdan en cada proyecto.
 - **Al abrir** se elige la escala en la que el proyecto cabe mejor, con hoy a la vista.
 - **Un clic en una barra** abre su tarea en el panel lateral, como en las otras vistas.
+
+Y la programación (entrega 4), con las maquetas 29, 30 y 33:
+
+- **La vista previa es una ventana,** no una franja sobre el Gantt: así sirve igual desde la Lista, la Tabla, el panel, la página de la tarea y sin JavaScript. Dice cuántas tareas se mueven, cómo cambia el término del proyecto, cada tarea con sus fechas de antes y después y cuántos días se posterga. Reemplaza en el mismo cuadro al formulario de las fechas y se centra, porque junto al dato no cabe. La franja con las barras punteadas llega con el arrastre, en la entrega 5.
+- **Lo que no se mueve solo** va arriba, en ámbar, con la fecha que debería tener.
+- **Quien no puede aplicarla** ve la misma ventana sin «Aplicar» y con el nombre de quién sí puede. Las tareas que no puede editar llevan un candado.
+- **Desde el formulario completo,** «Seguir editando» vuelve a él con todo lo escrito.
+- **«Planificación»** es una tarjeta propia, la primera de la derecha: fechas, duración, holgura y fecha fija, con una frase que explica la holgura. Las fechas salieron de «Datos de la tarea». La línea base se suma en la entrega 6.
+- **«Ruta crítica»** pinta en naranja las tareas y flechas que la forman y deja lo demás en gris, sin transparencia: los nombres se siguen leyendo con contraste AA. Una frase dice cuántas son y qué significa. El Gantt recuerda si está encendida.
+- **Un alfiler** junto al nombre marca una fecha fija.
 
 ### Qué se tomó de otras herramientas
 

@@ -41,6 +41,8 @@ class DemoTask:
     # En qué estado nace; si no lo dice, en el primero de «Por hacer».
     state: str | None = None
     moves: tuple[tuple[int, str], ...] = ()
+    # Si la programación no la mueve.
+    fixed: bool = False
     comments: tuple[tuple[int, str, str], ...] = ()
     progress: tuple[int, int] | None = None
     blocked: tuple[int, str] | None = None
@@ -209,7 +211,7 @@ RENEWAL = DemoProject(
             "Instalación", kind="ENTREGABLE",
             children=(
                 DemoTask(
-                    "Preparar la imagen con los programas de cada área", start=-3, end=2, hours="16",
+                    "Preparar la imagen con los programas de cada área", start=-3, end=4, hours="16",
                     who=(DIEGO,), labels=("Instalación",), progress=(-1, 50), moves=((-3, DOING),),
                     waits=(("Comprar los notebooks de Ventas y Bodega", "II", 5),),
                     steps=(
@@ -235,7 +237,8 @@ RENEWAL = DemoProject(
                     assets=("NB-0101",), waits=(("Renovar NB-0104 (bodega)", "II", 1),),
                 ),
                 DemoTask(
-                    "Renovar PC-0201 (bodega)", start=8, end=9, labels=("Instalación",),
+                    # Se acordó con la bodega: no se mueve sola.
+                    "Renovar PC-0201 (bodega)", start=8, end=9, labels=("Instalación",), fixed=True,
                     values={"Sede": "Lo Marcoleta"}, assets=("PC-0201",),
                     waits=(
                         ("Renovar NB-0101 (Contabilidad)", "FI", 0),
@@ -248,7 +251,7 @@ RENEWAL = DemoProject(
                 ),
             ),
         ),
-        DemoTask("Borrar los discos y dar de baja los equipos antiguos", start=16, end=18, who=(FRANCISCA,),
+        DemoTask("Borrar los discos y dar de baja los equipos antiguos", start=16, end=20, who=(FRANCISCA,),
                  # Un día antes de lo que debería: el Gantt lo muestra como no cumplida.
                  assets=("NB-0106",), waits=(("Acompañar a cada persona el primer día", "FI", 0),)),
         DemoTask("Entrega final a las sucursales", kind="HITO", end=20, who=(MARCELA,),

@@ -118,12 +118,13 @@ def test_changing_and_removing_keep_what_there_was(ctx, project):
     actor = who(ctx, "tec")
     first = wait_for(ctx, install, buy)
 
-    assert update_dependency(first, FI, "0", actor=actor) is False
-    assert update_dependency(first, II, "-2", actor=actor) is True
+    assert update_dependency(first, FI, "0", actor=actor) is None
+    changed = update_dependency(first, II, "-2", actor=actor)
     db.session.commit()
 
     (row,), _after = listed(install)
     second = row.dependency
+    assert second is changed
     assert (second.tipo, second.dias_espera) == (II, -2)
     assert first.fecha_fin >= first.fecha_inicio and first.quitada_por_usuario_id == actor.id
 

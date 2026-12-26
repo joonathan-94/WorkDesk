@@ -11,6 +11,7 @@ from datetime import date
 
 from ..models import Proyecto, Tarea, User
 from .dependencies import WaitRow, waits_of
+from .scheduling import load_schedule
 from .views import ListRow, TaskFilters, TaskList, task_list
 from .workdays import Workdays
 
@@ -25,10 +26,17 @@ class GanttRow:
     days: int | None
     late: bool
     waits: list[WaitRow]
+    # Los días laborales que puede atrasarse sin mover el término del proyecto. None si no cuenta.
+    slack: int | None
 
     @property
     def task(self) -> Tarea:
         return self.item.task
+
+    @property
+    def fixed(self) -> bool:
+        """Con subtareas sus fechas se calculan: no hay nada que fijar."""
+        return self.task.fecha_fija and not self.item.has_children
 
     @property
     def one_date(self) -> bool:
@@ -43,6 +51,14 @@ class GanttChart:
     # Para sombrear los días que no se trabajan. El lunes es 0.
     weekdays: list[int]
     holidays: list[date]
+    # Las dependencias por las que pasa la ruta crítica, el término del proyecto y cuántas de las
+    # tareas que se ven no pueden atrasarse.
+    critical_links: set[int]
+    end: date | None
+
+    @property
+    def critical_count(self) -> int:
+        return sum(row.slack == 0 for row in self.rows)
 
     @property
     def dated(self) -> bool:
@@ -61,15 +77,24 @@ def load_gantt(
     for wait in waits_of([row.task.id for row in tasks.rows], workdays):
         waits[wait.dependency.sucesora_id].append(wait)
 
+    schedule = load_schedule(project, workdays, tasks.progress)
+
     return GanttChart(
         tasks,
-        [_row(row, waits[row.task.id], workdays, today) for row in tasks.rows],
+        [
+            _row(row, waits[row.task.id], schedule.slack(row.task.id), workdays, today)
+            for row in tasks.rows
+        ],
         workdays.weekdays,
         workdays.holidays,
+        schedule.critical_links,
+        schedule.end(),
     )
 
 
-def _row(item: ListRow, waits: list[WaitRow], workdays: Workdays, today: date) -> GanttRow:
+def _row(
+    item: ListRow, waits: list[WaitRow], slack: int | None, workdays: Workdays, today: date
+) -> GanttRow:
     task = item.task
     start, end = task.fecha_inicio, task.fecha_fin
     whole = start is not None and end is not None and not task.es_hito
@@ -82,4 +107,5 @@ def _row(item: ListRow, waits: list[WaitRow], workdays: Workdays, today: date) -
         days=workdays.length(start, end) if whole else None,
         late=end is not None and end < today and not task.terminada,
         waits=waits,
+        slack=slack,
     )
