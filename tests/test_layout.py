@@ -182,6 +182,7 @@ def test_anonymous_users_see_no_navigation():
         ("projects.settings_page", ["Proyectos"]),
         ("tasks.detail", ["Proyectos"]),
         ("tasks.links_page", ["Proyectos"]),
+        ("tasks.dependency_edit", ["Proyectos"]),
         ("my_tasks.index", ["Mis tareas"]),
         ("tickets.edit_ticket_task", ["Tickets"]),
         ("tickets.project_tasks_page", ["Tickets"]),

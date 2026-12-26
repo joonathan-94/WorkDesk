@@ -2244,12 +2244,15 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * **Atajos:** `c` crear una tarea, `/` buscar, `j` y `k` pasar a la siguiente o la anterior, `x` seleccionarla y `?` la ayuda. No funcionan dentro de un campo ni con una ventana abierta, y nada depende de ellos.
 * Cada persona los puede desactivar en «Mi cuenta».
 
-## RN-202 — Fechas de una tarea con subtareas (`v2.1.0`, planificada)
+## RN-202 — Fechas de una tarea con subtareas (`v2.1.0`)
 
-* Se calculan: del primer inicio al último término de sus subtareas, sin contar las canceladas. No se escriben a mano, igual que su avance (RN-194). Si ninguna subtarea tiene fechas, conserva las suyas.
+* Se calculan: del primer día al último de sus subtareas, sin contar las canceladas. No se escriben a mano, igual que su avance (RN-194).
+* Sin subtareas con fechas, conserva las suyas y se pueden editar. Si ninguna subtarea tiene inicio, ella tampoco; lo mismo con el término.
+* El historial guarda las que alguien había escrito cuando el cálculo las reemplaza. Los cambios siguientes ya los cuenta el de la subtarea.
+* Las fechas de cualquier tarea van del año 2000 al 2100; lo demás es un error al escribir.
 * Hasta `v2.0.0` se escribían a mano y podían contradecir a las de sus subtareas. Al actualizar, las que tienen subtareas con fechas toman las calculadas.
 
-## RN-203 — Dependencias entre tareas (`v2.1.0`, planificada)
+## RN-203 — Dependencias entre tareas (`v2.1.0`)
 
 * Dicen qué tarea espera a cuál. Hay cuatro tipos y en pantalla se nombran con una frase:
 
@@ -2263,10 +2266,10 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * Puede tener **días de espera**, en días laborales: positivos (tres días después) o negativos (dos días antes). De -60 a 365; lo normal es cero.
 * Une dos tareas del mismo proyecto, una sola vez cada par, y **nunca forma un círculo**: el mensaje dice por qué tareas pasa.
 * **No se pone en una tarea con subtareas,** cuyas fechas dependen de ellas: se une a la subtarea o al hito que corresponda. Una tarea con dependencias no recibe subtareas hasta quitarlas.
-* Un **hito** ocurre el mismo día en que termina la última tarea de la que depende.
-* Una tarea cancelada no detiene a las que la siguen.
-* **Avisa, pero no impide.** Se puede empezar una tarea antes de lo que dicen sus dependencias; WorkDesk lo muestra.
-* Las agrega, cambia y quita quien gestiona el proyecto. Quitar una conserva el registro.
+* Un **hito** ocurre el mismo día en que termina la última tarea de la que depende. Lo que espera a un hito empieza el día laboral siguiente.
+* Una tarea cancelada no detiene a las que la siguen, y no se le agregan dependencias.
+* **Avisa, pero no impide.** Si las fechas no la cumplen, la tarea dice cuál debería ser. Si alguien empieza o termina una tarea antes de lo que corresponde, WorkDesk se lo dice. Lo que ya pasó cuenta más que las fechas previstas, y sin fechas no se avisa nada.
+* Las agrega, cambia y quita quien gestiona el proyecto; las ve todo el que ve la tarea. Agregarla no cambia ninguna fecha. Cada cambio queda en el historial, y quitar una conserva el registro.
 
 ## RN-204 — Programación con vista previa (`v2.1.0`, planificada)
 

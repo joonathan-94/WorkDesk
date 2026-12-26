@@ -1,0 +1,41 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import number_field, select_field %}
+
+{# Cambiar el tipo o los días de una dependencia. Con JavaScript se abre encima de la tarea. #}
+{% block title %}Cambiar dependencia de {{ task.codigo }}{% endblock %}
+
+{% set waiting, first = dependency.sucesora, dependency.predecesora %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        (task.codigo, url_for('tasks.detail', public_id=task.public_id)),
+        ("Cambiar dependencia", None),
+    ]) }}
+
+    {{ page_header("Cambiar dependencia") }}
+
+    <form
+        data-confirm
+        class="card form-card"
+        method="post"
+        action="{{ url_for('tasks.dependency_edit', public_id=task.public_id, dependency_id=dependency.id) }}"
+        novalidate
+    >
+        <div class="card-body">
+            {{ form.csrf_token }}
+
+            <p class="text-break mb-2"><span class="project-code">{{ waiting.codigo }}</span> {{ waiting.titulo }}</p>
+            {{ select_field(form.tipo, choices) }}
+            <p class="text-break"><span class="project-code">{{ first.codigo }}</span> {{ first.titulo }}</p>
+            {{ number_field(form.dias, min=min_days, max=max_days, hint="Días laborales. Con un número negativo, antes de tiempo.") }}
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">Guardar</button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

@@ -583,3 +583,81 @@ def test_the_sla_migrations_fill_in_the_periods_that_already_existed():
             f"WHERE table_schema = '{schema}' AND column_name IN "
             "('umbral_aviso_porcentaje', 'fecha_aviso_vencimiento_enviado')",
         ) == 0
+
+
+BEFORE_DEPENDENCIES = "f4b1d7e93c58"
+AFTER_DEPENDENCIES = "a4c8e1f7b253"
+
+
+def test_the_dependencies_migration_takes_the_dates_of_the_subtasks():
+    """Las fechas de una tarea con subtareas pasan a salir de ellas (docs/06, RN-202): las que ya
+    existían quedan como las calcularía la aplicación, de adentro hacia afuera."""
+    # id, tarea madre, nivel, inicio, término, estado (1 por hacer, 2 cancelada).
+    tasks = [
+        (1, None, 1, 1, 30, 1),
+        (2, 1, 2, 2, 28, 1),
+        (3, 2, 3, 9, 12, 1),
+        (4, 2, 3, 10, 20, 1),
+        (5, 2, 3, 1, 29, 2),  # cancelada: no cuenta
+        (6, 1, 2, None, 5, 1),  # un hito, antes que todo lo demás
+        (7, None, 1, 3, 4, 1),  # con una subtarea sin fechas: conserva las suyas
+        (8, 7, 2, None, None, 1),
+        (9, None, 1, 6, 7, 1),  # sin subtareas
+        (10, None, 1, 6, 7, 1),  # sus subtareas solo tienen inicio
+        (11, 10, 2, 8, None, 1),
+    ]
+
+    with _scratch_schema("dependencies") as (engine, schema, env):
+        _ok(_flask(env, "db", "upgrade", BEFORE_DEPENDENCIES), "db upgrade (sin dependencias)")
+
+        with engine.begin() as connection:
+            connection.execute(text(f'SET search_path TO "{schema}"'))
+            run = connection.execute
+            run(text("INSERT INTO roles (codigo, nombre) VALUES ('TECNICO', 'Técnico')"))
+            run(text(
+                "INSERT INTO usuarios (nombre, apellido, username, email, password_hash, rol_id) "
+                "SELECT 'Ana', 'Prueba', 'ana', 'ana@workdesk.local', 'x', id FROM roles"
+            ))
+            run(text(
+                "INSERT INTO proyectos (nombre, metodologia, usuario_creacion_id) "
+                "SELECT 'Red', 'CLASICO', id FROM usuarios"
+            ))
+            run(text(
+                "INSERT INTO estados_tarea_proyecto (proyecto_id, nombre, categoria, tono, orden) "
+                "SELECT p.id, v.nombre, v.categoria, 'gray', v.orden FROM proyectos p, (VALUES "
+                "('Por hacer', 'POR_HACER', 1), ('Cancelada', 'CANCELADA', 2)) "
+                "AS v (nombre, categoria, orden)"
+            ))
+
+            for number, parent, level, start, end, state in tasks:
+                run(text(
+                    "INSERT INTO tareas (proyecto_id, tarea_padre_id, nivel, posicion, titulo, "
+                    "estado_id, fecha_inicio, fecha_fin, usuario_creacion_id) "
+                    "SELECT p.id, :parent, :level, :number, 'Tarea', e.id, "
+                    "make_date(2026, 11, :start), make_date(2026, 11, :end), u.id "
+                    "FROM proyectos p, usuarios u, estados_tarea_proyecto e WHERE e.orden = :state"
+                ), {
+                    "parent": parent, "level": level, "number": number, "start": start,
+                    "end": end, "state": state,
+                })
+
+        def dates():
+            with engine.connect() as connection:
+                connection.execute(text(f'SET search_path TO "{schema}"'))
+
+                return {
+                    number: (start, end)
+                    for number, start, end in connection.execute(text(
+                        "SELECT id, extract(day FROM fecha_inicio)::int, "
+                        "extract(day FROM fecha_fin)::int FROM tareas ORDER BY id"
+                    ))
+                }
+
+        _ok(_flask(env, "db", "upgrade", AFTER_DEPENDENCIES), "db upgrade (con dependencias)")
+
+        written = {number: (start, end) for number, _p, _l, start, end, _s in tasks}
+        expected = written | {1: (5, 20), 2: (9, 20), 10: (8, None)}
+        assert dates() == expected
+
+        _ok(_flask(env, "db", "downgrade", BEFORE_DEPENDENCIES), "db downgrade")
+        assert dates() == expected

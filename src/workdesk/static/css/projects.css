@@ -402,6 +402,36 @@
     gap: 8px;
 }
 
+/* --- Dependencias --------------------------------------------------------- */
+
+.dependency-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+
+    margin-top: 16px;
+    padding-top: 16px;
+
+    border-top: 1px solid var(--wd-border);
+}
+
+.dependency-form .form-label {
+    margin-bottom: 4px;
+}
+
+.dependency-form__kind {
+    flex: 1 1 205px;
+}
+
+.dependency-form__task {
+    flex: 2 1 150px;
+}
+
+.dependency-form__days {
+    flex: 0 1 100px;
+}
+
 /* --- Lista de verificación ------------------------------------------------ */
 
 .step-list {

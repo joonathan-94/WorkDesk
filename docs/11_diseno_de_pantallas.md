@@ -3476,6 +3476,8 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 
 > Diseño del 2026-12-26, antes de programar. Las maquetas son las 26 a 36 de la sección 39 y las reglas están en `06`, RN-202 a RN-209. Las del Gantt no son dibujos: son capturas de un prototipo que funciona, con las hojas de estilo reales y datos parecidos a los de la maqueta 17.
 
+**Construido hasta ahora:** la tarjeta «Dependencias» de la tarea (entrega 2). Sigue la maqueta 33, con dos diferencias. Si una dependencia no se cumple, debajo aparece qué fecha debería ser. Y si lo escrito en «Otra tarea» coincide con varias, una pantalla pregunta cuál. En el panel lateral se ven sin cambiarlas, con un enlace a la tarea. Donde las fechas se calculan dice «Se calculan con sus subtareas.» y no se ofrece editarlas.
+
 ### Qué se tomó de otras herramientas
 
 | Lo que hacen | Dónde se ve | En WorkDesk |

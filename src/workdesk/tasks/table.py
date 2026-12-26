@@ -38,6 +38,7 @@ from ..query_params import page_arg, parse_date
 from ..search import escape_like
 from ..security import can_edit_task
 from .custom import CHECKED, CUSTOM_OPTIONS
+from .dates import with_calculated_dates
 from .progress import project_progress
 from .queries import ROW_OPTIONS
 from .views import (
@@ -221,6 +222,8 @@ class TableRow:
     # None en un hito, que no tiene avance, y cuando no se muestra esa columna.
     percent: int | None = None
     can_report: bool = False
+    # False si sus fechas se calculan con las de sus subtareas.
+    can_date: bool = False
 
 
 @dataclass
@@ -481,6 +484,11 @@ def _rows(
             db.session.scalars(db.select(Tarea.tarea_padre_id).where(Tarea.tarea_padre_id.in_(ids)))
         )
 
+    calculated = (
+        with_calculated_dates(ids)
+        if any(column.edit == "dates" for column in options.columns)
+        else set()
+    )
     found = {}
 
     for task in tasks:
@@ -490,6 +498,7 @@ def _rows(
             can_edit,
             None if progress is None or task.es_hito else progress.percent_of(task.id),
             can_edit and task.id not in parents and not task.terminada,
+            can_edit and task.id not in calculated,
         )
 
     return found

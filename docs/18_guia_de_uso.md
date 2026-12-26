@@ -214,7 +214,8 @@ Al importar usuarios, la última pantalla muestra la contraseña temporal de cad
 
 **Nueva tarea**, en el encabezado del proyecto, pide solo el título. Quien participa en el proyecto crea tareas y edita las que creó o tiene asignadas; las demás las edita quien gestiona el proyecto.
 
-- **Subtareas:** hasta tres niveles. El avance de una tarea dividida se calcula con sus partes, según lo que dura cada una; el de las demás se informa en su página.
+- **Subtareas:** hasta tres niveles. El avance de una tarea dividida se calcula con sus partes, según lo que dura cada una; el de las demás se informa en su página. Sus fechas también se calculan: del primer día al último de sus partes.
+- **Dependencias:** en la página de una tarea, quien gestiona el proyecto dice qué tiene que pasar antes, con una frase: «empieza cuando termina», «empieza junto con», «termina junto con» o «termina cuando empieza» otra tarea, y con días de espera si hacen falta. WorkDesk avisa si las fechas no lo cumplen o si alguien se adelanta, pero no lo impide.
 - **Estado, avance, fechas, prioridad y responsables** se cambian con un clic sobre cada dato. Una tarea con subtareas se termina cuando todas lo están: WorkDesk lo sugiere.
 - **Lista de verificación:** pasos cortos que se marcan con un clic.
 - **Bloquear** deja escrito qué impide avanzar, sin cambiar el estado.
@@ -593,6 +594,16 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 4. En otra terminal, ejecuta `run-scheduler --once`: dice `Avisos de tareas: 1`. Repítelo: `0`, porque ya avisó.
 5. Como `marcela.rojas`, en **Configuración**, quita a `diego.soto`: la ventana muestra su tarea y pide a quién pasarla.
 6. **Completar** el proyecto avisa cuántas tareas quedan sin terminar. Después, la tarea se puede consultar pero no cambiar.
+
+**Las dependencias:**
+
+1. Como `marcela.rojas`, crea un proyecto **Clásico** con `diego.soto` y tres tareas: `Comprar`, de lunes a viernes de la próxima semana; `Instalar`, que empieza ese mismo viernes; y `Capacitar`, sin fechas.
+2. Abre `Instalar`. En **Dependencias**, deja «empieza cuando termina», escribe `Comprar` en **Otra tarea** y pulsa **Agregar**. Un aviso dice que debería empezar el lunes siguiente.
+3. Pulsa **Editar** y corrige la fecha: el aviso desaparece.
+4. Abre `Comprar` e intenta que empiece cuando termina `Instalar`: no se puede, y el mensaje muestra el círculo.
+5. En `Instalar`, pulsa **Cambiar** y pon 2 días de espera. Después pásala a «En curso»: el cambio se hace y un aviso dice que `Comprar` todavía no termina.
+6. En `Capacitar`, agrega dos subtareas con fechas: las suyas se calculan solas y ya no se pueden escribir.
+7. Como `diego.soto`, las dependencias se ven, pero sin botones para cambiarlas.
 
 **La Lista y el Tablero:**
 

@@ -219,6 +219,8 @@ class ListRow:
     # None en un hito, que no tiene avance.
     percent: int | None
     can_edit: bool
+    # False si sus fechas se calculan con las de sus subtareas.
+    can_date: bool
 
     @property
     def can_report(self) -> bool:
@@ -280,7 +282,8 @@ def task_list(
                 numbers.get(task.tarea_padre_id),
                 task.id in children,
                 None if task.es_hito else progress.percent_of(task.id),
-                editable and can_edit_task(user, task),
+                can_edit := editable and can_edit_task(user, task),
+                can_edit and not progress.dates_calculated(task.id),
             )
             # Entre las dos lecturas alguien pudo cambiar el proyecto.
             for task in filter(None, map(tasks.get, visible))

@@ -58,10 +58,15 @@ def save_mentions(comment, people: list[User]) -> list[User]:
 def mentioned_names(comment_ids: Iterable[int]) -> dict[int, set[str]]:
     """Los nombres de usuario mencionados en cada comentario."""
     names: dict[int, set[str]] = {}
+    comment_ids = list(comment_ids)
+
+    if not comment_ids:
+        return names
+
     rows = db.session.execute(
         db.select(Mencion.comentario_id, User.username)
         .join(User, User.id == Mencion.usuario_id)
-        .where(Mencion.comentario_id.in_(list(comment_ids)))
+        .where(Mencion.comentario_id.in_(comment_ids))
     )
 
     for comment_id, username in rows:

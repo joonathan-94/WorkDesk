@@ -18,7 +18,8 @@ TODO, DOING, DONE = "Por hacer", "En curso", "Hecha"
 @dataclass(frozen=True)
 class DemoTask:
     title: str
-    # El plan: inicio y término. Un hito solo tiene término.
+    # El plan: inicio y término. Un hito solo tiene término, y las de una tarea con subtareas
+    # salen de ellas.
     start: int | None = None
     end: int | None = None
     who: tuple[str, ...] = ()
@@ -127,7 +128,7 @@ RENEWAL = DemoProject(
     favorite_of=(MARCELA,),
     tasks=(
         DemoTask(
-            "Planificación", kind="ENTREGABLE", start=-20, end=-13,
+            "Planificación", kind="ENTREGABLE",
             moves=((-20, DOING), (-13, DONE)),
             children=(
                 DemoTask(
@@ -150,7 +151,7 @@ RENEWAL = DemoProject(
             ),
         ),
         DemoTask(
-            "Compra de equipos", kind="ENTREGABLE", start=-12, end=3, moves=((-12, DOING),),
+            "Compra de equipos", kind="ENTREGABLE", moves=((-12, DOING),),
             children=(
                 DemoTask(
                     "Pedir las cotizaciones", start=-12, end=-9, hours="4", who=(FELIPE,),
@@ -197,7 +198,7 @@ RENEWAL = DemoProject(
             ),
         ),
         DemoTask(
-            "Instalación", kind="ENTREGABLE", start=1, end=16,
+            "Instalación", kind="ENTREGABLE",
             children=(
                 DemoTask(
                     "Preparar la imagen con los programas de cada área", start=-3, end=2, hours="16",
@@ -306,7 +307,7 @@ INVENTORY = DemoProject(
     favorite_of=(FRANCISCA,),
     tasks=(
         DemoTask(
-            "Productos", kind="EPICA", start=-25, end=-6, created=-26, values={"Módulo": "Productos"},
+            "Productos", kind="EPICA", created=-26, values={"Módulo": "Productos"},
             moves=((-25, DOING), (-6, DONE)),
             children=(
                 DemoTask("Como bodeguero, quiero buscar un producto por su código", kind="HISTORIA",
@@ -325,7 +326,7 @@ INVENTORY = DemoProject(
             ),
         ),
         DemoTask(
-            "Movimientos", kind="EPICA", start=-12, end=12, created=-20, values={"Módulo": "Movimientos"},
+            "Movimientos", kind="EPICA", created=-20, values={"Módulo": "Movimientos"},
             moves=((-12, DOING),),
             children=(
                 DemoTask("Como bodeguero, quiero registrar una entrada con la pistola lectora",

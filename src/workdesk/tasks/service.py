@@ -43,9 +43,12 @@ from ..projects.states import active_states
 from ..security import can_manage_project
 from ..sla.periods import current_time
 from .custom import clean_custom, clean_labels, set_custom, set_labels
+from .dates import BLOCKER as DATES_BLOCKER
+from .dates import has_calculated_dates, update_containers
+from .dependencies import has_dependencies, order_warning
 from .queries import followers
 from .upkeep import close_assignments, follow, open_assignments, person_name
-from .validation import clean_task_data, shown_value
+from .validation import clean_task_data, current_raw, shown_value
 
 E = ProjectEvent
 
@@ -86,8 +89,9 @@ def default_state(project: Proyecto) -> EstadoTareaProyecto:
     return next(s for s in active_states(project) if s.categoria == TaskCategory.POR_HACER)
 
 
-def subtask_blocker(parent: Tarea) -> str | None:
-    """Por qué no se puede agregar una subtarea a `parent`, o None si se puede."""
+def subtask_blocker(parent: Tarea, *, linked: bool | None = None) -> str | None:
+    """Por qué no se puede agregar una subtarea a `parent`, o None si se puede. `linked` es si
+    tiene dependencias, para quien ya las leyó."""
     if parent.nivel >= MAX_TASK_LEVEL:
         return f"Las tareas llegan hasta {MAX_TASK_LEVEL} niveles."
 
@@ -96,6 +100,9 @@ def subtask_blocker(parent: Tarea) -> str | None:
 
     if parent.terminada:
         return "La tarea ya está terminada: para agregarle subtareas, primero reábrela."
+
+    if has_dependencies(parent) if linked is None else linked:
+        return "La tarea tiene dependencias: para agregarle subtareas, primero quítalas."
 
     return None
 
@@ -165,6 +172,8 @@ def create_task(
     if people:
         _assign(task, people, [], actor, notify=notify)
 
+    update_containers(task, (None, None), actor=actor)
+
     return task
 
 
@@ -181,7 +190,8 @@ def update_task(
 ) -> bool:
     """Cambia los datos y los responsables. `False`, sin historial, si nada cambió. Sin
     `label_ids` las etiquetas quedan como están, igual que los campos que no vengan en
-    `custom`. Sin `notify`, avisa quien llama."""
+    `custom`. Las fechas que se calculan con sus subtareas no se tocan. Sin `notify`, avisa quien
+    llama."""
     open_task(task)
 
     if task.version != expected_version:
@@ -190,6 +200,10 @@ def update_task(
             "revisa los datos actuales y vuelve a intentarlo."
         )
 
+    if has_calculated_dates(task):
+        raw = {**raw, **_own_dates(task)}
+
+    dates = (task.fecha_inicio, task.fecha_fin)
     values, labels, custom_values = _all_valid(
         lambda: clean_task_data(raw, current=task, has_subtasks=has_subtasks(task)),
         lambda: None if label_ids is None else clean_labels(task.proyecto, label_ids),
@@ -229,6 +243,9 @@ def update_task(
     if added or removed:
         _assign(task, added, removed, actor, notify=notify)
 
+    if dates != (task.fecha_inicio, task.fecha_fin):
+        update_containers(task, dates, actor=actor)
+
     return True
 
 
@@ -247,6 +264,17 @@ def _all_valid(*cleaners) -> list:
         raise ProjectDataError(problems)
 
     return results
+
+
+def _own_dates(task: Tarea) -> dict:
+    raw = current_raw(task)
+
+    return {name: raw[name] for name in ("fecha_inicio", "fecha_fin")}
+
+
+def dates_blocker(task: Tarea) -> str | None:
+    """Por qué las fechas no se pueden escribir a mano, o None si se puede."""
+    return DATES_BLOCKER if has_calculated_dates(task) else None
 
 
 def has_subtasks(task: Tarea) -> bool:
@@ -346,8 +374,8 @@ def change_state(
     task: Tarea, state_id: int | None, *, actor: User, notify: bool = True
 ) -> str | None:
     """Único camino que cambia el estado y las fechas reales. Devuelve un aviso si el estado pasó
-    su límite de tareas en curso: avisa, pero no lo impide. Sin `notify`, a quienes siguen la
-    tarea les avisa quien llama."""
+    su límite de tareas en curso o si la tarea se adelantó a las que espera: avisa, pero no lo
+    impide. Sin `notify`, a quienes siguen la tarea les avisa quien llama."""
     open_task(task)
     target = next((s for s in active_states(task.proyecto) if s.id == state_id), None)
 
@@ -387,7 +415,18 @@ def change_state(
     if notify:
         notify_task_state(task, actor, followers(task))
 
-    return _limit_warning(target)
+    if TaskCategory.CANCELADA in (old_state.categoria, target.categoria):
+        # Las de una cancelada no cuentan para la que la contiene.
+        counted = old_state.categoria != TaskCategory.CANCELADA
+        before = (task.fecha_inicio, task.fecha_fin) if counted else (None, None)
+        update_containers(task, before, actor=actor)
+
+    warnings = [_limit_warning(target)]
+
+    if started and old_state.categoria != target.categoria:
+        warnings.append(order_warning(task))
+
+    return " ".join(filter(None, warnings)) or None
 
 
 def _check_family(task: Tarea, target: EstadoTareaProyecto) -> None:

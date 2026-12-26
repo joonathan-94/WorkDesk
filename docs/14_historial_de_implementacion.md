@@ -854,6 +854,7 @@ v2.1.0 — Proyectos II: planificación
 ```
 
 - **Entrega 1, el diseño y el prototipo.** El plan dejaba la prueba de concepto del Gantt para la tercera entrega. Se adelantó porque era el mayor riesgo, y dentro de él, las flechas: con tareas largas que empiezan casi los mismos días, en la mayoría de los Gantt terminan en un enredo. El prototipo se hizo fuera del repositorio, con las hojas de estilo reales, y se probó con un proyecto normal, un caso difícil a propósito y 500 tareas. Mirarlo no bastaba para saber si una versión era mejor que la anterior, así que un script contó en proyectos al azar cuántas líneas pasaban por detrás de una barra, cuántas quedaban encimadas y cuántas se cruzaban. Con eso se vio que dos cambios bajaban los cruces de 490 a 256: elegir el carril que menos cruza y una segunda vuelta, donde cada flecha cruzada busca otro camino. Una captura mostró lo que la cuenta no veía: una flecha daba una vuelta larga para no pasar bajo la barra fina de una fase, donde no molesta a nadie. Otra mostró que las flechas de un hito que ocurre el mismo día en que termina la tarea anterior se enredaban para entrarle por la izquierda. Ahora entran por el lado más cercano y se juntan en una sola línea; a cambio, los cruces en los proyectos al azar suben a 274. Escribir las reglas descubrió algo de `v2.0.0`: las fechas de una tarea con subtareas se escriben a mano y pueden contradecirlas, como en los datos de demostración, donde una fase empieza después que una de sus tareas. Desde la entrega 2 se calculan.
+- **Entrega 2, las dependencias.** Lo difícil no fue guardarlas, sino decir bien cuándo una no se cumple. «Empieza cuando termina» parece significar al día siguiente, pero con un feriado en medio, un hito o una espera de dos días antes, cada caso pedía su excepción. Se resolvió contando desde momentos (el comienzo de un día) y no desde días: terminar el viernes es llegar al comienzo del sábado, y los cuatro tipos usan la misma cuenta. El aviso no dice solo que algo está mal: dice qué fecha debería ser. La segunda decisión fue qué pesa más, el plan o lo que pasó. Si la primera tarea ya terminó, no hay nada que esperar, aunque las fechas se pisen. Con las fechas calculadas, una tarea dividida ya no puede contradecir a sus partes; por eso una prueba de los filtros, que tenía justo esa contradicción, tuvo que cambiar sus datos. Las pruebas nuevas encontraron un error antes de que lo viera nadie: al quitar una dependencia, la fecha se guardaba un instante antes que la persona, y la base lo rechazaba. También apareció una consulta inútil en la página de cada tarea, que preguntaba por menciones aunque no hubiera comentarios; al quitarla, la tarjeta nueva no le cuesta ni una consulta más.
 
 ---
 
@@ -2347,6 +2348,14 @@ Sin migraciones ni dependencias nuevas.
 - **`scripts/capture_screenshots.py`:** ocho capturas nuevas (23 a 30) y las otras 22 al día, 3,8 MB en total.
 - **`scripts/measure_scale.py`:** `--tasks` (20 000, en proyectos de 2000) y once pantallas más. Con 20 088 tickets, 103 230 eventos, 2016 activos y 20 053 tareas: mediana 48 ms, p95 332 ms, máximo 360 ms (reportes de un año del Supervisor) y como mucho 26 consultas por pantalla.
 - **Tests:** 6596 pasan y 1 se salta (14 min 13 s con `-n 6`; `tests/test_seed_demo_projects.py`, 14).
+
+### Dependencias (entrega 2 de `v2.1.0`)
+
+- **Migración** `create_task_dependencies`: la tabla `tareas_dependencias`. Además alinea las fechas de las tareas con subtareas que ya existían. Al bajarla se pierden las dependencias; las fechas calculadas se quedan.
+- **`tasks/dependencies.py`** las lee y dice cuándo una no se cumple; **`tasks/dependency_changes.py`** las agrega, cambia y quita, y rechaza los círculos; **`tasks/dependency_routes.py`** son sus rutas.
+- **`tasks/dates.py`:** las fechas de una tarea con subtareas. **`tasks/workdays.py`:** contar y sumar días laborales, que usarán también el Gantt y la programación.
+- **Los datos de demostración** ya no escriben las fechas de sus cinco fases. Sus dependencias llegan en el cierre.
+- **Tests:** `test_task_dependencies.py`, `test_task_dates.py`, uno de la migración con datos anteriores y dos en el navegador. Suite completa: 6672 pasan, 1 se salta y 1 falló (14 min 40 s con `-n 6`): la que cuenta las ventanas de confirmación, que son una más. Se actualizó la cuenta y su módulo pasa.
 
 ### Ramas y Pull Requests de cada versión
 

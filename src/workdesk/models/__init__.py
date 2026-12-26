@@ -22,6 +22,8 @@ from .comment import Comment as Comment
 from .comment import CommentType as CommentType
 from .configuracion import ConfigDataType as ConfigDataType
 from .configuracion import Configuracion as Configuracion
+from .dependencia import DependencyType as DependencyType
+from .dependencia import TareaDependencia as TareaDependencia
 from .edit_lock import TicketEditLock as TicketEditLock
 from .estado import Estado as Estado
 from .etiqueta import Etiqueta as Etiqueta

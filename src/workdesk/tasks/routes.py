@@ -23,6 +23,7 @@ from ..extensions import db
 from ..formatting import format_number, local_day
 from ..models import FieldType, TaskCategory
 from ..models.comment import MAX_COMMENT_LENGTH
+from ..models.dependencia import MAX_WAIT_DAYS, MIN_WAIT_DAYS
 from ..models.tarea import (
     MAX_STEP_LENGTH,
     MAX_TASK_DESCRIPTION_LENGTH,
@@ -72,6 +73,8 @@ from .custom import (
     field_people,
     raw_custom,
 )
+from .dependencies import CHOICES, list_dependencies
+from .dependency_changes import MAX_TEXT, suggestions
 from .files import add_task_files, list_task_files
 from .forms import (
     TaskCommentForm,
@@ -95,6 +98,7 @@ from .queries import (
     list_task_types,
     ticket_number_of,
 )
+from .workdays import Workdays
 
 bp = Blueprint("tasks", __name__)
 bp.before_request(require_module_on)
@@ -146,6 +150,9 @@ def _task_context(task) -> dict:
     can_edit = open_project and can_edit_task(current_user, task)
     subtasks = list_subtasks(task)
     ticket_links = list_ticket_links(task)
+    workdays = Workdays()
+    progress = project_progress(project, workdays)
+    before, after = list_dependencies(task, workdays)
 
     return {
         "task": task,
@@ -156,8 +163,13 @@ def _task_context(task) -> dict:
         "can_comment": open_project,
         "can_add_subtask": open_project
         and can_create_task(current_user, project)
-        and service.subtask_blocker(task) is None,
-        "progress": project_progress(project),
+        and service.subtask_blocker(task, linked=bool(before or after)) is None,
+        "progress": progress,
+        "duration": _duration(task, workdays),
+        "dates_calculated": progress.dates_calculated(task.id),
+        "waits_for": before,
+        "waited_by": after,
+        "can_manage_dependencies": open_project and can_manage_project(current_user, project),
         "progress_blocker": service.progress_blocker(task, with_subtasks=bool(subtasks)),
         "custom_fields": active_fields(project),
         "estimate": None if task.estimacion is None else format_number(task.estimacion),
@@ -178,10 +190,21 @@ def _task_context(task) -> dict:
 def _render_detail(task, comment_form):
     project = task.proyecto
     files = file_rows(list_task_files(task), project)
+    context = _task_context(task)
+    # Una tarea con subtareas no lleva dependencias, y en una terminada ya no hay qué esperar.
+    can_add = (
+        context["can_manage_dependencies"] and not context["subtasks"] and not task.terminada
+    )
 
     return render_template(
         "tasks/detail.html",
-        **_task_context(task),
+        **context,
+        can_add_dependency=can_add,
+        dependency_choices=CHOICES,
+        dependency_suggestions=suggestions(task) if can_add else (),
+        dependency_max=MAX_TEXT,
+        min_days=MIN_WAIT_DAYS,
+        max_days=MAX_WAIT_DAYS,
         volver=None,
         parent_links=[(parent.codigo, task_url(parent)) for parent in _ancestors(task)],
         states=[state for state in active_states(project) if state.id != task.estado_id],
@@ -196,6 +219,14 @@ def _render_detail(task, comment_form):
         events=[shown_event(entry) for entry in task_events(task)],
         **upload_context(),
     )
+
+
+def _duration(task, workdays: Workdays) -> int | None:
+    """Los días laborales que dura; un hito, o una tarea sin sus dos fechas, no tiene."""
+    if task.fecha_inicio is None or task.fecha_fin is None:
+        return None
+
+    return workdays.length(task.fecha_inicio, task.fecha_fin)
 
 
 def _ancestors(task) -> list:
@@ -446,6 +477,7 @@ def _form_page(form: TaskForm, project, back: str, *, task=None, parent=None, ti
         types=options(list_task_types(task.tipo_id if task else None)),
         priorities=options(list_priorities(task.prioridad_id if task else None)),
         states=[(state.id, state.nombre) for state in service.starting_states(project)],
+        dates_calculated=task is not None and service.dates_blocker(task) is not None,
         people=assignable_people(project, task),
         labels=[(label.id, label.nombre) for label in active_labels(project)],
         max_title=MAX_TASK_TITLE_LENGTH,

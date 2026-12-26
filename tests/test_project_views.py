@@ -149,12 +149,12 @@ def plan(app, team, project):
     """Una fase con dos tareas, una de ellas con una dentro, y dos sueltas."""
     with app.app_context():
         found = load_project(project)
-        phase = new_task(team, found, "Fase", fecha_fin=day(20))
-        network = new_task(team, found, "Red", parent=phase, to=("tec2",), fecha_fin=day())
+        phase = new_task(team, found, "Fase")
+        network = new_task(team, found, "Red", parent=phase, to=("tec2",))
         new_task(team, found, "Cables", parent=network, to=("tec",), fecha_fin=day(-1))
         done = new_task(team, found, "Plano", parent=phase, fecha_fin=day(-3))
         move(team, done)
-        new_task(team, found, "Mudanza", fecha_fin=day(5))
+        new_task(team, found, "Mudanza", fecha_fin=day())
         new_task(team, found, "Pintura 100%")
 
         return state_of(found, TaskCategory.HECHA)
@@ -180,8 +180,8 @@ def test_the_list_follows_the_tree(client, team, project, plan):
         ("q=100%", ["Pintura 100%"]),
         ("q=_", []),
         ("fecha=vencidas", ["Fase", "Red", "Cables"]),
-        ("fecha=hoy", ["Fase", "Red"]),
-        ("fecha=semana", ["Fase", "Red", "Mudanza"]),
+        ("fecha=hoy", ["Mudanza"]),
+        ("fecha=semana", ["Mudanza"]),
         ("fecha=sin-fecha", ["Pintura 100%"]),
         ("responsable=nadie&fecha=semana", ["Mudanza"]),
         ("estado=sin-terminar&q=plano", []),

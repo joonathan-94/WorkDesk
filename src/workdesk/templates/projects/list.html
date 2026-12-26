@@ -54,7 +54,7 @@
             {%- else %}{{ tone_badge(task.estado) }}{% endif %}
         </td>
         <td class="task-table__dates">
-            {%- if row.can_edit %}{% call field_link(task, 'dates', 'Cambiar las fechas', here) %}{{ dates(task) }}{% endcall %}
+            {%- if row.can_date %}{% call field_link(task, 'dates', 'Cambiar las fechas', here) %}{{ dates(task) }}{% endcall %}
             {%- else %}{{ dates(task) }}{% endif %}
         </td>
         <td class="task-table__progress">

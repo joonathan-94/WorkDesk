@@ -314,6 +314,7 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Comentar, adjuntar archivos y seguir una tarea | ❌         |  ✅ (4)  |  ✅ (4)    |       ✅       |
 | Gestionar las tareas de un ticket (agregar, editar, terminar y quitar) | ❌ | ✅ | ✅ |   ✅   |
 | Vincular una tarea de proyecto con tickets y activos | ❌   |  ✅ (6)  |  ✅ (6)    |       ✅       |
+| Gestionar las dependencias entre tareas (agregar, cambiar y quitar) | ❌ | ✅ (5) | ✅ (5) |  ✅  |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
 >
@@ -648,7 +649,7 @@ El módulo es solo para el personal: el Solicitante no accede a los proyectos ni
 
 Como en los tickets, el servidor responde 404 si la persona no puede ver el proyecto y 403 si lo ve, pero no puede hacer esa acción.
 
-**Planificación (`v2.1.0`, planificada).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz con cada entrega.
+**Planificación (`v2.1.0`, en curso).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz de la sección 5 con cada entrega; la de las dependencias ya está.
 
 | Acción | Técnico | Supervisor | Administrador |
 | --- | --- | --- | --- |
