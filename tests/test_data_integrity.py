@@ -11,7 +11,12 @@ tocar este archivo:
 - **Toda tabla de eventos es de solo añadir.** Una tabla con `fecha_hora` es un registro de
   lo que pasó (auditoría, historial y los que vengan): el ORM debe rechazar modificar o
   borrar sus filas. Una tabla nueva de este tipo hace fallar la prueba hasta que se proteja.
+- **Lo que tiene inicio y fin se cierra con `closing_time`** (`database.py`) y no con `now()`:
+  con dos personas a la vez, el fin podría quedar unos milisegundos antes que el inicio.
 """
+
+import re
+from pathlib import Path
 
 import pytest
 from sqlalchemy import inspect as sa_inspect
@@ -20,6 +25,7 @@ from src.workdesk import models
 from src.workdesk.extensions import db
 
 EVENT_TIMESTAMP_COLUMN = "fecha_hora"
+SOURCE = Path(__file__).resolve().parent.parent / "src" / "workdesk"
 
 
 def _models_by_table():
@@ -71,3 +77,20 @@ def test_every_event_log_rejects_changes_through_the_orm(model, operation):
     for listener in listeners:
         with pytest.raises(Exception, match="no pueden"):
             listener(mapper, None, sa_inspect(model()))
+
+
+def test_what_has_a_beginning_and_an_end_is_never_closed_with_now():
+    ends = {
+        match.group(1)
+        for table in db.metadata.sorted_tables
+        for constraint in table.constraints
+        if (match := re.match(r"(\w+) IS NULL OR \1 >= \w+$", str(getattr(constraint, "sqltext", ""))))
+    }
+    direct = re.compile(rf"\b({'|'.join(sorted(ends))})\s*=\s*func\.now\(\)")
+
+    assert {"fecha_fin", "fecha_desasignacion", "fecha_retiro", "fecha_desvinculo"} <= ends
+    assert [
+        f"{path.name}: {found.group(0)}"
+        for path in SOURCE.rglob("*.py")
+        for found in direct.finditer(path.read_text(encoding="utf-8"))
+    ] == []

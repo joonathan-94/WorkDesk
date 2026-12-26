@@ -7,6 +7,8 @@ from .demo_assets import DemoAssetsError as DemoAssetsError
 from .demo_assets import seed_demo_assets as seed_demo_assets
 from .demo_notifications import DemoNotificationsError as DemoNotificationsError
 from .demo_notifications import seed_demo_notifications as seed_demo_notifications
+from .demo_projects import DemoProjectsError as DemoProjectsError
+from .demo_projects import seed_demo_projects as seed_demo_projects
 from .demo_tickets import DemoTicketsError as DemoTicketsError
 from .demo_tickets import seed_demo_tickets as seed_demo_tickets
 from .roles import seed_roles as seed_roles

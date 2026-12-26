@@ -3336,11 +3336,11 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **Equipos del ticket:** en el detalle, una tarjeta «Equipos» solo para el personal, con los vinculados y, bajo «De quien lo solicita», los que tiene esa persona con un botón «Vincular». «Gestionar» abre `/tickets/<n>/assets`, con el buscador para cualquier otro y «Desvincular», que se confirma en el modal.
 - **Importar** (`/assets/import` y `/users/import`, desde el botón de cada listado): subir el archivo, con la plantilla y la explicación de cada columna; revisar, con la vista previa o la tabla de problemas; y confirmar. Los usuarios terminan en una pantalla con las contraseñas temporales y «Copiar todas», que avisa de que no se verán de nuevo.
 
-## 41.1 ter. Pantallas de los proyectos (`v2.0.0`, en curso)
+## 41.1 ter. Pantallas de los proyectos (`v2.0.0`)
 
 > Diseño del 2026-12-25, antes de programar. Las maquetas están en la sección 39 (14 a 25) y las reglas en `06`, RN-190 a RN-201. Los datos son ficticios: «hoy» es el 13 de enero de 2027.
 
-**Lo que existe (entregas 2 a 7).** El resto de esta sección sigue planificado:
+**Lo que existe.** Donde difiere de la maqueta, se dice por qué:
 
 - **Menú:** «Proyectos» y «Mis tareas».
 - **Portada:** cuatro indicadores de proyectos (En curso, Por empezar, En pausa y Atrasados), que abren el listado que cuentan; búsqueda, cinco filtros y siete vistas rápidas; y tarjetas, 12 por página, con los favoritos primero. Se abre en «Abiertos». Cada tarjeta muestra su avance. Sobre la búsqueda, «Mis próximas tareas» (tres) y «Próximos hitos» (los de los siguientes 30 días, hasta cuatro), solo si hay algo que mostrar. La maqueta los ponía a la derecha; arriba no angostan las tarjetas y en el celular se ven primero.
@@ -3348,7 +3348,7 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **El proyecto:** encabezado con la estrella, «Editar», la acción que corresponde al estado y «Más acciones». Un proyecto terminado o archivado muestra un aviso con la fecha y, si se canceló, el motivo. Pestañas: **Resumen**, **Lista**, **Tablero**, **Tabla**, **Archivos**, **Historial** y **Configuración** (personas, estados, etiquetas y campos).
 - **Resumen:** cuatro indicadores (avance, tareas hechas, las que vencen hoy con las atrasadas, y bloqueadas), «Necesitan atención» (atrasadas, que vencen hoy o bloqueadas), «Avance por tarea principal» (la maqueta decía «por fase», pero no todos los proyectos tienen fases), la actividad reciente, los datos, los tickets y equipos vinculados y las personas.
 - **La tarea** (`/tasks/<n>`): una página completa. Descripción, subtareas, lista de verificación y, en pestañas, la conversación, los archivos y el historial; a la derecha, los datos, con el cambio de estado y el avance a mano, y «Tickets y equipos», con «Gestionar».
-- **Lista** (`/projects/<n>/list`): el árbol completo, con las tareas que tienen subtareas en una fila destacada que se pliega. Lo plegado se recuerda mientras dure la pestaña del navegador. La última fila crea una tarea con su título y Enter.
+- **Lista** (`/projects/<n>/list`): el árbol completo, con las tareas que tienen subtareas en una fila destacada que se pliega. Lo plegado se recuerda mientras dure la pestaña del navegador. La última fila crea una tarea con su título y Enter. Muestra las primeras 500 tareas; si hay más, dice cuántas y ofrece «Mostrar todas» (`?todas=1`).
 - **Tablero** (`/projects/<n>/board`): las columnas y tarjetas de la maqueta, con carriles opcionales por responsable, prioridad o tarea principal. Cada columna crea una tarea en su estado, salvo las de *Hecha*: una tarea no nace terminada. Las fechas de una tarjeta son día y mes.
 - **Mover una tarjeta:** se arrastra o se usa su botón «Mover», que sirve con el teclado y sin JavaScript. Si el servidor rechaza el cambio, la tarjeta vuelve a su lugar y se dice por qué.
 - **Tabla** (`/projects/<n>/table`): una fila por tarea, sin árbol, agrupada por estado al abrirla, con las columnas responsable, término, etiquetas y todos los campos del proyecto. Cada grupo dice cuántas tareas tiene y suma sus números, y una última fila da el total. El título de cada columna ordena por ella, y con otro clic, al revés. Con muchas columnas se desplaza de lado y el título de la tarea queda a la vista. Muestra 100 tareas por página.
@@ -3374,7 +3374,7 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **Administración:** «Proyectos» (el interruptor), «Tipos de proyecto» y «Tipos de tarea».
 - **Tono de un estado o de una etiqueta:** no se ofrece el rojo, reservado para lo vencido y lo bloqueado.
 
-**El diseño completo:**
+**El diseño original,** tal como se aprobó:
 
 - **Menú.** «Proyectos» y «Mis tareas», después de «Crear ticket» y solo para el personal.
 - **Portada** (`/projects`, maqueta 14): cuatro indicadores, los proyectos en tarjetas con su avance, y a la derecha las próximas tareas de la persona y los hitos cercanos. Empieza por los que están en curso, con los favoritos primero.

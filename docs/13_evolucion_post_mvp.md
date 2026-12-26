@@ -863,7 +863,7 @@ Las de `v2.0.0` ya están diseñadas en `09_modelo_de_datos.md`, sección 13 ter
 
 ### Escala y seguridad
 
-- **Metas de escala:** 2 000 tareas en un proyecto, un tablero con 500 tarjetas y un Gantt con 500 tareas, con un p95 por debajo de 300 ms por pantalla, medido con `scripts/measure_scale.py` ampliado y `EXPLAIN` sobre las consultas nuevas. La jerarquía se lee con consultas recursivas (CTE) y cada vista tiene su presupuesto de consultas, como las pantallas de tickets.
+- **Metas de escala:** 2 000 tareas en un proyecto, un tablero con 500 tarjetas y un Gantt con 500 tareas, con un p95 por debajo de 300 ms por pantalla, medido con `scripts/measure_scale.py` ampliado y `EXPLAIN` sobre las consultas nuevas. Al cerrar `v2.0.0`, con 2000 tareas por proyecto, ninguna pantalla del módulo pasa de 240 ms; el Gantt se medirá en `v2.1.0`. La jerarquía se lee con consultas recursivas (CTE) y cada vista tiene su presupuesto de consultas, como las pantallas de tickets.
 - **Seguridad:** cada condición de visibilidad tiene su versión SQL y su política Python, con un test que comprueba que coinciden (la misma regla que en los tickets); 404 si no se puede ver y 403 si no se puede actuar; CSRF en cada petición de JavaScript; la política de contenido sin nada en línea; los valores de los campos personalizados se validan por tipo; y lo administrativo va a la auditoría.
 
 ### Puntos de diseño que quedan abiertos
@@ -921,6 +921,7 @@ Las de `v2.0.0` ya están diseñadas en `09_modelo_de_datos.md`, sección 13 ter
 | 2026-12-25 | Al implementar la Lista y el Tablero: las tarjetas van por fecha y no se ordenan a mano; «Deshacer» alcanza solo el último cambio propio y nunca pasa por encima del de otra persona; y el servidor sigue dibujando las vistas, sin una segunda versión en JavaScript. |
 | 2026-12-25 | Al implementar los vínculos: en el historial de un ticket, una tarea de proyecto se nombra solo por su número, porque quien lo lee puede no ver el proyecto; y una tarea de ticket que vence sin responsable avisa a los técnicos del ticket. |
 | 2026-12-25 | Al implementar la productividad: una vista personal no la ve ni el Administrador; una acción masiva cambia las tareas que puede, dice cuáles no y no se deshace en bloque; y el aviso de novedades nunca recarga solo. Cambiar el sprint de varias tareas llega con los sprints (EVO-52). |
+| 2026-12-25 | `v2.0.0` cerrada en ocho entregas. La Lista muestra primero 500 tareas y el resto a pedido: dibujar 2000 filas de una vez no cumplía la meta de escala. |
 
 ---
 

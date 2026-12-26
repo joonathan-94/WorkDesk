@@ -255,6 +255,7 @@ Cada proyecto puede tener datos que los demás no necesitan. Los define quien ge
 Son tres formas de ver las mismas tareas. Los filtros quedan en la dirección de la página: guárdala o compártela.
 
 - **Lista:** todas las tareas, con las subtareas dentro de cada una. La flecha pliega una y **Plegar todo**, el resto. En la última fila, escribe un título y pulsa Enter para crear una tarea.
+- **Una lista muy larga** muestra las primeras 500 tareas; **Mostrar todas**, al final, trae el resto.
 - **Tablero:** una columna por estado. Arrastra una tarjeta para cambiar su estado o usa su botón de flechas, que también sirve con el teclado. **Carriles** separa las tarjetas por responsable, prioridad o tarea principal.
 - **Tabla:** las tareas en columnas, por grupos, con la suma de los números de cada grupo. **Columnas** elige lo que se ve, **Agrupar** cambia los grupos y el título de una columna ordena por ella.
 - **Límite en curso:** si una columna supera el suyo, el número cambia de color. Es un aviso y no impide mover tareas.
@@ -402,6 +403,23 @@ python -m flask --app src.workdesk seed-demo-assets
 
 Carga 32 equipos (notebooks, impresoras, teléfonos, equipos de red y un servidor) con quién los tiene, quién los tuvo y desde cuándo. Hay de todo: disponibles, en reparación, uno extraviado, dos dados de baja, cuatro con «Revisar reemplazo» y dos con la garantía por vencer. Si ya cargaste los tickets de demostración, une cada equipo con los suyos: la impresora `IMP-0401` tiene tres. Necesita `seed-demo`, no repite un activo ya cargado y no se ejecuta con `APP_ENV=production`.
 
+### Proyectos de demostración
+
+```bash
+python -m flask --app src.workdesk seed-demo-projects
+```
+
+Carga cuatro proyectos con 48 tareas, uno por cada forma de trabajar. Las fechas se cuentan desde el día en que lo ejecutas, así que siempre hay algo hecho, algo en curso y algo atrasado.
+
+| Proyecto | Forma de trabajo | Para ver |
+| --- | --- | --- |
+| Renovación de equipos de la sucursal | Clásico, de equipo | Fases con subtareas, costos y proveedores en la **Tabla**, dos vistas compartidas y una compra bloqueada |
+| Mejoras de la red y el wifi | Kanban, de equipo | Un **Tablero** con límite en curso y tareas nacidas de tickets |
+| Sistema de inventario de la bodega | Scrum, privado | Épicas, historias y errores, con la columna «En pruebas» |
+| Certificación de redes | Personal, privado | El plan de una sola persona, `valentina.pizarro` |
+
+Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
+
 ### Usuarios de demostración
 
 `seed-demo` crea estas cuentas, todas con la contraseña que escribiste al ejecutarlo. El username es lo que se escribe en el login.
@@ -548,6 +566,17 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 5. Como `marcela.rojas`, abre `NB-0104` y pulsa **Dar de baja**. Sale del listado y se encuentra con **Inventario → Dados de baja**, desde donde se reactiva.
 
 ### 8. Los proyectos
+
+**Un vistazo, con los [proyectos de demostración](#proyectos-de-demostración) cargados:**
+
+1. Como `marcela.rojas`, abre **Proyectos**: ves tres en curso, con su avance y sus próximos hitos. El de `valentina.pizarro` no aparece, porque es privado y no participas.
+2. Abre «Renovación de equipos de la sucursal» y, en **Tabla**, elige **Vistas → Compras y entregas**: las compras por sede, con la suma de sus costos.
+3. En **Lista**, abre «Comprar la estación de Proyectos»: está bloqueada, con el motivo, y unida al ticket que la pidió.
+4. Abre el **Tablero** de «Mejoras de la red y el wifi»: «En curso» está en su límite, `3 / 3`, y el switch de la bodega va atrasado.
+5. Como `valentina.pizarro`, abre **Mis tareas**: están juntas las de sus dos proyectos y la de un ticket.
+6. Como `diego.soto`, abre el ticket `migrar las carpetas al servidor nuevo` e intenta resolverlo: un aviso nombra las tareas que faltan.
+
+**Crear uno propio:**
 
 1. Como `marcela.rojas`, abre **Proyectos → Nuevo proyecto**. Llámalo `Renovación de equipos`, elige **Kanban**, agrega a `diego.soto` y créalo: queda privado y en «Planificado».
 2. Pulsa **Empezar** y márcalo con la estrella: en **Proyectos** aparece primero y suma en «En curso».

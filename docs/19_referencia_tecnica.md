@@ -933,7 +933,7 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 - **Cada área** declara un `ImportSpec` con sus columnas y cómo se crea una fila: `assets/importer.py` y `users/importer.py`. Para importar otra cosa basta con otro.
 - **Contraseñas:** la vista previa no calcula ningún hash (son lentos a propósito) y al confirmar se calculan antes de abrir la transacción (`password_hash` de `create_user`). Con 200 cuentas son unos 10 s.
 
-### Proyectos (`v2.0.0`, en curso)
+### Proyectos (`v2.0.0`)
 
 `src/workdesk/projects/`, reglas en `docs/06` (RN-190 a RN-193) y tablas en `docs/09` (13 ter).
 
@@ -959,7 +959,7 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 - **`service.py`:** crear, editar, estado, avance, bloqueo, pasos y seguir. `change_state` es el único camino que escribe el estado y las fechas reales. Todo bloquea primero el proyecto; editar compara `version` (`TaskConflictError`).
 - **`progress.py`:** `project_progress` lee una vez las tareas del proyecto, arma el árbol y calcula. El calendario laboral solo se consulta si hay que comparar tareas con fechas. `progress_of` hace lo mismo para varios proyectos (la portada).
 - **`upkeep.py`:** abrir y cerrar asignaciones, pasar las tareas de una persona a otra y mover las de un estado. Lo usan también `projects/members.py`, `projects/states.py` y `users/service.py`.
-- **`changes.py`:** el cambio de un solo dato (`change_field`) y su reverso (`undo_change`), que usan las mismas funciones de `service.py`. El último cambio se guarda en la sesión firmada (`deshacer`) con la versión que dejó; si la tarea ya no tiene esa versión, no se deshace.
+- **`changes.py`** y sus rutas, **`field_routes.py`:** el cambio de un solo dato (`change_field`) y su reverso (`undo_change`), que usan las mismas funciones de `service.py`. El último cambio se guarda en la sesión firmada (`deshacer`) con la versión que dejó; si la tarea ya no tiene esa versión, no se deshace.
 - **`comments.py` y `mentions.py`:** solo cuenta como mención el `@usuario` de alguien que puede ver el proyecto. `menciones` guarda a quién se avisó: editar el comentario avisa solo a los nuevos. `highlight` escapa el texto antes de resaltar.
 - **`files.py`:** los archivos de una tarea y los del proyecto; los de un comentario eliminado dejan de verse.
 - **`due.py`:** `claim_due_soon` y `claim_overdue` toman las que vencen con `SKIP LOCKED` y guardan la fecha avisada, como los activos. `run_task_notices` (`scheduler.py`) las agrupa en un aviso por persona.
@@ -970,7 +970,8 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 
 Reglas en `docs/06` (RN-198) y pantallas en `docs/11` (41.1 ter).
 
-- **`tasks/views.py`:** `read_filters` lee los filtros de la dirección e ignora lo que no corresponde; `list_rows` arma el árbol y `board_lanes`, los carriles con sus columnas. El número de consultas no depende de las tareas. Las rutas están en `projects/view_routes.py`.
+- **`tasks/views.py`:** `read_filters` lee los filtros de la dirección e ignora lo que no corresponde; `task_list` arma el árbol y `board_lanes`, los carriles con sus columnas. El número de consultas no depende de las tareas. Las rutas están en `projects/view_routes.py`.
+- **La Lista de un proyecto grande:** una consulta liviana trae solo lo necesario para el árbol y los filtros, y después se cargan completas las primeras 500 (`LIST_SHOWN`). `TaskList.cut` dice si quedaron otras; `?todas=1` las muestra.
 - **Volver al mismo lugar:** los formularios llevan `volver`, la dirección de la vista con sus filtros. `return_url` (`projects/access.py`) solo acepta la Lista, el Tablero o la Tabla de ese proyecto, con un `#tarea-<n>` opcional.
 - **`/tasks/<n>/fields/<dato>`** es una pantalla de confirmación más. `common/confirm-modal.js` la abre junto al dato cuando el enlace lleva `data-confirm-modal="near"`.
 - **`/tasks/<n>/panel`** devuelve solo el contenido del panel. Abierta sin la cabecera `X-WorkDesk-Fetch`, lleva a la página de la tarea.
@@ -1167,6 +1168,8 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 `seed-demo-articles` (`seeds/demo_articles.py` y `demo_articles_data.py`, entrega 5 de `v0.7.0`) carga 11 artículos de ejemplo con los servicios reales y, si están los tickets de `seed-demo-tickets`, vincula cinco de ellos con su ticket (también en artículos ya cargados): publicados y borradores, públicos y privados, destacados y de distintas categorías, con fechas de publicación repartidas en el tiempo. Necesita `seed-demo` y `seed-catalogs`, usa las categorías Redes, Hardware, Correo e Impresoras si existen (si no, la de respaldo y lo avisa), no repite un artículo del mismo título y no se ejecuta en producción.
 
 `seed-demo-assets` (`seeds/demo_assets.py` y `demo_assets_data.py`, entrega 5 de `v1.2.0`) carga 32 activos con los servicios reales (alta, entregas, devoluciones, condición y baja) y, si están los tickets de `seed-demo-tickets`, los vincula (también en activos ya cargados). Las fechas de las entregas son relativas al día en que se ejecuta y se escriben aparte, porque los servicios sellan la hora actual. Necesita `seed-demo`; sin las ubicaciones de la demostración, los activos quedan sin ubicación y lo avisa. No repite un activo con el mismo código y no se ejecuta en producción.
+
+`seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cuatro proyectos con 48 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
 
 `sla-rebuild` y `sla-status` calculan y muestran los períodos de SLA de los tickets (ver "Períodos de SLA").
 

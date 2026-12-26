@@ -45,7 +45,7 @@ El objetivo del MVP es permitir gestionar de forma estructurada:
 
 A futuro, WorkDesk podrá evolucionar hacia una solución más amplia de gestión del trabajo, tareas y proyectos.
 
-Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` está en curso: ya existen los proyectos con sus personas y sus tareas, las etiquetas y los campos personalizados, las vistas Lista, Tablero y Tabla con sus vistas guardadas, búsqueda y acciones masivas, «Mis tareas» y el enlace con los tickets y los activos; falta el cierre de la versión.
+Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` ya trajo los proyectos con sus personas y sus tareas, las etiquetas y los campos personalizados, las vistas Lista, Tablero y Tabla con sus vistas guardadas, búsqueda y acciones masivas, «Mis tareas» y el enlace con los tickets y los activos; faltan la planificación, los sprints y los portafolios (`v2.1.0` a `v2.3.0`).
 
 ---
 
@@ -54,8 +54,10 @@ Esa evolución futura no debe introducir complejidad prematura en el MVP actual.
 ## Versión estable
 
 ```text
-v1.2.0 — Activos
+v2.0.0 — Proyectos I: núcleo, vistas y colaboración
 ```
+
+La versión `v2.0.0` está implementada, testeada (6597 tests al cerrarla) y documentada (PR #112 a #119): los proyectos del personal con sus tareas, tres vistas, campos propios y su unión con los tickets y los activos.
 
 La versión `v1.2.0` está implementada, testeada (5877 tests al cerrarla) y documentada (PR #107 a #111): el inventario de equipos, quién tiene cada uno, su importación desde un CSV, los equipos de cada ticket y su ciclo de vida.
 
@@ -69,7 +71,7 @@ La versión `v1.0.0`, el MVP completo, está:
 - comprobada en dos instalaciones limpias reales siguiendo el README;
 - mergeada en `main` (PR #87 a #96).
 
-Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro` y `v1.2.0 — Activos` están etiquetadas.
+Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos` y `v2.0.0 — Proyectos I` están etiquetadas.
 
 ## Rama estable
 
@@ -82,10 +84,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v200-productivity
+chore/v200-closing
 ```
 
-La séptima entrega de `v2.0.0`: las vistas guardadas, la búsqueda, los atajos, el aviso de novedades y las acciones masivas. Falta la octava, el cierre de la versión. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La octava y última entrega de `v2.0.0`: los proyectos de demostración, la escala medida, las capturas y la revisión de toda la versión. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -123,6 +125,7 @@ Cada versión se construyó en entregas pequeñas, con su rama, sus tests y su P
 | `v1.0.0` | Estabilización y release del MVP: la matriz de trazabilidad de todo el MVP, permisos y seguridad revisados, cada migración probada de ida y vuelta, el log con petición y cuenta, dos instalaciones limpias reales, las capturas, el README con sus guías y la versión visible | 10 | #87 a #96 | 5570 |
 | `v1.1.0` | Tema oscuro: la paleta oscura de los 100 tokens, la marca que cambia con el tema, la auditoría de accesibilidad en los dos temas y la elección de cada persona en su cuenta | 7 | #98 a #104 | 5721 |
 | `v1.2.0` | Activos: la ficha de cada equipo y su asignación con historial, el importador CSV de activos y usuarios, los equipos de un ticket, y su ciclo de vida con «revisar reemplazo» y los avisos de vida útil y de garantía | 5 | #107 a #111 | 5877 |
+| `v2.0.0` | Proyectos: la ficha y sus personas, las tareas con su avance, la Lista, el Tablero y la Tabla, «Mis tareas», los vínculos con tickets y activos, las etiquetas y campos propios, y las vistas guardadas con acciones masivas | 8 | #112 a #119 | 6597 |
 
 Decisiones de las fases que siguen vigentes (cada una con su detalle en `docs/19_referencia_tecnica.md`):
 
@@ -136,6 +139,7 @@ Decisiones de las fases que siguen vigentes (cada una con su detalle en `docs/19
 - **Ninguna espera con la base es indefinida** (`database.py`): cada consulta, espera de bloqueo y transacción inactiva tiene un tiempo máximo, y una base saturada o caída responde 503 «inténtalo en unos segundos», nunca una página colgada.
 - **Los plazos, límites e interruptores se leen con `value_of`** (`configuration.py`): la variable de entorno es solo el valor inicial y el Administrador lo cambia desde la web. Un test impide leerlos directamente de `app.config`.
 - **Nada de lo que llega del navegador llega crudo a una consulta** (`query_params.py`, `cleaning.py`, `security/request_checks.py`): un número que no cabe es un 404 o se ignora, y una petición con el carácter nulo se rechaza.
+- **Un período nunca se cierra con `now()`**, sino con `closing_time` (`database.py`): `now()` es la hora en que empezó la transacción y puede ser anterior al inicio de lo que se cierra.
 - **Sin JavaScript ni estilos en línea:** cada script es un módulo y la política de contenido no admite `'unsafe-inline'`.
 
 ## `v1.0.0`, entrega por entrega
@@ -183,15 +187,30 @@ El inventario, unido a los tickets. El relato está en `docs/14` (hito `v1.2.0`)
 | 4. El ciclo de vida | Los tickets de cada equipo, «revisar reemplazo» y los avisos de vida útil y de garantía, configurables | #110 |
 | 5. El cierre | `seed-demo-assets`, 22 capturas al día, la escala medida con activos y la versión `1.2.0` | #111 |
 
+## `v2.0.0`, entrega por entrega
+
+El módulo de proyectos, solo para el personal. El relato está en `docs/14` (hito `v2.0.0`), las reglas en `docs/06`, RN-190 a RN-201, y las pantallas en `docs/11`, sección 41.1 ter.
+
+| Entrega | Qué dejó | Pull Request |
+| --- | --- | --- |
+| 1. Análisis y maquetas | Las reglas, los permisos, el modelo y doce maquetas, sin código | #112 |
+| 2. Proyectos y personas | `/projects`: la ficha, los miembros, los estados y el ciclo de vida | #113 |
+| 3. Tareas | `/tasks/<n>`: subtareas, avance, conversación, archivos, menciones y avisos | #114 |
+| 4. Lista y Tablero | Dos vistas, el panel lateral y el cambio de un dato con «Deshacer» | #115 |
+| 5. Tickets y activos | «Mis tareas», las tareas de un ticket y los vínculos | #116 |
+| 6. Etiquetas, campos y Tabla | Lo que define cada proyecto y la vista en columnas | #117 |
+| 7. Productividad | Vistas guardadas, búsqueda, atajos, novedades y acciones masivas | #118 |
+| 8. El cierre | `seed-demo-projects`, 30 capturas al día, la escala medida con proyectos y la versión `2.0.0` | #119 |
+
 ## Próximo hito
 
 ```text
-v2.0.0 — Proyectos I: núcleo, vistas y colaboración
+v2.1.0 — Proyectos II: planificación
 ```
 
-`v2.0.0`, el núcleo del módulo de proyectos, se hace en ocho entregas (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 8). La primera, el análisis y las maquetas, está hecha. La segunda, los proyectos y sus personas, la tercera, las tareas, la cuarta, las vistas Lista y Tablero, la quinta, «Mis tareas» con las tareas de un ticket y los vínculos, la sexta, las etiquetas, los campos personalizados y la vista Tabla, y la séptima, las vistas guardadas, la búsqueda, los atajos, el aviso de novedades y las acciones masivas, también. La última es el cierre: cuatro proyectos de demostración, la escala medida, las capturas y la revisión de toda la versión. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+`v2.0.0`, el núcleo del módulo de proyectos, está completa. `v2.1.0` agrega la planificación en siete entregas: fases, hitos y dependencias, programación automática con ruta crítica, un Gantt propio, líneas base, el calendario y las plantillas (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 8). De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
-`v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos; después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
+`v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos (`v2.0.0` hecho, en ocho); después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
 La fase 10 de `docs/12_roadmap.md` (sección 23) no agregó funcionalidades grandes. Corrigió, amplió las pruebas, revisó permisos, seguridad, migraciones y logs, comprobó una instalación limpia siguiendo el README, agregó capturas y publicó la versión. Su criterio de salida era que alguien que clonara el repositorio pudiera instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Fueron diez entregas (la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, las migraciones, los logs y las dependencias, el código y las pruebas, la instalación limpia real, las capturas, el README, los archivos del release y el cierre; la lista completa está en `docs/12`, fase 10).
 
@@ -313,8 +332,8 @@ Cada área es un paquete de `src/workdesk/` con sus rutas, formularios y servici
 | `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y reportes |
 | `assets` | Activos tecnológicos: ficha, asignación con historial, baja y ciclo de vida (`v1.2.0`) |
 | `imports` | El importador CSV común; cada área declara sus columnas (`v1.2.0`) |
-| `projects` | Proyectos: ficha, personas, estados de sus tareas, etiquetas y campos personalizados, vistas Lista, Tablero y Tabla, vistas guardadas, historial y ciclo de vida (`v2.0.0`, en curso) |
-| `tasks` | Las tareas: avance, conversación, menciones, archivos, vencimientos, vínculos con tickets y activos, y «Mis tareas» (`v2.0.0`, en curso) |
+| `projects` | Proyectos: ficha, personas, estados de sus tareas, etiquetas y campos personalizados, vistas Lista, Tablero y Tabla, vistas guardadas, historial y ciclo de vida (`v2.0.0`) |
+| `tasks` | Las tareas: avance, conversación, menciones, archivos, vencimientos, vínculos con tickets y activos, y «Mis tareas» (`v2.0.0`) |
 | `attached_files.py` | Lo común a los archivos de tickets, tareas y proyectos |
 | `knowledge` | Base de conocimiento, vínculos con tickets y sugerencias |
 | `audit`, `backups`, `system`, `admin` | Auditoría, respaldos y restauración, estado del sistema, hub y configuración |
@@ -419,7 +438,7 @@ WorkDesk/
 │       ├── settings.py
 │       ├── static_assets.py
 │       ├── status_filter.py
-│       ├── version.py         # la versión de WorkDesk (1.2.0), que muestra «Estado del sistema»
+│       ├── version.py         # la versión de WorkDesk (2.0.0), que muestra «Estado del sistema»
 │       └── worktime.py
 ├── tests/
 │   ├── conftest.py            # fixtures: app, client, make_user, instantáneas de datos de demostración
@@ -700,8 +719,8 @@ Lo esencial de cada área; su funcionamiento completo (modelos, reglas, rutas y 
 - **Tickets:** número público por secuencia de PostgreSQL, control optimista con `version`, solicitantes y técnicos como relaciones temporales, historial de solo añadir con visibilidad por evento, comentarios y notas internas, adjuntos con firma de bytes, relaciones y duplicados, bloqueo temporal de edición, resolución, validación, cierre y reapertura por un único camino (`change_state`). Ver «Modelo de tickets» y siguientes.
 - **Tiempo laboral y SLA:** un solo motor (`worktime.py`), un calendario versionado y administrable, una política por prioridad y períodos que continúan el consumo (nunca se reinicia el reloj). El estado del SLA tiene su equivalente SQL probado. Ver «Tiempo laboral» a «Indicadores de SLA».
 - **Notificaciones internas:** solo para usuarios activos, sin copiar contenido, con quién recibe qué decidido en `notifications/events.py`. Ver «Notificaciones internas».
-- **Proyectos** (`proyectos`, solo el personal, `v2.0.0` en curso): privados o de equipo, con Responsables y Miembros, estados de tarea, etiquetas y campos personalizados propios, y un único camino que cambia su estado. Uno terminado o archivado es de solo lectura, y solo se elimina si nunca tuvo contenido. Las vistas se guardan, para uno o para el proyecto. Ver «Proyectos», «Etiquetas, campos y Tabla» y «Vistas guardadas, búsqueda, selección y novedades».
-- **Tareas** (`tareas`, `v2.0.0` en curso): hasta tres niveles, avance que se calcula y no se guarda, y un historial de solo añadir común con el proyecto. Los comentarios y archivos son las mismas tablas de los tickets, con un solo dueño por fila. Cada dato se cambia en su lugar desde la Lista, el Tablero y la Tabla, y el último cambio propio se puede deshacer; también se cambian hasta 100 a la vez, cada una con su permiso y su versión. También las hay de un ticket: solo pendientes o hechas, invisibles para el Solicitante, y con alguna pendiente el ticket no se resuelve. Una tarea de proyecto se vincula con tickets y activos. Ver «Tareas», «Lista y Tablero» y «Mis tareas, tickets y activos».
+- **Proyectos** (`proyectos`, solo el personal, `v2.0.0`): privados o de equipo, con Responsables y Miembros, estados de tarea, etiquetas y campos personalizados propios, y un único camino que cambia su estado. Uno terminado o archivado es de solo lectura, y solo se elimina si nunca tuvo contenido. Las vistas se guardan, para uno o para el proyecto. Ver «Proyectos», «Etiquetas, campos y Tabla» y «Vistas guardadas, búsqueda, selección y novedades».
+- **Tareas** (`tareas`, `v2.0.0`): hasta tres niveles, avance que se calcula y no se guarda, y un historial de solo añadir común con el proyecto. Los comentarios y archivos son las mismas tablas de los tickets, con un solo dueño por fila. Cada dato se cambia en su lugar desde la Lista, el Tablero y la Tabla, y el último cambio propio se puede deshacer; también se cambian hasta 100 a la vez, cada una con su permiso y su versión. También las hay de un ticket: solo pendientes o hechas, invisibles para el Solicitante, y con alguna pendiente el ticket no se resuelve. Una tarea de proyecto se vincula con tickets y activos. Ver «Tareas», «Lista y Tablero» y «Mis tareas, tickets y activos».
 - **Planificador** (`run-scheduler`): avisos de SLA, de activos y de tareas, cierre automático y retención, cada elemento en su transacción y sin duplicar nada. Ver «Planificador».
 
 ---
@@ -1229,13 +1248,14 @@ python -m flask --app src.workdesk run-scheduler [--once] [--interval <segundos>
 python -m flask --app src.workdesk seed-demo-notifications [--username <usuario>]
 python -m flask --app src.workdesk seed-demo-articles
 python -m flask --app src.workdesk seed-demo-assets
+python -m flask --app src.workdesk seed-demo-projects
 python -m flask --app src.workdesk backup-create
 python -m flask --app src.workdesk backup-verify [<respaldo>]
 python -m flask --app src.workdesk backup-list
 python -m flask --app src.workdesk backup-restore <respaldo> [--accept-other-key] [--skip-safety-backup] [--ignore-connections]
 ```
 
-Los comandos viven en el paquete `src/workdesk/cli/`, un módulo por área (`setup`: `seed-roles`, `seed-catalogs` y `create-admin`; `demo`: los tres `seed-demo*` de usuarios, tickets y notificaciones; `knowledge`: `seed-demo-articles`; `assets`: `seed-demo-assets`; `sla`: `sla-rebuild` y `sla-status`; `scheduling`: `run-scheduler`; `backups`: `backup-create`, `backup-verify` y `backup-list`; `restore`: `backup-restore`), y `register_commands` los registra todos desde la Application Factory. Solo orquestan: la lógica está en los servicios.
+Los comandos viven en el paquete `src/workdesk/cli/`, un módulo por área (`setup`: `seed-roles`, `seed-catalogs` y `create-admin`; `demo`: los tres `seed-demo*` de usuarios, tickets y notificaciones; `knowledge`: `seed-demo-articles`; `assets`: `seed-demo-assets`; `projects`: `seed-demo-projects`; `sla`: `sla-rebuild` y `sla-status`; `scheduling`: `run-scheduler`; `backups`: `backup-create`, `backup-verify` y `backup-list`; `restore`: `backup-restore`), y `register_commands` los registra todos desde la Application Factory. Solo orquestan: la lógica está en los servicios.
 
 El detalle de cada comando (qué carga, qué valida y cómo se comporta) está en `docs/19_referencia_tecnica.md`, «Detalle de los comandos».
 
@@ -1265,7 +1285,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-6579 tests (entre 8 y 12 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los cuatro módulos `test_browser*`; varía con la carga del equipo)
+6597 tests (unos 14 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los cuatro módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
@@ -1673,7 +1693,7 @@ Nunca presentar como implementada una funcionalidad futura únicamente porque ap
 
 # 30. Fases completadas y siguiente fase
 
-`v0.1.0`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups` y `v0.9.0 — Calidad visual, responsive y accesibilidad` y `v1.0.0 — Estabilización y release del MVP` están completas: el MVP está terminado. Después del MVP, `v1.1.0 — Tema oscuro` y `v1.2.0 — Activos` también están completas. Lo que dejó cada una está en «Historial de versiones» y con detalle en `docs/14_historial_de_implementacion.md`; lo siguiente es la evolución posterior al MVP (ver "Próximo hito").
+`v0.1.0`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups` y `v0.9.0 — Calidad visual, responsive y accesibilidad` y `v1.0.0 — Estabilización y release del MVP` están completas: el MVP está terminado. Después del MVP, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos` y `v2.0.0 — Proyectos I` también están completas. Lo que dejó cada una está en «Historial de versiones» y con detalle en `docs/14_historial_de_implementacion.md`; lo siguiente es la evolución posterior al MVP (ver "Próximo hito").
 
 ## Pendiente para la siguiente fase
 
@@ -1682,7 +1702,7 @@ Nada del MVP (`v0.2.0` a `v1.0.0`). Lo que falta pertenece a la evolución poste
 - las opciones de navegación y del hub de administración se añaden cuando existan sus pantallas (`navigation.py` y `admin/hub.py`);
 - las políticas de autorización adicionales se incorporan con cada módulo;
 - el tema oscuro está hecho (`v1.1.0`): todo color sale de un token con su valor en los dos temas, y la auditoría de accesibilidad recorre cada pantalla en los dos;
-- después del MVP, según la hoja de ruta aprobada (`docs/12`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): tema oscuro (`v1.1.0`, hecho), activos (`v1.2.0`, hecho), un módulo de primer nivel de proyectos y tareas, solo para el personal (`v2.0.0` a `v2.3.0`), y después productividad de tickets, base de conocimiento, operación, automatización e ITSM (`v2.4.0` a `v2.8.0`); ninguna interfiere con el MVP.
+- después del MVP, según la hoja de ruta aprobada (`docs/12`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): tema oscuro (`v1.1.0`, hecho), activos (`v1.2.0`, hecho), un módulo de primer nivel de proyectos y tareas, solo para el personal (`v2.0.0`, hecho, a `v2.3.0`), y después productividad de tickets, base de conocimiento, operación, automatización e ITSM (`v2.4.0` a `v2.8.0`); ninguna interfiere con el MVP.
 
 El orden propuesto de entregas está en `docs/12_roadmap.md`.
 

@@ -8,6 +8,7 @@ Application Factory:
   `seed-demo-notifications`), solo para desarrollo;
 - `knowledge`: `seed-demo-articles`;
 - `assets`: `seed-demo-assets`;
+- `projects`: `seed-demo-projects`;
 - `sla`: `sla-rebuild` y `sla-status`;
 - `scheduling`: `run-scheduler`;
 - `backups`: `backup-create`, `backup-verify` y `backup-list`;
@@ -18,9 +19,29 @@ Los comandos solo orquestan: la lógica vive en los servicios que llaman.
 
 from flask import Flask
 
-from . import assets, backups, demo, knowledge, restore, scheduling, setup, sla
+from . import (
+    assets,
+    backups,
+    demo,
+    knowledge,
+    projects,
+    restore,
+    scheduling,
+    setup,
+    sla,
+)
 
 
 def register_commands(app: Flask) -> None:
-    for area in (setup, demo, knowledge, assets, sla, scheduling, backups, restore):
+    for area in (
+        setup,
+        demo,
+        knowledge,
+        assets,
+        projects,
+        sla,
+        scheduling,
+        backups,
+        restore,
+    ):
         area.register(app)

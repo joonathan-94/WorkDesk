@@ -252,6 +252,7 @@ Con las bases de datos creadas y el archivo `.env` configurado (secciones anteri
 | 8 | `seed-demo-tickets` (opcional) | Carga 108 tickets de ejemplo, escritos como los escribiría gente real. Necesita los pasos 3 y 5; crea él mismo las categorías y ubicaciones de la demostración (ver [Tickets de demostración](18_guia_de_uso.md#tener-tickets-con-los-que-probar)). |
 | 8 bis | `seed-demo-articles` (opcional) | Carga 11 artículos de ejemplo en la base de conocimiento y vincula cinco con sus tickets (ver [Artículos de demostración](18_guia_de_uso.md#artículos-de-demostración)). |
 | 8 ter | `seed-demo-assets` (opcional) | Carga 32 equipos de ejemplo, con quién tiene cada uno y sus tickets (ver [Activos de demostración](18_guia_de_uso.md#activos-de-demostración)). |
+| 8 quater | `seed-demo-projects` (opcional) | Carga cuatro proyectos de ejemplo con sus tareas y las une a los tickets y equipos de la demostración (ver [Proyectos de demostración](18_guia_de_uso.md#proyectos-de-demostración)). |
 | 9 | Desde la interfaz | Crea tu primer ticket. |
 
 Todos los comandos llevan el prefijo `python -m flask --app src.workdesk` (por ejemplo, `python -m flask --app src.workdesk seed-roles`). Cada paso se explica a continuación. Si alguno falla, consulta la [solución de problemas](#solución-de-problemas).
@@ -507,13 +508,21 @@ Si ya tenías WorkDesk funcionando con una versión anterior (por ejemplo, `v0.3
 | 3 | `python -m flask --app src.workdesk seed-catalogs` | Carga lo estructural que las versiones nuevas necesitan: las transiciones entre estados, los motivos de espera, los tipos de relación entre tickets y los objetivos de SLA de cada prioridad. No duplica nada ni pisa lo que hayas renombrado, editado o desactivado. |
 | 4 | `python -m flask --app src.workdesk sla-rebuild` | Calcula el SLA de los tickets que ya tenías (los anteriores al SLA no lo tienen) y completa la fecha de aviso («próximo a vencer») de los períodos que ya estaban en marcha. Solo toca lo que falta y se puede repetir sin riesgo. |
 | 5 | `python -m flask --app src.workdesk run --debug` | Reinicia WorkDesk. |
-| 6 | `python -m flask --app src.workdesk run-scheduler` | En otra terminal: deja en marcha el planificador (avisos de SLA y de activos, y cierre automático). |
+| 6 | `python -m flask --app src.workdesk run-scheduler` | En otra terminal: deja en marcha el planificador (avisos de SLA, de activos y de tareas, y cierre automático). |
 
 Si vienes de una versión anterior a la que incluye el planificador, la migración marca como ya avisado lo que los SLA en marcha habían alcanzado, así que la primera ejecución de `run-scheduler` no te avisa de todo lo atrasado. Lo contrario ocurre con `sla-rebuild` (paso 4): los períodos que crea para tickets antiguos empiezan sin marcas, y el planificador avisará una sola vez de los que ya estén vencidos. Las variables nuevas (`AUTO_CLOSE_HOURS` y `SCHEDULER_INTERVAL_SECONDS`) tienen valor por defecto: no hace falta tocar tu `.env`.
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
-Al pasar de `v1.2.0` a la versión en desarrollo (`v2.0.0`), aplica las migraciones `create_projects_tables`, `create_tasks_tables`, `create_ticket_tasks_and_task_links`, `create_project_labels_and_custom_fields` y `create_saved_views_and_task_search` (paso 2) y ejecuta `seed-catalogs` (paso 3), que carga los tipos de proyecto y de tarea. Sin ellas falla **Proyectos**, y también iniciar sesión, abrir un ticket, las notificaciones y cambiar el rol de un usuario.
+Al pasar de `v1.2.0` a `v2.0.0` conviene saber que:
+
+- **Cinco migraciones** (`create_projects_tables`, `create_tasks_tables`, `create_ticket_tasks_and_task_links`, `create_project_labels_and_custom_fields` y `create_saved_views_and_task_search`): el paso 2 las aplica y no tocan los datos que ya tienes. Sin ellas no se puede ni iniciar sesión.
+- **El paso 3 es necesario:** `seed-catalogs` carga los tipos de proyecto y de tarea.
+- **Dos opciones nuevas en el menú del personal,** «Proyectos» y «Mis tareas». Los Solicitantes no ven ningún cambio. Si no las vas a usar, el Administrador apaga el módulo en **Administración → Proyectos**.
+- **Un ticket con tareas pendientes no se puede resolver.** Solo afecta a los tickets a los que alguien les agregue tareas.
+- **El planificador avisa también de las tareas** por vencer y vencidas.
+- **Los proyectos empiezan vacíos.** Para verlos con contenido, carga los [proyectos de demostración](18_guia_de_uso.md#proyectos-de-demostración) (`seed-demo-projects`).
+- **Una variable nueva** con valor por defecto (`PROJECTS_ENABLED`) y ninguna dependencia nueva.
 
 Al pasar de `v1.1.0` a `v1.2.0` conviene saber que:
 
@@ -601,6 +610,9 @@ python -m flask --app src.workdesk seed-demo-articles
 
 # Cargar equipos de ejemplo (opcional; requiere seed-demo; con seed-demo-tickets, los une a sus tickets)
 python -m flask --app src.workdesk seed-demo-assets
+
+# Cargar proyectos de ejemplo (opcional; requiere seed-demo; con los tickets y equipos de demostración, los une)
+python -m flask --app src.workdesk seed-demo-projects
 
 # Ver el SLA de un ticket (estado, consumo, vencimiento y períodos) y calcular el de los tickets que no lo tienen
 python -m flask --app src.workdesk sla-status 12

@@ -15,6 +15,12 @@ import pytest
 
 from src.workdesk.seeds.demo import DEMO_USERS
 from src.workdesk.seeds.demo_assets_data import DEMO_ASSETS
+from src.workdesk.seeds.demo_projects_data import (
+    DEMO_PROJECTS,
+    INVENTORY,
+    NETWORK,
+    RENEWAL,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 SHOTS = ROOT / "docs" / "assets" / "screenshots"
@@ -68,6 +74,18 @@ def test_a_screen_with_a_path_or_an_error_is_never_captured(text):
     capture = load_script("capture_screenshots")
 
     assert capture.forbidden_in(text)
+
+
+def test_the_projects_the_script_opens_exist_in_the_demonstration():
+    capture = load_script("capture_screenshots")
+    tasks = {task.title for item in RENEWAL.tasks for task in item.children}
+
+    assert DEMO_PROJECTS[:3] == (RENEWAL, NETWORK, INVENTORY)
+    assert capture.CLASSIC_PROJECT == RENEWAL.name
+    assert capture.KANBAN_PROJECT == NETWORK.name
+    assert capture.SCRUM_PROJECT == INVENTORY.name
+    assert capture.SAVED_VIEW in {view.name for view in RENEWAL.views}
+    assert capture.EXAMPLE_TASK in tasks
 
 
 def test_a_screen_with_the_name_of_the_system_user_is_never_captured(monkeypatch):

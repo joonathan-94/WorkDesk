@@ -200,6 +200,33 @@ def test_the_filters_of_the_list(client, team, project, plan, query, expected):
         assert "Ninguna tarea coincide" in text(client.get(f"/projects/{project}/list?{query}"))
 
 
+def test_a_long_list_shows_the_first_ones_and_offers_the_rest(
+    client, app, team, project, monkeypatch
+):
+    monkeypatch.setattr(views, "LIST_SHOWN", 3)
+
+    with app.app_context():
+        phase = new_task(team, load_project(project), "Compras")
+        new_task(team, load_project(project), "Pedir la cotización", parent=phase)
+        new_task(team, load_project(project), "Comprar", parent=phase)
+        new_task(team, load_project(project), "Pedir el flete")
+
+    login(client, team["tec"])
+    url = f"/projects/{project}/list"
+    page = client.get(url)
+
+    assert titles(client, url) == ["Compras", "Pedir la cotización", "Comprar"]
+    assert "Se muestran las primeras 3 de 4 tareas." in plain_text(page)
+    assert titles(client, f"{url}?todas=1")[-1] == "Pedir el flete"
+    assert "Se muestran las primeras" not in text(client.get(f"{url}?todas=1"))
+
+    # Con un filtro, «Mostrar todas» lo conserva; y si caben, no hay nada que ofrecer.
+    monkeypatch.setattr(views, "LIST_SHOWN", 1)
+    more = re.search(r'href="([^"]+)">Mostrar todas', text(client.get(f"{url}?q=pedir"))).group(1)
+    assert set(more.removeprefix(f"{url}?").split("&amp;")) == {"q=pedir", "todas=1"}
+    assert "Mostrar todas" not in text(client.get(f"{url}?q=flete"))
+
+
 def test_filtering_by_person_and_by_state(client, team, project, plan):
     login(client, team["tec"])
     url = f"/projects/{project}/list"

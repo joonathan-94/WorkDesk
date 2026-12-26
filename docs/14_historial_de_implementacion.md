@@ -191,9 +191,20 @@ La fase `v0.2.0` completó:
 - el ciclo de vida (entrega 4): los tickets de cada equipo, «revisar reemplazo» y los avisos de vida útil y de garantía.
 - el cierre (entrega 5): `seed-demo-assets`, dos capturas nuevas y las demás al día, la escala medida con activos, la revisión del código y de los documentos, y la versión `1.2.0`.
 
+## Implementado en `v2.0.0`
+
+- el análisis y las maquetas (entrega 1): las reglas, los permisos, el modelo y doce pantallas, sin código.
+- los proyectos y sus personas (entrega 2): la portada, la ficha, los miembros, los estados y el ciclo de vida de un proyecto.
+- las tareas (entrega 3): subtareas, avance calculado, verificación, conversación, archivos, menciones, historial y avisos.
+- la Lista y el Tablero (entrega 4): dos vistas de las mismas tareas, el panel lateral y el cambio de un dato en su lugar con «Deshacer».
+- «Mis tareas», los tickets y los activos (entrega 5): las tareas de un ticket, la regla al resolver y los vínculos.
+- las etiquetas, los campos y la Tabla (entrega 6): lo que hace distinto a cada proyecto.
+- la productividad (entrega 7): vistas guardadas, búsqueda, atajos, aviso de novedades y acciones masivas.
+- el cierre (entrega 8): `seed-demo-projects`, ocho capturas nuevas, la escala medida con proyectos, la revisión del código y de los documentos, y la versión `2.0.0`.
+
 ---
 
-# 2. Hitos de v0.3.0 a v1.2.0
+# 2. Hitos de v0.3.0 a v2.0.0
 
 ## Hito completado: v0.3.0
 
@@ -815,7 +826,7 @@ La segunda prioridad de la hoja de ruta. Hasta aquí un ticket decía «la impre
 - **Entrega 4, el ciclo de vida.** Con los tickets unidos a sus equipos ya se puede contar. «Revisar reemplazo» se marca por vida útil cumplida o por tres tickets en doce meses, y un duplicado no cuenta, porque es la misma falla dos veces. Los avisos se pensaron contra el caso incómodo: importar un inventario antiguo cumpliría decenas de vidas útiles el mismo día, así que se envía uno solo con el resumen. Y se guarda la fecha avisada, no un «ya avisado»: si la garantía se extiende, se avisa de nuevo sin borrar ninguna marca. La auditoría de accesibilidad encontró un fallo anterior: en una notificación sin leer, el texto secundario no llegaba a AA en claro (4,37:1) y el foco casi no se veía en oscuro.
 - **Entrega 5, el cierre.** `seed-demo-assets` carga 32 equipos que cuentan la misma historia que los tickets de la demostración: el notebook de Andrés que se calentaba está en reparación y ya tiene otro, y la impresora de Contabilidad acumuló tres fallas. Una prueba lo carga en cada día de dos años distintos, porque las fechas son relativas y un fin de semana o un febrero podían dejar una entrega antes de la compra. Al regenerar las capturas, el script falló a mitad de camino y dejó la carpeta vacía: borraba las anteriores antes de tener las nuevas y no esperaba la recarga tras subir un archivo; las dos cosas están corregidas. `measure_scale.py` no medía los activos: ahora los multiplica también, y el filtro «revisar reemplazo» tarda 65 ms con 2016. El percentil 95 general subió de 296 a 429 ms, pero el código de `v1.1.0` medido el mismo día dio 423: lo que cambió fue el equipo, no la aplicación, y el README publica la cifra nueva. La suite cierra con 5877 tests.
 
-## Hito en curso: v2.0.0
+## Hito completado: v2.0.0
 
 ```text
 v2.0.0 — Proyectos I: núcleo, vistas y colaboración
@@ -830,6 +841,7 @@ La tercera prioridad de la hoja de ruta y el módulo más grande desde los ticke
 - **Entrega 5, los tickets y los activos.** La que une el módulo con el resto de WorkDesk. La regla de no resolver con tareas pendientes parecía de una línea, y lo difícil era que nadie la esquivara: se comprueba con el ticket bloqueado, igual que al agregar una tarea, y una prueba con dos personas a la vez confirma que nunca queda un ticket resuelto con algo pendiente. Las tareas de un ticket viven en la misma tabla que las de un proyecto, pero no comparten sus rutas; la base rechaza una fila que mezcle las dos clases. El otro cuidado fue la privacidad. Un ticket lo ve todo el personal y un proyecto privado, no, así que el historial del ticket nombra la tarea vinculada solo por su número. En los avisos volvió a aparecer la tarea que vence sin responsable, y aquí avisa a los técnicos del ticket. «Mis tareas» no necesitó JavaScript nuevo: el de la Lista sirvió tal cual. La auditoría en el navegador encontró un contraste de 4,48 en el número de la pestaña elegida, que también afectaba a la base de conocimiento.
 - **Entrega 6, las etiquetas, los campos y la Tabla.** La que permite que un proyecto de compras y uno de software no se parezcan. Lo más tentador era guardar cada valor como texto; cada tipo tiene su columna porque así la base suma, ordena y compara de verdad, y rechaza una fila con dos valores. Las claves foráneas compuestas impiden que una tarea use una etiqueta de otro proyecto aunque el código se equivoque. Las pruebas encontraron dos errores propios: vaciar un campo fallaba, porque se intentaba refrescar una fila ya borrada, y filtrar la Tabla por un campo daba un error al comparar una condición de SQL con una lista. En el navegador aparecieron los de la vista: la primera columna, que queda fija al desplazarse, era transparente y dejaba ver lo que pasaba por debajo, y en el celular los datos vacíos alargaban cada tarjeta sin decir nada. Un detalle de seguridad salió al escribir los enlaces para ordenar: copiar en ellos todo lo que trae la dirección habría permitido cambiar a dónde apuntan.
 - **Entrega 7, la productividad.** Lo que se nota al usar el módulo todos los días. Tres decisiones costaron más que el código. Una vista personal no la ve ni el Administrador, porque es una preferencia y no un dato del trabajo. En una acción masiva, una tarea que no se puede cambiar no detiene a las demás: cada una va en su propio punto de guardado, y el aviso dice cuáles quedaron igual y por qué. Y «Hay novedades» nunca recarga por su cuenta, porque se llevaría lo que alguien está escribiendo. Estaba previsto un índice para la búsqueda en las tareas; al medir, PostgreSQL no lo habría usado, así que no se creó. La auditoría en el navegador encontró fallos que no se ven a simple vista: un botón del menú sin anillo de foco, la casilla «a medias» con el azul de Bootstrap en lugar del propio, casillas difíciles de acertar con el dedo y el texto gris de una fila marcada por debajo del contraste AA. Este último ya lo tenía la fila abierta en el panel desde la entrega 4. También las pruebas necesitaron un arreglo: sus copias de la base fallaban con una columna que calcula PostgreSQL.
+- **Entrega 8, el cierre.** `seed-demo-projects` carga cuatro proyectos, uno por cada forma de trabajar, que siguen la misma historia que los tickets: el wifi de la bodega que se corta, el switch con puertos intermitentes, el notebook que se apaga solo. Contarla obligó a ejecutar los hechos en el orden en que ocurrieron, porque los servicios no dejan terminar una tarea antes que sus subtareas. Al repetir las pruebas apareció una falla que salía una vez cada muchas: quitar a una persona recién agregada podía ser rechazado por la base. La causa era real y no de la prueba. `now()` es la hora en que empezó la transacción, y una que esperó su turno cerraba con una hora anterior al inicio de lo que cerraba. Estaba en siete lugares, algunos desde `v0.4.0`; ahora todos usan la misma función, y una prueba impide volver a escribirlo mal. La medición mostró que la Lista de un proyecto de 2000 tareas no cumplía la meta de 300 ms: el tiempo se iba en dibujar filas que nadie llega a mirar. Ahora muestra las primeras 500 y ofrece el resto, y bajó de 335 a 109 ms. Mirar las capturas una a una también sirvió: el botón «Filtrar» quedaba solo en una segunda línea del Tablero, y el script buscaba el visor de imágenes con un nombre que había cambiado en la entrega 3. La suite cierra con 6597 tests.
 
 ---
 
@@ -2312,7 +2324,21 @@ Sin código, migraciones ni dependencias nuevas. RN-190 a RN-197 (`06`), permiso
 - **Escala** (10 proyectos de 2000 tareas, con descripciones de 40 palabras): buscar en la Tabla responde entre 37 y 144 ms; en la Lista, 338 ms si coincide casi todo, lo mismo que sin buscar. Preguntar por novedades toma entre 5 y 15 ms. Cambiar el estado de 100 tareas, el máximo, 0,6 s.
 - **Tests:** `test_saved_views.py`, `test_task_search.py`, `test_bulk_tasks.py`, `test_project_news.py` y `test_browser_productivity.py`. Suite completa: 6578 pasan y 1 se salta (14 min 12 s con `-n 6`). La primera pasada tuvo 10 fallos con una sola causa: la ventana de los atajos usaba la clase del modal de confirmación, y las pruebas encontraban dos. Ahora tiene la suya, `help-modal`.
 
+### Cierre (entrega 8 de `v2.0.0`)
+
+Sin migraciones ni dependencias nuevas.
+
+- **`seed-demo-projects`** (`seeds/demo_projects.py`, `demo_projects_data.py` y `cli/projects.py`): cuatro proyectos con 48 tareas y cinco tareas de tickets, unidos a los tickets y equipos de la demostración.
+- **`closing_time`** (`database.py`): la hora con que se cierra una participación, asignación o vínculo. La usan activos, grupos, proyectos, tareas y tickets.
+- **La Lista** muestra las primeras 500 tareas (`LIST_SHOWN`, `tasks/views.py`) y el resto con `?todas=1`.
+- **`tasks/field_routes.py`:** el cambio de un dato y «Deshacer» salieron de `tasks/routes.py`, que pasaba de 900 líneas. Las direcciones no cambian. Se quitaron dos propiedades que nadie usaba.
+- **`scripts/capture_screenshots.py`:** ocho capturas nuevas (23 a 30) y las otras 22 al día, 3,8 MB en total.
+- **`scripts/measure_scale.py`:** `--tasks` (20 000, en proyectos de 2000) y once pantallas más. Con 20 088 tickets, 103 230 eventos, 2016 activos y 20 053 tareas: mediana 48 ms, p95 332 ms, máximo 360 ms (reportes de un año del Supervisor) y como mucho 26 consultas por pantalla.
+- **Tests:** 6596 pasan y 1 se salta (14 min 13 s con `-n 6`; `tests/test_seed_demo_projects.py`, 14).
+
 ### Ramas y Pull Requests de cada versión
+
+`v2.0.0` se construyó en 8 entregas (PR #112 a #119): el análisis y las maquetas (PR #112), los proyectos y sus personas (PR #113), las tareas (PR #114), la Lista y el Tablero (PR #115), «Mis tareas» y los vínculos (PR #116), las etiquetas, los campos y la Tabla (PR #117), la productividad (PR #118) y el cierre (PR #119). **Cinco migraciones** (una en cada una de las entregas 2, 3, 5, 6 y 7) y ninguna dependencia nueva.
 
 `v1.2.0` se construyó en 5 entregas (PR #107 a #111): los activos y su asignación (PR #107), el importador CSV (PR #108), los equipos de un ticket (PR #109), el ciclo de vida (PR #110) y el cierre (PR #111). **Tres migraciones** (en las entregas 1, 3 y 4) y ninguna dependencia nueva.
 

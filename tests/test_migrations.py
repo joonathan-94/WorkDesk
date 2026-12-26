@@ -320,6 +320,15 @@ def test_a_fresh_install_built_only_from_the_migrations_works(tmp_path):
 
         assert re.search(r"Notificaciones demo creadas: [1-9]\d*\.", notifications)
 
+        # Los equipos y los proyectos encuentran los tickets que ya están y se unen a ellos.
+        assert "Aviso" not in run("seed-demo-assets", "seed-demo-assets")
+
+        projects = run("seed-demo-projects", "seed-demo-projects")
+
+        assert "Proyectos demo creados: 4" in projects
+        assert "Aviso" not in projects
+        assert scalar("SELECT count(*) FROM tareas_tickets") > 0
+
         # Lo que quedó en la base de datos: la secuencia de los tickets, los períodos de
         # SLA y las restricciones de las migraciones aguantaron la carga completa.
         assert scalar("SELECT count(*) FROM tickets") == len(DEMO_TICKETS)

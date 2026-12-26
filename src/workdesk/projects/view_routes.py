@@ -19,14 +19,15 @@ from ..tasks.table import (
     read_options,
 )
 from ..tasks.views import (
+    ALL,
     DUE_LABELS,
     LANE_LABELS,
     NOBODY,
     UNFINISHED,
     WITHOUT,
     board_lanes,
-    list_rows,
     read_filters,
+    task_list,
 )
 from . import bp
 from .access import staff_only, visible_project
@@ -42,7 +43,7 @@ from .states import active_states
 @bp.get("/<int:public_id>/list")
 @staff_only
 def list_page(public_id: int):
-    return _view(public_id, ViewKind.LISTA, "projects/list.html", rows=list_rows)
+    return _view(public_id, ViewKind.LISTA, "projects/list.html", tasks=task_list)
 
 
 @bp.get("/<int:public_id>/board")
@@ -71,6 +72,7 @@ def _view(public_id: int, kind: ViewKind, template: str, **loaders):
             for name, load in loaders.items()
         },
         lane_labels=LANE_LABELS,
+        all_tasks=ALL,
     )
 
 

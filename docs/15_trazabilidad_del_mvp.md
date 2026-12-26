@@ -420,7 +420,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | Id | Requisito | Estado | Dónde está y notas | Pruebas |
 | --- | --- | --- | --- | --- |
 | RNF-099 | Datos ficticios | Hecho | personas ficticias con correos `@workdesk.local` (`seeds/demo.py`) | `test_seed_demo` |
-| RNF-100 | Datos de demostración | Hecho | `seed-demo`, `seed-demo-tickets` (108 tickets), `seed-demo-articles`, `seed-demo-notifications` y, desde `v1.2.0`, `seed-demo-assets` | `test_seed_demo`, `test_seed_demo_assets`, `test_seed_demo_tickets_load`, `test_seed_demo_notifications` |
+| RNF-100 | Datos de demostración | Hecho | `seed-demo`, `seed-demo-tickets` (108 tickets), `seed-demo-articles`, `seed-demo-notifications` y, desde `v1.2.0`, `seed-demo-assets` y, desde `v2.0.0`, `seed-demo-projects` | `test_seed_demo`, `test_seed_demo_assets`, `test_seed_demo_projects`, `test_seed_demo_tickets_load`, `test_seed_demo_notifications` |
 | RNF-101 | Privacidad | Hecho | privacidad desde el diseño: ver RNF-016 a RNF-019 | `test_notification_events`, `test_ticket_history_visibility` |
 | RNF-102 | Cumplimiento específico | **Fuera del MVP** | el propio requisito no exige certificaciones ni normativas específicas | — |
 

@@ -4,8 +4,8 @@
 
 | Versión | Recibe correcciones de seguridad |
 | --- | --- |
-| 1.2.x | Sí |
-| Anteriores a 1.2.0 | No |
+| 2.0.x | Sí |
+| Anteriores a 2.0.0 | No |
 
 ## Cómo informar de un fallo de seguridad
 

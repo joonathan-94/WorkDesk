@@ -1,8 +1,8 @@
 """Genera las capturas de pantalla de la documentación (`docs/assets/screenshots/`).
 
 Con WorkDesk en marcha sobre una instalación de demostración (`seed-demo`,
-`seed-demo-tickets`, `seed-demo-articles`, `seed-demo-assets` y `seed-demo-notifications`, más un
-Administrador):
+`seed-demo-tickets`, `seed-demo-articles`, `seed-demo-assets`, `seed-demo-projects` y
+`seed-demo-notifications`, más un Administrador):
 
     python scripts/capture_screenshots.py --base http://127.0.0.1:5000 \\
         --demo-password CONTRASEÑA_DEMO --admin elliot.alderson --admin-password CONTRASEÑA_ADMIN
@@ -12,8 +12,8 @@ Trabaja en dos pasos:
 1. **Fotografía la aplicación de verdad**, con la persona de cada rol y los datos de
    demostración: escritorio de 1440 × 900 y celular de 390 × 844 (con el doble de
    píxeles), sin animaciones, de modo que dos ejecuciones den lo mismo. Algunas capturas son
-   un momento de uso (un modal abierto, el visor de imágenes, el detalle de una fila). Tres
-   se repiten en el tema oscuro: el navegador pide el oscuro al sistema y las cuentas de la
+   un momento de uso (un modal abierto, el visor de imágenes, una tarea en el panel). Algunas
+   se hacen en el tema oscuro: el navegador pide el oscuro al sistema y las cuentas de la
    demostración siguen al sistema («Según el sistema»), así que no se cambia nada en la base.
 2. **Las presenta**: cada pantalla de escritorio va dentro de un marco de navegador sobre un
    fondo con los colores de la marca, los celulares van en un marco de teléfono y la
@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 DESKTOP = {"width": 1440, "height": 900}
 PHONE = {"width": 390, "height": 844}
-JPEG_QUALITY = 92
+JPEG_QUALITY = 84
 BASE_LABEL = "localhost:5000"
 
 # Las personas de la demostración (`seed-demo`) y el ticket que se usa de ejemplo.
@@ -53,6 +53,12 @@ REQUESTER = "lorena.torres"
 EXAMPLE_TICKET = "64"  # conversación, nota interna, archivos y un historial completo
 ATTACHMENT_NAME = "captura-error-contabilidad.png"
 EXAMPLE_ASSET = "IMP-0401"  # acumuló tres fallas: «Revisar reemplazo» (`seed-demo-assets`)
+# Los proyectos de `seed-demo-projects`, una vista guardada y una tarea con conversación.
+CLASSIC_PROJECT = "Renovación de equipos de la sucursal"
+KANBAN_PROJECT = "Mejoras de la red y el wifi"
+SCRUM_PROJECT = "Sistema de inventario de la bodega"
+SAVED_VIEW = "Compras y entregas"
+EXAMPLE_TASK = "Comprar los notebooks de Ventas y Bodega"
 
 # --- Presentación ---------------------------------------------------------------------------
 
@@ -350,7 +356,7 @@ def capture_technician(cap: Capture, password: str, shots: dict[str, Path]) -> N
     technician.keyboard.press("Escape")
 
     open_example_ticket(technician, base, "Archivos")
-    technician.locator("[data-viewer=ticket]", has=technician.locator("img")).first.click()
+    technician.locator(".file-card__thumb[data-viewer]:visible").first.click()
     technician.wait_for_timeout(500)
     shots["viewer"] = cap.take(technician, "viewer")
     technician.keyboard.press("Escape")
@@ -369,6 +375,51 @@ def capture_assets(cap: Capture, password: str, shots: dict[str, Path]) -> None:
     technician.get_by_role("link", name=EXAMPLE_ASSET).first.click()
     technician.wait_for_url(re.compile(r"/assets/\d+$"))
     shots["asset"] = cap.take(technician, "asset")
+
+
+def open_project(page, base: str, name: str, tab: str) -> None:
+    page.goto(f"{base}/projects?q={name}")
+    page.get_by_role("link", name=name).first.click()
+    page.wait_for_url(re.compile(r"/projects/\d+$"))
+    page.goto(f"{page.url}/{tab}")
+
+
+def capture_projects(cap: Capture, password: str, shots: dict[str, Path]) -> None:
+    """Los proyectos (`v2.0.0`): la portada, las tres vistas, una tarea y «Mis tareas»."""
+    supervisor = cap.login(SUPERVISOR, password)
+    supervisor.goto(f"{cap.base}/projects")
+    shots["projects"] = cap.take(supervisor, "projects")
+
+    open_project(supervisor, cap.base, KANBAN_PROJECT, "board")
+    shots["board"] = cap.take(supervisor, "board")
+
+    open_project(supervisor, cap.base, CLASSIC_PROJECT, "list")
+    shots["task_list"] = cap.take(supervisor, "task-list")
+
+    supervisor.get_by_role("link", name=EXAMPLE_TASK, exact=True).click()
+    supervisor.get_by_role("heading", name=EXAMPLE_TASK).wait_for()
+    shots["task_panel"] = cap.take(supervisor, "task-panel")
+
+    open_project(supervisor, cap.base, CLASSIC_PROJECT, "table")
+    supervisor.goto(
+        cap.base + supervisor.get_by_role("link", name=SAVED_VIEW, include_hidden=True)
+        .first.get_attribute("href")
+    )
+    shots["task_table"] = cap.take(supervisor, "task-table")
+
+    technician = cap.login(TECHNICIAN, password)
+    technician.goto(f"{cap.base}/my-tasks")
+    shots["my_tasks"] = cap.take(technician, "my-tasks")
+
+    dark = cap.login(SUPERVISOR, password, scheme="dark")
+    open_project(dark, cap.base, SCRUM_PROJECT, "board")
+    shots["dark_board"] = cap.take(dark, "dark-board")
+
+    phone = cap.login(TECHNICIAN, password, PHONE, mobile=True)
+    phone.goto(f"{cap.base}/my-tasks")
+    shots["phone_my_tasks"] = cap.take(phone, "phone-my-tasks")
+    open_project(phone, cap.base, KANBAN_PROJECT, "board")
+    shots["phone_board"] = cap.take(phone, "phone-board")
 
 
 def capture_admin(cap: Capture, username: str, password: str, shots: dict[str, Path]) -> None:
@@ -418,6 +469,7 @@ def capture(cap: Capture, args) -> dict[str, Path]:
     capture_requester(cap, args.demo_password, shots)
     capture_technician(cap, args.demo_password, shots)
     capture_assets(cap, args.demo_password, shots)
+    capture_projects(cap, args.demo_password, shots)
     capture_admin(cap, args.admin, args.admin_password, shots)
     capture_phone(cap, args.demo_password, shots)
     capture_dark(cap, args.demo_password, shots)
@@ -446,6 +498,13 @@ FRAMED = (
     ("19-ticket-oscuro", "dark_ticket", f"/tickets/{EXAMPLE_TICKET}"),
     ("21-activos", "assets", "/assets"),
     ("22-ficha-de-un-activo", "asset", "/assets"),
+    ("23-proyectos", "projects", "/projects"),
+    ("24-tablero", "board", "/projects/2/board"),
+    ("25-lista-de-tareas", "task_list", "/projects/1/list"),
+    ("26-tarea-en-el-panel", "task_panel", "/projects/1/list"),
+    ("27-tabla-con-campos", "task_table", "/projects/1/table"),
+    ("28-mis-tareas", "my_tasks", "/my-tasks"),
+    ("29-tablero-oscuro", "dark_board", "/projects/3/board"),
 )
 
 
@@ -477,18 +536,23 @@ def present(cap: Capture, s: dict[str, Path]) -> None:
         "17-movil.jpg",
     )
 
-    # El celular en oscuro: el dashboard y un ticket de la Solicitante.
+    # Dos celulares: en oscuro, el dashboard y un ticket de la Solicitante; y los proyectos.
     stage_w = 1060
-    phones = "".join(
-        phone_html(s[key], 390, 844, f"margin:0 26px;transform:translateY({shift}px)")
-        for key, shift in (("dark_phone_dashboard", -22), ("dark_phone_ticket", 22))
-    )
-    cap.present(
-        f'<div class="stage" style="width:{stage_w}px;height:{stage_h}px">{phones}</div>',
-        stage_w,
-        stage_h,
-        "20-movil-oscuro.jpg",
-    )
+
+    for name, keys in (
+        ("20-movil-oscuro", ("dark_phone_dashboard", "dark_phone_ticket")),
+        ("30-proyectos-en-el-celular", ("phone_my_tasks", "phone_board")),
+    ):
+        phones = "".join(
+            phone_html(s[key], 390, 844, f"margin:0 26px;transform:translateY({shift}px)")
+            for key, shift in zip(keys, (-22, 22), strict=True)
+        )
+        cap.present(
+            f'<div class="stage" style="width:{stage_w}px;height:{stage_h}px">{phones}</div>',
+            stage_w,
+            stage_h,
+            f"{name}.jpg",
+        )
 
 
 def main() -> int:

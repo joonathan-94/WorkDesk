@@ -1,5 +1,7 @@
 """Quién participa en un proyecto, qué puede hacer cada uno y qué pasa si cambia su rol (RN-191)."""
 
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 from sqlalchemy.exc import IntegrityError
 
@@ -287,6 +289,29 @@ def test_a_role_change_and_an_invitation_at_once_never_leave_a_requester_inside(
     with app.app_context():
         assert who(team, "tec2").rol.codigo == "SOLICITANTE"
         assert "tec2" not in roles_of(db.session.get(Proyecto, project_id))
+
+
+def test_a_transaction_that_started_earlier_can_remove_who_joined_later(app, team):
+    # `now()` es la hora en que empezó la transacción: aquí, antes de que la persona entrara.
+    with app.app_context():
+        project_id = new_project(team).id
+
+    with app.app_context():
+        db.session.execute(db.select(db.func.now()))
+
+        with ThreadPoolExecutor(1) as pool:
+            pool.submit(join_in_another_transaction, app, team, project_id).result(timeout=20)
+
+        project = db.session.get(Proyecto, project_id)
+        remove_member(project, member_of(project, team, "tec2"), actor=who(team, "admin"))
+        db.session.commit()
+
+        assert "tec2" not in roles_of(project)
+
+
+def join_in_another_transaction(app, team, project_id):
+    with app.app_context():
+        join(team, db.session.get(Proyecto, project_id), "tec2")
 
 
 def test_two_leads_leaving_at_once_never_leave_the_project_alone(app, team):

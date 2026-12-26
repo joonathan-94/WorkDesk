@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>Mesa de ayuda de TI que corre en tu propia red: cada pedido de soporte con responsable, plazo e historial, sin nube ni pago por usuario.</strong><br>
-  Versión 1.2.0 · Python, Flask y PostgreSQL · 5877 pruebas automáticas · Licencia MIT
+  Versión 2.0.0 · Python, Flask y PostgreSQL · 6597 pruebas automáticas · Licencia MIT
 </p>
 
 <p align="center">
@@ -26,12 +26,12 @@
   <tr>
     <td align="center" width="33%"><h3>100 % local</h3><strong>Tus datos no salen de tu red</strong><br>Sin nube, sin servicios externos y sin pago por usuario</td>
     <td align="center" width="33%"><h3>&lt; 0,5 s</h3><strong>Ágil aun con mucho historial</strong><br>El servidor responde el 95 % de las veces en menos, con 20 000 tickets</td>
-    <td align="center" width="33%"><h3>5877</h3><strong>Pruebas automáticas</strong><br>Avisan si un cambio rompe algo que ya funcionaba</td>
+    <td align="center" width="33%"><h3>6597</h3><strong>Pruebas automáticas</strong><br>Avisan si un cambio rompe algo que ya funcionaba</td>
   </tr>
   <tr>
     <td align="center"><h3>237</h3><strong>Requisitos documentados</strong><br>Seguidos uno a uno hasta su código y sus pruebas</td>
     <td align="center"><h3>4</h3><strong>Roles de usuario</strong><br>Solicitante, técnico, supervisor y administrador: cada uno ve lo suyo</td>
-    <td align="center"><h3>36</h3><strong>Tablas en PostgreSQL</strong><br>Guardan cada ticket con todo su historial, que no se puede borrar</td>
+    <td align="center"><h3>56</h3><strong>Tablas en PostgreSQL</strong><br>Guardan tickets, equipos y proyectos con su historial, que no se puede borrar</td>
   </tr>
 </table>
 
@@ -43,7 +43,9 @@ Cuando algo falla en una organización (la impresora no imprime, la VPN no conec
 
 **WorkDesk** convierte cada pedido en un **ticket** con número, prioridad, responsable, conversación, plazo e historial que no se puede borrar. Está pensado para equipos de soporte de pequeñas y medianas organizaciones que quieren ordenar ese trabajo sin pagar por usuario ni enviar sus datos a la nube: se ejecuta en un equipo o servidor propio y funciona completo en la red local.
 
-Está construido de punta a punta (requisitos, diseño, código, pruebas y documentación) en doce versiones y más de cien Pull Requests, cada entrega con su rama y sus pruebas.
+El mismo equipo también tiene trabajo que no nace de un pedido: renovar computadores, mejorar la red, preparar un sistema. Para eso están los **proyectos**, con sus tareas, sus fechas y sus responsables, unidos a los tickets y a los equipos que les dan origen.
+
+Está construido de punta a punta (requisitos, diseño, código, pruebas y documentación) en trece versiones y más de cien Pull Requests, cada entrega con su rama y sus pruebas.
 
 ### Lo que lo hace distinto
 
@@ -52,6 +54,7 @@ Está construido de punta a punta (requisitos, diseño, código, pruebas y docum
 - **Dos personas sobre el mismo ticket no se pisan.** La segunda recibe un aviso en lugar de sobrescribir el trabajo de la primera.
 - **Todo deja rastro.** Cada cambio de un ticket, cada acción administrativa y cada intento de entrar quedan registrados y se pueden consultar.
 - **Sabe qué equipo falla.** Cada notebook o impresora tiene su ficha, quién lo tiene y sus tickets. Si cumplió su vida útil o falla seguido, WorkDesk sugiere revisar su reemplazo.
+- **Los proyectos y el soporte se conocen.** Una tarea se une al ticket que la motivó y al equipo que toca, y un ticket con tareas pendientes no se puede resolver. Cada proyecto elige cómo trabajar (clásico, Kanban, Scrum o personal), con sus propios estados, etiquetas y campos.
 - **Se puede recuperar.** Respaldos firmados de la base y de los adjuntos, que se comprueban antes de restaurar; la restauración se hace entera o no se hace.
 - **Claro u oscuro, a elección de cada persona.** El tema oscuro cubre todas las pantallas con contraste AA comprobado en el navegador, y la elección se guarda en la cuenta («Según el sistema» sigue al equipo).
 
@@ -66,8 +69,8 @@ Cada persona entra con su rol y ve una aplicación distinta:
 | Rol | Qué hace en WorkDesk |
 | --- | --- |
 | **Solicitante** (quien pide ayuda) | Crea sus tickets, adjunta capturas, conversa con soporte, confirma si la solución funcionó y busca en la base de conocimiento antes de pedir ayuda. |
-| **Técnico** (quien resuelve) | Toma tickets o los recibe asignados, los trabaja, deja notas internas para el equipo, ve cuánto plazo le queda a cada uno y documenta la solución. |
-| **Supervisor** (quien coordina) | Ve la carga de todo el equipo, reparte y reasigna el trabajo, escala lo urgente, vigila los plazos y consulta los reportes. |
+| **Técnico** (quien resuelve) | Toma tickets o los recibe asignados, los trabaja, deja notas internas para el equipo, ve cuánto plazo le queda a cada uno y documenta la solución. Sus tareas de proyectos y tickets están juntas en «Mis tareas». |
+| **Supervisor** (quien coordina) | Ve la carga de todo el equipo, reparte y reasigna el trabajo, escala lo urgente, vigila los plazos, dirige los proyectos y consulta los reportes. |
 | **Administrador** (quien configura) | Gestiona personas, grupos, categorías, plazos, horarios, avisos, respaldos y auditoría, siempre con registro de quién cambió qué. |
 
 ### Un ticket, de principio a fin
@@ -133,6 +136,35 @@ Si el plazo hubiera estado por vencer, Diego habría recibido un aviso y el dash
   </tr>
 </table>
 
+### Los proyectos
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/24-tablero.jpg" alt="Tablero de un proyecto Kanban con una tarea bloqueada"></td>
+    <td width="50%"><img src="docs/assets/screenshots/25-lista-de-tareas.jpg" alt="Lista de tareas en árbol con el avance de cada una"></td>
+  </tr>
+  <tr>
+    <td align="center">Tablero: cada tarjeta se arrastra de una columna a otra</td>
+    <td align="center">Lista: las tareas con sus subtareas y el avance calculado</td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/screenshots/27-tabla-con-campos.jpg" alt="Tabla de compras agrupada por sede, con campos propios y totales"></td>
+    <td><img src="docs/assets/screenshots/26-tarea-en-el-panel.jpg" alt="Una tarea abierta en el panel lateral"></td>
+  </tr>
+  <tr>
+    <td align="center">Tabla: los campos propios de cada proyecto, con sus totales</td>
+    <td align="center">Una tarea abierta a un lado, sin salir de la vista</td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/screenshots/23-proyectos.jpg" alt="Portada de los proyectos con su avance"></td>
+    <td><img src="docs/assets/screenshots/28-mis-tareas.jpg" alt="Mis tareas, por fecha"></td>
+  </tr>
+  <tr>
+    <td align="center">Todos los proyectos, con su avance y los próximos hitos</td>
+    <td align="center">«Mis tareas»: lo de los proyectos y lo de los tickets, por fecha</td>
+  </tr>
+</table>
+
 ### Quien pide ayuda y quien administra
 
 <table>
@@ -172,7 +204,7 @@ Si el plazo hubiera estado por vencer, Diego habría recibido un aviso y el dash
   </tr>
 </table>
 
-Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [inicio de sesión](docs/assets/screenshots/02-inicio-de-sesion.jpg), la [base de conocimiento](docs/assets/screenshots/11-base-de-conocimiento.jpg), la [administración](docs/assets/screenshots/14-administracion.jpg) y el [celular en oscuro](docs/assets/screenshots/20-movil-oscuro.jpg). Se generan con [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py) contra una instalación de demostración, así que se pueden repetir cuando la interfaz cambie.
+Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [inicio de sesión](docs/assets/screenshots/02-inicio-de-sesion.jpg), la [base de conocimiento](docs/assets/screenshots/11-base-de-conocimiento.jpg), la [administración](docs/assets/screenshots/14-administracion.jpg), el [celular en oscuro](docs/assets/screenshots/20-movil-oscuro.jpg), un [tablero Scrum en oscuro](docs/assets/screenshots/29-tablero-oscuro.jpg) y los [proyectos en el celular](docs/assets/screenshots/30-proyectos-en-el-celular.jpg). Se generan con [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py) contra una instalación de demostración, así que se pueden repetir cuando la interfaz cambie.
 
 ---
 
@@ -182,11 +214,11 @@ Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [in
 
 | Área | Cómo se ve en WorkDesk | Dónde verlo |
 | --- | --- | --- |
-| **Modelado de datos y SQL** | 36 tablas con restricciones `CHECK`, índices únicos parciales, relaciones temporales, historial de solo añadir, `FILTER`, `GROUPING SETS` y búsqueda de texto en español. | [`docs/09`](docs/09_modelo_de_datos.md) |
+| **Modelado de datos y SQL** | 56 tablas con restricciones `CHECK`, índices únicos parciales, relaciones temporales, historial de solo añadir, `FILTER`, `GROUPING SETS` y búsqueda de texto en español. | [`docs/09`](docs/09_modelo_de_datos.md) |
 | **Concurrencia y consistencia** | Control optimista por versión, bloqueo de filas en orden para evitar bloqueos mutuos, un único camino que escribe el estado y pruebas con dos hilos. | [`docs/10`](docs/10_arquitectura.md) |
 | **Seguridad** | Argon2id, inicio de sesión sin filtrar qué cuentas existen, CSRF, política de contenido sin nada en línea, adjuntos validados por su firma y autorización comprobada en cada ruta. | [`SECURITY.md`](SECURITY.md) |
 | **Diseño de software** | Monolito modular con `create_app()`, un paquete por área, reglas de visibilidad que son a la vez condición SQL y política Python, comparadas por una prueba. | [`docs/19`](docs/19_referencia_tecnica.md) |
-| **Pruebas** | 5877 pruebas contra PostgreSQL real, mutaciones, siete redes de seguridad y un navegador de verdad que recorre cada pantalla con cada rol. | [`docs/17`](docs/17_calidad_y_pruebas.md) |
+| **Pruebas** | 6597 pruebas contra PostgreSQL real, mutaciones, siete redes de seguridad y un navegador de verdad que recorre cada pantalla con cada rol. | [`docs/17`](docs/17_calidad_y_pruebas.md) |
 | **Interfaz y accesibilidad** | Design System con tokens, tema claro y oscuro con contraste AA, auditoría propia de contraste, foco y tamaño de controles, responsive. | [`docs/11`](docs/11_diseno_de_pantallas.md) |
 | **Operación** | Respaldos firmados con restauración atómica, planificador de avisos y cierre automático, configuración desde la web y logs con petición y cuenta. | [`docs/16`](docs/16_instalacion_y_operacion.md) |
 | **Método y documentación** | Requisitos antes que código, cada requisito con su estado y su prueba, y el relato de cada entrega con sus errores. | [`docs/15`](docs/15_trazabilidad_del_mvp.md) y [`docs/14`](docs/14_historial_de_implementacion.md) |
@@ -197,7 +229,7 @@ Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [in
 | --- | --- |
 | **Python 3.14 y Flask 3.1** | Un framework pequeño y explícito: cada decisión (sesiones, permisos, transacciones) queda escrita en el código del proyecto y no escondida en convenciones. |
 | **PostgreSQL** | Restricciones `CHECK`, índices únicos parciales, bloqueos de fila, consultas `FILTER` y `GROUPING SETS`, búsqueda de texto en español: buena parte de la integridad y de los reportes vive en la base. |
-| **SQLAlchemy y Alembic** | 34 migraciones versionadas; cada una se sube, se baja y se vuelve a subir en las pruebas. |
+| **SQLAlchemy y Alembic** | 39 migraciones versionadas; cada una se sube, se baja y se vuelve a subir en las pruebas. |
 | **Jinja2 renderizado en el servidor** | Sin SPA: cada pantalla funciona sin JavaScript, que solo se suma donde mejora la experiencia (el modal, el visor, la subida con progreso, el selector de tema). |
 | **Argon2id, Flask-Login y CSRF** | Contraseñas con el algoritmo que recomienda OWASP, sesiones invalidables y protección en cada formulario. |
 | **Bootstrap 5, servido localmente** | Una base de componentes con la paleta propia de WorkDesk mapeada a sus variables; sin CDN, sin nada cargado de Internet. |
@@ -213,10 +245,10 @@ flowchart LR
     subgraph app["Aplicación Flask (create_app)"]
         direction TB
         seguridad["Seguridad<br/>sesión · CSRF · cabeceras · permisos"]
-        modulos["Módulos<br/>tickets · sla · notificaciones · activos · conocimiento<br/>reportes · auditoría · administración · respaldos"]
+        modulos["Módulos<br/>tickets · proyectos · tareas · sla · activos<br/>notificaciones · conocimiento<br/>reportes · auditoría · administración · respaldos"]
         seguridad --> modulos
     end
-    planificador["run-scheduler<br/>avisos de SLA y de activos · cierre automático · retención"]
+    planificador["run-scheduler<br/>avisos de SLA, activos y tareas · cierre automático · retención"]
     db[("PostgreSQL")]
     disco[["Disco local<br/>adjuntos · respaldos · logs"]]
     navegador --> app
@@ -230,7 +262,7 @@ El detalle está en [`docs/10_arquitectura.md`](docs/10_arquitectura.md).
 
 ### El modelo de datos, en su centro
 
-36 tablas en total; estas son las que sostienen un ticket:
+56 tablas en total; estas son las que sostienen un ticket:
 
 ```mermaid
 erDiagram
@@ -242,6 +274,7 @@ erDiagram
     tickets ||--o{ archivos : "adjunta"
     tickets ||--o{ tickets_sla_periodos : "mide su plazo en"
     tickets ||--o{ tickets_activos : "involucra equipos en"
+    tickets ||--o{ tareas_tickets : "se une a proyectos en"
     tickets }o--|| estados : "está en"
     tickets }o--|| prioridades : "tiene"
     tickets }o--|| categorias : "pertenece a"
@@ -258,6 +291,7 @@ Solicitantes y técnicos son relaciones **temporales**: retirar a alguien cierra
 - **Quién ve qué se decide en la consulta, nunca en la plantilla.** Cada regla de visibilidad es una condición SQL con su política equivalente en Python, y una prueba comprueba que coinciden para los cuatro roles, usuarios inactivos y anónimos.
 - **Concurrencia con dos barreras.** Cada ticket lleva un número de versión: un guardado con una versión vieja se rechaza en lugar de pisar el trabajo ajeno. Y toda operación bloquea primero el ticket y en orden de id, para que dos operaciones cruzadas no se bloqueen entre sí (hay pruebas con dos hilos en órdenes contrarios).
 - **Un solo camino escribe el estado de un ticket.** Así «cerrado implica fecha y motivo de cierre» no puede romperse desde ningún rincón del código.
+- **El avance de un proyecto se calcula, no se guarda.** Una sola lectura arma el árbol de tareas y suma lo que pesa cada una, así que nunca queda desfasado.
 - **El SLA nunca se reinicia.** Un cambio de prioridad continúa con lo que ya se consumió y un incumplimiento no se borra al bajar la prioridad. Cada período guarda el calendario con el que se calculó.
 - **Ninguna espera con la base es indefinida.** Cada consulta, espera de bloqueo y transacción inactiva tiene un tiempo máximo: una base saturada responde «inténtalo en unos segundos», nunca una página colgada.
 - **Respaldos con una sola foto de la base.** El volcado de PostgreSQL y la lista de adjuntos salen del mismo instante, así que el paquete trae justo los archivos que la base referencia. Se firma con una clave derivada de la de la instalación y la restauración corre en una sola transacción: si una sentencia falla, todo vuelve atrás.
@@ -302,17 +336,17 @@ Detalle y limitaciones conocidas en [`docs/10_arquitectura.md`](docs/10_arquitec
 
 ### Rendimiento, medido
 
-Con [`scripts/measure_scale.py`](scripts/measure_scale.py), que carga la demostración en una base desechable, la multiplica y recorre 28 pantallas con un usuario de cada rol (la aplicación en el mismo proceso, sin red ni navegador):
+Con [`scripts/measure_scale.py`](scripts/measure_scale.py), que carga la demostración en una base desechable, la multiplica y recorre 39 pantallas con un usuario de cada rol (la aplicación en el mismo proceso, sin red ni navegador):
 
 | Datos | Mediana | Percentil 95 | Pantalla más lenta | Consultas por pantalla |
 | --- | --- | --- | --- | --- |
-| 20 088 tickets, 100 068 eventos y 2016 activos | 64 ms | 429 ms | 578 ms (reportes de un año) | como mucho 23, sin crecer con los datos |
+| 20 088 tickets, 103 230 eventos, 2016 activos y 20 053 tareas (2000 por proyecto) | 48 ms | 332 ms | 360 ms (reportes de un año) | como mucho 26, sin crecer con los datos |
 
 En una prueba de carga con 25 personas a la vez y sin pausas entre clics, el servidor atendió 45 peticiones por segundo con una mediana de 0,5 s y ningún error. Cualquiera puede repetir la medición con `python scripts/measure_scale.py`.
 
 ### Calidad
 
-- **5877 pruebas automáticas** contra un PostgreSQL real, en unos 10 minutos en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA en el tema claro y en el oscuro, sin desplazamiento lateral en el celular.
+- **6597 pruebas automáticas** contra un PostgreSQL real, en unos 14 minutos en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA en el tema claro y en el oscuro, sin desplazamiento lateral en el celular.
 - **Pruebas con mutaciones:** cada protección importante se rompió a propósito para comprobar que su prueba falla.
 - **Siete redes de seguridad** que cubren solas lo nuevo: toda ruta exige sesión y CSRF; toda ruta comprueba el rol y la propiedad del ticket; toda pantalla carga con los datos de demostración y dentro de un presupuesto de consultas; las migraciones coinciden con los modelos; ninguna clave foránea borra en cascada y ninguna tabla de eventos acepta cambios; los documentos coinciden con el código; y un navegador recorre cada pantalla con cada rol.
 - **Accesibilidad propia:** una auditoría escrita para el proyecto mide en el navegador el contraste real de cada texto, el foco y el tamaño de los controles. La primera pasada encontró 670 textos por debajo de AA; hoy no queda ninguno.
@@ -340,6 +374,7 @@ Aparecieron al medir o al escribir las pruebas (el relato completo está en [`do
 - **La casilla «marcar todos» de la reasignación nunca había funcionado.** Dos scripts de la misma página declaraban la misma variable y el segundo fallaba al cargar. Desde entonces cada script es un módulo con su propio ámbito, y una prueba lo vigila.
 - **El proceso de respaldo heredaba la contraseña de la base.** Al lanzar `pg_dump`, el proceso hijo recibía en su entorno la dirección de conexión (con la contraseña dentro) y la clave de la aplicación. Ahora recibe un entorno limpio y la contraseña va en un archivo temporal privado.
 - **La rotación de logs fallaba en Windows** cuando la aplicación y el planificador escribían el mismo archivo: 16 rotaciones fallidas y un archivo perdido en la prueba. Ahora cada proceso escribe el suyo.
+- **Quitar a alguien recién agregado podía fallar.** Con dos personas trabajando a la vez, el término de una participación quedaba unos milisegundos antes que su inicio y la base lo rechazaba: el término se tomaba de cuando empezó la operación, no de cuando terminó de esperar. Aparecía una vez cada muchas; ahora una prueba lo provoca siempre.
 - **La huella de la sesión confiaba en una cabecera que cualquiera puede inventar** (`X-Forwarded-For`). Ahora usa la dirección real de la conexión.
 - **Una auditoría de accesibilidad se saltaba lo que ya tenía el foco.** Por eso nunca midió la cruz que cierra el menú del celular, que tenía el anillo de foco casi invisible; la propia herramienta de medición se corrigió y apareció el fallo.
 
@@ -395,9 +430,10 @@ python -m flask --app src.workdesk seed-demo
 python -m flask --app src.workdesk seed-demo-tickets
 python -m flask --app src.workdesk seed-demo-articles
 python -m flask --app src.workdesk seed-demo-assets
+python -m flask --app src.workdesk seed-demo-projects
 ```
 
-`create-admin` te pide los datos de tu cuenta de Administrador. `seed-demo` crea un equipo ficticio de 12 personas y te pide una contraseña común para todas; `seed-demo-tickets`, `seed-demo-articles` y `seed-demo-assets` cargan 108 tickets con historia, 11 artículos y 32 equipos.
+`create-admin` te pide los datos de tu cuenta de Administrador. `seed-demo` crea un equipo ficticio de 12 personas y te pide una contraseña común para todas; los demás cargan 108 tickets con historia, 11 artículos, 32 equipos y 4 proyectos con sus tareas.
 
 **5. Arranca WorkDesk** y abre `http://127.0.0.1:5000`:
 
@@ -409,12 +445,12 @@ Entra con tu Administrador o con una persona de la demostración (con la contras
 
 | Usuario | Rol | Para ver |
 | --- | --- | --- |
-| `marcela.rojas` | Supervisor | El dashboard del equipo, la carga de trabajo, los activos y los reportes |
+| `marcela.rojas` | Supervisor | El dashboard del equipo, la carga de trabajo, tres proyectos y los reportes |
 | `diego.soto` | Técnico | Su trabajo, los plazos y las notas internas |
-| `valentina.pizarro` | Técnico | Una técnica con carga alta |
+| `valentina.pizarro` | Técnico | Una técnica con carga alta y su proyecto personal |
 | `lorena.torres` | Solicitante | La aplicación desde el lado de quien pide ayuda |
 
-Los avisos de plazo y de equipos y el cierre automático los hace un proceso aparte: `python -m flask --app src.workdesk run-scheduler`, en otra terminal (ver [Ejecutar el planificador](docs/16_instalacion_y_operacion.md#ejecutar-el-planificador)). Para recorrer todo lo que hace WorkDesk, rol por rol, sigue el [recorrido de prueba](docs/18_guia_de_uso.md#recorrido-de-prueba). El tema claro u oscuro se elige en el menú de tu nombre.
+Los avisos de plazo, de equipos y de tareas, y el cierre automático, los hace un proceso aparte: `python -m flask --app src.workdesk run-scheduler`, en otra terminal (ver [Ejecutar el planificador](docs/16_instalacion_y_operacion.md#ejecutar-el-planificador)). Para recorrer todo lo que hace WorkDesk, rol por rol, sigue el [recorrido de prueba](docs/18_guia_de_uso.md#recorrido-de-prueba). El tema claro u oscuro se elige en el menú de tu nombre.
 
 ### Si algo falla
 
@@ -460,7 +496,7 @@ WorkDesk es **100 % local o de intranet**, por decisión del proyecto: no envía
 
 Tampoco hace, por ahora: vista previa de PDF, actualizaciones en tiempo real (la campana consulta cada 30 segundos), excepciones manuales de SLA ni impacto y urgencia como campos separados de la prioridad.
 
-Después del tema oscuro (1.1) y los activos (1.2), la hoja de ruta sigue con un módulo completo de proyectos y tareas (2.0 a 2.3), que se enlaza con los tickets sin cambiarlos; después siguen más productividad, autoservicio y automatización: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
+La versión 2.0 trajo el núcleo de los proyectos. La hoja de ruta los completa con la planificación (dependencias, un Gantt propio y calendario, 2.1), los sprints (2.2) y los portafolios (2.3); después siguen más productividad, autoservicio y automatización en los tickets: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
 
 ---
 

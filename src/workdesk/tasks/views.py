@@ -55,6 +55,11 @@ WITHOUT = "sin"
 # El tablero muestra las terminadas hace menos; las demás están en la Lista.
 DONE_SHOWN = 20
 
+# La Lista muestra las primeras y ofrece ver todas (`?todas=1`): con 2 000 filas, dibujarlas en el
+# servidor y en el navegador es lo que más tarda.
+LIST_SHOWN = 500
+ALL = "todas"
+
 _FINISHED = [category.value for category in FINISHED_CATEGORIES]
 
 
@@ -221,48 +226,67 @@ class ListRow:
         return self.can_edit and not self.has_children and not self.task.terminada
 
 
-def list_rows(
+@dataclass(frozen=True)
+class TaskList:
+    rows: list[ListRow]
+    # Cuántas hay con los filtros puestos; `rows` puede traer solo las primeras.
+    total: int
+
+    @property
+    def cut(self) -> bool:
+        return self.total > len(self.rows)
+
+
+def task_list(
     project: Proyecto, filters: TaskFilters, *, user: User, today: date, editable: bool
-) -> list[ListRow]:
+) -> TaskList:
     """Las tareas en el orden del árbol. Con filtros, las que coinciden y las que las contienen,
     para que se vea dónde están."""
-    tasks = db.session.scalars(
-        db.select(Tarea)
+    tree = db.session.execute(
+        db.select(Tarea.id, Tarea.public_id, Tarea.tarea_padre_id)
         .where(Tarea.proyecto_id == project.id)
-        .options(*ROW_OPTIONS)
         .order_by(Tarea.posicion, Tarea.id)
     ).all()
-    children: dict[int | None, list[Tarea]] = defaultdict(list)
+    children: dict[int | None, list[int]] = defaultdict(list)
 
-    for task in tasks:
-        children[task.tarea_padre_id].append(task)
+    for node in tree:
+        children[node.tarea_padre_id].append(node.id)
 
-    shown = _with_ancestors(tasks, _matching(project, filters, today))
-    progress = project_progress(project)
-    numbers = {task.id: task.public_id for task in tasks}
-    rows: list[ListRow] = []
+    shown = _with_ancestors(tree, _matching(project, filters, today))
+    ordered: list[int] = []
 
     def visit(parent_id: int | None) -> None:
-        for task in children[parent_id]:
-            if shown is not None and task.id not in shown:
-                continue
-
-            rows.append(
-                ListRow(
-                    task,
-                    numbers.get(parent_id),
-                    task.id in children,
-                    None if task.es_hito else progress.percent_of(task.id),
-                    editable and can_edit_task(user, task),
-                )
-            )
-
-            if task.id in children:
-                visit(task.id)
+        for task_id in children.get(parent_id, ()):
+            if shown is None or task_id in shown:
+                ordered.append(task_id)
+                visit(task_id)
 
     visit(None)
+    visible = ordered if ALL in request.args else ordered[:LIST_SHOWN]
+    # Completas, solo las que se ven.
+    tasks = {
+        task.id: task
+        for task in db.session.scalars(
+            db.select(Tarea).where(Tarea.id.in_(visible)).options(*ROW_OPTIONS)
+        )
+    }
+    progress = project_progress(project)
+    numbers = {node.id: node.public_id for node in tree}
 
-    return rows
+    return TaskList(
+        [
+            ListRow(
+                task,
+                numbers.get(task.tarea_padre_id),
+                task.id in children,
+                None if task.es_hito else progress.percent_of(task.id),
+                editable and can_edit_task(user, task),
+            )
+            # Entre las dos lecturas alguien pudo cambiar el proyecto.
+            for task in filter(None, map(tasks.get, visible))
+        ],
+        len(ordered),
+    )
 
 
 def _matching(project: Proyecto, filters: TaskFilters, today: date) -> set[int] | None:
@@ -276,17 +300,17 @@ def _matching(project: Proyecto, filters: TaskFilters, today: date) -> set[int] 
     )
 
 
-def _with_ancestors(tasks, matching: set[int] | None) -> set[int] | None:
+def _with_ancestors(tree, matching: set[int] | None) -> set[int] | None:
     if matching is None:
         return None
 
-    parents = {task.id: task.tarea_padre_id for task in tasks}
+    parents = {node.id: node.tarea_padre_id for node in tree}
     shown = set()
 
     for task_id in matching:
         while task_id is not None and task_id not in shown:
             shown.add(task_id)
-            task_id = parents[task_id]
+            task_id = parents.get(task_id)
 
     return shown
 

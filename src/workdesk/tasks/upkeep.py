@@ -10,6 +10,7 @@ from sqlalchemy import func, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import joinedload
 
+from ..database import closing_time
 from ..extensions import db
 from ..models import (
     EstadoTareaProyecto,
@@ -109,7 +110,10 @@ def close_assignments(task: Tarea, user_ids: Iterable[int], *, actor: User) -> N
             TareaResponsable.usuario_id.in_(list(user_ids)),
             TareaResponsable.fecha_desasignacion.is_(None),
         )
-        .values(fecha_desasignacion=func.now(), desasignado_por_usuario_id=actor.id)
+        .values(
+            fecha_desasignacion=closing_time(TareaResponsable.fecha_asignacion),
+            desasignado_por_usuario_id=actor.id,
+        )
         .execution_options(synchronize_session=False)
     )
     db.session.expire(task, ["responsables_vigentes"])

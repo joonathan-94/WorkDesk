@@ -12,10 +12,12 @@ Qué hace:
    de nadie: la base sale de `TEST_DATABASE_URL`, pasada por la misma protección que usan
    las pruebas (`tests/database.py`, `checked_database_url`).
 2. Carga lo mismo que una instalación de demostración (roles, catálogos, el equipo, los
-   108 tickets, los activos y un Administrador) y **multiplica los tickets** copiando, con
+   108 tickets, los activos, los proyectos y un Administrador) y **multiplica los tickets** copiando, con
    SQL, cada ticket con su historial, solicitantes, técnicos, comentarios y períodos de SLA
    hasta llegar al total pedido. También multiplica los activos (`--assets`), con sus
-   entregas, y vincula un equipo a uno de cada dos tickets.
+   entregas, y vincula un equipo a uno de cada dos tickets, y agrega proyectos de 2 000 tareas
+   (la meta de `docs/13`) hasta llegar a `--tasks`, con sus personas, comentarios, etiquetas y
+   campos.
 3. Recorre las pantallas principales con un usuario de cada rol, con la aplicación en el
    mismo proceso (sin red ni servidor web), y para cada una anota el tiempo de respuesta
    (mediana y percentil 95 de las repeticiones) y las consultas a la base que hace.
@@ -49,11 +51,15 @@ from sqlalchemy import create_engine, event, text
 from src.workdesk import create_app
 from src.workdesk.extensions import db
 from src.workdesk.models import Role, User
+from src.workdesk.projects.fields import add_field
+from src.workdesk.projects.labels import add_label
+from src.workdesk.projects.service import create_project
 from src.workdesk.security import hash_password
 from src.workdesk.seeds import (
     seed_catalogs,
     seed_demo_assets,
     seed_demo_groups,
+    seed_demo_projects,
     seed_demo_tickets,
     seed_demo_users,
     seed_roles,
@@ -63,6 +69,16 @@ from tests.database import checked_database_url
 SCHEMA = "wd_scale"
 PASSWORD = "MedirEscala-2026!"
 ADMIN_USERNAME = "admin.escala"
+
+# Cada proyecto de escala: 100 fases con 19 tareas.
+PHASES, TASKS_PER_PHASE = 100, 19
+PROJECT_TASKS = PHASES * (TASKS_PER_PHASE + 1)
+PROJECT_FIELDS = (
+    ("Proveedor", "TEXTO", ""),
+    ("Costo", "NUMERO", ""),
+    ("Entrega", "FECHA", ""),
+    ("Sede", "LISTA", "Norte\nCentro\nSur"),
+)
 
 # Tablas hijas de un ticket que se copian con él. Se dejan fuera los adjuntos (su nombre
 # interno es único), los vínculos con artículos, los bloqueos de edición y las relaciones
@@ -113,6 +129,7 @@ def load_demo_data() -> int:
     seed_demo_groups()
     seed_demo_tickets()
     seed_demo_assets()
+    seed_demo_projects()
 
     admin_role = db.session.scalar(db.select(Role).where(Role.codigo == "ADMINISTRADOR"))
     db.session.add(
@@ -227,6 +244,107 @@ def multiply_assets(target: int) -> int:
     return db.session.scalar(text("SELECT count(*) FROM activos"))
 
 
+# Tres de cada cuatro tareas están hechas, casi todas tienen a alguien y una de cada tres, dos
+# comentarios: lo que muestra un proyecto que lleva meses.
+_PROJECT_SQL = (
+    """
+    INSERT INTO tareas (proyecto_id, nivel, posicion, titulo, estado_id, usuario_creacion_id)
+    SELECT :project, 1, n, 'Fase ' || n, :todo, :author FROM generate_series(1, :phases) AS n
+    """,
+    """
+    INSERT INTO tareas (proyecto_id, tarea_padre_id, nivel, posicion, titulo, descripcion,
+                        estado_id, usuario_creacion_id, fecha_inicio, fecha_fin, fecha_fin_real,
+                        estimacion)
+    SELECT :project, f.id, 2, n,
+           (ARRAY['Revisar', 'Comprar', 'Instalar', 'Probar', 'Documentar'])[1 + n % 5] || ' '
+           || (ARRAY['impresora', 'servidor', 'red', 'respaldo'])[1 + f.posicion % 4] || ' ' || n,
+           repeat('Detalle de lo que hay que hacer, con el proveedor y la sucursal. ', 4),
+           CASE WHEN (f.posicion + n) % 4 > 0 THEN :done WHEN n % 2 = 0 THEN :doing ELSE :todo END,
+           :author, current_date - 200 + f.posicion * 4, current_date - 195 + f.posicion * 4,
+           CASE WHEN (f.posicion + n) % 4 > 0 THEN current_date - n END, 4
+    FROM tareas f CROSS JOIN generate_series(1, :per_phase) AS n
+    WHERE f.proyecto_id = :project AND f.nivel = 1
+    """,
+    """
+    INSERT INTO tareas_responsables (tarea_id, usuario_id, asignado_por_usuario_id)
+    SELECT id, (CAST(:staff AS bigint[]))[1 + id % cardinality(CAST(:staff AS bigint[]))], :author
+    FROM tareas WHERE proyecto_id = :project AND nivel = 2 AND id % 5 > 0
+    """,
+    """
+    INSERT INTO comentarios (tarea_id, autor_usuario_id, contenido, tipo)
+    SELECT id, :author, 'Avisé al proveedor y quedó de responder.', 'INTERNO'
+    FROM tareas CROSS JOIN generate_series(1, 2)
+    WHERE proyecto_id = :project AND nivel = 2 AND id % 3 = 0
+    """,
+    """
+    INSERT INTO tareas_etiquetas (tarea_id, etiqueta_id, proyecto_id)
+    SELECT t.id, e.id, t.proyecto_id FROM tareas t
+    JOIN etiquetas e ON e.proyecto_id = t.proyecto_id
+    WHERE t.proyecto_id = :project AND (t.id + e.id) % 4 = 0
+    """,
+    """
+    INSERT INTO valores_campo (tarea_id, campo_id, proyecto_id, valor_texto, valor_numero,
+                               valor_fecha, valor_opcion_id)
+    SELECT t.id, c.id, t.proyecto_id,
+           CASE c.tipo WHEN 'TEXTO' THEN 'Proveedor ' || t.id % 40 END,
+           CASE c.tipo WHEN 'NUMERO' THEN t.id % 1000 END,
+           CASE c.tipo WHEN 'FECHA' THEN current_date + (t.id % 60)::int END,
+           CASE c.tipo WHEN 'LISTA' THEN
+               (SELECT min(o.id) + t.id % 3 FROM opciones_campo o WHERE o.campo_id = c.id) END
+    FROM tareas t JOIN campos_personalizados c ON c.proyecto_id = t.proyecto_id
+    WHERE t.proyecto_id = :project AND t.nivel = 2 AND (t.id + c.id) % 3 > 0
+    """,
+)
+
+
+def add_projects(target: int) -> int:
+    """Agrega proyectos de 2 000 tareas hasta llegar a `target`; devuelve cuántas tareas hay."""
+    count = text("SELECT count(*) FROM tareas")
+    admin = db.session.scalar(db.select(User).where(User.username == ADMIN_USERNAME))
+    staff = db.session.scalars(
+        db.select(User.id)
+        .join(Role)
+        .where(Role.codigo.in_(("TECNICO", "SUPERVISOR")))
+        .order_by(User.id)
+    ).all()
+
+    for number in range(math.ceil((target - db.session.scalar(count)) / PROJECT_TASKS)):
+        project = create_project(
+            {"nombre": f"Proyecto de escala {number + 1}", "metodologia": "CLASICO"},
+            actor=admin,
+            member_ids=staff,
+        )
+
+        for index in range(6):
+            add_label(project, {"nombre": f"Etiqueta {index + 1}", "tono": "blue"}, actor=admin)
+
+        for name, kind, options in PROJECT_FIELDS:
+            add_field(project, name, kind, options, actor=admin)
+
+        db.session.flush()
+        db.session.expire(project)
+        states = {state.categoria: state.id for state in project.estados_tarea}
+        values = {
+            "project": project.id,
+            "author": admin.id,
+            "staff": staff,
+            "phases": PHASES,
+            "per_phase": TASKS_PER_PHASE,
+            "todo": states["POR_HACER"],
+            "doing": states["EN_CURSO"],
+            "done": states["HECHA"],
+        }
+
+        for statement in _PROJECT_SQL:
+            db.session.execute(text(statement), values)
+
+    db.session.commit()
+    db.session.execute(text("ANALYZE"))
+    db.session.commit()
+
+    return db.session.scalar(count)
+
+
 def pick_users() -> dict[str, tuple[str, list[str]]]:
     """Un usuario por rol y las pantallas que recorre."""
 
@@ -276,6 +394,17 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
         )
     )
 
+    # El proyecto con más tareas y, de ellas, la que tiene más comentarios.
+    project, task = db.session.execute(
+        text(
+            "SELECT p.public_id, t.public_id FROM proyectos p JOIN tareas t ON t.proyecto_id = p.id "
+            "JOIN comentarios c ON c.tarea_id = t.id "
+            "WHERE p.id = (SELECT proyecto_id FROM tareas WHERE proyecto_id IS NOT NULL "
+            "GROUP BY proyecto_id ORDER BY count(*) DESC, proyecto_id LIMIT 1) "
+            "GROUP BY p.public_id, t.public_id, t.id ORDER BY count(*) DESC, t.id LIMIT 1"
+        )
+    ).one()
+
     return {
         "Solicitante": (
             requester.username,
@@ -303,6 +432,17 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
                 "/assets?ciclo=revisar",
                 "/assets?q=torres",
                 f"/assets/{busiest_asset}",
+                "/my-tasks",
+                "/projects",
+                f"/projects/{project}",
+                f"/projects/{project}/list",
+                f"/projects/{project}/list?q=impresora",
+                f"/projects/{project}/board",
+                f"/projects/{project}/table",
+                f"/projects/{project}/table?q=respaldo&agrupar=responsable",
+                f"/projects/{project}/news",
+                f"/projects/{project}/history",
+                f"/tasks/{task}",
             ],
         ),
         "Supervisor": (
@@ -385,12 +525,10 @@ def measure(app, repeats: int) -> tuple[list[tuple], list[float], list[str]]:
     return rows, all_times, errors
 
 
-def print_report(tickets: int, events: int, assets: int, rows, all_times, repeats: int) -> None:
+def print_report(sizes: dict[str, int], rows, all_times, repeats: int) -> None:
     print()
-    print(
-        f"Tickets: {tickets:,}  ·  eventos de historial: {events:,}  ·  activos: {assets:,}  ·  "
-        f"repeticiones: {repeats}"
-    )
+    print("  ·  ".join(f"{name}: {size:,}" for name, size in sizes.items()))
+    print(f"Repeticiones por pantalla: {repeats}")
     print()
     print(f"{'Rol':<14}{'Pantalla':<46}{'HTTP':>5}{'Mediana':>10}{'p95':>9}{'Consultas':>11}")
 
@@ -409,6 +547,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--tickets", type=int, default=20000, help="total de tickets (20000)")
     parser.add_argument("--assets", type=int, default=2000, help="total de activos (2000)")
+    parser.add_argument("--tasks", type=int, default=20000, help="total de tareas (20000)")
     parser.add_argument("--repeats", type=int, default=5, help="repeticiones por pantalla (5)")
     parser.add_argument("--keep", action="store_true", help="no borrar el esquema al terminar")
     args = parser.parse_args()
@@ -429,15 +568,20 @@ def main() -> int:
             demo_tickets = load_demo_data()
             print(f"Multiplicando {demo_tickets} tickets hasta {args.tickets:,}...", flush=True)
             start = time.perf_counter()
-            tickets = multiply_tickets(args.tickets)
-            assets = multiply_assets(args.assets)
-            events = db.session.scalar(text("SELECT count(*) FROM historial_ticket"))
+            sizes = {
+                "Tickets": multiply_tickets(args.tickets),
+                "eventos de historial": db.session.scalar(
+                    text("SELECT count(*) FROM historial_ticket")
+                ),
+                "activos": multiply_assets(args.assets),
+                "tareas": add_projects(args.tasks),
+            }
             print(f"Listo en {time.perf_counter() - start:.1f} s. Midiendo...", flush=True)
 
         rows, all_times, errors = measure(app, args.repeats)
 
         if all_times:
-            print_report(tickets, events, assets, rows, all_times, args.repeats)
+            print_report(sizes, rows, all_times, args.repeats)
 
         for error in errors:
             print(f"ERROR: {error}")

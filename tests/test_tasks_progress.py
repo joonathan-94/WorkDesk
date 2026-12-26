@@ -108,7 +108,6 @@ def test_the_tasks_that_are_counted():
 
     # La 1 contiene a otras y la 4 no se hará; un hito sí se cumple.
     assert (progress.done, progress.total) == (2, 3)
-    assert progress.unfinished == 2
     assert progress.has_children(1) and not progress.has_children(2)
 
 

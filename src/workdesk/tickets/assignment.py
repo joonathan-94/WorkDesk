@@ -21,6 +21,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from ..cleaning import clean_optional_reason, clean_required_reason
+from ..database import closing_time
 from ..extensions import db
 from ..models import (
     Grupo,
@@ -380,8 +381,7 @@ def close_assignment(
     actor: User,
     reason: str | None,
 ) -> None:
-    # La hora la pone la base de datos, como `fecha_asignacion`.
-    assignment.fecha_desasignacion = func.now()
+    assignment.fecha_desasignacion = closing_time(TicketTechnician.fecha_asignacion)
     assignment.desasignado_por_usuario_id = actor.id
     assignment.motivo_desasignacion = reason
 
