@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField
+from wtforms import BooleanField, StringField, TextAreaField
 
 from ..catalogs.forms import OptionalIntegerField
 from ..cleaning import normalize_newlines
@@ -14,6 +14,7 @@ class TaskForm(RuledForm):
     prioridad_id = StringField("Prioridad")
     fecha_inicio = StringField("Inicio previsto")
     fecha_fin = StringField("Término previsto")
+    fecha_fija = BooleanField("Fecha fija")
     estimacion = StringField("Estimación")
     responsables = IdListField("Responsables")
     etiquetas = IdListField("Etiquetas")
@@ -39,6 +40,7 @@ class FieldForm(RuledForm):
     prioridad_id = StringField("Prioridad")
     fecha_inicio = StringField("Inicio previsto")
     fecha_fin = StringField("Término previsto")
+    fecha_fija = BooleanField("Fecha fija")
     responsables = IdListField("Responsables")
     etiquetas = IdListField("Etiquetas")
     tipo_id = StringField("Tipo")

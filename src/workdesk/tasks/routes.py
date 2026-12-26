@@ -98,6 +98,9 @@ from .queries import (
     list_task_types,
     ticket_number_of,
 )
+from .scheduling import ShiftsToConfirm, load_schedule, with_shifts
+from .shift_page import REVISE, confirmed, moved_text, remember_undo, shifts_page
+from .validation import current_raw
 from .workdays import Workdays
 
 bp = Blueprint("tasks", __name__)
@@ -153,6 +156,7 @@ def _task_context(task) -> dict:
     workdays = Workdays()
     progress = project_progress(project, workdays)
     before, after = list_dependencies(task, workdays)
+    slack = load_schedule(project, workdays, progress).slack(task.id)
 
     return {
         "task": task,
@@ -166,6 +170,7 @@ def _task_context(task) -> dict:
         and service.subtask_blocker(task, linked=bool(before or after)) is None,
         "progress": progress,
         "duration": _duration(task, workdays),
+        "slack": slack,
         "dates_calculated": progress.dates_calculated(task.id),
         "waits_for": before,
         "waited_by": after,
@@ -428,18 +433,30 @@ def edit_task(public_id: int):
     if request.method == "GET" and task.estimacion is not None:
         form.estimacion.data = format_number(task.estimacion)
 
-    if form.validate_on_submit():
+    if form.validate_on_submit() and REVISE not in request.form:
+        raw = current_raw(task)
+        before = {name: raw[name] for name in ("fecha_inicio", "fecha_fin", "fecha_fija")}
+
         try:
-            changed = service.update_task(
+            applied = with_shifts(
                 task,
-                form.raw(),
+                lambda: service.update_task(
+                    task,
+                    form.raw(),
+                    actor=current_actor(),
+                    assignee_ids=form.responsables.data,
+                    expected_version=form.version.data,
+                    label_ids=form.etiquetas.data,
+                    custom={field.clave: form[field.clave].data for field in fields},
+                ),
                 actor=current_actor(),
-                assignee_ids=form.responsables.data,
-                expected_version=form.version.data,
-                label_ids=form.etiquetas.data,
-                custom={field.clave: form[field.clave].data for field in fields},
+                confirmed=confirmed(),
             )
             db.session.commit()
+        except ShiftsToConfirm as asked:
+            db.session.rollback()
+
+            return shifts_page(task, asked, back=back_url(task), revise=True)
         except ProjectDataError as error:
             db.session.rollback()
             form.add_problems(error)
@@ -449,10 +466,18 @@ def edit_task(public_id: int):
 
             return redirect(back_url(task))
         else:
-            if changed:
+            if applied.moved:
+                # Lo que se puede deshacer son las fechas: las suyas y las de las demás.
+                remember_undo(task, "dates", before, applied.events)
+                flash("La tarea se actualizó.", "success")
+                flash(f"{task.codigo} cambió de fecha.{moved_text(applied.moved)}", "undo")
+            elif applied.result:
                 flash("La tarea se actualizó.", "success")
             else:
                 flash("No había cambios que guardar.", "warning")
+
+            if applied.warning:
+                flash(applied.warning, "warning")
 
             return redirect(back_url(task))
 

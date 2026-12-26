@@ -269,7 +269,7 @@ def _all_valid(*cleaners) -> list:
 def _own_dates(task: Tarea) -> dict:
     raw = current_raw(task)
 
-    return {name: raw[name] for name in ("fecha_inicio", "fecha_fin")}
+    return {name: raw[name] for name in ("fecha_inicio", "fecha_fin", "fecha_fija")}
 
 
 def dates_blocker(task: Tarea) -> str | None:

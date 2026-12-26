@@ -975,7 +975,18 @@ Reglas en `docs/06` (RN-202 y RN-203) y tabla en `docs/09` (13 ter.7).
 - **`dependencies.py`** (leer): `list_dependencies` devuelve lo que va antes y lo que va después, con su frase y su problema. `problem_of` compara las fechas previstas, salvo que la tarea ya haya empezado o terminado; entonces manda lo que pasó. `order_warning` es el aviso al cambiar de estado.
 - **`dependency_changes.py`** (escribir): agregar, cambiar y quitar, con el proyecto bloqueado. Cambiar cierra la fila y abre otra. Un círculo se busca recorriendo las dependencias vigentes del proyecto, y el mensaje nombra las tareas por las que pasa. `find_tasks` encuentra la otra tarea por su código o por su título.
 - **`dependency_routes.py`:** exige gestionar el proyecto (403). Si el texto coincide con varias tareas, `dependency_choose.html` pregunta cuál.
-- **Es aditivo:** una dependencia no sube la `version` de ninguna de las dos tareas. Queda en el historial de la que espera.
+- **Es aditivo:** una dependencia no sube la `version` de ninguna de las dos tareas, salvo que mueva a la que espera (ver «Programación»). Queda en el historial de la que espera.
+
+### Programación, holgura y ruta crítica (`v2.1.0`)
+
+Reglas en `docs/06` (RN-204 y RN-205) y diseño en `docs/11` (41.1 quater).
+
+- **`tasks/schedule.py`** solo calcula: no lee ni escribe. `Schedule` recibe las tareas del proyecto (`TaskNode`, las mismas del avance) y sus dependencias, y las recorre en orden topológico (`graphlib`). `moves_after` dice qué se desplaza y qué no se mueve solo; `slack`, la holgura; `critical_links`, las dependencias de la ruta crítica. `gap` y `right_day` comparan dos tareas, y con ellas también se avisa que una dependencia no se cumple: lo que se propone siempre la cumple.
+- **`tasks/scheduling.py`** lo une a la base. `with_shifts(task, cambio, ...)` bloquea el proyecto, hace el cambio y calcula lo demás. Si algo se mueve y la persona no lo confirmó, lanza `ShiftsToConfirm`; la ruta deshace la transacción y muestra la vista previa. Al confirmar **se repite todo** y se compara la huella (`Plan.token`) de lo que la persona vio: si cambió una fecha, una versión, un aviso o un permiso, se muestra de nuevo. No se guarda ninguna propuesta a medias.
+- **`tasks/shift_page.py`** y `tasks/shifts.html` son la vista previa. Reenvía el mismo formulario a la misma dirección, con la huella en `mover`. La usan las fechas (`field_routes.py`), «Editar tarea» (`routes.py`) y las dependencias (`dependency_routes.py`); no hay rutas nuevas. En el modal, `data-confirm-wide` lo centra.
+- **Aplicar** sube la `version` de cada tarea movida, escribe su evento y recalcula de una vez las tareas que las contienen (`update_all_containers`): el número de consultas no depende de cuántas sean.
+- **Deshacer** (`undo_shifts`) busca esos eventos entre el primero y el último que guardó la sesión, y no hace nada si una de las tareas tiene otra versión o ya no se puede editar.
+- **`workdays.between`** cuenta por semanas enteras y busca los feriados con `bisect`: programar un proyecto lo pregunta miles de veces.
 
 ### El Gantt (`v2.1.0`)
 
@@ -985,7 +996,8 @@ Reglas en `docs/06` (RN-206) y diseño en `docs/11` (41.1 quater).
 - **La tabla es la fuente:** `projects/gantt.html` escribe una tabla completa, que es lo que se ve sin JavaScript y lo que lee un lector de pantalla. Cada fila lleva sus fechas y dependencias en atributos `data-`.
 - **`projects/gantt.js`** convierte esa tabla en la lista fija de la izquierda y dibuja el SVG a su lado, con `aria-hidden`. Se vuelve a dibujar cuando cambian las filas (`wd:rows`, que envía `task-list.js` al plegar o al renovarse la vista) y al cambiar el ancho. Solo se deslizan las barras que están a la vista.
 - **`projects/gantt-routes.js`** decide por dónde va cada flecha. No toca la página: recibe las barras y las dependencias y devuelve los puntos, así que se prueba aparte. `gantt.js` lo carga con la dirección que le da la plantilla (ver `docs/10`, 136.1). Si no se puede cargar, queda la tabla.
-- **Lo elegido** (escala y flechas) se guarda en `localStorage`, por proyecto.
+- **La ruta crítica** viene en cada fila (`data-critical`) y en cada dependencia. El botón solo cambia una clase del dibujo: no se vuelve a dibujar nada.
+- **Lo elegido** (escala, flechas y ruta crítica) se guarda en `localStorage`, por proyecto.
 - **El puntero quieto no señala:** cuando la página se mueve debajo de él, el navegador avisa igual, y eso quitaría la fila elegida con el teclado. Lo que quedó debajo se señala cuando el puntero vuelve a moverse.
 
 ### Lista y Tablero (`v2.0.0`)
@@ -1191,7 +1203,7 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 
 `seed-demo-assets` (`seeds/demo_assets.py` y `demo_assets_data.py`, entrega 5 de `v1.2.0`) carga 32 activos con los servicios reales (alta, entregas, devoluciones, condición y baja) y, si están los tickets de `seed-demo-tickets`, los vincula (también en activos ya cargados). Las fechas de las entregas son relativas al día en que se ejecuta y se escriben aparte, porque los servicios sellan la hora actual. Necesita `seed-demo`; sin las ubicaciones de la demostración, los activos quedan sin ubicación y lo avisa. No repite un activo con el mismo código y no se ejecuta en producción.
 
-`seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cuatro proyectos con 48 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Desde `v2.1.0` carga también las dependencias (`DemoTask.waits`) y las agrega a los proyectos ya cargados; una que alguien quitó no vuelve. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
+`seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cuatro proyectos con 48 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Desde `v2.1.0` carga también las dependencias (`DemoTask.waits`) y las agrega a los proyectos ya cargados; una que alguien quitó no vuelve. Una tarea tiene fecha fija (`DemoTask.fixed`), solo al crear el proyecto. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
 
 `sla-rebuild` y `sla-status` calculan y muestran los períodos de SLA de los tickets (ver "Períodos de SLA").
 

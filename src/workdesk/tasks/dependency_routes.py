@@ -3,10 +3,13 @@
 Cuelgan del mismo blueprint que las demás rutas de una tarea.
 """
 
+from collections.abc import Callable
+
 from flask import abort, flash, redirect, render_template
 from flask_login import current_user
 from flask_wtf import FlaskForm
 
+from ..extensions import db
 from ..models.dependencia import MAX_WAIT_DAYS, MIN_WAIT_DAYS
 from ..projects.access import staff_only
 from ..projects.base import ProjectRuleError
@@ -19,6 +22,7 @@ from .access import (
     visible_task,
 )
 from .bulk_routes import bp
+from .changes import DEPENDENCY
 from .dependencies import CHOICES, get_dependency, told
 from .dependency_changes import (
     MATCHES,
@@ -29,6 +33,8 @@ from .dependency_changes import (
     update_dependency,
 )
 from .forms import DependencyForm
+from .scheduling import ShiftsToConfirm, with_shifts
+from .shift_page import confirmed, moved_text, remember_undo, shifts_page
 
 ANCHOR = "dependencias"
 
@@ -44,6 +50,41 @@ def _managed_task(public_id: int):
 
 def _back(task) -> str:
     return task_url(task, ANCHOR)
+
+
+def _change(task, waiting, operation: Callable, before: Callable, message: str):
+    """Agrega o cambia una dependencia de `waiting` y mueve lo que haga falta para cumplirla.
+
+    `operation` devuelve la dependencia nueva, o None si nada cambió; `before`, con ella, lo que
+    `changes.undo_change` necesita para deshacerlo. `task` es la de la página.
+    """
+    try:
+        applied = with_shifts(
+            waiting, operation, actor=current_actor(), confirmed=confirmed(), moves_itself=True
+        )
+        db.session.commit()
+    except ShiftsToConfirm as asked:
+        db.session.rollback()
+
+        return shifts_page(waiting, asked, back=_back(task))
+    except ProjectRuleError as error:
+        db.session.rollback()
+
+        return _stop(task, str(error))
+
+    if applied.moved:
+        remember_undo(waiting, DEPENDENCY, before(applied.result), applied.events)
+
+    if applied.result:
+        flash(
+            message + moved_text(applied.moved, more=False),
+            "undo" if applied.moved else "success",
+        )
+
+    if applied.warning:
+        flash(applied.warning, "warning")
+
+    return redirect(_back(task))
 
 
 def _stop(task, message: str):
@@ -88,12 +129,15 @@ def dependency_add(public_id: int):
             back=_back(task),
         )
 
-    def operation():
-        add_dependency(task, found[0], form.tipo.data, form.dias.data, actor=current_actor())
-
-        return f"{task.codigo} ahora depende de {found[0].codigo}."
-
-    return run_operation(task, operation, back=_back(task))
+    return _change(
+        task,
+        task,
+        lambda: add_dependency(
+            task, found[0], form.tipo.data, form.dias.data, actor=current_actor()
+        ),
+        lambda dependency: {"id": dependency.id},
+        f"{task.codigo} ahora depende de {found[0].codigo}.",
+    )
 
 
 def _dependency_or_404(task, dependency_id: int):
@@ -119,15 +163,17 @@ def dependency_edit(public_id: int, dependency_id: int):
     form = DependencyForm(tipo=dependency.tipo, dias=str(dependency.dias_espera))
 
     if form.validate_on_submit():
+        terms = {"tipo": dependency.tipo, "dias": dependency.dias_espera}
 
-        def operation():
-            changed = update_dependency(
+        return _change(
+            task,
+            dependency.sucesora,
+            lambda: update_dependency(
                 dependency, form.tipo.data, form.dias.data, actor=current_actor()
-            )
-
-            return "La dependencia se actualizó." if changed else None
-
-        return run_operation(task, operation, back=_back(task))
+            ),
+            lambda changed: {"id": changed.id, **terms},
+            "La dependencia se actualizó.",
+        )
 
     return render_template(
         "tasks/dependency_edit.html",

@@ -14,7 +14,8 @@
 //   JavaScript: se abre la pantalla o se envía el formulario de la forma normal.
 //
 // Con `data-confirm-modal="near"` el cuadro es pequeño y se abre junto al enlace: así se cambia
-// un dato de una tarea sin salir de su vista.
+// un dato de una tarea sin salir de su vista. Si lo que hay que mostrar no cabe ahí, su formulario
+// lleva `data-confirm-wide` (tasks/shifts.html) y el cuadro pasa a ser el normal.
 //
 // Un botón de un formulario GET sirve igual que un enlace: abre la dirección a la que iría, con lo
 // que hay marcado en el formulario (projects/_selection.html).
@@ -176,7 +177,7 @@ const firstField = (root) =>
 
 // Junto al enlace que lo abrió, debajo o, si no cabe, encima. En el celular, donde siempre.
 const place = () => {
-    const near = opener?.dataset.confirmModal === "near";
+    const near = opener?.dataset.confirmModal === "near" && !dialog.querySelector("[data-confirm-wide]");
 
     dialog.classList.toggle("confirm-modal--near", near);
     dialog.style.removeProperty("left");

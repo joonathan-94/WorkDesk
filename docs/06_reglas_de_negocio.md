@@ -2269,22 +2269,30 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * Un **hito** ocurre el mismo día en que termina la última tarea de la que depende. Lo que espera a un hito empieza el día laboral siguiente.
 * Una tarea cancelada no detiene a las que la siguen, y no se le agregan dependencias.
 * **Avisa, pero no impide.** Si las fechas no la cumplen, la tarea dice cuál debería ser. Si alguien empieza o termina una tarea antes de lo que corresponde, WorkDesk se lo dice. Lo que ya pasó cuenta más que las fechas previstas, y sin fechas no se avisa nada.
-* Las agrega, cambia y quita quien gestiona el proyecto; las ve todo el que ve la tarea. Agregarla no cambia ninguna fecha. Cada cambio queda en el historial, y quitar una conserva el registro.
+* Las agrega, cambia y quita quien gestiona el proyecto; las ve todo el que ve la tarea. Agregar o cambiar una puede mover la tarea que espera (RN-204). Cada cambio queda en el historial, y quitar una conserva el registro.
 
-## RN-204 — Programación con vista previa (`v2.1.0`, planificada)
+## RN-204 — Programación con vista previa (`v2.1.0`)
 
-* Al mover o alargar una tarea, o al agregar una dependencia, se calcula qué otras se desplazan. **Nada cambia sin confirmarlo:** la vista previa dice cuáles, con sus fechas de antes y después, y si cambia el término del proyecto.
+* Al mover o alargar una tarea, o al agregar o cambiar una dependencia, se calcula qué otras se desplazan. **Nada cambia sin confirmarlo:** la vista previa dice cuáles, con sus fechas de antes y después, y si cambia el término del proyecto.
 * **Solo posterga.** Si una tarea termina antes, las siguientes no se adelantan solas.
-* Se cuentan días laborales y cada tarea conserva los que tenía. Una tarea no empieza ni termina en un día no laboral por efecto de la programación.
-* **No se mueven solas** las hechas, las que están en curso ni las que tienen **fecha fija**. Si una de ellas no alcanza a cumplir su dependencia, se avisa.
+* **Si nada más se mueve, no pregunta.** El cambio se guarda como cualquier otro.
+* La persona decide las fechas de la tarea que mueve. Si quedan antes de lo que permiten sus dependencias, se guardan y se avisa. Al ponerle una dependencia, en cambio, la tarea se mueve al primer día que la cumple.
+* Se cuentan días laborales y cada tarea conserva los que tenía. Con una sola fecha, se mueve esa. Una tarea no empieza ni termina en un día no laboral por efecto de la programación.
+* **No se mueven solas** las hechas, las que están en curso ni las que tienen **fecha fija**. Si una de ellas no alcanza a cumplir su dependencia, se avisa, y las que la siguen tampoco se mueven.
+* **Fecha fija** se marca junto con las fechas de la tarea. No impide cambiarlas a mano. Una tarea sin fechas, o que las calcula con sus subtareas, no la tiene.
 * Se aplica todo o nada, con el proyecto bloqueado. Si alguien cambió algo después de la vista previa, no se aplica y se vuelve a mostrar.
 * Un Miembro mueve sus tareas. Si eso desplaza una que no puede editar, no puede aplicarlo y se le dice quién sí.
-* Todo se deshace de una vez, mientras nadie haya tocado esas tareas (RN-198).
+* Todo se deshace de una vez, mientras nadie haya tocado esas tareas (RN-198). Si lo que las movió fue una dependencia, también se deshace.
+* El historial de cada tarea dice con cuál se movió.
 
-## RN-205 — Ruta crítica y holgura (`v2.1.0`, planificada)
+## RN-205 — Ruta crítica y holgura (`v2.1.0`)
 
 * **Holgura:** los días laborales que una tarea puede atrasarse sin mover el término del proyecto. **Ruta crítica:** las que no tienen ninguna.
-* Se calculan al mostrarlas, sobre las tareas con fechas que no están hechas ni canceladas, y las ven todos los del proyecto.
+* Se calculan al mostrarlas, sobre las tareas con fechas que no están hechas ni canceladas, y las ven todos los del proyecto. El término del proyecto es el de la última de ellas.
+* Una tarea con subtareas no tiene holgura propia: la tienen las suyas.
+* Una que ya empezó no puede atrasar su inicio: solo cuenta lo que espera su término.
+* Si una dependencia ya no se cumple, las tareas que une no tienen holgura.
+* Los filtros no la cambian: se calcula siempre con todo el proyecto.
 
 ## RN-206 — El Gantt (`v2.1.0`, en curso)
 
@@ -2293,6 +2301,7 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * Muestra lo mismo que las otras vistas, con los permisos de siempre: quien no puede editar una tarea la ve, pero no la mueve.
 * Cada gesto (mover, alargar, unir) equivale a un formulario y sigue sus reglas. Si el servidor lo rechaza, la barra vuelve a su lugar y se dice por qué.
 * Las tareas sin fechas aparecen en la lista, sin barra. Si a una le falta el inicio o el término, su barra ocupa el día que tiene, con el borde punteado.
+* **«Ruta crítica»** pinta en naranja las tareas sin holgura y las flechas que las unen, y dice cuántas son.
 * **Una flecha en ámbar** es una dependencia que no se cumple, y al señalarla dice qué fecha debería ser. Si dos tareas plegadas tienen varias dependencias entre ellas, se dibuja una sola flecha.
 * Los filtros son los de la Lista. Si la tarea de la que depende otra no está a la vista, no hay flecha, pero la tabla la sigue nombrando.
 * En el celular se mira, no se edita. Sin JavaScript hay una tabla con las tareas, sus fechas y sus dependencias.

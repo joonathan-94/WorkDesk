@@ -5,6 +5,7 @@ viernes termina en el momento del sábado, y así «empezar el lunes» y «termi
 cero días laborales uno del otro.
 """
 
+from bisect import bisect_left
 from datetime import date, timedelta
 from functools import cached_property
 
@@ -23,23 +24,33 @@ class Workdays:
     def _clock(self):
         return resolve_work_calendar().clock
 
-    @property
+    @cached_property
     def weekdays(self) -> list[int]:
         """Los días de la semana en que se trabaja. El lunes es 0."""
         return self._clock.weekdays
 
-    @property
+    @cached_property
     def holidays(self) -> list[date]:
         return sorted(self._clock.holidays)
 
+    @cached_property
+    def _lost(self) -> list[date]:
+        """Los feriados que caen en un día en que se trabaja."""
+        return [day for day in self.holidays if day.weekday() in self.weekdays]
+
     def between(self, start: date, end: date) -> int:
-        """Los días laborales de un momento a otro; negativo si `end` es anterior."""
+        """Los días laborales de un momento a otro; negativo si `end` es anterior. Cuenta por
+        semanas enteras: programar un proyecto grande lo pregunta miles de veces."""
         if end < start:
             return -self.between(end, start)
 
-        return sum(
-            self._clock.is_workday(start + timedelta(days=offset))
-            for offset in range((end - start).days)
+        weeks, rest = divmod((end - start).days, 7)
+        first = start.weekday()
+
+        return (
+            weeks * len(self.weekdays)
+            + sum((first + offset) % 7 in self.weekdays for offset in range(rest))
+            - (bisect_left(self._lost, end) - bisect_left(self._lost, start))
         )
 
     def length(self, start: date, end: date) -> int:

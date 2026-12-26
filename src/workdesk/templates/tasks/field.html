@@ -1,6 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import breadcrumb, page_header, priority_badge %}
-{% from "_form_macros.html" import checkbox_list_field, date_field, field_errors, text_field %}
+{% from "_form_macros.html" import checkbox_field, checkbox_list_field, date_field, field_errors, text_field %}
 {% from "projects/_macros.html" import tone_badge %}
 {% from "tasks/_custom.html" import custom_input %}
 
@@ -84,6 +84,7 @@
                 {% elif field == 'dates' %}
                     {% if not task.es_hito %}{{ date_field(form.fecha_inicio) }}{% endif %}
                     {{ date_field(form.fecha_fin) }}
+                    {{ checkbox_field(form.fecha_fija, hint="No se mueve sola cuando se mueven otras tareas.") }}
                 {% elif custom %}
                     {{ custom_input(form[field], custom, custom_options, custom_people) }}
                 {% elif field == 'estimate' %}

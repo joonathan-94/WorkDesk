@@ -47,6 +47,7 @@ if (region && tools) {
         // Sin elegir, la que muestre el proyecto casi entero.
         scale: SCALES.includes(saved.scale) ? saved.scale : null,
         arrows: ARROWS.includes(saved.arrows) ? saved.arrows : "all",
+        critical: saved.critical === true,
     };
 
     const remember = () => {
@@ -123,6 +124,7 @@ if (region && tools) {
             end: dayOf(end),
             oneDate: "oneDate" in row.dataset,
             alert: "late" in row.dataset || "blocked" in row.dataset,
+            critical: "critical" in row.dataset,
             title: row.querySelector("[data-title]").textContent.trim(),
             days: row.querySelector("td.gantt__days").textContent.trim(),
         };
@@ -135,6 +137,7 @@ if (region && tools) {
             from: item.dataset.from,
             to: item.closest("tr").dataset.task,
             type: item.dataset.type,
+            critical: "critical" in item.dataset,
             text: item.querySelector("[data-link-text]").textContent,
             problem: item.querySelector("[data-link-problem]")?.textContent ?? "",
         }));
@@ -213,7 +216,12 @@ if (region && tools) {
             found.get(key).all.push(link);
         }
 
-        return [...found.values()];
+        // Las de la ruta crítica al final: así pasan por encima de las demás.
+        const isCritical = (link) => link.all.some((item) => item.critical);
+
+        return [...found.values()]
+            .map((link) => ({ ...link, critical: isCritical(link) }))
+            .sort((a, b) => a.critical - b.critical);
     };
 
     const span = (tasks, today) => {
@@ -329,7 +337,7 @@ if (region && tools) {
 
         return svg(
             "g",
-            { class: `gantt-link${problem ? " is-problem" : ""}`, "data-arrow": link.id },
+            { class: `gantt-link${problem ? " is-problem" : ""}${link.critical ? " is-critical" : ""}`, "data-arrow": link.id },
             path("gantt-link__hit", route.d),
             path("gantt-link__line", route.d),
             path("gantt-link__flow", route.d),
@@ -444,6 +452,7 @@ if (region && tools) {
             task.group && "is-group",
             task.oneDate && "is-one-date",
             task.alert && !task.group && "is-alert",
+            task.critical && "is-critical",
         ];
         const bar = svg("g", { class: kinds.filter(Boolean).join(" "), "data-bar": task.id }, move);
 
@@ -537,6 +546,7 @@ if (region && tools) {
         // Es solo un dibujo: todo está escrito en la tabla.
         chart.setAttribute("aria-hidden", "true");
         chart.dataset.arrows = options.arrows;
+        showCritical(chart);
         root.querySelector(".gantt__chart")?.remove();
         list.after(chart);
 
@@ -733,6 +743,9 @@ if (region && tools) {
         const blocked = task.row.querySelector(".badge[title]")?.title;
         const lines = [[about.filter(Boolean).join(" · ")], [`${cell("state")} · ${cell("people")}`]];
 
+        if (task.critical) lines.push(["Ruta crítica: si se atrasa, se atrasa el proyecto", "is-critical"]);
+        else if (cell("slack")) lines.push([`Puede atrasarse ${cell("slack")} sin mover el término`]);
+        if ("fixed" in task.row.dataset) lines.push(["Fecha fija: no se mueve sola"]);
         if (task.oneDate) lines.push(["Le falta el inicio o el término."]);
         if (late) lines.push(["Atrasada", "is-alert"]);
         if (blocked) lines.push([`Bloqueada: ${blocked}`, "is-alert"]);
@@ -902,6 +915,13 @@ if (region && tools) {
         if (!view) return;
         if (event.target.closest("[data-gantt-today]")) showDay(view.today);
 
+        if (event.target.closest("[data-gantt-critical]")) {
+            options.critical = !options.critical;
+            remember();
+            // Nada cambia de lugar: solo de color.
+            showCritical(view.canvas.parentNode);
+        }
+
         const button = event.target.closest("button[value]");
 
         if (!button) return;
@@ -910,6 +930,14 @@ if (region && tools) {
         remember();
         draw("swap");
     });
+
+    // La ruta crítica: las tareas sin holgura y las flechas que las unen, en naranja; lo demás, en
+    // gris. Dice también qué significa.
+    const showCritical = (chart) => {
+        chart.classList.toggle("shows-critical", options.critical);
+        tools.querySelector("[data-gantt-critical]").setAttribute("aria-pressed", String(options.critical));
+        region.querySelector("[data-critical-note]").hidden = !options.critical;
+    };
 
     const showOptions = (fits) => {
         const now = { scale: view.scale, arrows: options.arrows };

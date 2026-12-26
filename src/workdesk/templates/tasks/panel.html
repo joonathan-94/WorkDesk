@@ -1,7 +1,7 @@
 {# Una tarea en el panel lateral (docs/11, 41.1 ter). No es una página: la pide
    projects/task-panel.js. `volver` es la vista, con esta tarea abierta. #}
 {% from "_ui_macros.html" import priority_badge %}
-{% from "projects/_macros.html" import avatar, day, field_link, progress as progress_bar, task_dates, tone_badge %}
+{% from "projects/_macros.html" import avatar, day, field_link, fixed_mark, progress as progress_bar, slack_text, task_dates, tone_badge %}
 {% from "tasks/_custom.html" import custom_value, label_badges %}
 {% from "tasks/_macros.html" import action_form, return_field %}
 
@@ -67,8 +67,11 @@
             {% else %}<span class="field-empty">Sin responsable</span>{% endfor %}
         {% endcall %}
         {% call fact("Fecha" if task.es_hito else "Fechas", "dates", "Cambiar las fechas", can_edit and not dates_calculated) %}
-            {%- if task.fecha_inicio or task.fecha_fin %}{{ task_dates(task, today) }}{% else %}<span class="field-empty">Sin fecha</span>{% endif -%}
+            {%- if task.fecha_inicio or task.fecha_fin %}{{ task_dates(task, today) }}{% if task.fecha_fija and not dates_calculated %} {{ fixed_mark() }}{% endif %}{% else %}<span class="field-empty">Sin fecha</span>{% endif -%}
         {% endcall %}
+        {% if slack is not none %}
+            <div class="task-panel__fact"><dt>Holgura</dt><dd>{{ slack_text(slack) }}</dd></div>
+        {% endif %}
         {% call fact("Prioridad", "priority", "Cambiar la prioridad", can_edit) %}
             {%- if task.prioridad %}{{ priority_badge(task.prioridad) }}{% else %}<span class="field-empty">Sin prioridad</span>{% endif -%}
         {% endcall %}

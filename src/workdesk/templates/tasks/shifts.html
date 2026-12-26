@@ -1,0 +1,99 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "projects/_macros.html" import day %}
+
+{# Lo que se mueve con un cambio, antes de aplicarlo (`tasks/shift_page.py`). Si el cambio se pidió
+   en un modal, se ve en ese mismo modal. #}
+{% set count = plan.shifts|length %}
+{% set heading = "Ya no se mueve ninguna otra tarea" if not count
+    else ("También se mueve" if plan.own else "Se mueve") ~ ("n " ~ count ~ " tareas" if count > 1 else " 1 tarea") %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% macro dates(span) %}
+    {%- if span.start and span.end and span.start != span.end %}{{ day(span.start) }} a {{ day(span.end) }}
+    {%- else %}{{ day(span.end or span.start) }}{% endif -%}
+{% endmacro %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        (task.codigo, url_for('tasks.detail', public_id=task.public_id)),
+        ("Vista previa", None),
+    ]) }}
+
+    {{ page_header(heading, task.codigo ~ " · " ~ task.titulo) }}
+
+    <form
+        data-confirm
+        data-confirm-wide
+        class="card form-card"
+        method="post"
+        action="{{ request.full_path if request.query_string else request.path }}"
+        novalidate
+    >
+        <div class="card-body">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% for name, value in fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+
+            {% if changed %}
+                <div class="alert alert-warning">Alguien cambió el proyecto mientras mirabas esta vista previa. No se aplicó nada: así quedaría ahora.</div>
+            {% endif %}
+
+            <p class="shift-end">
+                <i class="bi bi-flag" aria-hidden="true"></i>
+                {% if plan.end_after == plan.end_before %}
+                    <span>El término del proyecto no cambia{% if plan.end_after %}: sigue siendo el {{ day(plan.end_after) }}{% endif %}.</span>
+                {% elif plan.end_after and plan.end_before %}
+                    <span>El proyecto termina el <strong>{{ day(plan.end_after) }}</strong>, antes el {{ day(plan.end_before) }}.</span>
+                {% elif plan.end_after %}
+                    <span>El proyecto termina el <strong>{{ day(plan.end_after) }}</strong>.</span>
+                {% endif %}
+            </p>
+
+            {% if plan.warnings %}
+                <div class="alert alert-warning text-break">
+                    {% for text in plan.warnings[:shown] %}<p class="mb-0{{ ' mt-2' if not loop.first }}">{{ text }}</p>{% endfor %}
+                </div>
+            {% endif %}
+
+            {% if count %}
+                <ul class="row-list shift-list" tabindex="0" aria-label="Tareas que se mueven">
+                    {% for shift in plan.shifts[:shown] %}
+                        <li>
+                            <span class="row-list__main">
+                                <span class="project-code">T-{{ shift.number }}</span> {{ shift.title }}
+                                <span class="d-block small text-secondary">
+                                    {{ dates(shift.before) }}
+                                    <i class="bi bi-arrow-right" aria-hidden="true"></i><span class="visually-hidden">pasa a</span>
+                                    <strong class="shift-list__new">{{ dates(shift.after) }}</strong>
+                                </span>
+                                {% if not shift.can_edit %}<span class="d-block small task-today"><i class="bi bi-lock" aria-hidden="true"></i> No la puedes editar</span>{% endif %}
+                            </span>
+                            {% if shift.days %}<span class="badge badge-soft badge-tone-purple">+{{ shift.days }} {{ 'día' if shift.days == 1 else 'días' }}</span>{% endif %}
+                        </li>
+                    {% endfor %}
+                    {% if count > shown %}<li>Y {{ count - shown }} más.</li>{% endif %}
+                </ul>
+                <p class="small text-secondary mt-2 mb-0">Cada una conserva los días laborales que dura.</p>
+            {% endif %}
+
+            {% if not plan.allowed %}
+                <div class="alert alert-info mt-3 mb-0 text-break">
+                    No puedes aplicarlo, porque mueve tareas que no puedes editar. Pídeselo a
+                    {{ plan.managers|join(" o ") if plan.managers else "un Administrador" }}.
+                </div>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                {% if plan.allowed %}<button class="btn btn-primary" type="submit" name="{{ confirm_field }}" value="{{ plan.token }}">Aplicar</button>{% endif %}
+                {% if revise_field %}<button class="btn btn-outline-primary" type="submit" name="{{ revise_field }}" value="si">Seguir editando</button>{% endif %}
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

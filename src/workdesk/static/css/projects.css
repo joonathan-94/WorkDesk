@@ -244,6 +244,37 @@
     overflow-wrap: anywhere;
 }
 
+/* Lo que se mueve con un cambio (tasks/shifts.html). */
+.shift-end {
+    display: flex;
+    gap: 8px;
+}
+
+.shift-list {
+    max-height: min(320px, 45dvh);
+    padding-right: 8px;
+
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.shift-list:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}
+
+.shift-list__new {
+    color: var(--wd-text-primary);
+}
+
+.task-fixed {
+    flex: none;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+}
+
 .row-list__actions {
     display: flex;
     flex-wrap: wrap;

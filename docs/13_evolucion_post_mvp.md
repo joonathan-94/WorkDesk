@@ -673,7 +673,7 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 ### EVO-25 — Dependencias y programación con el calendario laboral
 
-> **En curso.** Las dependencias existen desde la entrega 2 de `v2.1.0`; la programación llega en la 4. Las reglas vigentes son RN-202 a RN-205 de `06`.
+> **Implementada** en las entregas 2 (dependencias) y 4 (programación, holgura y ruta crítica) de `v2.1.0`. Las reglas vigentes son RN-202 a RN-205 de `06`. Moverlas arrastrando llega con la 5 (EVO-26) y reprogramar cuando cambia el calendario laboral, con la 6.
 
 **Qué es.** Qué tarea debe terminar (o empezar) antes que otra, con las fechas calculadas en días laborales.
 

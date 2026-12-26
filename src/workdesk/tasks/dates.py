@@ -89,6 +89,30 @@ def update_containers(task: Tarea, before: Dates, *, actor) -> None:
         task, before = parent, old
 
 
+def update_all_containers(tasks: Iterable[Tarea]) -> None:
+    """Recalcula las fechas de las que contienen a `tasks`, que solo cambiaron de día. De dentro
+    hacia fuera, con una lectura por nivel: pueden ser cientos."""
+    parent_ids = {task.tarea_padre_id for task in tasks} - {None}
+
+    while parent_ids:
+        inside: dict[int, list[Dates]] = {}
+
+        for parent_id, *dates in db.session.execute(
+            _dated_subtasks(Tarea.tarea_padre_id, Tarea.fecha_inicio, Tarea.fecha_fin).where(
+                Tarea.tarea_padre_id.in_(parent_ids)
+            )
+        ):
+            inside.setdefault(parent_id, []).append(tuple(dates))
+
+        parents = db.session.scalars(db.select(Tarea).where(Tarea.id.in_(inside))).all()
+
+        for parent in parents:
+            parent.fecha_inicio, parent.fecha_fin = span(inside[parent.id])
+
+        db.session.flush()
+        parent_ids = {parent.tarea_padre_id for parent in parents} - {None}
+
+
 def _shown(dates: Dates) -> dict:
     return {
         name: None if day is None else day.isoformat()

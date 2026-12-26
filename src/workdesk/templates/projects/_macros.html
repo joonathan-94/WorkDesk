@@ -61,6 +61,17 @@
     {%- endif -%}
 {% endmacro %}
 
+{# La holgura de una tarea (`tasks/schedule.py`). Sin ninguna, está en la ruta crítica. #}
+{% macro slack_text(slack) %}
+    {%- if slack == 0 -%}
+        <span class="badge badge-soft badge-tone-orange"><i class="bi bi-lightning-charge" aria-hidden="true"></i> Ruta crítica</span>
+    {%- else -%}
+        {{ slack }} {{ 'día laboral' if slack == 1 else 'días laborales' }}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro fixed_mark() %}<i class="bi bi-pin-angle-fill task-fixed" title="Fecha fija" aria-hidden="true"></i><span class="visually-hidden">Fecha fija</span>{% endmacro %}
+
 {# Una tarea en una lista. `percent` es None en un hito, que no tiene avance. #}
 {% macro task_row(task, percent, today) %}
     <li>

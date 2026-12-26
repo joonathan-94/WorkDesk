@@ -119,6 +119,8 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_task_links",
         "test_task_dates",
         "test_task_dependencies",
+        "test_schedule",
+        "test_task_scheduling",
         "test_my_tasks",
         "test_saved_views",
         "test_task_search",

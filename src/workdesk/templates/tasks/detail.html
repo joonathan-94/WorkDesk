@@ -2,7 +2,7 @@
 {% from "_ui_macros.html" import breadcrumb, empty_state, priority_badge %}
 {% from "_file_macros.html" import file_browser, file_list %}
 {% from "_form_macros.html" import file_drop, textarea_field %}
-{% from "projects/_macros.html" import avatar, day, event_list, progress as progress_bar, task_dates, tone_badge, uploader %}
+{% from "projects/_macros.html" import avatar, day, event_list, progress as progress_bar, slack_text, task_dates, tone_badge, uploader %}
 {% from "projects/_news.html" import news_latest, news_notice %}
 {% from "tasks/_custom.html" import custom_value, label_badges %}
 {% from "tasks/_macros.html" import action_form %}
@@ -202,6 +202,41 @@
         </div>
 
         <div class="col-lg-4">
+            <section class="card mb-4" id="planificacion" aria-labelledby="planning-title">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h6 mb-0" id="planning-title">Planificación</h2>
+                        {% if can_edit and not dates_calculated %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('tasks.change_task_field', public_id=task.public_id, field='dates') }}" data-confirm-modal="near" aria-label="Cambiar las fechas">Cambiar</a>{% endif %}
+                    </div>
+
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5 text-secondary fw-normal">{{ 'Fecha' if task.es_hito else 'Fechas' }}</dt>
+                        <dd class="col-sm-7">{% if task.fecha_inicio or task.fecha_fin %}{{ task_dates(task, today) }}{% else %}Sin fecha{% endif %}
+                            {% if dates_calculated %}<span class="d-block small text-secondary">Se calculan con sus subtareas.</span>{% endif %}
+                        </dd>
+                        {% if duration is not none %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Duración</dt>
+                            <dd class="col-sm-7">{{ duration }} {{ 'día laboral' if duration == 1 else 'días laborales' }}</dd>
+                        {% endif %}
+                        {% if slack is not none %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Holgura</dt>
+                            <dd class="col-sm-7">{{ slack_text(slack) }}</dd>
+                        {% endif %}
+                        {% if not dates_calculated and (task.fecha_inicio or task.fecha_fin) %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Fecha fija</dt>
+                            <dd class="col-sm-7">{{ 'Sí' if task.fecha_fija else 'No' }}</dd>
+                        {% endif %}
+                    </dl>
+
+                    {% if slack is not none %}
+                        <p class="small text-secondary mb-0">
+                            {% if slack == 0 %}Si esta tarea se atrasa, se atrasa el término del proyecto.
+                            {% else %}Es lo que puede atrasarse sin mover el término del proyecto.{% endif %}
+                        </p>
+                    {% endif %}
+                </div>
+            </section>
+
             <section class="card mb-4" aria-labelledby="data-title">
                 <div class="card-body">
                     <h2 class="h6 mb-3" id="data-title">Datos de la tarea</h2>
@@ -256,14 +291,6 @@
                     {% endif %}
 
                     <dl class="row mb-0">
-                        <dt class="col-sm-5 text-secondary fw-normal">{{ 'Fecha' if task.es_hito else 'Fechas' }}</dt>
-                        <dd class="col-sm-7">{% if task.fecha_inicio or task.fecha_fin %}{{ task_dates(task, today) }}{% else %}Sin fecha{% endif %}
-                            {% if dates_calculated %}<span class="d-block small text-secondary">Se calculan con sus subtareas.</span>{% endif %}
-                        </dd>
-                        {% if duration is not none %}
-                            <dt class="col-sm-5 text-secondary fw-normal">Duración</dt>
-                            <dd class="col-sm-7">{{ duration }} {{ 'día laboral' if duration == 1 else 'días laborales' }}</dd>
-                        {% endif %}
                         <dt class="col-sm-5 text-secondary fw-normal">Prioridad</dt>
                         <dd class="col-sm-7">{% if task.prioridad %}{{ priority_badge(task.prioridad) }}{% else %}—{% endif %}</dd>
                         {% if estimate %}

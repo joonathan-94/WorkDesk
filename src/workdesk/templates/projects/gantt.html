@@ -1,6 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import empty_state %}
-{% from "projects/_macros.html" import blocked_badge, progress as progress_bar, task_dates, tone_badge %}
+{% from "projects/_macros.html" import blocked_badge, day, fixed_mark, progress as progress_bar, task_dates, tone_badge %}
 {% from "projects/_news.html" import news_latest, news_notice %}
 {% from "projects/_task_filters.html" import compact_select, task_filters %}
 
@@ -15,7 +15,7 @@
 
 {# Una fila de la tabla. Sus `data-` son lo que projects/gantt.js necesita para dibujar la barra.
    Con `{%-` para no enviar sangría de más: un proyecto grande tiene miles de filas. #}
-{% macro gantt_row(row) %}
+{% macro gantt_row(row, critical_links) %}
     {%- set task = row.task %}
     {%- set kind = 'grupo' if row.item.has_children else 'hito' if task.es_hito else 'tarea' %}
     <tr
@@ -30,6 +30,8 @@
         {%- if row.one_date %} data-one-date{% endif %}
         {%- if row.late %} data-late{% endif %}
         {%- if task.bloqueada %} data-blocked{% endif %}
+        {%- if row.slack == 0 %} data-critical{% endif %}
+        {%- if row.fixed %} data-fixed{% endif %}
     >
         <th scope="row"><span class="task-table__title">
             {%- if row.item.has_children %}
@@ -39,12 +41,14 @@
             {%- endif %}
             <span class="project-code">{{ task.codigo }}</span>
             <a class="task-table__link" href="{{ url_for('tasks.detail', public_id=task.public_id) }}" data-open-task="{{ task.public_id }}" data-title>{{ task.titulo }}</a>
+            {%- if row.fixed %} {{ fixed_mark() }}{% endif %}
             {%- if task.bloqueada %}{{ blocked_badge(task) }}{% endif %}
         </span></th>
         <td data-people>{% for link in task.responsables_vigentes %}{{ link.usuario.nombre }} {{ link.usuario.apellido }}{{ ", " if not loop.last }}{% else %}<span class="field-empty">Sin responsable</span>{% endfor %}</td>
         <td data-state>{{ tone_badge(task.estado) }}</td>
         <td class="gantt__dates">{% if row.start %}{{ task_dates(task, today) }}{% else %}<span class="field-empty">Sin fecha</span>{% endif %}</td>
         <td class="gantt__days">{% if row.days is not none %}{{ row.days }}{% endif %}</td>
+        <td class="gantt__slack" data-slack>{% if row.slack == 0 %}Ruta crítica{% elif row.slack is not none %}{{ row.slack }} {{ 'día' if row.slack == 1 else 'días' }}{% endif %}</td>
         <td class="task-table__progress">
             {%- if row.item.percent is none %}<span class="text-secondary">Hito</span>
             {%- else %}{{ progress_bar(row.item.percent, "Avance de " ~ task.codigo) }}{% endif %}
@@ -52,7 +56,7 @@
         <td>
             {%- if row.waits %}<ul class="gantt__waits">
                 {%- for wait in row.waits %}
-                    <li data-link="{{ wait.dependency.id }}" data-from="{{ wait.dependency.predecesora.public_id }}" data-type="{{ wait.dependency.tipo }}"><span data-link-text>{{ wait.text }}</span>
+                    <li data-link="{{ wait.dependency.id }}" data-from="{{ wait.dependency.predecesora.public_id }}" data-type="{{ wait.dependency.tipo }}"{% if wait.dependency.id in critical_links %} data-critical{% endif %}><span data-link-text>{{ wait.text }}</span>
                         {%- if wait.problem %} <span class="gantt__problem" data-link-problem>{{ wait.problem }}</span>{% endif %}</li>
                 {%- endfor %}
             </ul>{% endif %}
@@ -93,6 +97,9 @@
         <button class="btn btn-outline-secondary btn-sm" type="button" data-gantt-today>
             <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Hoy
         </button>
+        <button class="btn btn-outline-secondary btn-sm gantt-critical" type="button" data-gantt-critical aria-pressed="false" title="Las tareas que no pueden atrasarse sin atrasar el proyecto">
+            <i class="bi bi-lightning-charge me-1" aria-hidden="true"></i>Ruta crítica
+        </button>
         {{ options("arrows", "Flechas de las dependencias", [("all", "Todas las flechas"), ("point", "Solo al señalar"), ("none", "Ninguna")]) }}
     </div>
 
@@ -111,6 +118,15 @@
                 Ninguna de estas tareas tiene fechas, así que no hay barras que dibujar. Abre una y ponle su inicio y su término.
             </p>
         {% endif %}
+        {# Lo que significa, al pulsar «Ruta crítica». #}
+        <p class="gantt-critical-note" data-critical-note role="status" hidden>
+            <i class="bi bi-lightning-charge" aria-hidden="true"></i>
+            {% if chart.critical_count %}
+                <span>{{ 'Esta tarea no puede' if chart.critical_count == 1 else 'Estas ' ~ chart.critical_count ~ ' tareas no pueden' }} atrasarse sin mover el término del proyecto, el <strong>{{ day(chart.end) }}</strong>.</span>
+            {% else %}
+                <span>{{ 'Ninguna de las tareas que se ven está en la ruta crítica.' if chart.end else 'La ruta crítica necesita tareas sin terminar y con término.' }}</span>
+            {% endif %}
+        </p>
         <div class="card task-table-card">
             {% if chart.rows %}
                 <div
@@ -130,13 +146,14 @@
                                         <th scope="col">Estado</th>
                                         <th scope="col">Fechas</th>
                                         <th scope="col" class="gantt__days"><span title="Días laborales">Días</span></th>
+                                        <th scope="col"><span title="Los días laborales que puede atrasarse sin mover el término del proyecto">Holgura</span></th>
                                         <th scope="col">Avance</th>
                                         <th scope="col">Depende de</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {% for row in chart.rows %}
-                                        {{- gantt_row(row) }}
+                                        {{- gantt_row(row, chart.critical_links) }}
                                     {% endfor %}
                                 </tbody>
                             </table>
@@ -147,6 +164,7 @@
                         <span><i class="gantt-key gantt-key--before" aria-hidden="true"></i> lo que va antes</span>
                         <span><i class="gantt-key gantt-key--after" aria-hidden="true"></i> lo que depende de ella</span>
                         <span><i class="gantt-key gantt-key--problem" aria-hidden="true"></i> Dependencia que no se cumple</span>
+                        <span><i class="gantt-key gantt-key--critical" aria-hidden="true"></i> Ruta crítica</span>
                         <span><i class="gantt-key gantt-key--late" aria-hidden="true"></i> Atrasada o bloqueada</span>
                         <span><i class="gantt-key gantt-key--milestone" aria-hidden="true"></i> Hito</span>
                     </div>

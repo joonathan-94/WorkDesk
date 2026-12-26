@@ -11,7 +11,8 @@ from sqlalchemy.orm import joinedload
 
 from ..extensions import db
 from ..models import DependencyType, Tarea, TareaDependencia, TaskCategory
-from .workdays import ONE_DAY, Workdays
+from .schedule import Span, right_day
+from .workdays import Workdays
 
 T = DependencyType
 
@@ -173,35 +174,17 @@ def problem_of(dependency: TareaDependencia, workdays: Workdays) -> str | None:
     if before.terminada or after.terminada:
         return None
 
+    day = right_day(Span.of(before), Span.of(after), kind, dependency.dias_espera, workdays)
+
+    if day is None:
+        return None
+
     # Un hito es el final de su día.
     by_start = kind.to_start and not after.es_hito
     planned = after.fecha_inicio if by_start else after.fecha_fin
-    reference = _reference(before, kind, after.es_hito)
-
-    if reference is None or planned is None:
-        return None
-
-    moment = planned if by_start else planned + ONE_DAY
-
-    if workdays.between(reference, moment) >= dependency.dias_espera:
-        return None
-
-    earliest = workdays.moved(reference, dependency.dias_espera)
-    day = workdays.starting(earliest) if by_start else workdays.ending(earliest)
     verb = "Es" if after.es_hito else "Empieza" if by_start else "Termina"
 
     return f"{verb} el {_day(planned)} y debería ser el {_day(day)} o después."
-
-
-def _reference(before: Tarea, kind: DependencyType, to_milestone: bool) -> date | None:
-    """El momento de la tarea que va antes desde el que se cuenta. Entre un hito y el inicio de
-    otra tarea lo que importa es que caigan el mismo día."""
-    if not kind.from_start:
-        return None if before.fecha_fin is None else before.fecha_fin + ONE_DAY
-
-    day = before.fecha_fin if before.es_hito else before.fecha_inicio
-
-    return None if day is None else day + ONE_DAY if to_milestone else day
 
 
 def _day(value: date) -> str:

@@ -517,7 +517,8 @@ Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe en
 
 Al pasar de `v2.0.0` a `v2.1.0` (en desarrollo) conviene saber que:
 
-- **Dos migraciones** (`create_task_dependencies` y `allow_saving_gantt_views`): el paso 2 las aplica. Sin la primera falla la página de cada tarea; sin la segunda no se puede guardar una vista del Gantt.
+- **Tres migraciones** (`create_task_dependencies`, `allow_saving_gantt_views` y `add_fixed_dates_to_tasks`): el paso 2 las aplica. Sin ellas fallan todas las pantallas que muestran tareas.
+- **Mover una tarea puede mover otras.** Si alguna depende de ella, antes de guardar se muestra cuáles y se pide confirmarlo.
 - **Cambia las fechas de las tareas con subtareas:** pasan a ser las de sus subtareas, del primer día al último. Si las habías escrito a mano y quieres conservarlas, anótalas antes o haz un [respaldo](#respaldos).
 - **Los proyectos de demostración ganan dependencias.** Si ya los cargaste, repite `seed-demo-projects`: las agrega y no toca nada más.
 

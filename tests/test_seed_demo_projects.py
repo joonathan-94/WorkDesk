@@ -48,6 +48,7 @@ from src.workdesk.seeds.demo_tickets_data import DEMO_TICKETS
 from src.workdesk.sla.work_calendar import resolve_work_calendar
 from src.workdesk.tasks.dependencies import problem_of
 from src.workdesk.tasks.dependency_changes import remove_dependency
+from src.workdesk.tasks.scheduling import load_schedule
 from src.workdesk.tasks.workdays import Workdays
 from tests.conftest import NOW
 
@@ -224,6 +225,21 @@ def test_the_dependencies_hold_except_the_one_that_shows_a_problem(loaded):
         item.fecha_inicio == max(item.sucesora.fecha_creacion, item.predecesora.fecha_creacion)
         for item in found
     )
+
+
+def test_the_renewal_shows_a_critical_path_and_a_fixed_date(app, loaded):
+    renewal = project(RENEWAL)
+    schedule = load_schedule(renewal, Workdays())
+    tasks = db.session.scalars(
+        db.select(Tarea).where(Tarea.proyecto_id == renewal.id).order_by(Tarea.fecha_fin)
+    ).all()
+
+    assert [task.titulo for task in tasks if schedule.slack(task.id) == 0][:2] == [
+        "Preparar la imagen con los programas de cada área",
+        "Renovar NB-0104 (bodega)",
+    ]
+    assert len(schedule.critical_links) == 4
+    assert [task.titulo for task in tasks if task.fecha_fija] == ["Renovar PC-0201 (bodega)"]
 
 
 def test_a_project_loaded_before_gets_its_dependencies_but_not_the_ones_somebody_removed(loaded):
