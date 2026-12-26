@@ -649,7 +649,7 @@ El módulo es solo para el personal: el Solicitante no accede a los proyectos ni
 
 Como en los tickets, el servidor responde 404 si la persona no puede ver el proyecto y 403 si lo ve, pero no puede hacer esa acción.
 
-**Planificación (`v2.1.0`, en curso).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz de la sección 5 con cada entrega; la de las dependencias ya está.
+**Planificación (`v2.1.0`, en curso).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz de la sección 5 con cada entrega; la de las dependencias ya está. Ver el Gantt (entrega 3) no agrega ninguna: lo abre quien ve el proyecto.
 
 | Acción | Técnico | Supervisor | Administrador |
 | --- | --- | --- | --- |

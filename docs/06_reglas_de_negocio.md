@@ -2195,7 +2195,7 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * **Avisos internos:** al ser asignado o mencionado, el día laboral anterior al vencimiento y cuando la tarea vence sin terminar. Quien la sigue recibe los cambios de estado y los comentarios. Nadie recibe avisos por lo que hizo.
 * Los de vencimiento se envían una vez por fecha, en un solo resumen por persona. Si la fecha cambia, se avisa de nuevo. Los de una tarea sin responsable los reciben los Responsables del proyecto o, si es de un ticket, sus técnicos. No se avisa de un proyecto terminado o archivado ni de un ticket resuelto o cerrado.
 * **«Mis tareas»** reúne las de proyectos y tickets en Vencidas, Hoy, Próximos 7 días y Más adelante. Las que no tienen fecha van al final de la última. Muestra lo que está por hacer: no aparecen las de un proyecto terminado o archivado ni las de un ticket resuelto o cerrado. Se termina una tarea marcándola; la de un proyecto pasa a su primer estado de la categoría *Hecha*, con las reglas de siempre.
-* **Vistas guardadas:** personales o compartidas con el proyecto. Guardan la vista (Lista, Tablero o Tabla) con sus filtros, grupos, orden y columnas. Nunca muestran algo que la persona no pueda ver.
+* **Vistas guardadas:** personales o compartidas con el proyecto. Guardan la vista (Lista, Tablero, Tabla o, desde `v2.1.0`, Gantt) con sus filtros, grupos, orden y columnas. Nunca muestran algo que la persona no pueda ver.
   * Una personal es solo de quien la creó: ni el Administrador la ve.
   * Las compartidas las ven todos los del proyecto y las crea, cambia y elimina quien lo gestiona.
   * El nombre no se repite entre las de una persona ni entre las compartidas de un proyecto. Hay un máximo de 30 de cada clase.
@@ -2238,7 +2238,7 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 
 ## RN-201 — Novedades y atajos de teclado (`v2.0.0`)
 
-* **Aviso de novedades.** La Lista, el Tablero, la Tabla y la página de una tarea preguntan cada 30 segundos si algo cambió, solo con la pestaña a la vista. Si alguien cambió algo aparece «Hay novedades», con un botón para recargar. Nunca se recarga solo: podría perderse lo que la persona escribe.
+* **Aviso de novedades.** La Lista, el Tablero, la Tabla, el Gantt y la página de una tarea preguntan cada 30 segundos si algo cambió, solo con la pestaña a la vista. Si alguien cambió algo aparece «Hay novedades», con un botón para recargar. Nunca se recarga solo: podría perderse lo que la persona escribe.
 * Lo que cambia uno mismo desde esa página no es una novedad.
 * Esa consulta no cuenta como actividad: una pestaña olvidada no mantiene viva la sesión.
 * **Atajos:** `c` crear una tarea, `/` buscar, `j` y `k` pasar a la siguiente o la anterior, `x` seleccionarla y `?` la ayuda. No funcionan dentro de un campo ni con una ventana abierta, y nada depende de ellos.
@@ -2286,11 +2286,15 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * **Holgura:** los días laborales que una tarea puede atrasarse sin mover el término del proyecto. **Ruta crítica:** las que no tienen ninguna.
 * Se calculan al mostrarlas, sobre las tareas con fechas que no están hechas ni canceladas, y las ven todos los del proyecto.
 
-## RN-206 — El Gantt (`v2.1.0`, planificada)
+## RN-206 — El Gantt (`v2.1.0`, en curso)
+
+> Desde la entrega 3 se puede ver. Mover, alargar y unir llegan en la 5.
 
 * Muestra lo mismo que las otras vistas, con los permisos de siempre: quien no puede editar una tarea la ve, pero no la mueve.
 * Cada gesto (mover, alargar, unir) equivale a un formulario y sigue sus reglas. Si el servidor lo rechaza, la barra vuelve a su lugar y se dice por qué.
-* Las tareas sin fechas aparecen en la lista, sin barra.
+* Las tareas sin fechas aparecen en la lista, sin barra. Si a una le falta el inicio o el término, su barra ocupa el día que tiene, con el borde punteado.
+* **Una flecha en ámbar** es una dependencia que no se cumple, y al señalarla dice qué fecha debería ser. Si dos tareas plegadas tienen varias dependencias entre ellas, se dibuja una sola flecha.
+* Los filtros son los de la Lista. Si la tarea de la que depende otra no está a la vista, no hay flecha, pero la tabla la sigue nombrando.
 * En el celular se mira, no se edita. Sin JavaScript hay una tabla con las tareas, sus fechas y sus dependencias.
 
 ## RN-207 — Líneas base (`v2.1.0`, planificada)

@@ -3478,6 +3478,15 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 
 **Construido hasta ahora:** la tarjeta «Dependencias» de la tarea (entrega 2). Sigue la maqueta 33, con dos diferencias. Si una dependencia no se cumple, debajo aparece qué fecha debería ser. Y si lo escrito en «Otra tarea» coincide con varias, una pantalla pregunta cuál. En el panel lateral se ven sin cambiarlas, con un enlace a la tarea. Donde las fechas se calculan dice «Se calculan con sus subtareas.» y no se ofrece editarlas.
 
+Y el Gantt para ver (entrega 3), con lo que describe esta sección salvo editar, la ruta crítica y la línea base. Al construirlo cambió esto:
+
+- **Nada pasa ya por detrás de una barra ajena.** El prototipo dejaba 5 casos en 5067 flechas, más 26 que rozaban un borde: no miraba la primera fila después de cada pasillo. Corregirlo sube los cruces de 395 a 429, y vale la pena, porque un cruce se lee y una flecha escondida no.
+- **Los destellos de la cadena recorren las flechas cuatro veces** y se detienen: algo que se mueve sin parar cansa y distrae.
+- **Un botón en la orilla** lleva a la barra de la tarea señalada cuando queda fuera de lo que se ve.
+- **El fondo se arrastra** para recorrer el cronograma, y la escala y las flechas elegidas se recuerdan en cada proyecto.
+- **Al abrir** se elige la escala en la que el proyecto cabe mejor, con hoy a la vista.
+- **Un clic en una barra** abre su tarea en el panel lateral, como en las otras vistas.
+
 ### Qué se tomó de otras herramientas
 
 | Lo que hacen | Dónde se ve | En WorkDesk |

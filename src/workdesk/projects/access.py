@@ -61,7 +61,12 @@ def return_url(project: Proyecto | None) -> str | None:
     if project is not None:
         views |= {
             url_for(endpoint, public_id=project.public_id)
-            for endpoint in ("projects.list_page", "projects.board_page", "projects.table_page")
+            for endpoint in (
+                "projects.list_page",
+                "projects.board_page",
+                "projects.table_page",
+                "projects.gantt_page",
+            )
         }
 
     if target.scheme or target.netloc or target.path not in views:

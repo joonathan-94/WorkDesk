@@ -251,14 +251,15 @@ Cada proyecto puede tener datos que los demás no necesitan. Los define quien ge
 - **Una tarea por equipo:** en **Nueva tarea**, el enlace **Crea una tarea por cada uno** deja elegir varios equipos. Con «Renovar» se crea «Renovar NB-012 (Notebook Dell...)» para cada uno.
 - Cerrar un ticket no cambia sus tareas. Cuando todos los de una tarea están cerrados, WorkDesk sugiere terminarla.
 
-### La Lista, el Tablero y la Tabla
+### La Lista, el Tablero, la Tabla y el Gantt
 
-Son tres formas de ver las mismas tareas. Los filtros quedan en la dirección de la página: guárdala o compártela.
+Son cuatro formas de ver las mismas tareas. Los filtros quedan en la dirección de la página: guárdala o compártela.
 
 - **Lista:** todas las tareas, con las subtareas dentro de cada una. La flecha pliega una y **Plegar todo**, el resto. En la última fila, escribe un título y pulsa Enter para crear una tarea.
 - **Una lista muy larga** muestra las primeras 500 tareas; **Mostrar todas**, al final, trae el resto.
 - **Tablero:** una columna por estado. Arrastra una tarjeta para cambiar su estado o usa su botón de flechas, que también sirve con el teclado. **Carriles** separa las tarjetas por responsable, prioridad o tarea principal.
 - **Tabla:** las tareas en columnas, por grupos, con la suma de los números de cada grupo. **Columnas** elige lo que se ve, **Agrupar** cambia los grupos y el título de una columna ordena por ella.
+- **Gantt:** las tareas en el tiempo. Tiene su propia sección, más abajo.
 - **Límite en curso:** si una columna supera el suyo, el número cambia de color. Es un aviso y no impide mover tareas.
 - **Cambiar un dato:** haz clic en el estado, las fechas, los responsables, el avance o cualquier celda de la Tabla. Solo se ofrecen en las tareas que puedes editar.
 - **Deshacer:** el aviso de cada cambio lo ofrece unos segundos. No deshace nada si otra persona modificó la tarea después.
@@ -268,6 +269,18 @@ Son tres formas de ver las mismas tareas. Los filtros quedan en la dirección de
 - **Varias tareas a la vez:** en la Lista o la Tabla, marca sus casillas y elige en la barra de abajo qué cambiar. El aviso dice cuántas cambiaron, y cuáles no y por qué. No se deshace en bloque.
 - **«Hay novedades»** aparece cuando otra persona cambió algo del proyecto. Pulsa **Recargar** cuando quieras.
 - **Atajos de teclado:** pulsa `?` para verlos. Se desactivan en **Mi cuenta**.
+
+### El Gantt
+
+Cada tarea con fechas es una barra, y las flechas dicen qué depende de qué. Por ahora se mira; las fechas se cambian desde la tarea.
+
+- **Las barras:** el color es el de su estado y la franja de abajo, su avance. Una barra fina es una tarea con subtareas y un rombo, un hito. La línea vertical marca hoy, y los fines de semana y feriados van sombreados.
+- **Señala una tarea** para ver su cadena: en azul, lo que va antes; en morado, lo que viene después. Las demás se atenúan. Con el teclado ocurre lo mismo al pasar por cada fila.
+- **Una flecha en ámbar** es una dependencia que no se cumple. Señálala para saber qué fecha debería ser.
+- **Días, Semanas y Meses** cambian la escala y **Hoy** vuelve a la fecha actual. Para moverte, arrastra el fondo.
+- **Las flechas** se ven todas, solo al señalar una tarea o ninguna. El Gantt recuerda tu elección en cada proyecto.
+- **Haz clic en una barra** para abrir la tarea a un lado.
+- **En el celular,** la lista muestra solo los nombres y el cronograma se desliza con el dedo.
 
 ## La base de conocimiento
 
@@ -410,7 +423,7 @@ Carga 32 equipos (notebooks, impresoras, teléfonos, equipos de red y un servido
 python -m flask --app src.workdesk seed-demo-projects
 ```
 
-Carga cuatro proyectos con 48 tareas, uno por cada forma de trabajar. Las fechas se cuentan desde el día en que lo ejecutas, así que siempre hay algo hecho, algo en curso y algo atrasado.
+Carga cuatro proyectos con 48 tareas, uno por cada forma de trabajar. Las fechas se cuentan desde el día en que lo ejecutas, así que siempre hay algo hecho, algo en curso y algo atrasado. Sus tareas dependen unas de otras, y hay una dependencia que no se cumple, para ver cómo se avisa.
 
 | Proyecto | Forma de trabajo | Para ver |
 | --- | --- | --- |
@@ -419,7 +432,7 @@ Carga cuatro proyectos con 48 tareas, uno por cada forma de trabajar. Las fechas
 | Sistema de inventario de la bodega | Scrum, privado | Épicas, historias y errores, con la columna «En pruebas» |
 | Certificación de redes | Personal, privado | El plan de una sola persona, `valentina.pizarro` |
 
-Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
+Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las dependencias a los proyectos que cargaste con una versión anterior. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
 
 ### Usuarios de demostración
 
@@ -604,6 +617,18 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 5. En `Instalar`, pulsa **Cambiar** y pon 2 días de espera. Después pásala a «En curso»: el cambio se hace y un aviso dice que `Comprar` todavía no termina.
 6. En `Capacitar`, agrega dos subtareas con fechas: las suyas se calculan solas y ya no se pueden escribir.
 7. Como `diego.soto`, las dependencias se ven, pero sin botones para cambiarlas.
+
+**El Gantt** (con los [proyectos de demostración](#proyectos-de-demostración) cargados):
+
+1. Como `marcela.rojas`, abre «Renovación de equipos de la sucursal» y la pestaña **Gantt**: tres fases, un hito al final y la línea de hoy.
+2. Señala `Renovar NB-0101`: en azul, todo lo que debe ocurrir antes; en morado, lo que viene después.
+3. Señala la flecha ámbar que llega a `Borrar los discos`: dice qué fecha debería ser.
+4. Pulsa **Meses** y luego **Días**: las barras se deslizan a su nuevo lugar. En **Días**, arrastra el fondo y vuelve con **Hoy**.
+5. Pliega «Compra de equipos»: sus flechas pasan a la fase. Prueba **Plegar todo**.
+6. Haz clic en la barra `Comprar bases y monitores` y cambia su término: la barra se alarga sin recargar la página.
+7. Elige **Solo al señalar** y recarga: sigue elegido.
+8. Filtra por `diego.soto` y guarda la vista en **Vistas**. Al abrirla, vuelve el mismo cronograma.
+9. Cambia al tema oscuro y achica la ventana al ancho de un celular: se desliza de lado y se leen los nombres.
 
 **La Lista y el Tablero:**
 

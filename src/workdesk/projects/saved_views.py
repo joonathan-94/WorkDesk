@@ -38,12 +38,14 @@ ENDPOINTS = {
     ViewKind.LISTA: "projects.list_page",
     ViewKind.TABLERO: "projects.board_page",
     ViewKind.TABLA: "projects.table_page",
+    ViewKind.GANTT: "projects.gantt_page",
 }
 _COMMON = {"q", "responsable", "fecha", "etiqueta"}
 _PARAMETERS = {
     ViewKind.LISTA: _COMMON | {"estado"},
     ViewKind.TABLERO: _COMMON | {"carriles"},
     ViewKind.TABLA: _COMMON | {"estado", "agrupar", "orden", "col"},
+    ViewKind.GANTT: _COMMON | {"estado"},
 }
 
 

@@ -1,4 +1,4 @@
-{# El selector de vistas guardadas de las tres barras (docs/06, RN-197). #}
+{# El selector de vistas guardadas de las cuatro barras (docs/06, RN-197). #}
 {% macro view_links(title, views) %}
     {% if views %}
         <li class="action-menu__title">{{ title }}</li>
@@ -6,7 +6,7 @@
             {% set open = saved_views.current and saved_views.current.id == view.id %}
             <li>
                 <a class="action-menu__item" href="{{ saved_view_urls[view.id] }}" {% if open %}aria-current="page"{% endif %}>
-                    <i class="bi bi-{{ {'lista': 'list-nested', 'tablero': 'kanban', 'tabla': 'table'}[view.vista] }}" aria-hidden="true"></i>
+                    <i class="bi bi-{{ {'lista': 'list-nested', 'tablero': 'kanban', 'tabla': 'table', 'gantt': 'bar-chart-steps'}[view.vista] }}" aria-hidden="true"></i>
                     <span class="action-menu__text">{{ view.nombre }}</span>
                     <span class="visually-hidden">({{ view.vista }})</span>
                 </a>

@@ -977,13 +977,24 @@ Reglas en `docs/06` (RN-202 y RN-203) y tabla en `docs/09` (13 ter.7).
 - **`dependency_routes.py`:** exige gestionar el proyecto (403). Si el texto coincide con varias tareas, `dependency_choose.html` pregunta cuál.
 - **Es aditivo:** una dependencia no sube la `version` de ninguna de las dos tareas. Queda en el historial de la que espera.
 
+### El Gantt (`v2.1.0`)
+
+Reglas en `docs/06` (RN-206) y diseño en `docs/11` (41.1 quater).
+
+- **`tasks/gantt.py`:** `load_gantt` toma el árbol de la Lista (`task_list`) y le suma a cada fila su barra, sus días laborales, si está atrasada y lo que espera. `waits_of` (`dependencies.py`) trae las dependencias de todas en una consulta. Los días laborales se leen una sola vez, y el número de consultas no depende de las tareas.
+- **La tabla es la fuente:** `projects/gantt.html` escribe una tabla completa, que es lo que se ve sin JavaScript y lo que lee un lector de pantalla. Cada fila lleva sus fechas y dependencias en atributos `data-`.
+- **`projects/gantt.js`** convierte esa tabla en la lista fija de la izquierda y dibuja el SVG a su lado, con `aria-hidden`. Se vuelve a dibujar cuando cambian las filas (`wd:rows`, que envía `task-list.js` al plegar o al renovarse la vista) y al cambiar el ancho. Solo se deslizan las barras que están a la vista.
+- **`projects/gantt-routes.js`** decide por dónde va cada flecha. No toca la página: recibe las barras y las dependencias y devuelve los puntos, así que se prueba aparte. `gantt.js` lo carga con la dirección que le da la plantilla (ver `docs/10`, 136.1). Si no se puede cargar, queda la tabla.
+- **Lo elegido** (escala y flechas) se guarda en `localStorage`, por proyecto.
+- **El puntero quieto no señala:** cuando la página se mueve debajo de él, el navegador avisa igual, y eso quitaría la fila elegida con el teclado. Lo que quedó debajo se señala cuando el puntero vuelve a moverse.
+
 ### Lista y Tablero (`v2.0.0`)
 
 Reglas en `docs/06` (RN-198) y pantallas en `docs/11` (41.1 ter).
 
 - **`tasks/views.py`:** `read_filters` lee los filtros de la dirección e ignora lo que no corresponde; `task_list` arma el árbol y `board_lanes`, los carriles con sus columnas. El número de consultas no depende de las tareas. Las rutas están en `projects/view_routes.py`.
 - **La Lista de un proyecto grande:** una consulta liviana trae solo lo necesario para el árbol y los filtros, y después se cargan completas las primeras 500 (`LIST_SHOWN`). `TaskList.cut` dice si quedaron otras; `?todas=1` las muestra.
-- **Volver al mismo lugar:** los formularios llevan `volver`, la dirección de la vista con sus filtros. `return_url` (`projects/access.py`) solo acepta la Lista, el Tablero o la Tabla de ese proyecto, con un `#tarea-<n>` opcional.
+- **Volver al mismo lugar:** los formularios llevan `volver`, la dirección de la vista con sus filtros. `return_url` (`projects/access.py`) solo acepta la Lista, el Tablero, la Tabla o el Gantt de ese proyecto, con un `#tarea-<n>` opcional.
 - **`/tasks/<n>/fields/<dato>`** es una pantalla de confirmación más. `common/confirm-modal.js` la abre junto al dato cuando el enlace lleva `data-confirm-modal="near"`.
 - **`/tasks/<n>/panel`** devuelve solo el contenido del panel. Abierta sin la cabecera `X-WorkDesk-Fetch`, lleva a la página de la tarea.
 - **`projects/live-view.js`** envía los formularios de la vista en segundo plano, vuelve a pedir la página y reemplaza `[data-live]`; así el servidor es el único que dibuja. Conserva el foco (`data-focus-key`), el desplazamiento (`data-keep-scroll`) y lo escrito (`data-keep`). Si la sesión terminó, lleva al inicio de sesión.
@@ -1180,7 +1191,7 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 
 `seed-demo-assets` (`seeds/demo_assets.py` y `demo_assets_data.py`, entrega 5 de `v1.2.0`) carga 32 activos con los servicios reales (alta, entregas, devoluciones, condición y baja) y, si están los tickets de `seed-demo-tickets`, los vincula (también en activos ya cargados). Las fechas de las entregas son relativas al día en que se ejecuta y se escriben aparte, porque los servicios sellan la hora actual. Necesita `seed-demo`; sin las ubicaciones de la demostración, los activos quedan sin ubicación y lo avisa. No repite un activo con el mismo código y no se ejecuta en producción.
 
-`seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cuatro proyectos con 48 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
+`seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cuatro proyectos con 48 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Desde `v2.1.0` carga también las dependencias (`DemoTask.waits`) y las agrega a los proyectos ya cargados; una que alguien quitó no vuelve. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
 
 `sla-rebuild` y `sla-status` calculan y muestran los períodos de SLA de los tickets (ver "Períodos de SLA").
 

@@ -3457,7 +3457,8 @@ Flask servía los estáticos con `Cache-Control: no-cache`: el navegador los gua
 - `url_for('static', ...)` añade sola la huella del contenido (`?v=` y 16 cifras del SHA-256), así que ninguna plantilla cambia;
 - la respuesta cuya huella coincide con el archivo actual se guarda un año (`public, max-age=31536000, immutable`); una huella vieja o inventada recibe el archivo de hoy con la caché de siempre, así que nada equivocado queda fijado;
 - las fuentes de Bootstrap Icons ya traen la suya en la URL, y los archivos de `vendor/` nunca se modifican en su lugar;
-- la huella se recalcula si el archivo cambia (no hace falta reiniciar en desarrollo).
+- la huella se recalcula si el archivo cambia (no hace falta reiniciar en desarrollo);
+- **un módulo que carga a otro** recibe su dirección desde la plantilla (`data-routes-url` en el Gantt) y usa `await import(...)`. Con un `import` normal pediría el archivo sin huella y el navegador podría mezclar dos versiones.
 
 Además, el tipo de cada estático se fija al crear la aplicación: en Windows, Python lo lee del registro del sistema, donde algunos programas dejan `.js` como `text/plain`, y un script con ese tipo no se ejecuta. Un test de navegador comprueba que, de vuelta a una pantalla ya vista, el servidor no recibe ninguna petición de un estático.
 

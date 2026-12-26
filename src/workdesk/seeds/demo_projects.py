@@ -6,7 +6,8 @@ proyecto, se ordenan por su día y se ejecutan uno a uno (una tarea madre no pue
 las suyas). Como los servicios anotan la hora actual, cada hecho se fecha en cuanto ocurre.
 
 Un proyecto se reconoce por su nombre: volver a ejecutarla no duplica ni toca lo que ya existe. Solo
-completa los vínculos con los tickets y los equipos de demostración que se hayan cargado después.
+completa lo que se pudo cargar después: los vínculos con los tickets y los equipos de demostración y
+las dependencias entre las tareas.
 """
 
 from collections import defaultdict
@@ -32,6 +33,7 @@ from ..models import (
     ProyectoMiembro,
     Tarea,
     TareaActivo,
+    TareaDependencia,
     TareaResponsable,
     TareaTicket,
     Ticket,
@@ -55,6 +57,7 @@ from ..sla.periods import current_time
 from ..sla.work_calendar import resolve_work_calendar
 from ..tasks import service
 from ..tasks.comments import add_comment
+from ..tasks.dependency_changes import add_dependency
 from ..tasks.links import link_asset, link_ticket
 from ..tickets.service import TicketRuleError
 from ..tickets.tasks import add_task, set_done
@@ -82,6 +85,7 @@ _STAMPED = (
     Comment.fecha_creacion,
     TareaTicket.fecha_vinculo,
     TareaActivo.fecha_vinculo,
+    TareaDependencia.fecha_inicio,
     TicketHistory.fecha_hora,
 )
 
@@ -97,6 +101,7 @@ class DemoProjectsResult:
     tasks: int = 0
     ticket_tasks: int = 0
     linked: int = 0
+    dependencies: int = 0
     warnings: list[str] = field(default_factory=list)
 
 
@@ -117,7 +122,9 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
             result.tasks += _Story(item, base).tell()
             result.created += 1
 
-        result.linked = _link(base.users, now, result)
+        stored = _stored_tasks()
+        result.linked = _link(base.users, now, result, stored)
+        result.dependencies = _add_dependencies(base.users, stored)
         result.ticket_tasks = _add_ticket_tasks(base, now)
         db.session.commit()
     except (ProjectDataError, ProjectRuleError, TicketRuleError) as error:
@@ -474,7 +481,55 @@ def _all_tasks(tasks: tuple[DemoTask, ...]) -> Iterator[DemoTask]:
         yield from _all_tasks(task.children)
 
 
-def _link(users: dict[str, User], now: datetime, result: DemoProjectsResult) -> int:
+def _stored_tasks() -> dict[tuple[str, str], Tarea]:
+    """Las tareas de los proyectos de demostración, por su proyecto y su título."""
+    return {
+        (task.proyecto.nombre, task.titulo): task
+        for task in db.session.scalars(
+            db.select(Tarea)
+            .join(Tarea.proyecto)
+            .where(Proyecto.nombre.in_([item.name for item in DEMO_PROJECTS]))
+        )
+    }
+
+
+def _add_dependencies(users: dict[str, User], stored: dict[tuple[str, str], Tarea]) -> int:
+    """Une las tareas; devuelve cuántas dependencias nuevas hizo. Una que alguien quitó no vuelve."""
+    existing = _pairs(TareaDependencia.sucesora_id, TareaDependencia.predecesora_id)
+    added = 0
+
+    for item in DEMO_PROJECTS:
+        for demo_task in _all_tasks(item.tasks):
+            task = stored.get((item.name, demo_task.title))
+
+            for title, kind, days in demo_task.waits:
+                other = stored.get((item.name, title))
+
+                # Alguien pudo renombrar la tarea, o terminar o archivar el proyecto.
+                if task is None or other is None or task.proyecto.solo_lectura:
+                    continue
+
+                if (task.id, other.id) in existing:
+                    continue
+
+                try:
+                    add_dependency(task, other, kind, str(days), actor=users[item.lead])
+                except ProjectRuleError:
+                    # O cancelarla, o unirla de otra forma: la demostración no lo discute.
+                    continue
+
+                _stamp(max(task.fecha_creacion, other.fecha_creacion))
+                added += 1
+
+    return added
+
+
+def _link(
+    users: dict[str, User],
+    now: datetime,
+    result: DemoProjectsResult,
+    stored: dict[tuple[str, str], Tarea],
+) -> int:
     """Vincula cada tarea con sus tickets y equipos; devuelve cuántos vínculos nuevos hizo. Uno que
     alguien quitó no vuelve."""
     wanted = [(item, task) for item in DEMO_PROJECTS for task in _all_tasks(item.tasks)]
@@ -484,14 +539,6 @@ def _link(users: dict[str, User], now: datetime, result: DemoProjectsResult) -> 
         asset.codigo: asset
         for asset in db.session.scalars(
             db.select(Activo).where(Activo.codigo.in_(codes), Activo.activo.is_(True))
-        )
-    }
-    stored = {
-        (task.proyecto.nombre, task.titulo): task
-        for task in db.session.scalars(
-            db.select(Tarea)
-            .join(Tarea.proyecto)
-            .where(Proyecto.nombre.in_([item.name for item in DEMO_PROJECTS]))
         )
     }
     with_ticket = _pairs(TareaTicket.tarea_id, TareaTicket.ticket_id)
