@@ -1,5 +1,5 @@
-"""Los datos de las vistas Lista y Tablero de un proyecto y los filtros de las tres; los de la
-Tabla están en `table.py` (docs/11, 41.1 ter).
+"""Los datos de las vistas Lista y Tablero de un proyecto y los filtros de todas; los de la Tabla
+están en `table.py` y los del Gantt, en `gantt.py` (docs/11, 41.1 ter y quater).
 
 El número de consultas no depende de cuántas tareas haya.
 """
@@ -35,6 +35,7 @@ from .progress import project_progress
 from .queries import ROW_OPTIONS
 from .service import STARTING_CATEGORIES
 from .upkeep import person_name
+from .workdays import Workdays
 
 DUE_LABELS = {
     "vencidas": "Atrasadas",
@@ -69,7 +70,7 @@ class TaskFilters:
     # El id de una persona, o `NOBODY`.
     assignee: int | str | None = None
     due: str = ""
-    # El id de un estado, o `UNFINISHED`. Solo en la Lista: en el Tablero son las columnas.
+    # El id de un estado, o `UNFINISHED`. No en el Tablero, donde son las columnas.
     state: int | str | None = None
     # El id de una etiqueta, o `WITHOUT`.
     label: int | str | None = None
@@ -240,7 +241,13 @@ class TaskList:
 
 
 def task_list(
-    project: Proyecto, filters: TaskFilters, *, user: User, today: date, editable: bool
+    project: Proyecto,
+    filters: TaskFilters,
+    *,
+    user: User,
+    today: date,
+    editable: bool,
+    workdays: Workdays | None = None,
 ) -> TaskList:
     """Las tareas en el orden del árbol. Con filtros, las que coinciden y las que las contienen,
     para que se vea dónde están."""
@@ -272,7 +279,7 @@ def task_list(
             db.select(Tarea).where(Tarea.id.in_(visible)).options(*ROW_OPTIONS)
         )
     }
-    progress = project_progress(project)
+    progress = project_progress(project, workdays)
     numbers = {node.id: node.public_id for node in tree}
 
     return TaskList(

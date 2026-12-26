@@ -1,0 +1,183 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state %}
+{% from "projects/_macros.html" import blocked_badge, progress as progress_bar, task_dates, tone_badge %}
+{% from "projects/_news.html" import news_latest, news_notice %}
+{% from "projects/_task_filters.html" import compact_select, task_filters %}
+
+{% block title %}Gantt · {{ project.codigo }} {{ project.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-views.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-gantt.css') }}">
+{% endblock %}
+
+{# Una fila de la tabla. Sus `data-` son lo que projects/gantt.js necesita para dibujar la barra.
+   Con `{%-` para no enviar sangría de más: un proyecto grande tiene miles de filas. #}
+{% macro gantt_row(row) %}
+    {%- set task = row.task %}
+    {%- set kind = 'grupo' if row.item.has_children else 'hito' if task.es_hito else 'tarea' %}
+    <tr
+        class="task-table__row task-table__row--{{ task.nivel }}{{ ' task-table__row--group' if row.item.has_children }}"
+        id="tarea-{{ task.public_id }}"
+        data-task="{{ task.public_id }}"
+        {%- if row.item.parent_id %} data-parent="{{ row.item.parent_id }}"{% endif %}
+        data-kind="{{ kind }}"
+        data-tone="{{ task.estado.tono }}"
+        {%- if row.start %} data-start="{{ row.start.isoformat() }}" data-end="{{ row.end.isoformat() }}"{% endif %}
+        {%- if row.item.percent is not none %} data-percent="{{ row.item.percent }}"{% endif %}
+        {%- if row.one_date %} data-one-date{% endif %}
+        {%- if row.late %} data-late{% endif %}
+        {%- if task.bloqueada %} data-blocked{% endif %}
+    >
+        <th scope="row"><span class="task-table__title">
+            {%- if row.item.has_children %}
+                <button class="task-table__toggle" type="button" data-toggle-task aria-expanded="true" aria-label="Subtareas de {{ task.codigo }}" hidden><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+            {%- else %}
+                <span class="gantt__dot wd-fill-{{ task.estado.tono }}" aria-hidden="true"></span>
+            {%- endif %}
+            <span class="project-code">{{ task.codigo }}</span>
+            <a class="task-table__link" href="{{ url_for('tasks.detail', public_id=task.public_id) }}" data-open-task="{{ task.public_id }}" data-title>{{ task.titulo }}</a>
+            {%- if task.bloqueada %}{{ blocked_badge(task) }}{% endif %}
+        </span></th>
+        <td data-people>{% for link in task.responsables_vigentes %}{{ link.usuario.nombre }} {{ link.usuario.apellido }}{{ ", " if not loop.last }}{% else %}<span class="field-empty">Sin responsable</span>{% endfor %}</td>
+        <td data-state>{{ tone_badge(task.estado) }}</td>
+        <td class="gantt__dates">{% if row.start %}{{ task_dates(task, today) }}{% else %}<span class="field-empty">Sin fecha</span>{% endif %}</td>
+        <td class="gantt__days">{% if row.days is not none %}{{ row.days }}{% endif %}</td>
+        <td class="task-table__progress">
+            {%- if row.item.percent is none %}<span class="text-secondary">Hito</span>
+            {%- else %}{{ progress_bar(row.item.percent, "Avance de " ~ task.codigo) }}{% endif %}
+        </td>
+        <td>
+            {%- if row.waits %}<ul class="gantt__waits">
+                {%- for wait in row.waits %}
+                    <li data-link="{{ wait.dependency.id }}" data-from="{{ wait.dependency.predecesora.public_id }}" data-type="{{ wait.dependency.tipo }}"><span data-link-text>{{ wait.text }}</span>
+                        {%- if wait.problem %} <span class="gantt__problem" data-link-problem>{{ wait.problem }}</span>{% endif %}</li>
+                {%- endfor %}
+            </ul>{% endif %}
+        </td>
+    </tr>
+{%- endmacro %}
+
+{# Un grupo de opciones de projects/gantt.js: `name` es lo que cambia. #}
+{% macro options(name, label, choices) %}
+    <div class="segmented" role="group" aria-label="{{ label }}" data-gantt-set="{{ name }}">
+        {% for value, text in choices %}
+            <button type="button" value="{{ value }}" aria-pressed="false">{{ text }}</button>
+        {% endfor %}
+    </div>
+{% endmacro %}
+
+{% block content %}
+    {% set tasks = chart.tasks %}
+    {% set tab = 'gantt' %}
+    {% include "projects/_header.html" %}
+
+    <div class="view-toolbar">
+        {% include "projects/_saved_views.html" %}
+        {% set view_url = url_for('projects.gantt_page', public_id=project.public_id) %}
+        {% call task_filters(view_url, filters, people, due_labels, labels, view_url) %}
+            {{ compact_select("estado", "Estado", states, filters.state, "Todos los estados") }}
+            {% if saved_views.current %}<input type="hidden" name="vista" value="{{ saved_views.current.id }}">{% endif %}
+        {% endcall %}
+        <button class="btn btn-outline-secondary btn-sm" type="button" data-collapse-all hidden>
+            <i class="bi bi-arrows-collapse me-1" aria-hidden="true"></i><span>Plegar todo</span>
+        </button>
+        {% include "projects/_shortcuts.html" %}
+    </div>
+
+    {# Las opciones del dibujo. Las muestra projects/gantt.js y quedan fuera de lo que se renueva. #}
+    <div class="gantt-tools" data-gantt-tools data-routes-url="{{ url_for('static', filename='js/projects/gantt-routes.js') }}" hidden>
+        {{ options("scale", "Escala", [("day", "Días"), ("week", "Semanas"), ("month", "Meses")]) }}
+        <button class="btn btn-outline-secondary btn-sm" type="button" data-gantt-today>
+            <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Hoy
+        </button>
+        {{ options("arrows", "Flechas de las dependencias", [("all", "Todas las flechas"), ("point", "Solo al señalar"), ("none", "Ninguna")]) }}
+    </div>
+
+    {{ news_notice(url_for('tasks.project_news', public_id=project.public_id)) }}
+
+    {# Lo que projects/live-view.js reemplaza después de cada cambio. #}
+    <div
+        data-live
+        data-project="{{ project.public_id }}"
+        data-panel-url="{{ url_for('tasks.panel', public_id=0, volver=here) }}"
+        {% if filters.narrowed %}data-filtered{% endif %}
+    >
+        {{ news_latest(latest_event) }}
+        {% if chart.rows and not chart.dated %}
+            <p class="alert alert-info">
+                Ninguna de estas tareas tiene fechas, así que no hay barras que dibujar. Abre una y ponle su inicio y su término.
+            </p>
+        {% endif %}
+        <div class="card task-table-card">
+            {% if chart.rows %}
+                <div
+                    class="gantt"
+                    data-gantt
+                    data-today="{{ today.isoformat() }}"
+                    data-weekdays="{{ chart.weekdays|join(' ') }}"
+                    data-holidays="{{ chart.holidays|join(' ') }}"
+                >
+                    <div class="gantt__scroll" tabindex="0" role="group" aria-label="Cronograma de las tareas">
+                        <div class="gantt__body">
+                            <table class="table table-stack align-middle mb-0 task-table gantt__table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Tarea</th>
+                                        <th scope="col">Responsable</th>
+                                        <th scope="col">Estado</th>
+                                        <th scope="col">Fechas</th>
+                                        <th scope="col" class="gantt__days"><span title="Días laborales">Días</span></th>
+                                        <th scope="col">Avance</th>
+                                        <th scope="col">Depende de</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in chart.rows %}
+                                        {{- gantt_row(row) }}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="gantt__legend">
+                        <span class="gantt__hint"><i class="bi bi-hand-index" aria-hidden="true"></i> Señala una tarea para ver su cadena:</span>
+                        <span><i class="gantt-key gantt-key--before" aria-hidden="true"></i> lo que va antes</span>
+                        <span><i class="gantt-key gantt-key--after" aria-hidden="true"></i> lo que depende de ella</span>
+                        <span><i class="gantt-key gantt-key--problem" aria-hidden="true"></i> Dependencia que no se cumple</span>
+                        <span><i class="gantt-key gantt-key--late" aria-hidden="true"></i> Atrasada o bloqueada</span>
+                        <span><i class="gantt-key gantt-key--milestone" aria-hidden="true"></i> Hito</span>
+                    </div>
+                </div>
+            {% elif filters.narrowed %}
+                {% call empty_state("Ninguna tarea coincide con los filtros", icon="search") %}
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ view_url }}">Ver todas</a>
+                {% endcall %}
+            {% else %}
+                {% call empty_state(
+                    "Todavía no hay tareas",
+                    "Con sus fechas, aquí se verán como barras en el tiempo.",
+                    icon="bar-chart-steps",
+                ) %}{% endcall %}
+            {% endif %}
+
+            {% if tasks.cut %}
+                <p class="task-table__more">
+                    Se muestran las primeras {{ tasks.rows|length|number }} de {{ tasks.total|number }} tareas.
+                    <a href="{{ url_for('projects.gantt_page', public_id=project.public_id, vista=saved_views.current.id if saved_views.current else none, **dict(params, **{all_tasks: 1})) }}">Mostrar todas</a>
+                </p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/live-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/task-panel.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/news.js') }}"></script>
+    {% if current_user.atajos_teclado %}<script type="module" src="{{ url_for('static', filename='js/projects/shortcuts.js') }}"></script>{% endif %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/task-list.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/gantt.js') }}"></script>
+{% endblock %}

@@ -28,6 +28,7 @@ class ViewKind(StrEnum):
     LISTA = "lista"
     TABLERO = "tablero"
     TABLA = "tabla"
+    GANTT = "gantt"
 
 
 class VistaGuardada(db.Model):

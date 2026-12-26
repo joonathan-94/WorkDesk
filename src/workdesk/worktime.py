@@ -230,6 +230,11 @@ class BusinessClock:
 
     # --- Días -----------------------------------------------------------
 
+    @property
+    def weekdays(self) -> list[int]:
+        """Los días de la semana con jornada, de 0 (lunes) a 6 (domingo)."""
+        return sorted(self._week)
+
     def is_workday(self, day: date) -> bool:
         return day.weekday() in self._week and day not in self.holidays
 

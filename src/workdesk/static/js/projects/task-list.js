@@ -1,7 +1,9 @@
-// Plegar y desplegar las tareas de la Lista (docs/11, 41.1 ter).
+// Plegar y desplegar las tareas de la Lista y del Gantt (docs/11, 41.1 ter y quater).
 //
 // Lo plegado se recuerda por proyecto mientras dure la pestaña del navegador. Con un filtro
 // puesto se ve todo: lo que se buscaba podría estar dentro de una tarea plegada.
+//
+// Cada vez que cambian las filas a la vista avisa con `wd:rows`.
 //
 // Mejora progresiva: sin JavaScript la lista se ve entera y los botones no aparecen.
 
@@ -58,6 +60,7 @@ if (region && all) {
         all.dataset.open = String(open);
         all.querySelector("span").textContent = open ? "Plegar todo" : "Desplegar todo";
         all.querySelector("i").className = `bi bi-arrows-${open ? "collapse" : "expand"} me-1`;
+        document.dispatchEvent(new CustomEvent("wd:rows"));
     };
 
     region.addEventListener("click", (event) => {

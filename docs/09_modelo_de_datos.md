@@ -1145,7 +1145,7 @@ Que la tarea sea de un proyecto lo comprueba el servicio: una clave foránea no 
 | `etiquetas` y `tareas_etiquetas` | Etiquetas de cada proyecto, con su tono y su vigencia, y las tareas que tiene cada una. |
 | `campos_personalizados` y `opciones_campo` | Los campos de cada proyecto: nombre, `tipo`, orden y vigencia, con las opciones de las listas. |
 | `valores_campo` | Un valor por tarea y campo, en la columna de su tipo (`valor_texto`, `valor_numero`, `valor_fecha`, `valor_opcion_id`, `valor_usuario_id` o `valor_casilla`). Exactamente una tiene contenido (CHECK): sin valor no hay fila, y una casilla sin marcar tampoco la tiene. |
-| `vistas_guardadas` | Una vista de un proyecto: `nombre`, `vista` (`lista`, `tablero` o `tabla`), sus `parametros` (filtros, agrupación, orden y columnas, en JSONB), quién la creó y si es `compartida`. |
+| `vistas_guardadas` | Una vista de un proyecto: `nombre`, `vista` (`lista`, `tablero`, `tabla` o, desde `v2.1.0`, `gantt`), sus `parametros` (filtros, agrupación, orden y columnas, en JSONB), quién la creó y si es `compartida`. |
 
 - **Cada cosa en su proyecto.** `tareas_etiquetas` y `valores_campo` repiten `proyecto_id`, y sus claves foráneas compuestas (`proyecto_id, tarea_id` y `proyecto_id, etiqueta_id` o `campo_id`) impiden que una tarea use algo de otro. Otra (`campo_id, valor_opcion_id`) exige que la opción sea de ese campo.
 - **Nombres:** únicos entre los vigentes del proyecto, sin distinguir mayúsculas (índice único parcial sobre `lower(nombre)`). Así el nombre de algo archivado queda libre.
@@ -1174,7 +1174,7 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 
 ## 13 ter.7 Planificación (`v2.1.0`, en curso)
 
-> Diseño del 2026-12-26. Existe `tareas_dependencias` (migración `create_task_dependencies`, entrega 2); lo demás llega con su entrega. Reglas en `06`, RN-202 a RN-209.
+> Diseño del 2026-12-26. Existe `tareas_dependencias` (migración `create_task_dependencies`, entrega 2) y las vistas guardadas admiten el Gantt (`allow_saving_gantt_views`, entrega 3); lo demás llega con su entrega. Reglas en `06`, RN-202 a RN-209.
 
 | Tabla o columna | Contenido |
 | --- | --- |

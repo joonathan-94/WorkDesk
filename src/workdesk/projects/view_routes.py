@@ -1,4 +1,4 @@
-"""Las vistas de las tareas de un proyecto: Lista, Tablero y Tabla."""
+"""Las vistas de las tareas de un proyecto: Lista, Tablero, Tabla y Gantt."""
 
 from flask import render_template, request, url_for
 from flask_login import current_user
@@ -8,6 +8,7 @@ from ..models.tarea import MAX_TASK_TITLE_LENGTH
 from ..query_params import int_arg
 from ..security import current_actor
 from ..tasks.custom import field_people
+from ..tasks.gantt import load_gantt
 from ..tasks.queries import people_in_fields
 from ..tasks.table import (
     NO_GROUP,
@@ -50,6 +51,12 @@ def list_page(public_id: int):
 @staff_only
 def board_page(public_id: int):
     return _view(public_id, ViewKind.TABLERO, "projects/board.html", lanes=board_lanes)
+
+
+@bp.get("/<int:public_id>/gantt")
+@staff_only
+def gantt_page(public_id: int):
+    return _view(public_id, ViewKind.GANTT, "projects/gantt.html", chart=load_gantt)
 
 
 def _view(public_id: int, kind: ViewKind, template: str, **loaders):
@@ -143,7 +150,7 @@ def _field_filters(fields) -> dict:
 
 
 def _view_context(project, filters, kind: ViewKind) -> dict:
-    """Lo que comparten las tres vistas."""
+    """Lo que comparten las cuatro vistas."""
     labels = active_labels(project)
     params = view_params(project, kind, request.args)
     views = load_menu(

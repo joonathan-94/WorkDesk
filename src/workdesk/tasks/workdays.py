@@ -23,6 +23,15 @@ class Workdays:
     def _clock(self):
         return resolve_work_calendar().clock
 
+    @property
+    def weekdays(self) -> list[int]:
+        """Los días de la semana en que se trabaja. El lunes es 0."""
+        return self._clock.weekdays
+
+    @property
+    def holidays(self) -> list[date]:
+        return sorted(self._clock.holidays)
+
     def between(self, start: date, end: date) -> int:
         """Los días laborales de un momento a otro; negativo si `end` es anterior."""
         if end < start:

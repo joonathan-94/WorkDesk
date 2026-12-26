@@ -248,8 +248,11 @@ def multiply_assets(target: int) -> int:
 # comentarios: lo que muestra un proyecto que lleva meses.
 _PROJECT_SQL = (
     """
-    INSERT INTO tareas (proyecto_id, nivel, posicion, titulo, estado_id, usuario_creacion_id)
-    SELECT :project, 1, n, 'Fase ' || n, :todo, :author FROM generate_series(1, :phases) AS n
+    INSERT INTO tareas (proyecto_id, nivel, posicion, titulo, estado_id, usuario_creacion_id,
+                        fecha_inicio, fecha_fin)
+    SELECT :project, 1, n, 'Fase ' || n, :todo, :author, current_date - 200 + n * 4,
+           current_date - 195 + n * 4
+    FROM generate_series(1, :phases) AS n
     """,
     """
     INSERT INTO tareas (proyecto_id, tarea_padre_id, nivel, posicion, titulo, descripcion,
@@ -293,6 +296,19 @@ _PROJECT_SQL = (
                (SELECT min(o.id) + t.id % 3 FROM opciones_campo o WHERE o.campo_id = c.id) END
     FROM tareas t JOIN campos_personalizados c ON c.proyecto_id = t.proyecto_id
     WHERE t.proyecto_id = :project AND t.nivel = 2 AND (t.id + c.id) % 3 > 0
+    """,
+    # Las de cada fase, en cadena; la primera espera a la última de la fase anterior.
+    """
+    INSERT INTO tareas_dependencias (proyecto_id, predecesora_id, sucesora_id, tipo, dias_espera,
+                                     agregada_por_usuario_id)
+    SELECT proyecto_id, anterior, id, CASE WHEN posicion % 4 = 0 THEN 'II' ELSE 'FI' END, 0, :author
+    FROM (
+        SELECT t.id, t.proyecto_id, t.posicion,
+               lag(t.id) OVER (ORDER BY f.posicion, t.posicion) AS anterior
+        FROM tareas t JOIN tareas f ON f.id = t.tarea_padre_id
+        WHERE t.proyecto_id = :project
+    ) AS seguidas
+    WHERE anterior IS NOT NULL
     """,
 )
 
@@ -439,6 +455,7 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
                 f"/projects/{project}/list?q=impresora",
                 f"/projects/{project}/board",
                 f"/projects/{project}/table",
+                f"/projects/{project}/gantt",
                 f"/projects/{project}/table?q=respaldo&agrupar=responsable",
                 f"/projects/{project}/news",
                 f"/projects/{project}/history",

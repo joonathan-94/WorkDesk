@@ -33,6 +33,8 @@ class DemoTask:
     steps: tuple[tuple[str, bool], ...] = ()
     tickets: tuple[str, ...] = ()
     assets: tuple[str, ...] = ()
+    # A qué tareas del mismo proyecto espera: su título, el tipo y los días de espera.
+    waits: tuple[tuple[str, str, int], ...] = ()
     # La historia: cuándo se creó (si no lo dice, con su tarea madre o al día siguiente del
     # proyecto), a qué estados pasó, qué se dijo, cuánto lleva y si está detenida.
     created: int | None = None
@@ -141,11 +143,13 @@ RENEWAL = DemoProject(
                 ),
                 DemoTask(
                     "Definir el modelo para cada área", start=-16, end=-14, hours="6", who=(MATIAS,),
+                    waits=(("Levantar los equipos que cumplieron su vida útil", "FI", 0),),
                     moves=((-16, DOING), (-14, DONE)),
                     description="Ventas y Bodega: 16 GB de memoria. Proyectos necesita tarjeta gráfica.",
                 ),
                 DemoTask(
                     "Aprobar el presupuesto", start=-14, end=-13, who=(MARCELA,), priority="ALTA",
+                    waits=(("Definir el modelo para cada área", "FF", 1),),
                     moves=((-14, DOING), (-13, DONE)),
                 ),
             ),
@@ -156,6 +160,7 @@ RENEWAL = DemoProject(
                 DemoTask(
                     "Pedir las cotizaciones", start=-12, end=-9, hours="4", who=(FELIPE,),
                     labels=("Compras",), moves=((-12, DOING), (-9, DONE)),
+                    waits=(("Aprobar el presupuesto", "FI", 0),),
                     values={"Proveedor": "Austral Computación", "Sede": "Lo Marcoleta"},
                     comments=(
                         (-9, FELIPE, "Llegaron las tres. La de Austral es la única con entrega en dos semanas."),
@@ -164,6 +169,7 @@ RENEWAL = DemoProject(
                 DemoTask(
                     "Comprar los notebooks de Ventas y Bodega", start=-8, end=0, who=(MARCELA,),
                     priority="ALTA", labels=("Compras",), progress=(-2, 70), moves=((-8, DOING),),
+                    waits=(("Pedir las cotizaciones", "FI", 0),),
                     values={
                         "Proveedor": "Austral Computación", "Costo": "4.798.000", "Entrega": 4,
                         "Sede": "Lo Marcoleta", "Aprobada": "si",
@@ -181,6 +187,7 @@ RENEWAL = DemoProject(
                 DemoTask(
                     "Comprar la estación de Proyectos", start=-6, end=-1, who=(FRANCISCA,),
                     labels=("Compras", "Espera proveedor"), progress=(-4, 40), moves=((-6, DOING),),
+                    waits=(("Pedir las cotizaciones", "FI", 2),),
                     blocked=(-4, "El proveedor no tiene stock de la tarjeta gráfica"),
                     values={
                         "Proveedor": "Gráfica Sur", "Costo": "2.390.000", "Entrega": 7,
@@ -190,6 +197,7 @@ RENEWAL = DemoProject(
                 ),
                 DemoTask(
                     "Comprar bases y monitores", start=0, end=3, who=(FELIPE,), labels=("Compras",),
+                    waits=(("Pedir las cotizaciones", "FI", 0),),
                     values={
                         "Proveedor": "Austral Computación", "Costo": "865.500", "Entrega": 8,
                         "Sede": "Manuel Antonio Matta",
@@ -203,6 +211,7 @@ RENEWAL = DemoProject(
                 DemoTask(
                     "Preparar la imagen con los programas de cada área", start=-3, end=2, hours="16",
                     who=(DIEGO,), labels=("Instalación",), progress=(-1, 50), moves=((-3, DOING),),
+                    waits=(("Comprar los notebooks de Ventas y Bodega", "II", 5),),
                     steps=(
                         ("Windows y controladores", True),
                         ("Office, antivirus y VPN", True),
@@ -213,26 +222,38 @@ RENEWAL = DemoProject(
                 DemoTask(
                     "Renovar NB-0104 (bodega)", start=5, end=6, who=(DIEGO,), labels=("Instalación",),
                     values={"Sede": "Lo Marcoleta"}, assets=("NB-0104", "NB-0112"),
+                    waits=(
+                        ("Preparar la imagen con los programas de cada área", "FI", 0),
+                        ("Comprar los notebooks de Ventas y Bodega", "FI", 0),
+                    ),
                     tickets=("respaldo-notebook",),
                     description="Respaldar primero los archivos: el equipo se apaga solo.",
                 ),
                 DemoTask(
                     "Renovar NB-0101 (Contabilidad)", start=6, end=7, who=(DIEGO,),
                     labels=("Instalación",), values={"Sede": "Manuel Antonio Matta"},
-                    assets=("NB-0101",),
+                    assets=("NB-0101",), waits=(("Renovar NB-0104 (bodega)", "II", 1),),
                 ),
                 DemoTask(
                     "Renovar PC-0201 (bodega)", start=8, end=9, labels=("Instalación",),
                     values={"Sede": "Lo Marcoleta"}, assets=("PC-0201",),
+                    waits=(
+                        ("Renovar NB-0101 (Contabilidad)", "FI", 0),
+                        ("Comprar bases y monitores", "FI", 0),
+                    ),
                 ),
                 DemoTask(
                     "Acompañar a cada persona el primer día", start=5, end=16, who=(FELIPE, DIEGO),
+                    waits=(("Renovar NB-0104 (bodega)", "II", 0),),
                 ),
             ),
         ),
         DemoTask("Borrar los discos y dar de baja los equipos antiguos", start=16, end=18, who=(FRANCISCA,),
-                 assets=("NB-0106",)),
-        DemoTask("Entrega final a las sucursales", kind="HITO", end=20, who=(MARCELA,)),
+                 # Un día antes de lo que debería: el Gantt lo muestra como no cumplida.
+                 assets=("NB-0106",), waits=(("Acompañar a cada persona el primer día", "FI", 0),)),
+        DemoTask("Entrega final a las sucursales", kind="HITO", end=20, who=(MARCELA,),
+                 waits=(("Renovar PC-0201 (bodega)", "FI", 0),
+                        ("Borrar los discos y dar de baja los equipos antiguos", "FI", 0))),
     ),
 )
 
@@ -277,8 +298,10 @@ NETWORK = DemoProject(
                  values={"Sede": "Manuel Antonio Matta"}),
         DemoTask("Mejorar la señal de la sala de reuniones", start=3, end=6, who=(VALENTINA,), created=-4,
                  priority="ALTA", labels=("Wifi",), tickets=("cobertura-wifi-reuniones",),
+                 waits=(("Punto de red en la sala de reuniones", "FI", 0),),
                  values={"Sede": "Manuel Antonio Matta"}),
         DemoTask("Separar la red de visitas de la interna", start=6, end=10, who=(DIEGO,), created=-8,
+                 waits=(("Reemplazar el switch de la bodega", "FI", 0),),
                  labels=("Seguridad",)),
         DemoTask("Renovar la garantía del punto de acceso", end=8, created=-3, labels=("Wifi",),
                  assets=("RED-0702",)),
@@ -336,14 +359,17 @@ INVENTORY = DemoProject(
                          moves=((-12, DOING), (-3, "En pruebas"))),
                 DemoTask("Como bodeguero, quiero registrar una salida con su destino", kind="HISTORIA",
                          start=-5, end=4, hours="12", who=(FRANCISCA,), progress=(-1, 35), labels=("Interfaz",),
-                         values={"Módulo": "Movimientos", "Versión": "0.2"}, moves=((-5, DOING),)),
+                         values={"Módulo": "Movimientos", "Versión": "0.2"}, moves=((-5, DOING),),
+                         waits=(("Como bodeguero, quiero registrar una entrada con la pistola lectora", "II", 3),)),
                 DemoTask("La salida acepta más unidades de las que hay", kind="ERROR", start=1, end=3, hours="4",
                          who=(FRANCISCA,), priority="ALTA", created=-2, labels=("Datos",),
                          values={"Módulo": "Movimientos", "Versión": "0.2"},
                          description="Con 3 unidades en el estante se puede registrar una salida de 5."),
                 DemoTask("Usar la tableta para inventariar en terreno", kind="MEJORA", start=6, end=12,
                          hours="16", who=(FELIPE,), labels=("Terreno",), assets=("TAB-0511",),
-                         values={"Módulo": "Movimientos", "Versión": "0.3"}),
+                         values={"Módulo": "Movimientos", "Versión": "0.3"},
+                         waits=(("Como bodeguero, quiero registrar una salida con su destino", "FI", 0),
+                                ("La salida acepta más unidades de las que hay", "FI", 0))),
             ),
         ),
         DemoTask(
@@ -355,7 +381,8 @@ INVENTORY = DemoProject(
                          values={"Módulo": "Informes"}),
             ),
         ),
-        DemoTask("Primera versión en uso en la bodega", kind="HITO", end=15, who=(FRANCISCA,), created=-20),
+        DemoTask("Primera versión en uso en la bodega", kind="HITO", end=15, who=(FRANCISCA,), created=-20,
+                 waits=(("Usar la tableta para inventariar en terreno", "FI", 0),)),
     ),
 )
 
@@ -375,15 +402,20 @@ CERTIFICATION = DemoProject(
         DemoTask("Inscribirse y pagar el examen", start=-18, end=-17, who=(VALENTINA,),
                  moves=((-18, DOING), (-17, DONE))),
         DemoTask("Estudiar direccionamiento y subredes", start=-16, end=-8, hours="12", who=(VALENTINA,),
-                 labels=("Teoría",), moves=((-16, DOING), (-8, DONE))),
+                 labels=("Teoría",), moves=((-16, DOING), (-8, DONE)),
+                 waits=(("Inscribirse y pagar el examen", "FI", 0),)),
         DemoTask("Estudiar redes inalámbricas", start=-7, end=0, hours="10", who=(VALENTINA,),
                  labels=("Teoría",), progress=(-1, 75), moves=((-7, DOING),),
+                 waits=(("Estudiar direccionamiento y subredes", "FI", 0),),
                  steps=(("Canales y bandas", True), ("Seguridad", True), ("Diseño de cobertura", True), ("Ejercicios", False))),
         DemoTask("Practicar VLAN con el switch de pruebas", start=1, end=8, hours="8", who=(VALENTINA,),
-                 labels=("Práctica",)),
-        DemoTask("Primer ensayo del examen", start=10, end=10, hours="3", who=(VALENTINA,), labels=("Práctica",)),
-        DemoTask("Repasar lo que falló y repetir el ensayo", start=11, end=18, who=(VALENTINA,), labels=("Práctica",)),
-        DemoTask("Rendir el examen", kind="HITO", end=22, who=(VALENTINA,)),
+                 labels=("Práctica",), waits=(("Estudiar redes inalámbricas", "FI", 0),)),
+        DemoTask("Primer ensayo del examen", start=10, end=10, hours="3", who=(VALENTINA,), labels=("Práctica",),
+                 waits=(("Practicar VLAN con el switch de pruebas", "FI", 0),)),
+        DemoTask("Repasar lo que falló y repetir el ensayo", start=11, end=18, who=(VALENTINA,), labels=("Práctica",),
+                 waits=(("Primer ensayo del examen", "FI", 0),)),
+        DemoTask("Rendir el examen", kind="HITO", end=22, who=(VALENTINA,),
+                 waits=(("Repasar lo que falló y repetir el ensayo", "FI", 0),)),
     ),
 )
 

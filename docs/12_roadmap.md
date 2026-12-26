@@ -2106,13 +2106,13 @@ El alcance está en `13`, sección 8 (EVO-25, EVO-26 y EVO-28); las reglas en `0
 | --- | --- |
 | 1. Diseño y prototipo ✓ | Las reglas, el modelo, once maquetas y un prototipo del Gantt con el trazado de las flechas, sin código en la aplicación (PR #120) |
 | 2. Dependencias ✓ | Los cuatro tipos con sus días de espera, la tarjeta en la tarea y las fechas calculadas de una tarea con subtareas (PR #121) |
-| 3. El Gantt, para ver | Barras, hitos, flechas, escalas, plegado, la cadena de una tarea, el celular y la tabla sin JavaScript |
+| 3. El Gantt, para ver ✓ | Barras, hitos, flechas, escalas, plegado, la cadena de una tarea, el celular, la tabla sin JavaScript y las dependencias de los proyectos de demostración (PR #122) |
 | 4. Programación | La vista previa al mover una tarea, las fechas fijas, la holgura y la ruta crítica |
 | 5. El Gantt, para editar | Mover, alargar y unir, con el mouse y el teclado |
 | 6. Líneas base | Guardarlas, compararlas y reprogramar cuando cambia el calendario laboral |
 | 7. Calendario | El mes y la semana con las tareas y los hitos |
 | 8. Plantillas | La galería, crear un proyecto desde una y guardar un proyecto como plantilla |
-| 9. Cierre | Los datos de demostración, las capturas, la escala medida y la versión `2.1.0` |
+| 9. Cierre | Lo que falte en los datos de demostración, las capturas, la escala medida y la versión `2.1.0` |
 
 Estaban previstas siete entregas. Son nueve porque el prototipo del Gantt pasó a la primera, para resolver el mayor riesgo antes de programar, y porque ver y editar se separaron: así el Gantt se puede usar desde la tercera.
 

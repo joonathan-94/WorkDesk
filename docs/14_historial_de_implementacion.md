@@ -204,7 +204,9 @@ La fase `v0.2.0` completó:
 
 ## En curso: `v2.1.0`
 
-- el diseño y el prototipo (entrega 1): las reglas de la planificación, once maquetas y un Gantt de prueba que resuelve el trazado de las flechas, sin código en la aplicación.
+- el diseño y el prototipo (entrega 1): las reglas de la planificación, once maquetas y un Gantt de prueba que resuelve el trazado de las flechas, sin código en la aplicación;
+- las dependencias entre tareas y las fechas calculadas de una tarea con subtareas (entrega 2);
+- el Gantt para ver, con las dependencias de los proyectos de demostración (entrega 3).
 
 ---
 
@@ -855,6 +857,7 @@ v2.1.0 — Proyectos II: planificación
 
 - **Entrega 1, el diseño y el prototipo.** El plan dejaba la prueba de concepto del Gantt para la tercera entrega. Se adelantó porque era el mayor riesgo, y dentro de él, las flechas: con tareas largas que empiezan casi los mismos días, en la mayoría de los Gantt terminan en un enredo. El prototipo se hizo fuera del repositorio, con las hojas de estilo reales, y se probó con un proyecto normal, un caso difícil a propósito y 500 tareas. Mirarlo no bastaba para saber si una versión era mejor que la anterior, así que un script contó en proyectos al azar cuántas líneas pasaban por detrás de una barra, cuántas quedaban encimadas y cuántas se cruzaban. Con eso se vio que dos cambios bajaban los cruces de 490 a 256: elegir el carril que menos cruza y una segunda vuelta, donde cada flecha cruzada busca otro camino. Una captura mostró lo que la cuenta no veía: una flecha daba una vuelta larga para no pasar bajo la barra fina de una fase, donde no molesta a nadie. Otra mostró que las flechas de un hito que ocurre el mismo día en que termina la tarea anterior se enredaban para entrarle por la izquierda. Ahora entran por el lado más cercano y se juntan en una sola línea; a cambio, los cruces en los proyectos al azar suben a 274. Escribir las reglas descubrió algo de `v2.0.0`: las fechas de una tarea con subtareas se escriben a mano y pueden contradecirlas, como en los datos de demostración, donde una fase empieza después que una de sus tareas. Desde la entrega 2 se calculan.
 - **Entrega 2, las dependencias.** Lo difícil no fue guardarlas, sino decir bien cuándo una no se cumple. «Empieza cuando termina» parece significar al día siguiente, pero con un feriado en medio, un hito o una espera de dos días antes, cada caso pedía su excepción. Se resolvió contando desde momentos (el comienzo de un día) y no desde días: terminar el viernes es llegar al comienzo del sábado, y los cuatro tipos usan la misma cuenta. El aviso no dice solo que algo está mal: dice qué fecha debería ser. La segunda decisión fue qué pesa más, el plan o lo que pasó. Si la primera tarea ya terminó, no hay nada que esperar, aunque las fechas se pisen. Con las fechas calculadas, una tarea dividida ya no puede contradecir a sus partes; por eso una prueba de los filtros, que tenía justo esa contradicción, tuvo que cambiar sus datos. Las pruebas nuevas encontraron un error antes de que lo viera nadie: al quitar una dependencia, la fecha se guardaba un instante antes que la persona, y la base lo rechazaba. También apareció una consulta inútil en la página de cada tarea, que preguntaba por menciones aunque no hubiera comentarios; al quitarla, la tarjeta nueva no le cuesta ni una consulta más.
+- **Entrega 3, el Gantt para ver.** El prototipo dibujaba desde datos escritos a mano; el de verdad lee la tabla que escribe el servidor. Así hay una sola fuente: lo que se ve sin JavaScript, lo que lee un lector de pantalla y lo que se dibuja no pueden decir cosas distintas. Al llevar el trazado a la aplicación se comprobó primero que diera exactamente las mismas 3687 flechas que el prototipo, y solo después se buscó mejorarlo. Una captura mostró una flecha que rozaba una barra: el trazado no miraba la primera fila después de cada pasillo, un error que venía del prototipo. Al corregirlo, las flechas que pasan por detrás de una barra ajena bajaron de 5 a 0, y las que la rozan, de 26 a 0. Esa cuenta es ahora una prueba. Usarlo con el teclado mostró dos fallos que con el ratón no se ven: el navegador detenía el desplazamiento hacia la barra elegida, y el puntero, aunque nadie lo tocara, señalaba otra fila cuando la página se movía debajo de él. Medir con 2000 tareas mostró otro: el primer dibujo tomaba menos de un segundo, pero cambiar de escala, nueve, porque el navegador animaba barras que nadie veía. Ahora solo se deslizan las que están a la vista y toma medio segundo. Los proyectos de demostración no tenían dependencias, y un Gantt sin flechas no enseña nada: se agregaron aquí en vez de esperar al cierre, también a quien ya los había cargado.
 
 ---
 
@@ -2356,6 +2359,15 @@ Sin migraciones ni dependencias nuevas.
 - **`tasks/dates.py`:** las fechas de una tarea con subtareas. **`tasks/workdays.py`:** contar y sumar días laborales, que usarán también el Gantt y la programación.
 - **Los datos de demostración** ya no escriben las fechas de sus cinco fases. Sus dependencias llegan en el cierre.
 - **Tests:** `test_task_dependencies.py`, `test_task_dates.py`, uno de la migración con datos anteriores y dos en el navegador. Suite completa: 6672 pasan, 1 se salta y 1 falló (14 min 40 s con `-n 6`): la que cuenta las ventanas de confirmación, que son una más. Se actualizó la cuenta y su módulo pasa.
+
+### El Gantt para ver (entrega 3 de `v2.1.0`)
+
+- **Migración** `allow_saving_gantt_views`: las vistas guardadas admiten el Gantt. Al bajarla se eliminan las guardadas de ese tipo, que la versión anterior no sabría abrir.
+- **`tasks/gantt.py`** arma las filas; **`projects/gantt.html`**, la tabla; **`projects/gantt.js`** la dibuja y **`projects/gantt-routes.js`** traza las flechas. `Workdays` se comparte con el avance, así que el calendario laboral se lee una vez por página.
+- **`seed-demo-projects`** carga 28 dependencias, también en los proyectos ya cargados.
+- **`scripts/measure_scale.py`** une las tareas de cada proyecto y mide el Gantt.
+- **Medido** con un proyecto de 2000 tareas: el servidor responde en 155 ms con 17 consultas; la Lista, en 131 ms con 16. Dibujar las primeras 500, con sus 474 flechas, toma unos 0,25 s, y cambiar de escala, 0,2 s. Con las 2000 a la vista, 0,9 s y 0,55 s.
+- **Tests:** `test_project_gantt.py` (16), `test_browser_gantt.py` (20) y dos más de los datos de demostración. Suite completa: 6710 pasan, 1 se salta y 1 falló (28 min 31 s con `-n 6`): si una barra llegaba bajo el puntero quieto, mover el mouse dentro de ella no la señalaba. Se corrigió, se agregó una prueba de ese caso y los dos módulos del Gantt pasan.
 
 ### Ramas y Pull Requests de cada versión
 

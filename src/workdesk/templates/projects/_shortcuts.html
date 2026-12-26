@@ -19,7 +19,7 @@
                     (['/'], 'Buscar en las tareas'),
                     (['j', 'k'], 'Ir a la tarea siguiente o a la anterior'),
                     (['Enter'], 'Abrir la tarea'),
-                ] + ([] if tab == 'tablero' else [(['x'], 'Seleccionar la tarea')]) + [
+                ] + ([] if tab in ('tablero', 'gantt') else [(['x'], 'Seleccionar la tarea')]) + [
                     (['Esc'], 'Cerrar lo que esté abierto'),
                     (['?'], 'Ver esta ayuda'),
                 ] %}

@@ -1,0 +1,845 @@
+/* El Gantt de un proyecto (docs/11, 41.1 quater). Solo tokens --wd-*.
+
+   Sin JavaScript se ve la tabla, como las demás. `is-ready` lo pone projects/gantt.js cuando la
+   convierte en la lista de la izquierda y dibuja el cronograma a su lado. */
+
+/* --- Opciones ------------------------------------------------------------- */
+
+.gantt-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 1rem;
+}
+
+.gantt-tools[hidden] {
+    display: none;
+}
+
+.gantt-tools > .btn {
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 40px;
+}
+
+.segmented {
+    display: inline-flex;
+
+    padding: 3px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-control-focus-bg);
+}
+
+.segmented > button {
+    min-height: 32px;
+    padding: 4px 12px;
+
+    border: 0;
+    border-radius: var(--wd-radius-sm);
+
+    background: none;
+    color: var(--wd-tone-gray-text);
+
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+
+    transition: background var(--wd-duration-fast) ease, color var(--wd-duration-fast) ease;
+}
+
+.segmented > button:hover:not(:disabled) {
+    color: var(--wd-text-primary);
+}
+
+.segmented > button[aria-pressed="true"] {
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+    box-shadow: var(--wd-shadow-sm);
+}
+
+.segmented > button:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 1px;
+}
+
+.segmented > button:disabled {
+    opacity: 0.5;
+}
+
+/* --- La tabla, sin JavaScript --------------------------------------------- */
+
+.gantt__scroll {
+    overflow: auto;
+}
+
+.gantt__scroll:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: -2px;
+}
+
+.gantt__table > tbody > tr > th {
+    min-width: 240px;
+}
+
+/* «Bloqueada» baja a otra línea en vez de aplastar el título. */
+.gantt__table .task-table__title {
+    flex-wrap: wrap;
+}
+
+.gantt__table .task-table__link {
+    flex: 1 1 130px;
+}
+
+.gantt__dot {
+    flex: none;
+
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+}
+
+.gantt__dates {
+    white-space: nowrap;
+}
+
+.gantt__table :is(th, td).gantt__days {
+    text-align: right;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.gantt__table .task-table__progress {
+    width: 150px;
+}
+
+.gantt__waits {
+    min-width: 180px;
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.gantt__problem {
+    color: var(--wd-tone-amber-text);
+}
+
+.gantt__legend {
+    display: none;
+}
+
+/* --- La lista y el cronograma --------------------------------------------- */
+
+.gantt {
+    container: gantt / inline-size;
+}
+
+/* Mientras el script no la convierte, la tabla no se muestra: se vería un instante y saltaría. Si
+   en un segundo no lo logró, aparece. */
+@media (scripting: enabled) {
+    .gantt:not(.is-ready) {
+        animation: gantt-wait 1s step-end;
+    }
+}
+
+@keyframes gantt-wait {
+    from {
+        visibility: hidden;
+    }
+}
+
+.gantt.is-ready > .gantt__scroll {
+    --gantt-list: clamp(300px, 36cqw, 440px);
+    --gantt-columns: minmax(0, 1fr) 100px 32px;
+
+    max-height: max(420px, calc(100dvh - 150px));
+
+    /* Lo que recibe el foco no queda bajo el encabezado. */
+    scroll-padding-top: 60px;
+    scrollbar-width: thin;
+}
+
+.gantt.is-ready .gantt__body {
+    display: flex;
+
+    width: max-content;
+}
+
+.gantt.is-ready .gantt__table {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+
+    display: block;
+    flex: none;
+
+    width: var(--gantt-list);
+
+    border-right: 1px solid var(--wd-border-strong);
+
+    background: var(--wd-surface);
+}
+
+.gantt.is-ready .gantt__table > :is(thead, tbody) {
+    display: block;
+}
+
+.gantt.is-ready .gantt__table > * > tr {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: var(--gantt-columns);
+    align-items: center;
+    column-gap: 10px;
+
+    height: 40px;
+    padding: 0 12px;
+
+    border-bottom: 1px solid var(--wd-border);
+}
+
+.gantt.is-ready .gantt__table > * > tr[hidden] {
+    display: none;
+}
+
+.gantt.is-ready .gantt__table > thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+
+    background: var(--wd-surface);
+}
+
+.gantt.is-ready .gantt__table > thead > tr {
+    align-items: end;
+
+    height: 52px;
+    padding-bottom: 9px;
+}
+
+.gantt.is-ready .gantt__table > * > tr > * {
+    min-width: 0;
+    padding: 0;
+
+    border: 0;
+
+    background: none;
+    box-shadow: none;
+}
+
+/* Lo demás se sigue leyendo con un lector de pantalla; a la vista lo dice el dibujo. */
+.gantt.is-ready .gantt__table > * > tr > :is(:nth-child(2), :nth-child(3), :nth-child(6), :nth-child(7)),
+.gantt.is-ready .task-table__title > :is(.badge, .project-code) {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.gantt.is-ready .gantt__table > tbody > tr:is(.is-pointed, :hover) {
+    background: var(--wd-row-hover-bg);
+}
+
+.gantt.is-ready .gantt__table > tbody > tr.is-open {
+    --wd-text-muted: var(--wd-text-secondary-on-background);
+
+    background: var(--wd-primary-soft);
+}
+
+.gantt.is-ready .task-table__title {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 7px;
+
+    padding-left: 0;
+
+    font-size: 0.8125rem;
+}
+
+.gantt.is-ready .task-table__row--2 .task-table__title {
+    padding-left: 18px;
+}
+
+.gantt.is-ready .task-table__row--3 .task-table__title {
+    padding-left: 36px;
+}
+
+.gantt.is-ready .task-table__link {
+    flex: 0 1 auto;
+
+    overflow: hidden;
+
+    line-height: 24px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gantt.is-ready .gantt__table > tbody > tr > :is(.gantt__dates, .gantt__days) {
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.gantt.is-ready .gantt__table > tbody > tr > .gantt__dates {
+    font-weight: 400;
+}
+
+.gantt__chart {
+    position: relative;
+}
+
+.gantt__chart svg {
+    display: block;
+
+    user-select: none;
+}
+
+.gantt__head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    border-bottom: 1px solid var(--wd-border);
+
+    background: var(--wd-surface);
+}
+
+/* El fondo se puede arrastrar. */
+@media (pointer: fine) {
+    .gantt__chart {
+        cursor: grab;
+    }
+
+    .is-panning .gantt__chart {
+        cursor: grabbing;
+    }
+}
+
+.gantt__go {
+    position: absolute;
+    z-index: 1;
+
+    display: grid;
+    place-items: center;
+
+    width: 28px;
+    height: 28px;
+    padding: 0;
+
+    border: 1px solid var(--wd-border-strong);
+    border-radius: 50%;
+
+    background: var(--wd-surface);
+    color: var(--wd-primary);
+    box-shadow: var(--wd-shadow-md);
+
+    cursor: pointer;
+}
+
+.gantt__go[hidden] {
+    display: none;
+}
+
+/* El texto usa `color` para que su contraste se mida como el de cualquier otro. */
+.gantt__chart text {
+    color: var(--wd-text-muted);
+    fill: currentcolor;
+
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.gantt__chart .gantt-month {
+    color: var(--wd-text-primary);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.gantt-unit.is-day,
+.gantt__chart .gantt-now-text {
+    text-anchor: middle;
+}
+
+.gantt-now {
+    fill: var(--wd-primary);
+}
+
+/* Sobre el azul: ese par de colores lo comprueba test_contrast.py. */
+.gantt__chart .gantt-now-text {
+    color: var(--wd-primary);
+    fill: var(--wd-on-primary);
+
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.gantt-grid {
+    stroke: var(--wd-border);
+    shape-rendering: crispedges;
+}
+
+.gantt-off {
+    fill: var(--wd-background);
+}
+
+.gantt-band {
+    fill: var(--wd-row-hover-bg);
+    opacity: 0.8;
+}
+
+.gantt-today {
+    stroke: var(--wd-primary);
+    stroke-width: 1.5;
+    opacity: 0.6;
+}
+
+/* --- Las barras ----------------------------------------------------------- */
+
+.gantt-tone-gray {
+    --bar-soft: var(--wd-tone-gray-bg);
+    --bar-strong: var(--wd-tone-gray-strong);
+    --bar-text: var(--wd-tone-gray-text);
+}
+
+.gantt-tone-slate {
+    --bar-soft: var(--wd-tone-slate-bg);
+    --bar-strong: var(--wd-tone-slate-strong);
+    --bar-text: var(--wd-tone-slate-text);
+}
+
+.gantt-tone-blue {
+    --bar-soft: var(--wd-tone-blue-bg);
+    --bar-strong: var(--wd-tone-blue-strong);
+    --bar-text: var(--wd-tone-blue-text);
+}
+
+.gantt-tone-purple {
+    --bar-soft: var(--wd-tone-purple-bg);
+    --bar-strong: var(--wd-tone-purple-strong);
+    --bar-text: var(--wd-tone-purple-text);
+}
+
+.gantt-tone-amber {
+    --bar-soft: var(--wd-tone-amber-bg);
+    --bar-strong: var(--wd-tone-amber-strong);
+    --bar-text: var(--wd-tone-amber-text);
+}
+
+.gantt-tone-orange {
+    --bar-soft: var(--wd-tone-orange-bg);
+    --bar-strong: var(--wd-tone-orange-strong);
+    --bar-text: var(--wd-tone-orange-text);
+}
+
+.gantt-tone-green {
+    --bar-soft: var(--wd-tone-green-bg);
+    --bar-strong: var(--wd-tone-green-strong);
+    --bar-text: var(--wd-tone-green-text);
+}
+
+.gantt-tone-red {
+    --bar-soft: var(--wd-tone-red-bg);
+    --bar-strong: var(--wd-tone-red-strong);
+    --bar-text: var(--wd-tone-red-text);
+}
+
+.gantt-bar {
+    cursor: pointer;
+
+    transition: opacity var(--wd-duration-normal) ease;
+}
+
+.gantt-bar__move {
+    transition: transform 0.28s var(--wd-ease-standard);
+}
+
+.gantt-bar__box {
+    fill: var(--bar-soft);
+    stroke: var(--bar-strong);
+
+    transition: stroke-width var(--wd-duration-fast) ease;
+}
+
+.gantt-bar:hover .gantt-bar__box {
+    stroke-width: 2;
+}
+
+.gantt-bar__done {
+    fill: var(--bar-strong);
+}
+
+.gantt-bar.is-group .gantt-bar__box {
+    fill: var(--bar-strong);
+    stroke: none;
+}
+
+.gantt-bar__track {
+    fill: var(--bar-strong);
+    opacity: 0.35;
+}
+
+/* El rombo de un hito. */
+.gantt-bar__box[transform] {
+    fill: var(--bar-strong);
+}
+
+.gantt-bar.is-alert .gantt-bar__box {
+    stroke: var(--wd-danger);
+    stroke-width: 2;
+}
+
+/* Solo se sabe cuándo empieza o cuándo termina. */
+.gantt-bar.is-one-date .gantt-bar__box {
+    stroke-dasharray: 4 3;
+}
+
+.gantt__chart .gantt-bar__label {
+    color: var(--bar-text);
+
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+/* Fuera de su barra lleva un borde del color del fondo: se lee aunque pase una línea detrás. */
+.gantt__chart .gantt-bar__label.is-out {
+    color: var(--wd-text-primary);
+    stroke: var(--wd-surface);
+    stroke-linejoin: round;
+    stroke-width: 4px;
+    paint-order: stroke;
+
+    font-weight: 500;
+}
+
+.gantt-bar__label.is-before {
+    text-anchor: end;
+}
+
+/* --- Las flechas ---------------------------------------------------------- */
+
+.gantt-link {
+    --link: var(--wd-border-control);
+
+    transition: opacity var(--wd-duration-normal) ease;
+}
+
+.gantt-link__line {
+    fill: none;
+    stroke: var(--link);
+    stroke-linecap: round;
+    stroke-width: 1.5;
+
+    transition: stroke var(--wd-duration-fast) ease, stroke-width var(--wd-duration-fast) ease;
+}
+
+.gantt-link__head {
+    fill: var(--link);
+
+    transition: fill var(--wd-duration-fast) ease;
+}
+
+/* La línea es fina: se señala desde un poco más lejos. */
+.gantt-link__hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 12;
+}
+
+.gantt-link__flow {
+    fill: none;
+    stroke: var(--wd-surface);
+    stroke-dasharray: 4 26;
+    stroke-width: 2.25;
+    opacity: 0;
+}
+
+.gantt-link.is-problem {
+    --link: var(--wd-tone-amber-strong);
+}
+
+.gantt-link.is-problem .gantt-link__line {
+    stroke-width: 2;
+}
+
+.gantt-link:not(.is-problem):hover,
+.gantt-link.is-before-it {
+    --link: var(--wd-primary);
+}
+
+.gantt-link.is-after-it {
+    --link: var(--wd-purple);
+}
+
+.gantt-link:is(:hover, .is-before-it, .is-after-it) .gantt-link__line {
+    stroke-width: 2.25;
+}
+
+/* Unos destellos recorren la cadena en el sentido del trabajo, y luego se queda quieta. */
+.gantt-link:is(.is-before-it, .is-after-it) .gantt-link__flow {
+    animation: gantt-flow 1.1s linear 4;
+}
+
+@keyframes gantt-flow {
+    from {
+        stroke-dashoffset: 30;
+        opacity: 0.85;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+        opacity: 0.85;
+    }
+}
+
+.is-pointing .gantt-link:not(.is-before-it, .is-after-it) {
+    opacity: 0.13;
+}
+
+.is-pointing .gantt-bar:not(.is-related) {
+    opacity: 0.32;
+}
+
+[data-arrows="point"] .gantt-link:not(.is-before-it, .is-after-it) {
+    opacity: 0;
+
+    pointer-events: none;
+}
+
+[data-arrows="none"] .gantt-link {
+    display: none;
+}
+
+/* --- Movimiento ----------------------------------------------------------- */
+
+.is-enter .gantt-bar {
+    animation: gantt-grow 0.42s var(--wd-ease-out) backwards;
+    animation-delay: calc(var(--order) * 18ms);
+}
+
+.is-enter .gantt-link {
+    animation: gantt-fade 0.35s var(--wd-ease-out) 0.38s backwards;
+}
+
+.is-swap .gantt-link {
+    animation: gantt-fade 0.3s var(--wd-ease-out) 0.18s backwards;
+}
+
+@keyframes gantt-grow {
+    from {
+        opacity: 0;
+        clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+        opacity: 1;
+        clip-path: inset(-20px -600px -20px -600px);
+    }
+}
+
+@keyframes gantt-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+/* --- Lo que dice al señalar ----------------------------------------------- */
+
+.gantt-tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1050;
+
+    max-width: min(320px, calc(100vw - 16px));
+    padding: 10px 12px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+    box-shadow: var(--wd-shadow-lg);
+
+    font-size: 0.8125rem;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 4px;
+
+    transition: opacity var(--wd-duration-fast) ease, translate var(--wd-duration-fast) ease;
+}
+
+.gantt-tip.is-on {
+    visibility: visible;
+    opacity: 1;
+    translate: none;
+}
+
+.gantt-tip > * {
+    display: block;
+
+    overflow-wrap: anywhere;
+}
+
+.gantt-tip > strong {
+    margin-bottom: 3px;
+
+    font-weight: 650;
+}
+
+.gantt-tip > span {
+    color: var(--wd-text-muted);
+}
+
+.gantt-tip > .is-alert {
+    color: var(--wd-danger-text);
+}
+
+.gantt-tip > .is-problem {
+    color: var(--wd-tone-amber-text);
+}
+
+.gantt-tip > .is-before-it {
+    color: var(--wd-primary);
+}
+
+.gantt-tip > .is-after-it {
+    color: var(--wd-purple);
+}
+
+/* --- Leyenda -------------------------------------------------------------- */
+
+.gantt.is-ready > .gantt__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+
+    padding: 10px 14px;
+
+    border-top: 1px solid var(--wd-border);
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+}
+
+.gantt__legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gantt__legend > .gantt__hint {
+    margin-right: -8px;
+}
+
+.gantt-key {
+    width: 18px;
+    height: 0;
+
+    border-top: 2px solid;
+}
+
+.gantt-key--before {
+    color: var(--wd-primary);
+}
+
+.gantt-key--after {
+    color: var(--wd-purple);
+}
+
+.gantt-key--problem {
+    color: var(--wd-tone-amber-strong);
+}
+
+.gantt-key--late {
+    height: 11px;
+
+    border: 2px solid var(--wd-danger);
+    border-radius: 3px;
+}
+
+.gantt-key--milestone {
+    width: 10px;
+    height: 10px;
+
+    border: 0;
+    border-radius: 2px;
+
+    background: var(--wd-tone-slate-strong);
+
+    rotate: 45deg;
+}
+
+/* --- Poco ancho ----------------------------------------------------------- */
+
+/* En un espacio angosto, la lista muestra solo el nombre: las fechas ya las dice el dibujo. */
+@container gantt (max-width: 860px) {
+    .gantt.is-ready > .gantt__scroll,
+    .gantt__scroll {
+        --gantt-list: 230px;
+        --gantt-columns: minmax(0, 1fr);
+    }
+
+    .gantt.is-ready .gantt__table > * > tr > :is(.gantt__dates, .gantt__days, :nth-child(4), :nth-child(5)) {
+        position: absolute;
+
+        width: 1px;
+        height: 1px;
+
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+@container gantt (max-width: 560px) {
+    .gantt.is-ready > .gantt__scroll,
+    .gantt__scroll {
+        --gantt-list: 150px;
+    }
+
+    .gantt.is-ready .gantt__table > * > tr {
+        padding: 0 8px;
+    }
+
+    .gantt.is-ready .task-table__title {
+        gap: 5px;
+
+        font-size: 0.75rem;
+    }
+
+    .gantt.is-ready .task-table__row--2 .task-table__title {
+        padding-left: 8px;
+    }
+
+    .gantt.is-ready .task-table__row--3 .task-table__title {
+        padding-left: 16px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .gantt-tools {
+        flex-wrap: nowrap;
+
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .gantt-tools > * {
+        flex: none;
+    }
+}

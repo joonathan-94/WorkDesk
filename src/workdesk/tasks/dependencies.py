@@ -84,6 +84,30 @@ def list_dependencies(
     return before, after
 
 
+@dataclass(frozen=True)
+class WaitRow:
+    """Lo que espera una tarea, dicho entero: «Empieza cuando termina T-12 Pedir…»."""
+
+    dependency: TareaDependencia
+    text: str
+    problem: str | None
+
+
+def waits_of(task_ids: list[int], workdays: Workdays) -> list[WaitRow]:
+    """Lo que esperan esas tareas, con una sola consulta."""
+    if not task_ids:
+        return []
+
+    return [
+        WaitRow(
+            item,
+            told(item.tipo, item.dias_espera, item.predecesora),
+            problem_of(item, workdays),
+        )
+        for item in _load(TareaDependencia.sucesora_id.in_(task_ids))
+    ]
+
+
 def has_dependencies(task: Tarea) -> bool:
     return db.session.scalar(db.select(db.exists().where(is_current(), _touching(task))))
 

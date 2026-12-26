@@ -15,6 +15,7 @@ from src.workdesk.models import (
     ProjectHistory,
     Proyecto,
     Tarea,
+    TareaDependencia,
     TareaTicket,
     TaskCategory,
     Ticket,
@@ -45,10 +46,14 @@ from src.workdesk.seeds.demo_projects_data import (
 )
 from src.workdesk.seeds.demo_tickets_data import DEMO_TICKETS
 from src.workdesk.sla.work_calendar import resolve_work_calendar
+from src.workdesk.tasks.dependencies import problem_of
+from src.workdesk.tasks.dependency_changes import remove_dependency
+from src.workdesk.tasks.workdays import Workdays
 from tests.conftest import NOW
 
 ALL_TASKS = [task for item in DEMO_PROJECTS for task in _all_tasks(item.tasks)]
 LINKS = sum(len(task.tickets) + len(task.assets) for task in ALL_TASKS)
+WAITS = sum(len(task.waits) for task in ALL_TASKS)
 
 
 def by_title() -> dict[str, Tarea]:
@@ -105,7 +110,8 @@ def test_it_loads_one_project_per_method_and_repeating_it_changes_nothing(loaded
 
     assert (loaded.created, loaded.skipped, loaded.warnings) == (4, 0, [])
     assert (loaded.tasks, loaded.linked) == (len(ALL_TASKS), LINKS)
-    assert loaded.ticket_tasks == len(DEMO_TICKET_TASKS)
+    assert (loaded.ticket_tasks, loaded.dependencies) == (len(DEMO_TICKET_TASKS), WAITS)
+    assert second.dependencies == 0
     assert (second.created, second.skipped, second.linked, second.ticket_tasks) == (0, 4, 0, 0)
     assert db.session.scalar(db.select(db.func.count(AdminAuditLog.id))) == audited
     assert db.session.scalar(db.select(db.func.count(ProjectHistory.id))) == told
@@ -206,6 +212,33 @@ def test_the_shared_views_open_with_the_fields_and_labels_of_their_project(loade
     assert all(view.compartida for view in views.values())
     assert views["Compras y entregas"].parametros["etiqueta"] == [str(label.id)]
     assert views["Compras y entregas"].parametros["agrupar"] == [site.clave]
+
+
+def test_the_dependencies_hold_except_the_one_that_shows_a_problem(loaded):
+    found = db.session.scalars(db.select(TareaDependencia)).all()
+    problems = [item.sucesora.titulo for item in found if problem_of(item, Workdays())]
+
+    assert len(found) == WAITS
+    assert problems == ["Borrar los discos y dar de baja los equipos antiguos"]
+    assert all(
+        item.fecha_inicio == max(item.sucesora.fecha_creacion, item.predecesora.fecha_creacion)
+        for item in found
+    )
+
+
+def test_a_project_loaded_before_gets_its_dependencies_but_not_the_ones_somebody_removed(loaded):
+    lead = db.session.scalar(db.select(User).where(User.username == RENEWAL.lead))
+    kept, *lost = db.session.scalars(
+        db.select(TareaDependencia).where(TareaDependencia.proyecto_id == project(RENEWAL).id)
+    ).all()
+    remove_dependency(kept, actor=lead)
+
+    for item in lost:
+        db.session.delete(item)
+
+    db.session.commit()
+
+    assert seed_demo_projects(NOW).dependencies == len(lost)
 
 
 # --- Lo que falta, lo que ya estaba y lo que alguien cambió ------------------------------------
