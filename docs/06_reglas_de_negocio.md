@@ -2244,6 +2244,69 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * **Atajos:** `c` crear una tarea, `/` buscar, `j` y `k` pasar a la siguiente o la anterior, `x` seleccionarla y `?` la ayuda. No funcionan dentro de un campo ni con una ventana abierta, y nada depende de ellos.
 * Cada persona los puede desactivar en «Mi cuenta».
 
+## RN-202 — Fechas de una tarea con subtareas (`v2.1.0`, planificada)
+
+* Se calculan: del primer inicio al último término de sus subtareas, sin contar las canceladas. No se escriben a mano, igual que su avance (RN-194). Si ninguna subtarea tiene fechas, conserva las suyas.
+* Hasta `v2.0.0` se escribían a mano y podían contradecir a las de sus subtareas. Al actualizar, las que tienen subtareas con fechas toman las calculadas.
+
+## RN-203 — Dependencias entre tareas (`v2.1.0`, planificada)
+
+* Dicen qué tarea espera a cuál. Hay cuatro tipos y en pantalla se nombran con una frase:
+
+| Tipo | En pantalla | Ejemplo |
+| --- | --- | --- |
+| Fin a inicio (habitual) | Empieza cuando termina | Instalar empieza cuando termina la compra |
+| Inicio a inicio | Empieza junto con | Capacitar empieza junto con instalar |
+| Fin a fin | Termina junto con | La revisión termina junto con las pruebas |
+| Inicio a fin | Termina cuando empieza | El turno antiguo termina cuando empieza el nuevo |
+
+* Puede tener **días de espera**, en días laborales: positivos (tres días después) o negativos (dos días antes). De -60 a 365; lo normal es cero.
+* Une dos tareas del mismo proyecto, una sola vez cada par, y **nunca forma un círculo**: el mensaje dice por qué tareas pasa.
+* **No se pone en una tarea con subtareas,** cuyas fechas dependen de ellas: se une a la subtarea o al hito que corresponda. Una tarea con dependencias no recibe subtareas hasta quitarlas.
+* Un **hito** ocurre el mismo día en que termina la última tarea de la que depende.
+* Una tarea cancelada no detiene a las que la siguen.
+* **Avisa, pero no impide.** Se puede empezar una tarea antes de lo que dicen sus dependencias; WorkDesk lo muestra.
+* Las agrega, cambia y quita quien gestiona el proyecto. Quitar una conserva el registro.
+
+## RN-204 — Programación con vista previa (`v2.1.0`, planificada)
+
+* Al mover o alargar una tarea, o al agregar una dependencia, se calcula qué otras se desplazan. **Nada cambia sin confirmarlo:** la vista previa dice cuáles, con sus fechas de antes y después, y si cambia el término del proyecto.
+* **Solo posterga.** Si una tarea termina antes, las siguientes no se adelantan solas.
+* Se cuentan días laborales y cada tarea conserva los que tenía. Una tarea no empieza ni termina en un día no laboral por efecto de la programación.
+* **No se mueven solas** las hechas, las que están en curso ni las que tienen **fecha fija**. Si una de ellas no alcanza a cumplir su dependencia, se avisa.
+* Se aplica todo o nada, con el proyecto bloqueado. Si alguien cambió algo después de la vista previa, no se aplica y se vuelve a mostrar.
+* Un Miembro mueve sus tareas. Si eso desplaza una que no puede editar, no puede aplicarlo y se le dice quién sí.
+* Todo se deshace de una vez, mientras nadie haya tocado esas tareas (RN-198).
+
+## RN-205 — Ruta crítica y holgura (`v2.1.0`, planificada)
+
+* **Holgura:** los días laborales que una tarea puede atrasarse sin mover el término del proyecto. **Ruta crítica:** las que no tienen ninguna.
+* Se calculan al mostrarlas, sobre las tareas con fechas que no están hechas ni canceladas, y las ven todos los del proyecto.
+
+## RN-206 — El Gantt (`v2.1.0`, planificada)
+
+* Muestra lo mismo que las otras vistas, con los permisos de siempre: quien no puede editar una tarea la ve, pero no la mueve.
+* Cada gesto (mover, alargar, unir) equivale a un formulario y sigue sus reglas. Si el servidor lo rechaza, la barra vuelve a su lugar y se dice por qué.
+* Las tareas sin fechas aparecen en la lista, sin barra.
+* En el celular se mira, no se edita. Sin JavaScript hay una tabla con las tareas, sus fechas y sus dependencias.
+
+## RN-207 — Líneas base (`v2.1.0`, planificada)
+
+* Una línea base es una foto de las fechas planificadas del proyecto y de sus tareas, con número, fecha, autor y una nota. No se modifica ni se elimina. Hasta 20 por proyecto.
+* La guarda quien gestiona el proyecto y la ven todos. La **desviación** es la diferencia en días laborales con la elegida.
+* **Si cambia el calendario laboral** (por ejemplo, un feriado nuevo), ninguna fecha se mueve sola. El proyecto avisa qué tareas quedaron en un día no laboral y ofrece reprogramarlas con la vista previa.
+
+## RN-208 — Calendario (`v2.1.0`, planificada)
+
+* Reúne, por mes o por semana, las tareas y los hitos de los proyectos que la persona puede ver. Es el único calendario de WorkDesk: lo que venga después se suma como otra capa.
+* Los días no laborales salen del calendario laboral.
+
+## RN-209 — Plantillas de proyecto (`v2.1.0`, planificada)
+
+* Guardan la metodología, los estados, las etiquetas, los campos y las tareas con sus dependencias, duraciones y estimaciones. **Nunca** personas, fechas, avance, comentarios, archivos ni vínculos.
+* Al usarla se elige la fecha de inicio y las demás se calculan. El proyecto es una copia: cambiar la plantilla después no lo toca.
+* Las crean, cambian y archivan el Supervisor y el Administrador; las ve y las usa todo el personal, según el tipo de proyecto que cada uno puede crear (RN-190).
+
 ---
 
 # 24. Auditoría administrativa

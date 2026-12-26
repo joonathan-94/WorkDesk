@@ -1171,6 +1171,24 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 
 **Medido en la entrega 7,** con descripciones de 40 palabras y comentarios de 25: buscar una palabra poco común en un proyecto de 2000 tareas tarda 8 ms, y una que está en casi todas, 55 ms. Estaba previsto un índice GIN en `tareas` y no se creó: la búsqueda siempre es dentro de un proyecto y también mira partes del título, así que PostgreSQL recorre las tareas de ese proyecto y no lo usaría. El buscador global (`v2.4.0`) puede necesitarlo.
 
+## 13 ter.7 Planificación (`v2.1.0`, diseño)
+
+> Diseño del 2026-12-26. Todavía no existe ninguna de estas tablas: cada una llega con su entrega. Reglas en `06`, RN-202 a RN-209.
+
+| Tabla o columna | Contenido |
+| --- | --- |
+| `tareas_dependencias` | Proyecto, `predecesora_id`, `sucesora_id`, `tipo` (`FI`, `II`, `FF` o `IF`), `dias_espera`, y desde y hasta cuándo rige, con quién la agregó y quién la quitó. |
+| `tareas.fecha_fija` | Si está marcada, la programación no la mueve. |
+| `lineas_base` | Proyecto, número correlativo, nota, autor, fecha y las fechas previstas del proyecto. Solo añadir. |
+| `lineas_base_tareas` | Las fechas de cada tarea en esa línea base. Solo añadir. |
+| `plantillas_proyecto` | Nombre, descripción, metodología, `estructura` (JSONB), autor, vigencia y `version`. |
+
+- **Mismo proyecto:** `tareas_dependencias` repite `proyecto_id`, y sus dos claves foráneas compuestas impiden unir tareas de proyectos distintos. Un CHECK rechaza unir una tarea consigo misma y un índice único parcial, el mismo par dos veces a la vez.
+- **Los círculos** los rechaza el servicio con el proyecto bloqueado: una restricción no puede recorrer un camino.
+- **Las fechas de una tarea con subtareas sí se guardan,** a diferencia del avance. Los filtros, el orden y los avisos ya leen `fecha_inicio` y `fecha_fin` en la base. El servicio las actualiza en la misma transacción que cambia una subtarea.
+- **La holgura y la ruta crítica no se guardan:** se calculan con una sola lectura del proyecto.
+- **La estructura de una plantilla va en JSONB,** como las vistas guardadas: se lee y se copia entera, y nunca se consulta por partes. El servicio la valida al guardarla y al usarla.
+
 ---
 
 # 14. Solicitantes

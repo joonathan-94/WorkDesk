@@ -59,7 +59,7 @@ Las **olas** agrupan las ideas por tema y por dependencias. La **hoja de ruta**,
 | 1 | `v1.1.0` | Tema oscuro | `12_roadmap.md`, sección 32 | 7 |
 | 2 | `v1.2.0` | Activos | EVO-17, EVO-48, EVO-18 y EVO-19 | 5 |
 | 3 | `v2.0.0` | Proyectos I: núcleo, vistas y colaboración | EVO-22, EVO-23, EVO-50, EVO-10, EVO-24 y EVO-51 | 8 |
-| 3 | `v2.1.0` | Proyectos II: planificación | EVO-25, EVO-26 y EVO-28 | 7 |
+| 3 | `v2.1.0` | Proyectos II: planificación | EVO-25, EVO-26 y EVO-28 | 9 |
 | 3 | `v2.2.0` | Proyectos III: ágil y software | EVO-52, EVO-53 y EVO-54 | 5 |
 | 3 | `v2.3.0` | Proyectos IV: portafolio, recursos y automatización | EVO-08, EVO-27, EVO-29, EVO-55, EVO-56 y EVO-57 | 7 |
 | 4 | `v2.4.0` | Productividad y reportes de tickets | EVO-36, EVO-38, EVO-39, EVO-40 (en tickets y en el buscador global), EVO-41, EVO-42, EVO-43 y EVO-49 | 7 |
@@ -833,7 +833,7 @@ La ola se reparte en cuatro versiones, cada una utilizable por sí sola. Cada en
 | Versión | Entregas |
 | --- | --- |
 | `v2.0.0` — Núcleo, vistas y colaboración | 1 análisis y maquetas de cada pantalla, sin código, revisados antes de programar · 2 proyectos y miembros (EVO-22) · 3 tareas (EVO-23) · 4 vistas Lista y Tablero con el panel lateral y la edición en línea (EVO-50) · 5 «Mis tareas», tareas del ticket (EVO-10) y vínculos (EVO-24) · 6 etiquetas, campos personalizados y vista Tabla (EVO-51) · 7 vistas guardadas, búsqueda, atajos, aviso de novedades y acciones masivas · 8 cierre, con cuatro proyectos de demostración (clásico, Kanban, Scrum y personal) y la escala medida |
-| `v2.1.0` — Planificación | 1 fases, hitos y dependencias (EVO-25) · 2 programación automática, ruta crítica y holgura · 3 Gantt propio, empezando por la prueba de concepto (EVO-26) · 4 líneas base y reprogramación ante cambios del calendario · 5 vista Calendario · 6 plantillas (EVO-28) · 7 cierre |
+| `v2.1.0` — Planificación | 1 diseño, maquetas y prototipo del Gantt · 2 dependencias (EVO-25) · 3 el Gantt para ver (EVO-26) · 4 programación con vista previa, ruta crítica y holgura · 5 el Gantt para editar · 6 líneas base y reprogramación ante cambios del calendario · 7 vista Calendario · 8 plantillas (EVO-28) · 9 cierre |
 | `v2.2.0` — Ágil y software | 1 backlog y sprints · 2 estimación y métricas del sprint (EVO-52) · 3 versiones, notas de versión, triage y «Escalar a desarrollo» (EVO-53) · 4 métricas de flujo (EVO-54) · 5 cierre |
 | `v2.3.0` — Portafolio, recursos y automatización | 1 ausencias (EVO-08) · 2 carga combinada (EVO-27) · 3 salud, actualizaciones, panel e informes (EVO-29) · 4 portafolios y hoja de ruta (EVO-55) · 5 documentos y registro RAID (EVO-56) · 6 automatizaciones y recurrentes (EVO-57) · 7 cierre |
 
@@ -869,8 +869,8 @@ Las de `v2.0.0` ya están diseñadas en `09_modelo_de_datos.md`, sección 13 ter
 ### Puntos de diseño que quedan abiertos
 
 1. **Eliminar un proyecto vacío con un historial inmutable.** *Resuelto el 2026-12-25:* mientras está vacío, sus cambios van a la auditoría administrativa y su historial empieza con el primer contenido (`06`, RN-192).
-2. **El Gantt propio.** Su prueba de concepto, al empezar EVO-26, confirma la decisión o lleva a evaluar una librería con los criterios de allí.
-3. **Cambios en el calendario laboral con tareas ya programadas.** Si el Administrador modifica el calendario (por ejemplo, un feriado nuevo), las fechas de las tareas ya programadas no se mueven solas: se avisa de las tareas afectadas y se ofrece reprogramarlas con la vista previa de EVO-25.
+2. **El Gantt propio.** *Resuelto el 2026-12-26:* la prueba de concepto confirmó la decisión, sin librería. Dibuja 500 tareas en los dos temas, con arrastre y dependencias (`11`, sección 41.1 quater).
+3. **Cambios en el calendario laboral con tareas ya programadas.** Si el Administrador modifica el calendario (por ejemplo, un feriado nuevo), las fechas de las tareas ya programadas no se mueven solas: se avisa de las tareas afectadas y se ofrece reprogramarlas con la vista previa de EVO-25. *Escrito como regla el 2026-12-26* (`06`, RN-207).
 4. **Las métricas, desde el historial o desde instantáneas.** EVO-52 y EVO-54 se calculan primero desde el historial; si la escala lo pide, el planificador guardará una instantánea diaria. Se decide midiendo.
 
 ---
@@ -922,6 +922,9 @@ Las de `v2.0.0` ya están diseñadas en `09_modelo_de_datos.md`, sección 13 ter
 | 2026-12-25 | Al implementar los vínculos: en el historial de un ticket, una tarea de proyecto se nombra solo por su número, porque quien lo lee puede no ver el proyecto; y una tarea de ticket que vence sin responsable avisa a los técnicos del ticket. |
 | 2026-12-25 | Al implementar la productividad: una vista personal no la ve ni el Administrador; una acción masiva cambia las tareas que puede, dice cuáles no y no se deshace en bloque; y el aviso de novedades nunca recarga solo. Cambiar el sprint de varias tareas llega con los sprints (EVO-52). |
 | 2026-12-25 | `v2.0.0` cerrada en ocho entregas. La Lista muestra primero 500 tareas y el resto a pedido: dibujar 2000 filas de una vez no cumplía la meta de escala. |
+| 2026-12-26 | `v2.1.0` empieza por el diseño y un prototipo del Gantt, y pasa de siete a nueve entregas: ver y editar el Gantt van por separado. |
+| 2026-12-26 | El Gantt propio se confirma, sin librería. Las flechas salen y entran por el lado que indica su tipo, evitan las barras y comparten línea cuando comparten origen o destino. |
+| 2026-12-26 | Una tarea con subtareas toma sus fechas de ellas y no lleva dependencias propias. La programación solo posterga y nunca cambia una fecha sin confirmarlo. |
 
 ---
 
