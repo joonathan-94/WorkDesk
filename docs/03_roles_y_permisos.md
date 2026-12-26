@@ -621,9 +621,9 @@ Esto es consistente con la visión de WorkDesk como una plataforma que podrá ev
 
 ---
 
-# 17 bis. Proyectos y tareas (`v2.0.0`, en curso)
+# 17 bis. Proyectos y tareas (`v2.0.0`)
 
-> Los proyectos, sus personas y sus estados existen desde la entrega 2, y las tareas, con sus comentarios y archivos, desde la entrega 3. La Lista y el Tablero (entrega 4) no agregan permisos: cada persona ve y cambia en ellos lo mismo que en la página de cada tarea. Las tareas de un ticket, los vínculos y «Mis tareas» existen desde la entrega 5. Las etiquetas, los campos personalizados y la Tabla existen desde la entrega 6: los define quien gestiona el proyecto y les pone valor quien puede editar cada tarea. Las vistas guardadas, la búsqueda, el aviso de novedades y las acciones masivas existen desde la entrega 7: cambiar varias tareas a la vez exige poder editar cada una. Las reglas están en `06_reglas_de_negocio.md`, RN-190 a RN-201. Cada entrega de `v2.0.0` pasa sus filas a la matriz de la sección 5, que una prueba compara con las políticas.
+> Los proyectos, sus personas y sus estados existen desde la entrega 2, y las tareas, con sus comentarios y archivos, desde la entrega 3. La Lista y el Tablero (entrega 4) no agregan permisos: cada persona ve y cambia en ellos lo mismo que en la página de cada tarea. Las tareas de un ticket, los vínculos y «Mis tareas» existen desde la entrega 5. Las etiquetas, los campos personalizados y la Tabla existen desde la entrega 6: los define quien gestiona el proyecto y les pone valor quien puede editar cada tarea. Las vistas guardadas, la búsqueda, el aviso de novedades y las acciones masivas existen desde la entrega 7: cambiar varias tareas a la vez exige poder editar cada una. Las reglas están en `06_reglas_de_negocio.md`, RN-190 a RN-201. La matriz de la sección 5 tiene sus filas, y una prueba la compara con las políticas.
 
 El módulo es solo para el personal: el Solicitante no accede a los proyectos ni ve las tareas de un ticket.
 

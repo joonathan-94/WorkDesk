@@ -11,6 +11,7 @@ proyecto.
 from sqlalchemy import func
 from sqlalchemy.orm import contains_eager, joinedload
 
+from ..database import closing_time
 from ..extensions import db
 from ..models import (
     Activo,
@@ -285,7 +286,7 @@ def unlink(link: TareaTicket | TareaActivo, *, actor: User) -> None:
     if link.fecha_desvinculo is not None:
         raise ProjectRuleError("Ese vínculo ya no existe.")
 
-    link.fecha_desvinculo = func.now()
+    link.fecha_desvinculo = closing_time(type(link).fecha_vinculo)
     link.desvinculado_por_usuario_id = actor.id
     db.session.flush()
 

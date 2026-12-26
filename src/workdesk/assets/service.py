@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 
 from ..audit import AuditAction, record_admin_event
 from ..cleaning import clean_optional_reason
+from ..database import closing_time
 from ..extensions import db
 from ..models import Activo, ActivoAsignacion, Ubicacion, User
 from ..models.activo import AssetCondition
@@ -243,9 +244,8 @@ def _close(assignment: ActivoAsignacion, actor: User, reason: str | None) -> Non
     assignment.retirado_por_usuario_id = actor.id
     assignment.motivo_retiro = reason
     # Lo último, para que el cierre sea un solo UPDATE: leer `actor.id` puede adelantar uno, y
-    # una asignación con fecha de fin ya no admite cambios. Es la hora de PostgreSQL, la misma
-    # que puso el inicio: el fin nunca queda antes.
-    assignment.fecha_fin = func.now()
+    # una asignación con fecha de fin ya no admite cambios.
+    assignment.fecha_fin = closing_time(ActivoAsignacion.fecha_inicio)
     # Antes de añadir la siguiente: el índice único admite una sola vigente.
     db.session.flush()
 

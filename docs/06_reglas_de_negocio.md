@@ -2110,9 +2110,9 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 ---
 
-# 23 bis. Proyectos y tareas (`v2.0.0`, en curso)
+# 23 bis. Proyectos y tareas (`v2.0.0`)
 
-> Reglas cerradas el 2026-12-25, antes de programar. Los proyectos y los estados existen desde la entrega 2; las tareas, con su avance, conversación, archivos y avisos, desde la entrega 3; la Lista y el Tablero, desde la entrega 4; «Mis tareas», las tareas de un ticket y los vínculos, desde la entrega 5. Lo que falta dice en qué entrega llega. Los permisos están en `03`, sección 17 bis; las tablas, en `09`, sección 13 ter; y las pantallas, en `11`, sección 41.1 ter.
+> Reglas cerradas el 2026-12-25, antes de programar. Los proyectos y los estados existen desde la entrega 2; las tareas, con su avance, conversación, archivos y avisos, desde la entrega 3; la Lista y el Tablero, desde la entrega 4; «Mis tareas», las tareas de un ticket y los vínculos, desde la entrega 5; las etiquetas, los campos y la Tabla, desde la 6; y las vistas guardadas, la búsqueda y las acciones masivas, desde la 7. Los permisos están en `03`, sección 17 bis; las tablas, en `09`, sección 13 ter; y las pantallas, en `11`, sección 41.1 ter.
 
 ## RN-190 — Proyectos (`v2.0.0`)
 

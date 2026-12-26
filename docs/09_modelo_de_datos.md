@@ -300,7 +300,7 @@ El modelo se organiza en los siguientes dominios:
 | Tareas (`v2.0.0`) | `tipos_tarea`, `tareas`, `tareas_responsables`, `tareas_verificacion`, `tareas_observadores`, `menciones`, `historial_proyecto` |
 | Vínculos de las tareas (`v2.0.0`) | `tareas_tickets`, `tareas_activos` |
 | Etiquetas y campos (`v2.0.0`) | `etiquetas`, `tareas_etiquetas`, `campos_personalizados`, `opciones_campo`, `valores_campo` |
-| Vistas guardadas (`v2.0.0`, planificado) | `vistas_guardadas` |
+| Vistas guardadas (`v2.0.0`) | `vistas_guardadas` |
 
 ---
 
@@ -1034,9 +1034,9 @@ Relación N:M entre tickets y activos (RN-188), como la de los artículos: `tick
 
 ---
 
-# 13 ter. Proyectos y tareas (`v2.0.0`, en curso)
+# 13 ter. Proyectos y tareas (`v2.0.0`)
 
-> Diseño cerrado el 2026-12-25. Existen las tablas de las secciones 13 ter.1 a 13 ter.5 (migraciones `create_projects_tables`, `create_tasks_tables`, `create_ticket_tasks_and_task_links`, `create_project_labels_and_custom_fields` y `create_saved_views_and_task_search`). Cada entrega crea las suyas con su migración y ajusta aquí lo que cambie al implementarla.
+> Diseño cerrado el 2026-12-25. Existen las tablas de las secciones 13 ter.1 a 13 ter.5 (migraciones `create_projects_tables`, `create_tasks_tables`, `create_ticket_tasks_and_task_links`, `create_project_labels_and_custom_fields` y `create_saved_views_and_task_search`).
 
 Reglas en `06_reglas_de_negocio.md`, RN-190 a RN-201. Todas las claves foráneas son `ON DELETE RESTRICT`, como en el resto del modelo.
 

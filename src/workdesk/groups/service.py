@@ -15,6 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from ..audit import AuditAction, record_admin_event
 from ..cleaning import blank_to_none
+from ..database import closing_time
 from ..extensions import db
 from ..models import Grupo, GrupoSupervisor, Role, User, UsuarioGrupo
 from ..security import RoleCode, can_manage_groups, has_any_role
@@ -474,9 +475,7 @@ def _person(user: User) -> dict:
 
 
 def _close_link(link, actor: User, reason: str | None) -> None:
-    # La hora la pone la base de datos, como `fecha_inicio`: así el cierre
-    # nunca queda antes del inicio aunque los relojes difieran.
-    link.fecha_fin = func.now()
+    link.fecha_fin = closing_time(type(link).fecha_inicio)
     link.retirado_por_usuario_id = actor.id
     link.motivo_retiro = blank_to_none(reason)
 

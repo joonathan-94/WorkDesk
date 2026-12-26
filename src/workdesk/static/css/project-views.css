@@ -47,8 +47,10 @@
     gap: 8px;
 }
 
+/* Ocupa lo que sobra: así «Filtrar» no queda solo en otra línea. */
 .task-filters__search {
-    flex: 0 1 240px;
+    flex: 1 1 150px;
+    max-width: 260px;
 }
 
 .task-filters__select {
@@ -314,6 +316,14 @@ span.task-select {
 
 .task-table-card {
     overflow: hidden;
+}
+
+.task-table__more {
+    margin: 0;
+    padding: 12px 16px;
+
+    color: var(--wd-text-muted);
+    text-align: center;
 }
 
 .task-table > tbody > tr > th {
@@ -690,6 +700,7 @@ span.task-select {
 
     .task-filters__search {
         flex: 1 1 100%;
+        max-width: none;
     }
 
     /* Sus menús ocupan el ancho de la barra, estén donde estén. */

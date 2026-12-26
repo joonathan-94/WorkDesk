@@ -66,6 +66,7 @@
 {%- endmacro %}
 
 {% block content %}
+    {% set rows = tasks.rows %}
     {% set selectable = rows|selectattr('can_edit')|first is defined %}
     {% set tab = 'lista' %}
     {% include "projects/_header.html" %}
@@ -123,6 +124,13 @@
                     "Escribe abajo el título de la primera y pulsa Enter." if can_add_task else None,
                     icon="check2-square",
                 ) %}{% endcall %}
+            {% endif %}
+
+            {% if tasks.cut %}
+                <p class="task-table__more">
+                    Se muestran las primeras {{ rows|length|number }} de {{ tasks.total|number }} tareas.
+                    <a href="{{ url_for('projects.list_page', public_id=project.public_id, vista=saved_views.current.id if saved_views.current else none, **dict(params, **{all_tasks: 1})) }}">Mostrar todas</a>
+                </p>
             {% endif %}
 
             {% if can_add_task %}{% include "projects/_quick_add.html" %}{% endif %}

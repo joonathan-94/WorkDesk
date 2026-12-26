@@ -2085,10 +2085,18 @@ El alcance está en `13`, sección 8; las reglas en `06`, RN-190 a RN-201; los p
 | 4. Lista y Tablero ✓ | Las dos vistas, el panel lateral, la edición en línea con «Deshacer» y la creación rápida (PR #115) |
 | 5. Tickets y activos ✓ | «Mis tareas», las tareas de un ticket con su regla al resolver, los vínculos y las tareas creadas desde equipos (PR #116) |
 | 6. Etiquetas, campos y Tabla ✓ | Las etiquetas y los campos personalizados de cada proyecto, y la vista Tabla con grupos, totales, orden y filtros (PR #117) |
-| 7. Productividad ✓ | Las vistas guardadas, la búsqueda en título, descripción y comentarios, los atajos de teclado, el aviso de novedades y las acciones masivas |
-| 8. Cierre | Cuatro proyectos de demostración, la escala medida, las capturas y la revisión total |
+| 7. Productividad ✓ | Las vistas guardadas, la búsqueda en título, descripción y comentarios, los atajos de teclado, el aviso de novedades y las acciones masivas (PR #118) |
+| 8. Cierre ✓ | Cuatro proyectos de demostración, la escala medida, ocho capturas nuevas, la revisión total y la versión `2.0.0` (PR #119) |
 
-**Punto de partida**, para comparar al cerrar (`v1.2.0`, 2026-12-25): 5877 pruebas en 11 min 19 s, 36 tablas y 34 migraciones; con 20 088 tickets, una mediana de 64 ms y un p95 de 429 ms por pantalla.
+| | Al empezar (`v1.2.0`) | Al cerrar (`v2.0.0`) |
+| --- | --- | --- |
+| Pruebas | 5877 en 11 min 19 s | 6597 en 14 min 13 s |
+| Tablas y migraciones | 36 y 34 | 56 y 39 |
+| Respuesta por pantalla, con 20 088 tickets | mediana 64 ms, p95 429 ms (28 pantallas) | mediana 48 ms, p95 332 ms (39 pantallas, con 20 053 tareas más) |
+
+Los tiempos no se comparan uno a uno: el equipo no está igual de ocupado cada día y las pantallas no son las mismas. Lo que muestran es que el módulo no hizo más lento lo que ya había.
+
+**Cierre de la versión.** `v2.0.0` cumple lo planificado: el personal lleva sus proyectos en WorkDesk con la forma de trabajo que elija, cada tarea se une a los tickets y equipos que le dieron origen, y los tickets siguen funcionando igual. Las metas de escala de `13`, sección 8, se cumplen con 2000 tareas en un proyecto. Quedan para `v2.1.0` las dependencias entre tareas, el Gantt, el calendario y las plantillas. El relato está en `docs/14` (hito `v2.0.0`).
 
 ### Tiempo real: evaluación posterior al MVP
 
@@ -2110,7 +2118,7 @@ Adoptar cualquiera de las dos cambia una decisión arquitectónica vigente, así
 
 **Decisión (2026-12-05): sigue pospuesto, a evaluar con un caso real.** En su lugar llega el aviso de novedades (`13`, EVO-41): la página abierta pregunta cada 30 segundos si hubo cambios y muestra «Hay novedades — Recargar». Cubre el caso de dos personas con el mismo ticket o el mismo tablero abiertos sin cambiar la arquitectura.
 
-El tiempo real tampoco es la respuesta a la lentitud: una conexión persistente no hace más rápida ninguna consulta y, con muchas personas conectadas, pesa más que preguntar de vez en cuando. Si algo se vuelve lento, se mide y se optimiza: las consultas y sus índices (`EXPLAIN`), las consultas por página (que ya vigila `test_pages_smoke`) y los procesos del servidor. La última medición (`v1.2.0`, entrega 5, con 20 088 tickets y 2016 activos) dio una mediana de 64 ms y un p95 de 429 ms por pantalla.
+El tiempo real tampoco es la respuesta a la lentitud: una conexión persistente no hace más rápida ninguna consulta y, con muchas personas conectadas, pesa más que preguntar de vez en cuando. Si algo se vuelve lento, se mide y se optimiza: las consultas y sus índices (`EXPLAIN`), las consultas por página (que ya vigila `test_pages_smoke`) y los procesos del servidor. La última medición (`v2.0.0`, entrega 8, con 20 088 tickets, 2016 activos y 20 053 tareas) dio una mediana de 48 ms y un p95 de 332 ms por pantalla.
 
 ### Tema oscuro (`v1.1.0`)
 
@@ -2133,7 +2141,7 @@ La regla para el desarrollo de interfaz sigue siendo usar siempre tokens (`docs/
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v1.2.0` están integradas en `main` y etiquetadas:
+`v0.1.0` a `v2.0.0` están integradas en `main` y etiquetadas:
 
 ```text
 main
@@ -2151,9 +2159,10 @@ main
 → plan posterior al MVP (PR #97)
 → v1.1.0 integrado (PR #98 a #104) y etiquetado: el tema oscuro
 → v1.2.0 integrado (PR #107 a #111) y etiquetado: los activos
+→ v2.0.0 integrado (PR #112 a #119) y etiquetado: el núcleo de los proyectos
 ```
 
-El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, está en marcha: van el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114), las vistas Lista y Tablero (`feature/v200-views`, PR #115), «Mis tareas» con los vínculos (`feature/v200-my-tasks`, PR #116), las etiquetas, los campos y la vista Tabla (`feature/v200-fields`, PR #117) y las vistas guardadas, la búsqueda y las acciones masivas (`feature/v200-productivity`); lo siguiente es el cierre de la versión (sección 32). En cada versión se repite lo que funcionó en las diez fases del MVP:
+El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, se hizo en ocho: el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114), las vistas Lista y Tablero (`feature/v200-views`, PR #115), «Mis tareas» con los vínculos (`feature/v200-my-tasks`, PR #116), las etiquetas, los campos y la vista Tabla (`feature/v200-fields`, PR #117) y las vistas guardadas, la búsqueda y las acciones masivas (`feature/v200-productivity`, PR #118) y el cierre (`chore/v200-closing`, PR #119). Lo siguiente es `v2.1.0`, la planificación de los proyectos (sección 32), que empieza con su propia decisión. En cada versión se repite lo que funcionó en las diez fases del MVP:
 
 ```text
 1. medir la base de partida (tests, tiempos, escala);

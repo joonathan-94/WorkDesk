@@ -26,11 +26,21 @@ para su transacción con `SET LOCAL`.
 """
 
 from flask import Flask
-from sqlalchemy import event
+from sqlalchemy import event, func
 from sqlalchemy.engine import make_url
 
 from . import settings
 from .extensions import db
+
+
+def closing_time(started):
+    """La hora con que se cierra una relación que empezó en la columna `started`.
+
+    `now()` es la hora en que empezó la transacción, no la actual. Una que empezó antes y esperó
+    un bloqueo puede cerrar lo que otra creó mientras tanto: sin esto, el fin quedaría unos
+    milisegundos antes del inicio y la restricción de la tabla lo rechazaría.
+    """
+    return func.greatest(func.now(), started)
 
 
 def engine_options(config) -> dict:

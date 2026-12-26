@@ -26,10 +26,10 @@ Reglas que conviene tener presentes:
   figuran en un ticket (docs/11, UI-005).
 """
 
-from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from ..cleaning import clean_optional_reason
+from ..database import closing_time
 from ..extensions import db
 from ..models import Role, Ticket, TicketEvent, TicketRequester, User
 from ..security import RoleCode
@@ -141,8 +141,7 @@ def remove_requester(
     reason = clean_optional_reason(reason, TicketRuleError)
     requester = link.solicitante
 
-    # La hora la pone la base de datos, como `fecha_asociacion`.
-    link.fecha_retiro = func.now()
+    link.fecha_retiro = closing_time(TicketRequester.fecha_asociacion)
     link.retirado_por_usuario_id = actor.id
     db.session.flush()
     db.session.expire(ticket, ["solicitantes"])

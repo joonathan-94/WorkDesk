@@ -15,7 +15,6 @@ from datetime import date, timedelta
 
 from ..extensions import db
 from ..models import EstadoTareaProyecto, Tarea, TaskCategory, TipoTarea
-from ..models.tarea import FINISHED_CATEGORIES
 from ..models.tipo_tarea import MILESTONE_CODE
 from ..sla.work_calendar import resolve_work_calendar
 
@@ -32,10 +31,6 @@ class TaskNode:
     start: date | None
     end: date | None
     children: list["TaskNode"] = field(default_factory=list)
-
-    @property
-    def finished(self) -> bool:
-        return self.category in FINISHED_CATEGORIES
 
     @property
     def counts(self) -> bool:
@@ -73,10 +68,6 @@ class ProjectProgress:
     def total(self) -> int:
         """Las tareas que hay que hacer: las que no tienen subtareas y no se cancelaron."""
         return len(self._leaves())
-
-    @property
-    def unfinished(self) -> int:
-        return sum(not node.finished for node in self._nodes.values())
 
     def _leaves(self) -> list[TaskNode]:
         return [

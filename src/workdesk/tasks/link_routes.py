@@ -24,6 +24,7 @@ from .access import (
     run_operation,
     task_url,
 )
+from .field_routes import bp
 from .forms import AssetTasksForm
 from .links import (
     MAX_SEARCH_LENGTH,
@@ -37,7 +38,7 @@ from .links import (
     list_ticket_links,
     unlink,
 )
-from .routes import assignable_people, bp
+from .routes import assignable_people
 
 LINKS = {"tickets": TareaTicket, "assets": TareaActivo}
 

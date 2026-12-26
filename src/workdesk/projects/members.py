@@ -4,9 +4,8 @@ Una participación es temporal: quitar a alguien, o cambiar su papel, cierra la 
 conserva su historia.
 """
 
-from sqlalchemy import func
-
 from ..audit import AuditAction
+from ..database import closing_time
 from ..extensions import db
 from ..models import ProjectRole, ProjectVisibility, Proyecto, ProyectoMiembro, User
 from ..models.proyecto import PROJECT_ROLE_LABELS
@@ -261,7 +260,7 @@ def _require_another_lead(project: Proyecto, member: ProyectoMiembro) -> None:
 
 
 def _close(member: ProyectoMiembro, actor: User) -> None:
-    member.fecha_fin = func.now()
+    member.fecha_fin = closing_time(ProyectoMiembro.fecha_inicio)
     member.retirado_por_usuario_id = actor.id
 
 

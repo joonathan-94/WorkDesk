@@ -3419,6 +3419,7 @@ Con muchas personas a la vez, lo que deja colgada a una aplicación web casi nun
 
 - **Se leen solo al iniciar** (`settings.py`, `ENGINE_SETTINGS`): el motor se crea una vez, así que no están en la tabla `configuracion` ni tienen pantalla. Se validan al arrancar, todas a la vez. 0 desactiva los tres tiempos de PostgreSQL.
 - **Los tiempos se fijan en cada conexión nueva** (evento `connect` con `set_config`), no en la URL: valen igual para la reserva de conexiones de la suite de tests, que no usa la URL.
+- **El fin de una relación nunca queda antes que su inicio** (`closing_time`, desde `v2.0.0`): `now()` es la hora en que empezó la transacción, y una que esperó un bloqueo puede cerrar lo que otra creó mientras tanto. Toda participación, asignación o vínculo se cierra con esa función, y `test_data_integrity` lo exige.
 - **Quien necesita más lo pide solo para su transacción** con `SET LOCAL`: la foto de un respaldo, que espera sin hacer nada mientras `pg_dump` vuelca, y las migraciones (`migrations/env.py`), que pueden crear un índice sobre una tabla grande. La espera de un bloqueo sigue rigiendo en las migraciones: es mejor que una falle a que deje en cola a todas las peticiones detrás de ella.
 - **`pool_pre_ping`:** antes de entregar una conexión de la reserva se comprueba que siga viva, así que después de reiniciar PostgreSQL ninguna petición falla por una conexión muerta.
 - **`hide_parameters`:** el texto de un error de SQL lleva la sentencia pero no sus valores, así que el log nunca recibe un hash ni un dato personal.
