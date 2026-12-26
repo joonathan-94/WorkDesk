@@ -81,5 +81,13 @@ class AssetTasksForm(RuledForm):
     responsables = IdListField("Responsables")
 
 
+class DependencyForm(FlaskForm):
+    """Las reglas están en `dependency_changes.py`."""
+
+    tipo = StringField("Cómo se relacionan")
+    otra = StringField("Otra tarea")
+    dias = StringField("Días de espera")
+
+
 class TextForm(FlaskForm):
     texto = StringField("Texto")

@@ -1,0 +1,32 @@
+{# Qué espera a qué (docs/06, RN-203). `manage` agrega las acciones de quien gestiona el
+   proyecto. #}
+{% from "projects/_macros.html" import task_dates, tone_badge %}
+
+{% macro dependency_item(row, icon) %}
+    {% set other = row.other %}
+    <li>
+        <i class="bi bi-{{ icon }} text-secondary" aria-hidden="true"></i>
+        <span class="row-list__main">
+            <span class="d-block small text-secondary">{{ row.phrase }}</span>
+            <span class="project-code">{{ other.codigo }}</span>
+            <a class="task-row__title" href="{{ url_for('tasks.detail', public_id=other.public_id) }}">{{ other.titulo }}</a>
+            {% if other.fecha_inicio or other.fecha_fin %}<span class="d-block small text-secondary">{{ task_dates(other, today) }}</span>{% endif %}
+            {% if row.problem %}<span class="d-block small task-today"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ row.problem }}</span>{% endif %}
+        </span>
+        {{ tone_badge(other.estado) }}
+        {% if manage %}
+            <span class="row-list__actions">
+                <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('tasks.dependency_edit', public_id=task.public_id, dependency_id=row.dependency.id) }}" data-confirm-modal aria-label="Cambiar la dependencia con {{ other.codigo }}">Cambiar</a>
+                <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('tasks.dependency_remove', public_id=task.public_id, dependency_id=row.dependency.id) }}" data-confirm-modal aria-label="Quitar la dependencia con {{ other.codigo }}" title="Quitar"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+            </span>
+        {% endif %}
+    </li>
+{% endmacro %}
+
+{% for title, rows, icon in [
+    ("Antes de esta tarea", waits_for, "arrow-return-right"),
+    ("Después de esta tarea", waited_by, "arrow-right"),
+] if rows %}
+    <h3 class="form-label fs-6 mt-3 mb-0">{{ title }}</h3>
+    <ul class="row-list">{% for row in rows %}{{ dependency_item(row, icon) }}{% endfor %}</ul>
+{% endfor %}

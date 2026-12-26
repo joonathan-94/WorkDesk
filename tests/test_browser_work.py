@@ -12,6 +12,7 @@ from src.workdesk.models import Tarea, Ticket, TipoTarea, User
 from src.workdesk.projects.service import create_project
 from src.workdesk.sla.periods import current_time
 from src.workdesk.tasks import service
+from src.workdesk.tasks.dependency_changes import add_dependency
 from src.workdesk.tasks.links import link_asset, link_ticket
 from src.workdesk.tickets.tasks import add_task, set_done
 from tests import test_browser
@@ -71,10 +72,20 @@ def work(seeded, app):
         set_done(ticket, done, True, actor=me)
 
         milestone = db.session.scalar(db.select(TipoTarea.id).where(TipoTarea.codigo == "HITO"))
-        printer = in_project("Reemplazar la impresora de recepción", 0)
+        printer = in_project(
+            "Reemplazar la impresora de recepción", 0, fecha_inicio=str(today)
+        )
         order = in_project("Comprar los equipos", 12)
         in_project("Entrega a los usuarios", 9, tipo_id=str(milestone))
         service.block_task(order, "Falta la autorización", actor=me)
+        # Una dependencia que no se cumple, y una fase cuyas fechas se calculan.
+        add_dependency(printer, order, "FI", "2", actor=me)
+        phase = in_project("Instalación")
+        service.create_task(
+            project,
+            {"titulo": "Configurar " + "LosEquipos" * 6, "fecha_inicio": str(today), "fecha_fin": ""},
+            actor=me, assignee_ids=[], parent=phase,
+        )
         link_ticket(printer, ticket, actor=me)
 
         for index in range(3):
@@ -91,6 +102,7 @@ def work(seeded, app):
             asset=f"/assets/{asset.id}",
             printer=printer.public_id,
             order=order.public_id,
+            phase=phase.public_id,
             repair=repair,
         )
 
@@ -132,6 +144,9 @@ def test_the_screens_pass_the_checks(work, visitor, width, theme):
         work.ticket,
         f"{work.ticket}/project-tasks?q=equipos",
         f"/tasks/{work.printer}",
+        f"/tasks/{work.order}",
+        f"/tasks/{work.phase}",
+        f"/tasks/{work.phase}/edit",
         f"/tasks/{work.printer}/links?q=a",
         f"{work.project}/tasks/from-assets",
         f"{work.project}/tasks/new",
@@ -147,6 +162,11 @@ def test_the_screens_pass_the_checks(work, visitor, width, theme):
     expect(modal.locator(".is-invalid")).to_be_visible()
     check("agregar una tarea, sin título")
 
+    visit(page, f"/tasks/{work.printer}")
+    page.get_by_role("link", name=f"Cambiar la dependencia con T-{work.order}").click()
+    expect(page.locator("dialog.confirm-modal[open]")).to_be_visible()
+    check("cambiar una dependencia")
+
     bad = {name: {k: v for k, v in found.items() if v} for name, found in results.items()}
     assert "\n".join(f"{n}: {f}" for n, f in bad.items() if f) == ""
 
@@ -159,7 +179,10 @@ def test_finishing_from_my_tasks_does_not_reload_and_can_be_undone(app, work, vi
 
     with stays(page):
         check(work.printer).click()
-        expect(page.locator(".wd-toast").first).to_contain_text("pasó a «Hecha»")
+        toasts = page.locator(".wd-toast")
+        expect(toasts.filter(has_text="pasó a «Hecha»")).to_be_visible()
+        # Se adelantó a la que esperaba: se avisa, sin impedirlo.
+        expect(toasts.filter(has_text=f"T-{work.order} todavía no termina.")).to_be_visible()
         expect(check(work.printer)).to_have_count(0)
 
         page.get_by_role("button", name="Deshacer").click()
@@ -204,3 +227,32 @@ def test_the_ticket_is_resolved_once_its_tasks_are_done(work, visitor):
     expect(card).to_contain_text("4 de 4 hechas")
     page.locator('a[href$="/status/resolve"]').first.click()
     expect(page.locator("dialog.confirm-modal")).to_contain_text("Explicación de la solución")
+
+
+@pytest.mark.parametrize("width", [1280, 390])
+def test_a_dependency_is_added_changed_and_removed_from_the_task(work, visitor, width):
+    page = visitor(f"/tasks/{work.printer}", width=width)
+    card = page.locator("#dependencias")
+    modal = page.locator("dialog.confirm-modal")
+    expect(card).to_contain_text("debería ser el")
+
+    # Un texto que coincide con varias pregunta cuál.
+    card.get_by_label("Esta tarea").select_option(label="termina junto con")
+    card.get_by_label("Otra tarea").fill("s")
+    card.get_by_role("button", name="Agregar").click()
+    expect(page.locator("h1")).to_contain_text("¿Cuál es la otra tarea?")
+    assert horizontal_overflow(page) == []
+    page.get_by_role("button", name="Entrega a los usuarios").click()
+    expect(card).to_contain_text("Termina junto con")
+
+    card.get_by_role("link", name=f"Cambiar la dependencia con T-{work.order}").click()
+    modal.get_by_label("Días de espera").fill("5")
+    modal.get_by_role("button", name="Guardar").click()
+    expect(card).to_contain_text("Empieza cuando termina, 5 días después")
+
+    # La otra tarea la cuenta desde su lado.
+    visit(page, f"/tasks/{work.order}")
+    expect(card).to_contain_text("Empieza cuando esta termina, 5 días después")
+    card.get_by_role("link", name=f"Quitar la dependencia con T-{work.printer}").click()
+    modal.get_by_role("button", name="Quitar").click()
+    expect(card).not_to_contain_text("Empieza cuando esta termina")

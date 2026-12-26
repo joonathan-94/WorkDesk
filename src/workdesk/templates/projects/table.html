@@ -63,7 +63,7 @@
     {%- set is_link = column.custom and column.custom.tipo == 'ENLACE' and column.custom.id in task.valores -%}
     <td{% if column.numeric %} class="data-table__number"{% endif %}>
         {%- if column.custom and column.custom.tipo == 'CASILLA' %}{{ check_cell(row, column.custom) }}
-        {%- elif not row.can_edit or (column.key == 'avance' and not row.can_report) or (task.es_hito and column.key in ('inicio', 'estimacion', 'avance')) %}{{ cell_value(row, column) }}
+        {%- elif not row.can_edit or (column.key == 'avance' and not row.can_report) or (column.edit == 'dates' and not row.can_date) or (task.es_hito and column.key in ('inicio', 'estimacion', 'avance')) %}{{ cell_value(row, column) }}
         {%- elif is_link %}
             <span class="data-table__link">{{ cell_value(row, column) }}{% call field_link(task, column.edit, 'Cambiar ' ~ column.label, here) %}<i class="bi bi-pencil" aria-hidden="true"></i>{% endcall %}</span>
         {%- else %}{% call field_link(task, column.edit, 'Cambiar ' ~ column.label, here, key=task.public_id ~ '-' ~ column.key) %}{{ cell_value(row, column) }}{% endcall %}

@@ -66,7 +66,7 @@
                 <span class="task-panel__person">{{ avatar(assignment.usuario) }} {{ assignment.usuario.nombre }} {{ assignment.usuario.apellido }}</span>
             {% else %}<span class="field-empty">Sin responsable</span>{% endfor %}
         {% endcall %}
-        {% call fact("Fecha" if task.es_hito else "Fechas", "dates", "Cambiar las fechas", can_edit) %}
+        {% call fact("Fecha" if task.es_hito else "Fechas", "dates", "Cambiar las fechas", can_edit and not dates_calculated) %}
             {%- if task.fecha_inicio or task.fecha_fin %}{{ task_dates(task, today) }}{% else %}<span class="field-empty">Sin fecha</span>{% endif -%}
         {% endcall %}
         {% call fact("Prioridad", "priority", "Cambiar la prioridad", can_edit) %}
@@ -112,6 +112,16 @@
 
     {% if subtasks or can_add_subtask %}<section aria-labelledby="subtasks-title">{% include "tasks/_subtasks.html" %}</section>{% endif %}
     {% if task.pasos or can_edit %}<section aria-labelledby="steps-title">{% include "tasks/_steps.html" %}</section>{% endif %}
+
+    {% if waits_for or waited_by %}
+        <section aria-labelledby="dependencies-title">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+                <h2 class="h6 mb-0" id="dependencies-title">Dependencias</h2>
+                {% if can_manage_dependencies %}<a class="small" href="{{ url_for('tasks.detail', public_id=task.public_id, _anchor='dependencias') }}">Gestionar</a>{% endif %}
+            </div>
+            {% set manage = false %}{% include "tasks/_dependencies.html" %}
+        </section>
+    {% endif %}
 
     {% if ticket_links or asset_links or can_edit %}<section aria-labelledby="links-title">{% include "tasks/_links.html" %}</section>{% endif %}
 

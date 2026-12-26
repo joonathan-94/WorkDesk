@@ -2105,7 +2105,7 @@ El alcance está en `13`, sección 8 (EVO-25, EVO-26 y EVO-28); las reglas en `0
 | Entrega | Qué deja |
 | --- | --- |
 | 1. Diseño y prototipo ✓ | Las reglas, el modelo, once maquetas y un prototipo del Gantt con el trazado de las flechas, sin código en la aplicación (PR #120) |
-| 2. Dependencias | Los cuatro tipos con sus días de espera, la tarjeta en la tarea y las fechas calculadas de una tarea con subtareas |
+| 2. Dependencias ✓ | Los cuatro tipos con sus días de espera, la tarjeta en la tarea y las fechas calculadas de una tarea con subtareas (PR #121) |
 | 3. El Gantt, para ver | Barras, hitos, flechas, escalas, plegado, la cadena de una tarea, el celular y la tabla sin JavaScript |
 | 4. Programación | La vista previa al mover una tarea, las fechas fijas, la holgura y la ruta crítica |
 | 5. El Gantt, para editar | Mover, alargar y unir, con el mouse y el teclado |

@@ -63,11 +63,12 @@ def change_task_field(public_id: int, field: str):
 
         return redirect(back_url(task))
 
-    blocker = (
-        service.progress_blocker(task, with_subtasks=service.has_subtasks(task))
-        if field == "progress"
-        else None
-    )
+    blocker = None
+
+    if field == "progress":
+        blocker = service.progress_blocker(task, with_subtasks=service.has_subtasks(task))
+    elif field == "dates":
+        blocker = service.dates_blocker(task)
 
     if blocker is not None:
         flash(blocker, "error")

@@ -105,6 +105,38 @@
                 </section>
             {% endif %}
 
+            {% if waits_for or waited_by or can_add_dependency %}
+                <section class="card mb-4" id="dependencias" aria-labelledby="dependencies-title">
+                    <div class="card-body">
+                        <h2 class="h6 mb-1" id="dependencies-title">Dependencias</h2>
+                        <p class="small text-secondary mb-0">Qué tiene que pasar antes y qué espera por esta tarea.</p>
+                        {% set manage = can_manage_dependencies %}{% include "tasks/_dependencies.html" %}
+
+                        {% if can_add_dependency %}
+                            <form class="dependency-form" method="post" action="{{ url_for('tasks.dependency_add', public_id=task.public_id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="dependency-form__kind">
+                                    <label class="form-label" for="dependency-kind">Esta tarea</label>
+                                    <select class="form-select form-select-sm" id="dependency-kind" name="tipo">
+                                        {% for value, text in dependency_choices %}<option value="{{ value }}">{{ text }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                                <div class="dependency-form__task">
+                                    <label class="form-label" for="dependency-task">Otra tarea</label>
+                                    <input class="form-control form-control-sm" id="dependency-task" name="otra" list="dependency-tasks" maxlength="{{ dependency_max }}" placeholder="Código o parte del título" autocomplete="off" required>
+                                    <datalist id="dependency-tasks">{% for text in dependency_suggestions %}<option value="{{ text }}"></option>{% endfor %}</datalist>
+                                </div>
+                                <div class="dependency-form__days">
+                                    <label class="form-label" for="dependency-days">Días de espera</label>
+                                    <input class="form-control form-control-sm" id="dependency-days" name="dias" type="number" min="{{ min_days }}" max="{{ max_days }}" step="1" value="0">
+                                </div>
+                                <button class="btn btn-primary btn-sm" type="submit">Agregar</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </section>
+            {% endif %}
+
             {% if task.pasos or can_edit %}
                 <section class="card mb-4" id="verificacion" aria-labelledby="steps-title">
                     <div class="card-body">{% include "tasks/_steps.html" %}</div>
@@ -225,7 +257,13 @@
 
                     <dl class="row mb-0">
                         <dt class="col-sm-5 text-secondary fw-normal">{{ 'Fecha' if task.es_hito else 'Fechas' }}</dt>
-                        <dd class="col-sm-7">{% if task.fecha_inicio or task.fecha_fin %}{{ task_dates(task, today) }}{% else %}Sin fecha{% endif %}</dd>
+                        <dd class="col-sm-7">{% if task.fecha_inicio or task.fecha_fin %}{{ task_dates(task, today) }}{% else %}Sin fecha{% endif %}
+                            {% if dates_calculated %}<span class="d-block small text-secondary">Se calculan con sus subtareas.</span>{% endif %}
+                        </dd>
+                        {% if duration is not none %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Duración</dt>
+                            <dd class="col-sm-7">{{ duration }} {{ 'día laboral' if duration == 1 else 'días laborales' }}</dd>
+                        {% endif %}
                         <dt class="col-sm-5 text-secondary fw-normal">Prioridad</dt>
                         <dd class="col-sm-7">{% if task.prioridad %}{{ priority_badge(task.prioridad) }}{% else %}—{% endif %}</dd>
                         {% if estimate %}

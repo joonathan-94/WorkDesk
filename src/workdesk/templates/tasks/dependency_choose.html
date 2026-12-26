@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "projects/_macros.html" import tone_badge %}
+
+{# Lo escrito coincide con varias tareas: se elige una con un clic. #}
+{% block title %}Elegir tarea{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        (task.codigo, url_for('tasks.detail', public_id=task.public_id)),
+        ("Elegir tarea", None),
+    ]) }}
+
+    {{ page_header("¿Cuál es la otra tarea?", task.codigo ~ " " ~ choices[form.tipo.data] ~ "…") }}
+
+    <form class="card form-card" method="post" action="{{ url_for('tasks.dependency_add', public_id=task.public_id) }}">
+        <div class="card-body">
+            {{ form.csrf_token }}
+            <input type="hidden" name="tipo" value="{{ form.tipo.data }}">
+            <input type="hidden" name="dias" value="{{ form.dias.data or '' }}">
+
+            <div class="choice-list">
+                {% for item in found %}
+                    <button class="choice" type="submit" name="otra" value="{{ item.codigo }}">
+                        <span class="text-break"><span class="project-code">{{ item.codigo }}</span> {{ item.titulo }}</span>
+                        {{ tone_badge(item.estado) }}
+                    </button>
+                {% endfor %}
+            </div>
+
+            {% if more %}<p class="small text-secondary mt-2 mb-0">Puede haber más. Si no está aquí, escribe más palabras de su título o su código.</p>{% endif %}
+
+            <a class="btn btn-outline-secondary mt-3" href="{{ back }}">Cancelar</a>
+        </div>
+    </form>
+{% endblock %}

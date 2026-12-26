@@ -33,6 +33,10 @@ _CATALOG_FIELDS = {
 }
 
 
+# Fuera de estos años es un error al escribir, y contar sus días laborales no tendría sentido.
+FIRST_YEAR, LAST_YEAR = 2000, 2100
+
+
 def clean_task_data(raw: dict, *, current: Tarea | None = None, has_subtasks=False) -> dict:
     """Los valores limpios de los textos de `raw`, o `ProjectDataError` con cada problema.
 
@@ -137,6 +141,8 @@ def _day(field: str, raw: dict, problems: dict) -> date | None:
 
     if value is None:
         problems[field] = "Escribe una fecha válida."
+    elif not FIRST_YEAR <= value.year <= LAST_YEAR:
+        problems[field] = f"Escribe una fecha entre los años {FIRST_YEAR} y {LAST_YEAR}."
 
     return value
 

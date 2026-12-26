@@ -966,6 +966,17 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 - **Avisos:** los seis de `TASK_NOTIFICATION_EVENTS`, con el destinatario `PROYECTO` en el catálogo. Quién recibe cada uno se decide en `notifications/events.py`.
 - **Sin JavaScript** todo funciona con formularios; `tasks/mentions.js` solo agrega los botones de mención.
 
+### Dependencias y fechas calculadas (`v2.1.0`)
+
+Reglas en `docs/06` (RN-202 y RN-203) y tabla en `docs/09` (13 ter.7).
+
+- **`dates.py`:** `update_containers` recalcula las fechas de las tareas que contienen a la que cambió, hasta el primer nivel. Lo llaman crear, editar, cancelar y retomar en `service.py`, en la misma transacción. No sube la `version` de esas tareas: quien las esté editando no pierde lo suyo. `has_calculated_dates` decide si se pueden escribir a mano y `with_calculated_dates` responde lo mismo para una página de la Lista o la Tabla.
+- **`workdays.py`:** `Workdays` cuenta, mueve y mide en días laborales con el calendario vigente, que lee una sola vez y solo si hace falta. Trabaja con momentos: el comienzo de cada día.
+- **`dependencies.py`** (leer): `list_dependencies` devuelve lo que va antes y lo que va después, con su frase y su problema. `problem_of` compara las fechas previstas, salvo que la tarea ya haya empezado o terminado; entonces manda lo que pasó. `order_warning` es el aviso al cambiar de estado.
+- **`dependency_changes.py`** (escribir): agregar, cambiar y quitar, con el proyecto bloqueado. Cambiar cierra la fila y abre otra. Un círculo se busca recorriendo las dependencias vigentes del proyecto, y el mensaje nombra las tareas por las que pasa. `find_tasks` encuentra la otra tarea por su código o por su título.
+- **`dependency_routes.py`:** exige gestionar el proyecto (403). Si el texto coincide con varias tareas, `dependency_choose.html` pregunta cuál.
+- **Es aditivo:** una dependencia no sube la `version` de ninguna de las dos tareas. Queda en el historial de la que espera.
+
 ### Lista y Tablero (`v2.0.0`)
 
 Reglas en `docs/06` (RN-198) y pantallas en `docs/11` (41.1 ter).

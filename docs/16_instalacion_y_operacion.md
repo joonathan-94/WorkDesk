@@ -285,6 +285,7 @@ Las migraciones actuales crean estas tablas:
 - `proyectos`, `proyectos_miembros`, `proyectos_favoritos`, `estados_tarea_proyecto` y `tipos_proyecto`: los proyectos, quién participa en cada uno, los favoritos de cada persona, los estados de sus tareas y el catálogo de tipos.
 - `tareas`, `tareas_responsables`, `tareas_verificacion`, `tareas_observadores`, `menciones` y `tipos_tarea`: las tareas de los proyectos, quién las hace y quién las sigue, sus listas de verificación, a quién nombra cada comentario y el catálogo de tipos.
 - `historial_proyecto`: lo que pasó en cada proyecto y en sus tareas, de solo añadir.
+- `tareas_dependencias`: qué tarea de un proyecto espera a cuál, vigentes y quitadas.
 
 Para comprobar que se aplicaron:
 
@@ -513,6 +514,11 @@ Si ya tenías WorkDesk funcionando con una versión anterior (por ejemplo, `v0.3
 Si vienes de una versión anterior a la que incluye el planificador, la migración marca como ya avisado lo que los SLA en marcha habían alcanzado, así que la primera ejecución de `run-scheduler` no te avisa de todo lo atrasado. Lo contrario ocurre con `sla-rebuild` (paso 4): los períodos que crea para tickets antiguos empiezan sin marcas, y el planificador avisará una sola vez de los que ya estén vencidos. Las variables nuevas (`AUTO_CLOSE_HOURS` y `SCHEDULER_INTERVAL_SECONDS`) tienen valor por defecto: no hace falta tocar tu `.env`.
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
+
+Al pasar de `v2.0.0` a `v2.1.0` (en desarrollo) conviene saber que:
+
+- **Una migración** (`create_task_dependencies`): el paso 2 la aplica. Sin ella falla la página de cada tarea.
+- **Cambia las fechas de las tareas con subtareas:** pasan a ser las de sus subtareas, del primer día al último. Si las habías escrito a mano y quieres conservarlas, anótalas antes o haz un [respaldo](#respaldos).
 
 Al pasar de `v1.2.0` a `v2.0.0` conviene saber que:
 
@@ -844,6 +850,9 @@ POST      /tasks/<id>/files
 GET       /tasks/<id>/links
 POST      /tasks/<id>/links/<kind>/add
 GET POST  /tasks/<id>/links/<kind>/<link_id>/remove
+POST      /tasks/<id>/dependencies/add
+GET POST  /tasks/<id>/dependencies/<dependency_id>/edit
+GET POST  /tasks/<id>/dependencies/<dependency_id>/remove
 GET       /my-tasks
 GET       /reports
 GET       /reports/export

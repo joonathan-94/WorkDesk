@@ -11,12 +11,12 @@ No se guarda: se calcula con una sola lectura de las tareas y así no puede qued
 
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date
 
 from ..extensions import db
 from ..models import EstadoTareaProyecto, Tarea, TaskCategory, TipoTarea
 from ..models.tipo_tarea import MILESTONE_CODE
-from ..sla.work_calendar import resolve_work_calendar
+from .workdays import Workdays
 
 
 @dataclass(slots=True)
@@ -59,6 +59,13 @@ class ProjectProgress:
 
     def has_children(self, task_id: int) -> bool:
         return bool(self._nodes[task_id].children)
+
+    def dates_calculated(self, task_id: int) -> bool:
+        """Si toma sus fechas de sus subtareas (`dates.py`)."""
+        return any(
+            child.category != TaskCategory.CANCELADA and (child.start or child.end)
+            for child in self._nodes[task_id].children
+        )
 
     @property
     def done(self) -> int:
@@ -107,28 +114,7 @@ def _rounded(value: float) -> int:
     return 100 if value >= 100 else min(round(value), 99)
 
 
-def workday_counter():
-    """Una función que cuenta los días laborales entre dos fechas, las dos incluidas."""
-    known: dict[tuple[date, date], int] = {}
-    clock = None
-
-    def count(start: date, end: date) -> int:
-        nonlocal clock
-
-        if (start, end) not in known:
-            # Sin tareas con sus dos fechas no hace falta leer el calendario.
-            clock = clock or resolve_work_calendar().clock
-            known[start, end] = sum(
-                clock.is_workday(start + timedelta(days=offset))
-                for offset in range((end - start).days + 1)
-            )
-
-        return known[start, end]
-
-    return count
-
-
-def progress_of(projects) -> dict[int, ProjectProgress]:
+def progress_of(projects, workdays: Workdays | None = None) -> dict[int, ProjectProgress]:
     """El avance de cada proyecto, por id, con una sola consulta para todos."""
     nodes: dict[int, list[TaskNode]] = {project.id: [] for project in projects}
     rows = db.session.execute(
@@ -155,10 +141,10 @@ def progress_of(projects) -> dict[int, ProjectProgress]:
             )
         )
 
-    workdays = workday_counter()
+    length = (workdays or Workdays()).length
 
-    return {project_id: ProjectProgress(found, workdays) for project_id, found in nodes.items()}
+    return {project_id: ProjectProgress(found, length) for project_id, found in nodes.items()}
 
 
-def project_progress(project) -> ProjectProgress:
-    return progress_of([project])[project.id]
+def project_progress(project, workdays: Workdays | None = None) -> ProjectProgress:
+    return progress_of([project], workdays)[project.id]

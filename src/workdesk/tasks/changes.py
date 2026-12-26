@@ -105,6 +105,9 @@ def _update(
 ) -> bool:
     raw = current_raw(task)
 
+    if "fecha_fin" in values and (blocker := service.dates_blocker(task)):
+        raise ProjectRuleError(blocker)
+
     return service.update_task(
         task,
         {name: values.get(name, text) for name, text in raw.items()},

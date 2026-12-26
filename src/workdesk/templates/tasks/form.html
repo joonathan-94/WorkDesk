@@ -2,6 +2,7 @@
 {% from "_ui_macros.html" import breadcrumb, page_header %}
 {% from "_form_macros.html" import checkbox_list_field, date_field, select_field, text_field, textarea_field %}
 
+{% from "projects/_macros.html" import day %}
 {% from "tasks/_custom.html" import custom_input %}
 
 {% set heading = "Editar tarea" if task else ("Nueva subtarea" if parent else "Nueva tarea") %}
@@ -53,8 +54,15 @@
             </div>
 
             <div class="row">
-                <div class="col-sm-4">{{ date_field(form.fecha_inicio) }}</div>
-                <div class="col-sm-4">{{ date_field(form.fecha_fin) }}</div>
+                {% if dates_calculated %}
+                    <div class="col-sm-8">
+                        <span class="form-label d-block">Fechas</span>
+                        <p class="mb-3">{% for date in [task.fecha_inicio, task.fecha_fin] if date %}{{ ' a ' if not loop.first }}{{ day(date) }}{% endfor %} <span class="d-block small text-secondary">Se calculan con sus subtareas.</span></p>
+                    </div>
+                {% else %}
+                    <div class="col-sm-4">{{ date_field(form.fecha_inicio) }}</div>
+                    <div class="col-sm-4">{{ date_field(form.fecha_fin) }}</div>
+                {% endif %}
                 <div class="col-sm-4">{{ text_field(form.estimacion, maxlength=12, hint="En " ~ project.unidad_estimacion ~ ". Por ejemplo, 4 o 2,5.") }}</div>
             </div>
 
